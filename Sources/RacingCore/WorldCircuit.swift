@@ -1,0 +1,156 @@
+import Foundation
+import simd
+
+/// Venue scale and the represented kart class are independent of the kart a
+/// player takes out. The plans are estimated training layouts in local metres.
+public enum WorldCircuit: String, CaseIterable {
+    case nuriootpa = "Nuriootpa · Robinson Park"
+    case portElliot = "Port Elliot Pits"
+    case volt = "Volt Raceway · Thrill Track"
+    case dubai = "Dubai Kartdrome · Indoor"
+    case genk = "Karting Genk · Fun Circuit"
+    case suzuka = "Suzuka · South Course"
+    case algarve = "Kartódromo do Algarve"
+    case kranji = "KF1 Kranji · Historic"
+
+    case lonato = "South Garda Karting"
+    case leMans = "Le Mans Karting International"
+    case wackersdorf = "ProKart Raceland"
+    case asum = "Åsum Ring"
+    case bahrain = "Bahrain International Karting Circuit"
+    case trackhouse = "Trackhouse Motorplex"
+    case canary = "K1 Speed Canary Wharf"
+    case queenstown = "Game Over Queenstown"
+    case granja = "Granja Viana · Traçado 110"
+    case killarney = "Killarney Kart Circuit"
+
+    private var venue: (sign: String, location: String, metres: Float, width: Float, kart: Vehicle, indoor: Bool) {
+        switch self {
+        case .nuriootpa: ("BAROSSA", "Nuriootpa, South Australia", 502, 7, .two, false)
+        case .portElliot: ("PORT ELLIOT PITS", "Port Elliot, South Australia", 430, 5, .four, false)
+        case .volt: ("VOLT", "Bowmanville, Canada", 352, 10, .electric, true)
+        case .dubai: ("DUBAI", "Dubai, United Arab Emirates", 620, 7, .four, true)
+        case .genk: ("GENK", "Genk, Belgium", 550, 7.5, .four, false)
+        case .suzuka: ("SUZUKA", "Suzuka, Japan", 1264.58, 10, .two, false)
+        case .algarve: ("ALGARVE", "Portimão, Portugal", 1531, 8, .two, false)
+        case .kranji: ("KRANJI", "Singapore", 960, 8, .four, false)
+        case .lonato: ("LONATO", "Lonato del Garda, Italy", 1200, 9.5, .two, false)
+        case .leMans: ("LE MANS", "Le Mans, France", 1384, 8.3, .two, false)
+        case .wackersdorf: ("WACKERSDORF", "Wackersdorf, Germany", 1190, 9, .two, false)
+        case .asum: ("ÅSUM", "Kristianstad, Sweden", 1234, 8, .two, false)
+        case .bahrain: ("SAKHIR", "Sakhir, Bahrain", 1414, 9, .two, false)
+        case .trackhouse: ("TRACKHOUSE", "Mooresville, United States", 1126.54, 8, .two, false)
+        case .canary: ("CANARY WHARF", "London, United Kingdom", 600, 6, .electric, true)
+        case .queenstown: ("QUEENSTOWN", "Queenstown, New Zealand", 293, 5.5, .electric, true)
+        case .granja: ("GRANJA VIANA", "Cotia, Brazil", 1015, 8, .two, false)
+        case .killarney: ("KILLARNEY", "Cape Town, South Africa", 1000, 7.5, .two, false)
+        }
+    }
+    public var sign: String { venue.sign }
+    public var location: String { venue.location }
+    public var metres: Float { venue.metres }
+    var width: Float { venue.width }
+    public var indoor: Bool { venue.indoor }
+    public var kart: Vehicle { venue.kart }
+
+    var plan: [(Float, Float, Float, String)] {
+        // Tangent intersections and preferred radii in the plan's own frame.
+        let nodes: [(Float,Float,Float)]
+        switch self {
+        case .portElliot: preconditionFailure("Use the mapped Port Elliot centreline")
+        case .nuriootpa: preconditionFailure("Use the mapped Robinson Park centreline")
+        case .volt:
+            nodes = [(44,0,11),(44,20,8),(18,20,8),(18,39,8),(46,39,9),(46,61,10),
+                     (8,61,8),(-1,48,7),(-16,48,7),(-23,66,7),(-49,66,10),(-49,39,8),
+                     (-25,39,8),(-25,20,8),(-52,20,8),(-52,0,8)]
+        case .dubai:
+            nodes = [(66,0,13),(84,14,10),(84,56,13),(53,56,9),(53,23,9),(27,23,10),
+                     (27,68,12),(-24,68,13),(-24,45,9),(4,40,8),(4,23,8),(-45,23,10),
+                     (-45,59,10),(-75,59,12),(-75,0,13)]
+        case .genk:
+            nodes = [(50,0,14),(73,19,18),(65,53,14),(36,64,12),(16,45,12),
+                     (28,23,9),(0,20,9),(-9,54,12),(-47,64,14),(-63,45,10),(-35,25,9),(-62,0,11)]
+        case .suzuka:
+            // Two long straights (190 m and 157 m), the linked S, hairpin,
+            // chicane and final approach from the South Course guide.
+            nodes = [(67.25,0,22),(94,-26,22),(100,-129.5,17),(30,-156,20),(19,-107,14),
+                     (-16,-123,15),(-35,-69,5.4),(36,-109,21),(40,-68,16),(-34,-50,18),(-72,0,24)]
+        case .algarve:
+            // The opening right-left, T5 right and T8 left hairpin lead into
+            // T9 right. The slight kink onto the main straight is unnumbered.
+            nodes = [(65,0,12),(65,-30,13),(139,-30,25),(149,-99,18),(98,-99,17),(98,-63,19),
+                     (62,-54,11),(5,-85,9),(67,-76,17),(69,-135,22),(22,-153,24),(-23,-115,15),
+                     (-53,-153,17),(-103,-135,18),(-75,-85,16),(-110,-50,16),(-147,-28,18),(-56,0,90)]
+        case .kranji:
+            nodes = [(80,0,13),(83,-26,11),(45,-26,10),(41,-51,10),(80,-55,11),
+                     (70,-89,14),(26,-95,12),(10,-68,10),(-13,-70,9),(-18,-100,11),
+                     (-74,-101,15),(-79,-58,11),(-46,-56,10),(-42,-35,9),(-9,-34,10),
+                     (-4,-16,8),(-76,-18,10),(-84,0,8)]
+        case .lonato:
+            nodes = [(110,0,19),(139,-30,21),(133,-73,20),(85,-87,15),(71,-46,15),
+                     (29,-42,16),(17,-87,13),(-11,-94,15),(-21,-37,17),(-83,-31,15),
+                     (-78,-62,14),(-33,-82,15),(-107,-109,22),(-121,0,23)]
+        case .leMans:
+            // Anticlockwise. Open entry, infield pif-paf, spectator hairpin
+            // and the sweeping exit onto the long pit straight (FFSA guide).
+            nodes = [(126,0,48),(174,45,37),(146,89,24),(96,97,20),(68,66,16),
+                     (91,43,13),(55,28,16),(26,68,16),(-13,71,14),(-21,115,18),
+                     (-86,116,20),(-100,85,15),(-62,43,12),(-112,56,19),
+                     (-154,90,19),(-189,62,16),(-155,14,30),(-116,0,38)]
+        case .wackersdorf:
+            // LeCont's opening left-right sweep, hard T4, right T7 and
+            // T10–11 chicane lead to the hairpin on the far side of the site.
+            nodes = [(58,0,45),(104,13,34),(146,9,32),(162,-20,15),
+                     (123,-54,20),(90,-57,24),(81,-103,14),(48,-91,22),
+                     (47,-42,18),(23,-29,14),(14,-48,12),(-51,-59,20),
+                     (-77,-90,23),(-131,-99,12),(-141,-85,13),
+                     (-95,-44,18),(-121,-18,19),(-99,0,26)]
+        case .asum:
+            // The club specifies 14 bends and a 170 m start/finish straight.
+            nodes = [(68.65,0,20),(112,-24,17),(99,-73,17),(60,-70,14),(53,-33,15),
+                     (19,-44,15),(59,-100,15),(25,-130,18),(-63,-126,23),(-91,-89,19),
+                     (-35,-62,14),(-15,-89,13),(-27,-37,15),(-51.35,0,17)]
+        case .bahrain:
+            // Rotax CIK configuration. T2–4 swing left-right-left into the
+            // blind right hairpin at T5. The return climbs from T8 to T10.
+            nodes = [(80,0,27),(108,-18,29),(140,-20,29),(166,-42,30),
+                     (206,-57,15),(121,-85,24),(96,-61,23),(35,-66,14),
+                     (86,-163,32),(-26,-149,24),(-114,-185,26),(-173,-85,19),
+                     (-238,-75,19),(-209,0,31)]
+        case .trackhouse:
+            // The numbered operator plan places T1–2 beyond the pits, T3–4
+            // around the perimeter and T5–10 on the infield return.
+            nodes = [(91,0,20),(118,-22,18),(111,-102,22),(-110,-110,23),(-27,-75,18),
+                     (52,-82,17),(53,-35,16),(-27,-27,14),(-9,-59,13),(-78,-58,17),(-95,0,18)]
+        case .canary:
+            nodes = [(58,0,11),(72,18,10),(67,42,9),(38,42,9),(38,20,8),(14,20,8),
+                     (14,64,10),(-18,64,9),(-18,34,8),(-39,29,8),(-43,62,9),
+                     (-74,62,10),(-74,22,8),(-54,18,8),(-56,0,9)]
+        case .queenstown:
+            nodes = [(49,0,10),(53,27,9),(27,37,8),(19,18,8),(-3,21,8),
+                     (2,48,9),(-34,55,12),(-55,40,13),(-42,22,12),(-45,0,13)]
+        case .granja:
+            // Traçado 110 runs clockwise. The paired descending rights
+            // feed the compact infield and a return straight past the pits.
+            nodes = [(112,0,35),(161,-32,30),(148,-83,22),(122,-98,15),
+                     (89,-85,18),(83,-34,14),(47,-32,15),(40,-89,15),
+                     (6,-108,17),(-64,-105,21),(-83,-74,12),(-27,-75,12),
+                     (-39,-45,15),(-105,-34,21),(-100,0,19)]
+        case .killarney:
+            nodes = [(64,0,16),(116,19,19),(132,50,18),(104,66,15),(73,37,14),
+                     (41,43,14),(50,70,14),(0,87,17),(-28,60,15),(-4,32,14),
+                     (-46,25,12),(-72,53,14),(-118,42,18),(-102,9,16),(-71,0,15)]
+        }
+        return nodes.enumerated().map { i, node in
+            // Leave a straight between neighbouring tangent cuts, including
+            // compound corners whose incoming and outgoing lengths differ.
+            let p = V(node.0,node.1)
+            let a = nodes[(i+nodes.count-1)%nodes.count], b = nodes[(i+1)%nodes.count]
+            let incoming = p-V(a.0,a.1), outgoing = V(b.0,b.1)-p
+            let angle = acos(clamp(dot(normalize(incoming),normalize(outgoing)),-1,1))
+            let maximum = 0.48*min(length(incoming),length(outgoing))/tan(angle/2)
+            let name = self == .algarve && i == nodes.count-1 ? "" : "Turn "+String(i+1)
+            return (node.0,node.1,min(node.2,maximum),name)
+        }
+    }
+}

@@ -1,0 +1,39 @@
+Adelaide GP layout
+The simulator's tangent points are derived from the geographic outline at
+https://git.novox.be/jschoubben/f1-circuits/src/branch/master/circuits/australia/adelaide/adelaide-street-circuit/1985-1995.geo.json
+Adaptations include projection, curve fitting, timing-line alignment and length calibration.
+
+The MIT License (MIT)
+Copyright (c) 2019-2025 Tomislav Bacinger
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Adelaide MotoGP 2027
+Formula-car training reconstruction of the proposed 4.13 km, 15-turn
+motorcycle layout. The revised centreline and timing stripe follow the published
+plan. Stag, the Rundle Road bearing and the Dequetteville Terrace straight
+are registered to the historic F1 trace. Corner radii and widths are estimated. Design reference is the Government of South Australia,
+Department for Infrastructure and Transport, Adelaide Circuit Redevelopment Project.
+https://dit.sa.gov.au/infrastructure/projects/circuit-redevelopment/design/during-events
+https://dit.sa.gov.au/__data/assets/pdf_file/0009/1643985/circuit-maps.pdf
+
+Terrain elevations for Adelaide, Monarto and The Bend use Mapzen Terrain Tiles.
+Australian terrain data © Commonwealth of Australia (Geoscience Australia) 2017.
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md

@@ -1,0 +1,16 @@
+# Colors for Extinguisher
+
+newmtl color1
+Kd 0.7764706 0.29411766 0.21960784
+
+newmtl color2
+Kd 0.14901961 0.15686275 0.16470589
+
+newmtl color3
+Kd 0.7294118 0.5647059 0.31764707
+
+newmtl color4
+Kd 0.39215687 0.43529412 0.4627451
+
+newmtl color5
+Kd 0.9098039 0.8901961 0.8117647

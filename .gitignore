@@ -1,0 +1,13 @@
+.build/
+.swiftpm/
+.DS_Store
+dist/
+xcuserdata/
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Local track reference footage
+/*.mkv
+/*.mp4
+/*.webm

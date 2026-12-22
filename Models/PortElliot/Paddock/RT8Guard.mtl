@@ -1,0 +1,7 @@
+# Colors for RT8Guard
+
+newmtl color1
+Kd 0.39215687 0.43529412 0.4627451
+
+newmtl color2
+Kd 0.14901961 0.15686275 0.16470589

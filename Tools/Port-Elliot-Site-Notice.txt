@@ -1,0 +1,16 @@
+Port Elliot Pits
+
+Roads, commercial land and building footprints © OpenStreetMap contributors,
+available under the Open Database License (ODbL) 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+The supplied map.osm is included as Port-Elliot.osm. The derived horizontal
+map data use metres east and north of the midpoint of the north wall of OSM
+way 1432164936. The projection, footprint triangulation and road clipping are
+reproducible with Tools/BakePortElliot.py in the source project.
+
+The separate elevation source is the local one-arcsecond S36E138.hgt tile.
+The baked grid is sampled every 24 m. The circuit profile estimates the
+regional ground shape. Building heights, road widths, surface finishes, the
+historical southern shed extension, and the racing and pit lanes are reconstructed.

@@ -1,0 +1,214 @@
+import Foundation
+import simd
+
+/// Venue lengths and Gravity widths are published. The tangent plans, ramp
+/// positions, deck clearances and camber are engineering reconstructions.
+public enum DeckRoute: String, CaseIterable {
+    case wandsworth = "Wandsworth", nitro = "Nitro", space = "SpaceKart", combined = "Super Track"
+    case edmonton = "Edmonton", warrington = "Warrington"
+
+    public var venue: Venue {
+        switch self {
+        case .wandsworth: .wandsworth
+        case .nitro, .space, .combined: .stratford
+        case .edmonton: .edmonton
+        case .warrington: .warrington
+        }
+    }
+    public var name: String { venue == .stratford ? venue.rawValue + " · " + rawValue : venue.rawValue }
+    public var metres: Float {
+        switch self {
+        case .wandsworth: 181
+        case .nitro: 191
+        case .space: 194
+        case .combined: 385
+        case .edmonton: 800
+        case .warrington: 1000
+        }
+    }
+    public var width: Float {
+        switch self {
+        case .wandsworth: 5
+        case .nitro, .combined: 4.5
+        case .space: 5.5
+        case .edmonton, .warrington: 7
+        }
+    }
+
+    // In each single loop the timing straight goes through (0,0) towards +x.
+    // Stratford's end hairpins open to connect the two modules.
+    var plan: [(Float,Float,Float,String)] {
+        switch self {
+        case .wandsworth:
+            [(19,0,5.6,"Semi-oval"),(19,23,7,"Gallery"),(-6,23,4.5,"Chicane"),
+             (-15,31,7.8,"Spiral ramp"),(-26,23,8.2,"Spiral ramp"),(-24,10,8.6,"Spiral ramp"),
+             (-12,7,6,"Spiral ramp"),(6,12,5.5,"Flyover"),(6,-12,5.8,"Descent"),(-24,-12,5.8,"Lower return"),(-24,0,5.8,"Home")]
+        case .nitro:
+            [(19,0,4.99,"Link hairpin"),(19,10,4.99,"Link hairpin"),(-9,10,4.6,"Gallery"),
+             (-9,25,6,"Upper bend"),(-27,25,6,"Bridge approach"),(-27,-14,6,"Down ramp"),
+             (-48,-14,6,"Lower hairpin"),(-48,0,6,"Lower hairpin")]
+        case .space:
+            [(30,0,5.5,"Launch bend"),(30,-13,6,"Lower bowl"),(14,-13,6,"Climb"),
+             (14,18,5,"Flyover exit"),(49,18,6,"Upper return"),(49,33,6,"Upper return"),
+             (4,33,6,"Descent"),(4,10,4.5,"Link approach"),(-12,10,4.99,"Link hairpin"),(-12,0,4.99,"Link hairpin")]
+        case .edmonton:
+            [(69,0,15,"First bend"),(66,48,14,"Upper sweeper"),(3,50,12,"Upper hairpin"),
+             (4,23,10,"Switchback"),(-29,22,13,"Ramp entry"),(-44,-30,13,"Flyover"),
+             (-73,-36,12,"West hairpin"),(-91,-18,11,"Lower bend"),(-85,0,12,"Home")]
+        case .warrington:
+            [(85,0,11,"Tunnel exit"),(85,22,10,"East hairpin"),(53,22,8,"Esses entry"),
+             (44,34,8,"Esses exit"),(24,34,7,"Lower left"),(24,12,6,"Lower right"),
+             (5,12,7,"Ramp entry"),(5,49,10,"First landing"),(67,49,10,"Mezzanine"),
+             (67,71,10,"Upper return"),(-26,71,11,"Top deck"),(-26,-26,10,"Flyover exit"),
+             (-55,-26,10,"Upper hairpin"),(-55,36,8,"Switchback"),(-78,36,8,"Second landing"),
+             (-78,14,8,"Down ramp"),(-98,14,8,"Lower esses"),(-98,42,8,"West entry"),
+             (-120,42,10,"West hairpin"),(-120,-22,11,"Tunnel approach"),
+             (-79,-22,10,"Tunnel bend"),(-79,0,10,"Home")]
+        case .combined: preconditionFailure("Built from the two Stratford modules")
+        }
+    }
+
+    /// Each interval includes the two transitions. The published split does
+    /// not specify where the ramps start or their gradients.
+    func height(_ s: Float) -> Float {
+        func deck(start: Float, span: Float, ramp: Float, rise: Float) -> Float {
+            let d = wrap(s-start,metres)
+            let t = clamp(min(d,span-d)/ramp)
+            return rise*t*t*(3-2*t)
+        }
+        switch self {
+        case .wandsworth: return deck(start:62,span:82,ramp:24,rise:3.2)
+        case .nitro: return deck(start:48,span:102,ramp:25,rise:3.2)
+        case .space: return deck(start:27,span:116,ramp:25,rise:3.2)
+        case .edmonton: return deck(start:180,span:405,ramp:65,rise:3.6)
+        case .warrington: return deck(start:200,span:562,ramp:41,rise:3.5) + deck(start:345,span:270,ramp:44,rise:3.5)
+        case .combined: preconditionFailure("The Super Track inherits both modules' ramps")
+        }
+    }
+}
+
+/// Values at centreline stations. Interpolation stays on the selected deck
+/// even when another part of the circuit passes through the same map point.
+struct DeckSample {
+    var z: Float
+    var bank: Float
+    var width: Float
+}
+extension Circuit {
+    func deckSample(at s: Float) -> DeckSample {
+        let u = wrap(s,length)/step, i = Int(u), f = u-floor(u)
+        let a = deckSamples[index(i)], b = deckSamples[index(i+1)]
+        return DeckSample(z:lerp(a.z,b.z,f),bank:lerp(a.bank,b.bank,f),width:lerp(a.width,b.width,f))
+    }
+    public func width(at station: Float) -> Float {
+        if worldCircuit == .nuriootpa {
+            let s = wrap(station,length)
+            let fromEnds = max(corners[0].start-s,s-corners.last!.end)
+            return width+clamp(fromEnds/5)
+        }
+        return deckRoute == nil ? width : deckSample(at:station).width
+    }
+    public func height(at p: V, station s: Float) -> Float {
+        guard deckRoute != nil else { return height(at:p) }
+        let q = section(s), offset = p-q.point
+        let along = dot(offset,q.forward)
+        let data = deckSample(at:s+along)
+        return data.z + dot(offset,left(q.forward))*data.bank
+    }
+    public func gradient(at p: V, station s: Float) -> V {
+        guard deckRoute != nil else { return gradient(at:p) }
+        let q = section(s), offset = dot(p-q.point,left(q.forward))
+        let a = deckSample(at:s-0.5), b = deckSample(at:s+0.5)
+        return q.forward*(b.z-a.z+(b.bank-a.bank)*offset)+left(q.forward)*((a.bank+b.bank)*0.5)
+    }
+}
+
+extension Circuit {
+    /// Open the facing link hairpins and join their tangents. Both remaining
+    /// modules retain their original size, surface, bank and timing landmarks.
+    init(joining nitro: Circuit, to space: Circuit) {
+        venue = .stratford
+        deckRoute = .combined
+        kartLayout = nil
+        grandPrix = nil
+        siteFrame = nil
+        anticlockwise = false
+        width = DeckRoute.combined.width
+        let nTurn = nitro.corners.first!, sTurn = space.corners.last!
+        let from = nitro.section(nTurn.start), to = nitro.section(nTurn.end)
+        let enter = space.section(sTurn.end), leave = space.section(sTurn.start)
+        let gap = (nTurn.end-nTurn.start+sTurn.end-sTurn.start)/2
+        let translation = from.point+V(gap,0)-enter.point
+        let spaceStart = nTurn.start+gap
+        let spaceSpan = space.length-(sTurn.end-sTurn.start)
+        let spaceEnd = spaceStart+spaceSpan
+        let nitroReturn = spaceEnd+gap
+        length = nitroReturn+nitro.length-nTurn.end
+        var turns = nitro.corners.dropFirst().map { c in (c,nitroReturn-nTurn.end) }
+        turns += space.corners.dropLast().map { c in (c,spaceStart+space.length-sTurn.end) }
+        corners = turns.sorted { $0.0.start+$0.1 < $1.0.start+$1.1 }.enumerated().map { i, pair in
+            let (c,d) = pair
+            return Corner(name:c.name,number:i+1,start:c.start+d,apex:c.apex+d,end:c.end+d,sign:c.sign,radius:c.radius)
+        }
+        let count = Int(ceil(length/0.5)), ds = length/Float(count)
+        step = ds
+        var sections = [Section](), deck = [DeckSample]()
+        func append(_ track: Circuit,_ s: Float,_ shift: V = .zero) {
+            let q = track.section(s)
+            sections.append(Section(point:q.point+shift,forward:q.forward))
+            deck.append(track.deckSample(at:s))
+        }
+        func link(_ a: V,_ b: V,_ t: Float,_ w0: Float,_ w1: Float) {
+            let k = t*t*(3-2*t)
+            let p = V(lerp(a.x,b.x,t),lerp(a.y,b.y,k))
+            let f = normalize(V(b.x-a.x,(b.y-a.y)*6*t*(1-t)))
+            sections.append(Section(point:p,forward:f))
+            deck.append(DeckSample(z:0,bank:0,width:lerp(w0,w1,k)))
+        }
+        for i in 0..<count {
+            let s = Float(i)*ds
+            if s < nTurn.start { append(nitro,s) }
+            else if s < spaceStart { link(from.point,enter.point+translation,(s-nTurn.start)/gap,nitro.width,space.width) }
+            else if s < spaceEnd { append(space,sTurn.end+s-spaceStart,translation) }
+            else if s < nitroReturn { link(leave.point+translation,to.point,(s-spaceEnd)/gap,space.width,nitro.width) }
+            else { append(nitro,nTurn.end+s-nitroReturn) }
+        }
+        road = sections
+        deckSamples = deck
+        let low = sections.reduce(V.zero) { simd_min($0,$1.point) }
+        let high = sections.reduce(V.zero) { simd_max($0,$1.point) }
+        mapCenter = (high+low)/2
+        mapSpan = high-low
+        overpasses = findOverpasses()
+    }
+}
+
+extension Circuit {
+    /// Locate actual segment intersections for drawing the upper strand on maps.
+    func findOverpasses() -> [Float] {
+        var cells = [SIMD2<Int>: [Int]](), upper = [Float]()
+        for i in road.indices {
+            let a = road[i].point, b = road[index(i+1)].point, ab = b-a
+            let x = Int(floor(a.x/4)), y = Int(floor(a.y/4))
+            for u in x-1...x+1 {
+                for v in y-1...y+1 {
+                    guard let candidates = cells[SIMD2(u,v)] else { continue }
+                    for j in candidates where abs(delta(station(i),station(j))) > 8 {
+                        let c = road[j].point, cd = road[index(j+1)].point-c
+                        let det = dot(left(ab),cd)
+                        if abs(det)<0.00001 { continue }
+                        let t = dot(left(c-a),cd)/det, f = dot(left(c-a),ab)/det
+                        guard (-0.001...1.001).contains(t), (-0.001...1.001).contains(f) else { continue }
+                        let s = station(i)+t*step, r = station(j)+f*step
+                        let p = a+t*ab
+                        let h = height(at:p,station:s)-height(at:p,station:r)
+                        let top = h > 0 ? s : r
+                        if abs(h)>1.25 && !upper.contains(where:{ abs(delta(top,$0))<1 }) { upper.append(top) }
+                    }
+                }
+            }
+            cells[SIMD2(x,y),default:[]].append(i)
+        }
+        return upper
+    }
+}

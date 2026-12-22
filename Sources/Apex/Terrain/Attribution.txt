@@ -1,0 +1,17 @@
+Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017.
+Terrain Tiles distributed by Mapzen through the Registry of Open Data on AWS.
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+The unmodified Terrarium source tiles for the four site grids are
+https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/3631/2475.png
+https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/3635/2477.png
+https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/3625/2472.png
+https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/3629/2466.png
+
+The game interpolates the regional terrain at the reconstructed circuit's
+position and heading. The source pixels are approximately 31 metres across.
+
+Nuriootpa uses the bundled Terrarium tile 12/3629/2466.
+The grid is centred on the Robinson Park gazetteer coordinate (-34.4591, 138.98665).
+The aerial-to-terrain alignment within the park is approximate.

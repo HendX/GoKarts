@@ -1,0 +1,108 @@
+import XCTest
+import simd
+@testable import RacingCore
+@testable import Apex
+
+final class GridLaunchTests: XCTestCase {
+    func testThreeRedLightsReleaseBothRaceFormatsOnTheSameTick() throws {
+        for mode in [GameMode.race,.duel] {
+            let s = Session.mainMenu(storage:nil)
+            s.padCount = 2
+            s.chooseMode(mode); s.enterGarage(); s.startEvent()
+            s.secondInput = Controls(gas:1)
+            let centres = s.racingField.map(\.pose.point) + [s.pose.point]
+            for lit in 1...3 {
+                XCTAssertEqual(s.raceEvent?.startLights,lit)
+                s.advanceDrive(0.75,Controls(gas:1),digital:false)
+                XCTAssertEqual(s.raceEvent?.startLights,lit)
+                XCTAssertEqual(s.raceEvent?.time,0)
+                XCTAssertEqual(s.racingField.map(\.pose.point) + [s.pose.point],centres)
+                s.advanceDrive(0.25,Controls(gas:1),digital:false)
+            }
+            XCTAssertEqual(s.raceEvent?.startLights,0)
+            XCTAssertEqual(s.raceEvent?.time,0)
+            s.advanceDrive(0.25,Controls(gas:1),digital:false)
+            XCTAssertEqual(s.raceEvent?.time,0.25)
+            XCTAssertGreaterThan(s.pose.speed,0)
+            XCTAssertTrue(s.racingField.allSatisfy { $0.pose.speed > 0 })
+            s.advanceDrive(0.5,Controls(gas:1),digital:false)
+            XCTAssertNil(s.raceEvent?.startLights)
+            s.restartEvent()
+            XCTAssertEqual(s.raceEvent?.startLights,1)
+        }
+    }
+
+    func testRivalsLaunchFromThePaintAndStayInLaneAtWalkingPace() throws {
+        for track in [Circuit(.hindmarsh),Circuit(.hindmarsh).reversed(),Circuit(.auscarts)] {
+            let lap = Lap(track,.electric)
+            var race = SprintRace(lap,seed:17)
+            let boxes = [2,1,0].map(track.gridBox)
+            for (car,box) in zip(race.entrants,boxes) {
+                XCTAssertEqual(car.pose.point,box.section.point)
+                XCTAssertEqual(car.pose.forward,box.section.forward)
+            }
+            let dt: Float = 1/120
+            for _ in 0..<120 {
+                let previous = race.entrants.map(\.pose)
+                race.advance(dt)
+                for (i,car) in race.entrants.enumerated() {
+                    let delta = car.pose.point-previous[i].point
+                    XCTAssertLessThanOrEqual(length(delta),max(car.speed,previous[i].speed)*dt+0.001)
+                    let road = track.section(car.pose.station)
+                    if car.distance-boxes[i].station < 2 {
+                        XCTAssertEqual(dot(car.pose.point-road.point,left(road.forward)),boxes[i].lane,accuracy:0.08)
+                    }
+                    XCTAssertEqual(car.pose.point,try XCTUnwrap(car.dynamics).pose.point)
+                }
+            }
+            XCTAssertTrue(race.entrants.allSatisfy { $0.speed > 1 })
+        }
+    }
+
+    func testFieldDrawsAreRepeatableAndUseEventConditions() throws {
+        var track = Circuit(.outdoor)
+        track.conditions = TrackConditions(.wet,tyres:.rain)
+        track.electricPower = .training
+        let lap = Lap(track,.electric)
+        let club = SprintRace(lap,difficulty:.club,seed:984), pro = SprintRace(lap,difficulty:.pro,seed:984)
+        let other = SprintRace(lap,difficulty:.club,seed:321)
+        XCTAssertNotEqual(club.entrants.map(\.aggression),other.entrants.map(\.aggression))
+        XCTAssertEqual(Set(club.entrants.map(\.aggression)).count,3)
+        for (a,b) in zip(club.entrants,pro.entrants) {
+            let d = try XCTUnwrap(a.dynamics)
+            XCTAssertEqual(d.driverMass,b.dynamics?.driverMass)
+            XCTAssertGreaterThan(b.aggression,a.aggression)
+            XCTAssertGreaterThan(b.pace,a.pace)
+            XCTAssertEqual(d.lap.track.conditions,track.conditions)
+            XCTAssertEqual(d.lap.track.electricPower,.training)
+            XCTAssertEqual(d.frontTread.temperature,Drive(lap).frontTread.temperature)
+        }
+        var light = Drive(lap), heavy = Drive(lap)
+        light.driverMass = 60; heavy.driverMass = 92
+        for _ in 0..<120 {
+            light.advance(1/120,Controls(gas:1),digital:false)
+            heavy.advance(1/120,Controls(gas:1),digital:false)
+        }
+        XCTAssertGreaterThan(light.pose.speed,heavy.pose.speed)
+    }
+
+    func testUnequalDriverMassConservesLinearMomentumOnImpact() throws {
+        let lap = Lap(Circuit(.hindmarsh),.electric)
+        var a = lap.pose(at:0), b = a
+        a.forward = V(1,0); b.forward = a.forward
+        b.point = a.point+a.forward*1.95
+        let c = try XCTUnwrap(CarContact(a,velocity:V(7,0),b,velocity:.zero,vehicle:.electric,massA:232,massB:264))
+        XCTAssertLessThan(length(232*c.impulse+264*c.impulseB),0.001)
+        XCTAssertGreaterThan(length(c.impulse),length(c.impulseB))
+    }
+
+    func testOverheadTimingIsAheadOfTheStripeAndFacesApproachingTraffic() throws {
+        for t in [Circuit(.hindmarsh),Circuit(.hindmarsh).reversed()] {
+            let screen = try XCTUnwrap(TrackTimingScreen(track:t))
+            XCTAssertTrue(screen.overhead)
+            XCTAssertEqual(screen.point,t.section(12).point)
+            let approach = normalize(screen.point-t.section(0).point)
+            XCTAssertGreaterThan(dot(screen.forward,approach),0.95)
+        }
+    }
+}
