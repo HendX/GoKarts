@@ -22,3 +22,6 @@ xcuserdata/
 
 # Research-only maps and onboard footage
 /LocalReferences/
+
+# Local Finder shortcut for obtaining research footage
+/Get Oxley Lap.command
