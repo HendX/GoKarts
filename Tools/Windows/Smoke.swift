@@ -7,6 +7,10 @@ import Foundation
         precondition(event.record(round:0,finishers:[1,27,2,3]))
         precondition(event.grid == [3,2,27,1])
         precondition(event.record(round:1,finishers:[27,3,2,1]) && event.standings.first == 27)
+        var gp = RaceMeeting.make(.grandPrix)
+        precondition(gp.recordQualifying(round:0,best:[1:22,3:.nan,27:21]))
+        precondition(gp.grid == [27,1,3,2])
+        precondition(gp.record(round:1,finishers:[1,27]) && gp.standings == [1,27,3,2])
         let routes: [Circuit] = [Circuit(.hindmarsh), Circuit(world:.powerKart),
                                 Circuit(kartLayout:.monartoA), Circuit(world:.nuriootpa)]
         for (index,track) in routes.enumerated() {

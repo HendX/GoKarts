@@ -42,7 +42,7 @@ final class SoloRun {
             race.resolveContacts(with:&drive,playerActive:false)
         }
         field = race
-        return race.classify(meeting,flagTime:flag,playerDistance:Float(drive.laps)*course.lap.track.length,retired:false)
+        return race.classify(meeting,flagTime:flag,playerDistance:Float(drive.laps)*course.lap.track.length,retired:false,playerBest:drive.best)
     }
 
     var lights: Int? { field?.startLights ?? approach?.lights }

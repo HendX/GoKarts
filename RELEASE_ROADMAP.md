@@ -24,7 +24,7 @@ Improve driver steering animation after a matched camera review, refine tactile 
 Check public names, mph, cockpit comfort, minimap, impact preferences and new glove profiles during the signed-device pass. No new modes or track admissions. [Build 103 review](Validation/Presentation/README.md).
 
 ## Superseding launch scope · 30 December
-Time Trial, Quick Race and Race Event. Target 20 distinct legitimate Australian venues. [Event prototype](Validation/ProductionEvent/README.md) precedes qualifying, evidence-supported pit and formation work, custom sessions, durable event recovery and device acceptance. Keep basic play free. No new product, price or entitlement decisions. Emu Karts remains unapproved.
+Time Trial, Quick Race and Race Event. Target 20 distinct legitimate Australian venues. [Event preview](Validation/ProductionEvent/GP.md) includes qualifying and a mobile round checkpoint. Evidence-supported pits, formation, custom sessions, desktop recovery and device acceptance remain open. Keep basic play free. No new product, price or entitlement decisions. Emu Karts remains unapproved.
 
 ## Emu Karts preview · 30 December 2026
 

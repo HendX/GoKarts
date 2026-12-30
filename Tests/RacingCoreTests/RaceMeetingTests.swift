@@ -3,6 +3,46 @@ import RacingCore
 @testable import Apex
 
 final class RaceMeetingTests: XCTestCase {
+    func testGrandPrixGridAndRetry() {
+        var meeting = RaceMeeting.make(.grandPrix)
+        XCTAssertTrue(meeting.qualifying)
+        XCTAssertFalse(meeting.record(round:0,finishers:[27]))
+        XCTAssertFalse(meeting.recordQualifying(round:0,best:[99:2]))
+        var preview = meeting
+        XCTAssertTrue(preview.recordQualifying(round:0,best:[27:20,2:20,1:.nan,3:0]))
+        XCTAssertEqual(preview.grid,[2,27,3,1])
+        XCTAssertEqual(preview.results,[[2,27]])
+        XCTAssertEqual(preview.scores.values.reduce(0,+),0)
+        XCTAssertFalse(preview.recordQualifying(round:0,best:[:]))
+        XCTAssertTrue(meeting.recordQualifying(round:0,best:[27:19,1:.infinity]))
+        XCTAssertEqual(meeting.grid,[27,3,2,1])
+        XCTAssertTrue(meeting.record(round:1,finishers:[1,2]))
+        XCTAssertEqual(meeting.standings,[1,2,3,27])
+        XCTAssertTrue(meeting.complete)
+        var empty = RaceMeeting.make(.grandPrix)
+        XCTAssertTrue(empty.recordQualifying(round:0,best:[:]))
+        XCTAssertEqual(empty.grid,empty.drivers)
+    }
+
+    func testRestoreOnlyAcceptedRounds() throws {
+        let track = EventTrack.kart(.hindmarsh)
+        for preset in RaceMeeting.Preset.allCases {
+            var m = RaceMeeting.make(preset)
+            XCTAssertNil(MobileMeetingSave(m,track:track,difficulty:.club,laps:3,night:true))
+            while !m.complete {
+                if m.qualifying { XCTAssertTrue(m.recordQualifying(round:m.index,best:[27:21,1:22])) }
+                else { XCTAssertTrue(m.record(round:m.index,finishers:[1,27,2])) }
+                let saved = MobileMeetingSave(m,track:track,difficulty:.club,laps:3,night:true)
+                if m.complete { XCTAssertNil(saved); break }
+                let bytes = try PropertyListEncoder().encode(XCTUnwrap(saved))
+                let restored = try PropertyListDecoder().decode(MobileMeetingSave.self,from:bytes)
+                XCTAssertEqual(restored.restore(for:track),m)
+                XCTAssertNil(restored.restore(for:.world(.powerKart)))
+                XCTAssertNil(MobileMeetingSave(m,track:track,difficulty:.club,laps:0,night:true)?.restore(for:track))
+            }
+        }
+    }
+
     func testAdministration() {
         let seed = RaceMeeting.qualifyingGrid([3,2,1,27],validTimes:[1:[.nan,24],27:[25,24],2:[-1]])
         XCTAssertEqual(seed,[1,27,3,2])

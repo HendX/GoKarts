@@ -222,7 +222,7 @@ These observations keep conflicting figures and event directions separate. A mis
 |Melbourne International Karting Venue|—|[39th City of Melbourne Titles, 2025](https://www.kartingvic.net.au/wp-content/uploads/2025/07/CityOfMelbourneTitles-39th-GKCV-2025-SuppRegs.pdf#page=1)|ACW|931|
 |Mildura Kart Club|Mildura Kart Raceway|[Karting Victoria club profile](https://www.kartingvic.net.au/mildura/)|ACW|801|
 |Mildura Kart Club|Mildura Kart Raceway|[53rd North West Titles, June 2026 p1](https://www.kartingvic.net.au/wp-content/uploads/2026/05/Mildura-NorthWestTitles-SuppRegs-2026.pdf#page=1)|ACW|801|
-|OZ-EKARTS Thomastown|Indoor circuit|[Distinct from Holden Hill.](https://ozekartsvic.com.au/locations/thomastown)|—|330|
+|OZ-EKARTS Thomastown|Indoor circuit|[Operator lists 14 turns. Linked plan pixels unavailable. Separate from Holden Hill.](https://ozekartsvic.com.au/locations/thomastown)|—|330|
 |Oakleigh Go Kart Racing Club|National Circuit|[2025 social regulations, indexed](https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-Kart-Club-Social-Karting-Activity-Supplementary-Regulations-2025.pdf#page=2)|CW|1012|
 |Oakleigh Go Kart Racing Club|Long Circuit|[2025 social regulations, indexed](https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-Kart-Club-Social-Karting-Activity-Supplementary-Regulations-2025.pdf#page=2)|CW|1056|
 |Oakleigh Go Kart Racing Club|National Circuit|[April 2025 meeting, indexed](https://www.kartingvic.net.au/wp-content/uploads/2025/03/Oakleigh-April-club-day-Supp-Regs-2025.pdf#page=1)|CW|1012|
@@ -286,7 +286,7 @@ These observations keep conflicting figures and event directions separate. A mis
 * **Entertainment Park Bankstown** · Find a complete Bankstown lap with grid and pit turnoff.
 * **C1 Speed** · Obtain independent plans of both courses and verify pit access.
 * **Hyper Karting Melbourne** · Obtain a Docklands plan and complete lap independent of Sydney.
-* **OZ-EKARTS Thomastown** · Find a Thomastown plan with direction, grid and a width reference.
+* **OZ-EKARTS Thomastown** · Obtain the linked Thomastown track-map.png and a matching adult lap with a width reference. Verify grid and direction.
 * **PowerPlay Bibra Lake** · Locate separate upper and lower plans at Bibra Lake and match ramps to a continuous lap.
 * **PowerPlay Joondalup** · Locate separate upper and lower plans at Joondalup and match ramps to a continuous lap.
 * **PowerPlay Moorabbin** · Locate separate upper and lower plans at Moorabbin and match ramps to a continuous lap.

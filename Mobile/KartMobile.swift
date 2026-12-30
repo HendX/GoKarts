@@ -70,6 +70,7 @@ private struct GridMenu: View {
     private var entries: [EventTrack] {
         Self.library.filter { region == "All" || $0.australianState == region }
     }
+    @AppStorage("mobile.preset") private var preset = RaceMeeting.Preset.cup
     private var event: Bool { saved == "Race Event" }
     private var mode: GameMode { event || saved == GameMode.race.rawValue ? .race : .trial }
     private var title: String { event ? "Race Event" : mode == .race ? "Quick Race" : "Time Trial" }
@@ -116,12 +117,19 @@ private struct GridMenu: View {
                             .modifier(PadMenu { key in
                                 guard !studio, !choosingKart, let i = entries.firstIndex(of:current) else { return }
                                 switch key {
+                                case .preset:
+                                    if event {
+                                        let options = RaceMeeting.Preset.allCases
+                                        preset = options[((options.firstIndex(of:preset) ?? 0)+1)%options.count]
+                                    }
+                                case .resumeEvent:
+                                    if event { session.continueMeeting(current) }
                                 case .studio: studio = true
                                 case .colourLeft, .colourRight: break
                                 case .previous: name = entries[(i+entries.count-1)%entries.count].name
                                 case .next: name = entries[(i+1)%entries.count].name
                                 case .mode: saved = event ? GameMode.trial.rawValue : mode == .race ? "Race Event" : GameMode.race.rawValue
-                                case .accept: session.start(current,mode:mode,laps:laps,difficulty:difficulty,event:event)
+                                case .accept: session.start(current,mode:mode,laps:laps,difficulty:difficulty,event:event,preset:preset)
                                 case .back: region = "All"
                                 case .shorter: laps = max(1,laps-1)
                                 case .longer: laps = min(12,laps+1)
@@ -141,7 +149,18 @@ private struct GridMenu: View {
                     ScrollView {
                         VStack(alignment:.leading,spacing:tight ? 5 : 12) {
                             Text(current.consumerTitle).font(tight ? .headline : .title.bold())
-                            if event { Text("Preview · Two heats + final. Reverse grid for heat 2. Points set the final grid.").font(.caption.bold()) }
+                            if event {
+                                HStack {
+                                    ForEach(RaceMeeting.Preset.allCases,id:\.self) { option in
+                                        Button { preset = option } label: {
+                                            Text(option.rawValue).bold().italic().frame(maxWidth:.infinity,minHeight:44)
+                                                .foregroundStyle(option == preset ? Color.paddockGreen : Color.racingCream)
+                                                .background(option == preset ? Color.racingCream : Color.paddockGreen,in:RacePlate())
+                                        }.buttonStyle(.plain)
+                                    }
+                                }
+                                Text(preset.rule).font(.caption.bold())
+                            }
                             RouteOutline(track:current).id(current).frame(height:tight ? 76 : min(280,box.size.height*0.32))
                             Button { choosingKart = true } label: {
                                 HStack {
@@ -164,7 +183,13 @@ private struct GridMenu: View {
                         Button { studio = true } label: {
                             Image(systemName:"person.crop.circle").font(.title2).frame(width:44,height:44)
                         }.accessibilityLabel("Driver studio")
-                        Button { session.start(current,mode:mode,laps:laps,difficulty:difficulty,event:event) } label: {
+                        if event, let save = session.checkpoint, let next = save.restore(for:current) {
+                            Button { session.continueMeeting(current) } label: {
+                                Text("Resume "+save.preset.rawValue+" · "+next.rounds[next.index].title)
+                                    .bold().frame(minHeight:44)
+                            }.foregroundStyle(Color.racingCream)
+                        }
+                        Button { session.start(current,mode:mode,laps:laps,difficulty:difficulty,event:event,preset:preset) } label: {
                         Label("Start "+title,systemImage:"flag.checkered")
                             .font(.headline).frame(maxWidth:.infinity,minHeight:44)
                     }.buttonStyle(.borderedProminent).foregroundStyle(.black)
@@ -216,7 +241,7 @@ private struct Intermission: View {
             VStack(spacing:14) {
                 Text(session.identity.badge).font(.headline)
                 if let time = run.field?.playerFinish {
-                    Text("P\(run.position ?? 1)  ·  "+clockText(time)).font(.largeTitle.bold().monospacedDigit())
+                    Text(session.meeting?.qualifying == true ? "Q  "+(run.drive.best.map(clockText) ?? "No time") : "P\(run.position ?? 1)  ·  "+clockText(time)).font(.largeTitle.bold().monospacedDigit())
                 } else {
                     Text(run.drive.outsideVenue ? "OFF COURSE" : "PAUSED").font(.title.bold())
                     if run.drive.outsideVenue {
@@ -227,12 +252,12 @@ private struct Intermission: View {
                 if let meeting = session.meeting, session.phase == .finished {
                     Text(meeting.rounds[meeting.index].title).font(.headline)
                     if let result = session.result {
-                        Text(result.complete ? "Overall results" : "Event standings").bold()
-                        ForEach(result.standings,id:\.self) { id in
+                        Text(meeting.qualifying ? "Final grid" : result.complete ? "Overall results" : "Event standings").bold()
+                        ForEach(meeting.qualifying ? result.grid : result.standings,id:\.self) { id in
                             HStack {
                                 Text(run.field?.entrants.first(where:{ $0.number == id })?.name ?? "You")
                                 Spacer()
-                                Text(String(result.scores[id] ?? 0)+" pts")
+                                Text(meeting.qualifying ? result.qualifyingTimes[id].map(clockText) ?? "No time" : String(result.scores[id] ?? 0)+" pts")
                                 if let slot = result.grid.firstIndex(of:id) { Text("Next P"+String(slot+1)) }
                             }.foregroundStyle(id == 27 ? Color.acid : .white)
                         }
@@ -320,7 +345,7 @@ private struct Instruments: View {
                 HStack(spacing:12) {
                     Button { session.pause() } label: { Image(systemName:"pause.fill").frame(width:44,height:44) }
                     if let field = run.field {
-                        Text("P\(run.position ?? 1)  ·  \(run.drive.laps+1)/\(field.format.amount)")
+                        Text((session.meeting?.qualifying == true ? "Q" : "P\(run.position ?? 1)")+"  ·  \(run.drive.laps+1)/\(field.format.amount)")
                     } else if let best = run.timing.records.fastest.first {
                         Text("PB "+clockText(best.time)).font(.caption.bold())
                     }

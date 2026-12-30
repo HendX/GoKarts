@@ -57,3 +57,6 @@ SA and Victoria have playable indoor options, plus ACT. For the four remaining s
 * NSW · Moore Park. [Sprint map link](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200) from [operator](https://hyperkarting.com.au/). Need inspectable artwork and a matching dated traversal. Main length does not apply.
 * QLD · [Game Over](https://www.gameovergc.com.au/go-karts) confirms the electric fleet and 200 m length. Need a current adult plan, stripe location and traversal.
 * WA · [Belmont](https://hivoltageentertainment.com.au/go-karts/). The venue dimensions do not establish the route. Seek adult plan, lap direction and confirmation of junior bypasses.
+
+### Thomastown follow-up · 30 December
+The [operator](https://ozekartsvic.com.au/locations/thomastown) links a [specific plan](https://ozekartsvic.com.au/__l5e/assets-v1/525f2cd7-71a7-42d6-82df-6e2e17118aa1/track-map.png). Please supply that PNG and a matching continuous adult lap including the stripe if available. A clear inside width at the stripe would anchor scale. No direction, pit geometry or current map date inferred from the listing.

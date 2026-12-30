@@ -9,11 +9,12 @@ struct RaceHeader: View {
     let driver: String
     let position, fieldSize: Int
     let finished: Bool
+    var qualifying = false
     var paused = false
 
     var body: some View {
         HStack(alignment:.top,spacing:6) {
-            LapComparison(drive:drive,trial:trial,driver:"P\(position) / \(fieldSize)"+(driver.isEmpty ? "" : "  "+driver))
+            LapComparison(drive:drive,trial:trial,driver:qualifying ? "Q  "+(drive.best.map(clockText) ?? "No time") : "P\(position) / \(fieldSize)"+(driver.isEmpty ? "" : "  "+driver))
                 .frame(maxWidth:.infinity,alignment:.leading)
             VStack(spacing:4) {
                 if let lit = race.startLights { StartLights(lit:lit) }

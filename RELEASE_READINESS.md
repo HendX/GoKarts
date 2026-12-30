@@ -4,6 +4,8 @@
 
 ## Local changes after 103
 
+[GP preview](Validation/ProductionEvent/GP.md) adds a third event preset. No venue admissions changed. Four provisional consumer venues plus one offline study remain selectable, each with one layout. Research inventory covers ten offline sites and fifteen layouts including the study. Zero verified. Do not add lab, reverse or alternate layouts to the launch venue count. Prioritise the Thomastown operator map, Kingston indoor plan, Moore Park Sprint, Belmont and Gold Coast, then resolve the NT gap. Require evidence before admission.
+
 Holden Hill adds a fourth provisional indoor candidate alongside the existing offline Elizabeth South option. [Current checks](VALIDATION_RESULTS.md) cover the new map, menu focus and night rendering. Test passing in the narrow return, review source rights, and check GPU cost and legibility on physical devices. Earlier full-suite totals below apply to 103.
 
 ## Passed locally

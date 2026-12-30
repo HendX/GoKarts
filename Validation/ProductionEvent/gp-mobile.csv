@@ -1,0 +1,11 @@
+round,player_grid,points,layout,entrants,trial_kmh,static_mesh_MiB,session_s,end_station_m,end_kmh,impacts
+1,4,0,P1 Hindmarsh,3,22,20,74.22,0,36,5
+2,4,5,P1 Hindmarsh,3,22,20,38.24,0,36,4
+1,4,0,Auscarts Port Melbourne,3,31,23,104.79,0,44,18
+2,4,7,Auscarts Port Melbourne,3,31,23,53.83,0,44,8
+1,4,0,Drift City · Onboard study,3,29,13,46.94,0,32,1
+2,4,5,Drift City · Onboard study,3,29,13,24.09,0,32,2
+1,4,0,OZ EKARTS · Holden Hill · Indoor,3,16,13,75.72,0,26,9
+2,4,3,OZ EKARTS · Holden Hill · Indoor,3,16,13,39.10,0,26,6
+1,4,0,Power Kart Raceway · Canberra,3,28,14,90.91,0,31,5
+2,4,10,Power Kart Raceway · Canberra,3,28,14,46.60,0,31,4

@@ -118,3 +118,7 @@ Player liked the full-screen circuit identity and requested direct selection, le
 User screenshot 180f4171 shows detached dark hardware on the inside return near the 06 and 07 signs. This is evidence of a game rendering defect only. TrackFitout uses rigid 0.41 m tangential extensions even at compressed rail joints. TrackEdges collides with the continuous faces, independent of these props. Keep the surveyed/estimated routes, wall faces and timing unchanged. Omit ill-fitting decorative hardware on compressed bends. Check the return at night from the driver seat.
 
 Driver Studio · Review cross-platform full-screen controls, unlocks, wraps, decals, underglow, and partial next track tile on hardware. Check that cancel discards all changes, including after viewing locked colours. Verify keyboard dismissal on small phones. Confirm perceived passing space in Holden Hill traffic after widening. No subjective closure yet.
+
+## 30 December 2026 · Version 1.0 brief
+
+Preserve the recent lighting and indoor handling. Use Hindmarsh and Canberra as benchmarks for close racing. First priorities are attractive, consistent menus, a recognisable Australian animal identity, national indoor expansion and credible multi-session events with qualifying, staging, pit departures, reverse grids and points. The player still finds outdoor scenery bland and some slower karts unsatisfying. Compare exit response, sound and opponent pace before changing top speeds. The preference for Emu Karts is provisional. No approval for a rename or store launch.

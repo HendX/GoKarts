@@ -2,7 +2,9 @@
 
 [Before](home-before.png) · [Home](home-small.png) · [Garage](event-setup-small.png) · [Heat](result-0-small.png) · [Final](result-2-small.png) · [TV](home-proof.png) · [Timed setup](event-setup-proof.png) · [Next grid](result-0-proof.png)
 
-## Play
+[Current presets, qualifying and recovery](GP.md) supersede the original preview below.
+
+## Original playtest
 
 Mac → Race Event → Hindmarsh → Electric → Heats + final → 1 lap. Leave the AI on Sport. Complete the first race, check your next grid position and advance with A. Retry heat two and confirm heat one still counts exactly once. Check the final grid against total points and return to Quick Race. Compare Canberra. Please report the round, device, place and any contact before lights out.
 

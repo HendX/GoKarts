@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Latch until release, including the button used to enter a new screen.
 struct PadMenu: ViewModifier {
-    enum Key: Hashable { case previous, next, mode, accept, back, shorter, longer, difficulty, studio, colourLeft, colourRight }
+    enum Key: Hashable { case preset, resumeEvent, previous, next, mode, accept, back, shorter, longer, difficulty, studio, colourLeft, colourRight }
     var editingLook = false
     let action: (Key) -> Void
     @Environment(\.scenePhase) private var phase
@@ -23,6 +23,8 @@ struct PadMenu: ViewModifier {
             if pad.dpad.down.isPressed { keys.insert(.next) }
             if pad.dpad.left.isPressed { keys.insert(editingLook ? .colourLeft : .mode) }
             if pad.dpad.right.isPressed { keys.insert(editingLook ? .colourRight : .mode) }
+            if !editingLook && pad.rightThumbstickButton?.isPressed == true { keys.insert(.preset) }
+            if !editingLook && pad.leftThumbstickButton?.isPressed == true { keys.insert(.resumeEvent) }
             if pad.buttonY.isPressed { keys.insert(.studio) }
             if pad.buttonA.isPressed || pad.buttonMenu.isPressed { keys.insert(.accept) }
             if pad.buttonB.isPressed { keys.insert(.back) }

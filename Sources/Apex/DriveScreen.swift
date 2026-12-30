@@ -211,7 +211,7 @@ private struct RacingOverlay: View {
         if let race = s.raceEvent {
             RaceHeader(race:race,drive:s.drive,trial:s.trial,driver:s.meeting.map { $0.rounds[$0.index].title } ?? (s.second == nil ? "" : "Player 1"),
                        position:s.eventMode == .online ? s.onlinePosition : s.second == nil ? race.position(playerDistance:s.playerDistance) : s.duelPosition,
-                       fieldSize:s.eventMode == .online ? s.online.seats.count : s.second == nil ? race.entrants.count+1 : 2,finished:race.playerFinish != nil)
+                       fieldSize:s.eventMode == .online ? s.online.seats.count : s.second == nil ? race.entrants.count+1 : 2,finished:race.playerFinish != nil,qualifying:s.meeting?.qualifying == true)
         } else {
             practiceHeader
         }

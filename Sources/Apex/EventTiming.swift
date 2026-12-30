@@ -294,18 +294,26 @@ struct SprintRace {
 
 extension RaceMeeting {
     static func reverseHeats(final: Bool) -> RaceMeeting {
-        var rounds = [RaceMeeting.Round("Heat 1",grid:.previous),
-                      RaceMeeting.Round("Heat 2",grid:.reverse(4))]
-        if final { rounds.append(.init("Final",grid:.points)) }
-        return RaceMeeting(drivers:[3,2,1,27],rounds:rounds)
+        .make(final ? .cup : .sprint)
     }
 }
 
 extension SprintRace {
-    func classify(_ meeting: RaceMeeting, flagTime: Float, playerDistance: Float, retired: Bool) -> RaceMeeting? {
+    func qualifyingTimes(playerBest: Float?) -> [Int:Float] {
+        var times = [Int:Float]()
+        for entry in entrants { times[entry.number] = entry.dynamics?.best }
+        times[27] = playerBest
+        return times
+    }
+
+    func classify(_ meeting: RaceMeeting, flagTime: Float, playerDistance: Float, retired: Bool, playerBest: Float? = nil) -> RaceMeeting? {
         var result = meeting
         let pending = entrants.contains { $0.finish == nil && $0.dynamics?.retired != true }
         guard !pending || time-flagTime >= 25 else { return nil }
+        if meeting.qualifying {
+            guard result.recordQualifying(round:meeting.index,best:qualifyingTimes(playerBest:playerBest)) else { return nil }
+            return result
+        }
         var rows = [(number:Int,distance:Float,time:Float)]()
         for entry in entrants {
             if let time = entry.finish, entry.dynamics?.retired != true {

@@ -233,6 +233,43 @@ enum CircuitFilter: String, CaseIterable {
     }
 }
 
+/// Restore only accepted session boundaries. Rebuild the rules and score
+/// from validated results instead of trusting a persisted grid or points.
+struct MobileMeetingSave: Codable {
+    static let key = "apex.mobileMeeting.v1"
+    let circuit: String
+    let preset: RaceMeeting.Preset
+    let results: [[Int]]
+    let times: [Int:Float]
+    let difficulty: RaceDifficulty
+    let laps: Int
+    let night: Bool
+
+    init?(_ meeting: RaceMeeting, track: EventTrack, difficulty: RaceDifficulty, laps: Int, night: Bool) {
+        guard let preset = meeting.preset, !meeting.complete, meeting.index > 0 else { return nil }
+        self.circuit = track.name
+        self.preset = preset
+        self.results = meeting.results
+        self.times = meeting.qualifyingTimes
+        self.difficulty = difficulty
+        self.laps = laps
+        self.night = night
+    }
+    func restore(for track: EventTrack) -> RaceMeeting? {
+        var event = RaceMeeting.make(preset)
+        guard track.name == circuit, GameFeatures.shipping.admitsOffline(track),
+              (1...12).contains(laps), !results.isEmpty, results.count < event.rounds.count,
+              times.values.allSatisfy({ $0.isFinite && $0 > 0 && $0 < 86400 }),
+              event.qualifying || times.isEmpty else { return nil }
+        for (n,ids) in results.enumerated() {
+            if event.qualifying {
+                guard event.recordQualifying(round:n,best:times), event.results[n] == ids else { return nil }
+            } else if !event.record(round:n,finishers:ids) { return nil }
+        }
+        return event
+    }
+}
+
 struct SavedKartEvent: Codable {
     static let key = "apex.lastKartEvent.v1"
     let mode: GameMode
@@ -411,7 +448,7 @@ extension Session {
             return
         }
         pause()
-        raceEvent = eventMode?.isRace == true ? SprintRace(course.lap,withRivals:eventMode != .duel,format:raceFormat,difficulty:raceDifficulty,seed:fieldSeed,setup:retainedLab?.setup ?? FormulaSetup(),damage:formulaDamage,grid:meeting?.grid) : nil
+        raceEvent = eventMode?.isRace == true ? SprintRace(course.lap,withRivals:eventMode != .duel,format:meeting?.qualifying == true ? .laps(2) : raceFormat,difficulty:raceDifficulty,seed:fieldSeed,setup:retainedLab?.setup ?? FormulaSetup(),damage:formulaDamage,grid:meeting?.grid) : nil
         flagTime = nil
         resetDrive(gridPosition:raceEvent?.startingOrder.firstIndex(of:27))
         if eventMode == .trial, let saved = trial.storage?.string(forKey:"apex.trial.ghost"), let pace = Pace(rawValue:saved) {
@@ -535,12 +572,16 @@ extension Session {
 extension Session {
     func chooseMeeting() {
         chooseMode(.race)
-        configureMeeting(final:true)
+        let saved = trial.storage?.string(forKey:"apex.meetingPreset")
+        configureMeeting(preset:saved.flatMap(RaceMeeting.Preset.init(rawValue:)) ?? .cup)
     }
 
-    func configureMeeting(final: Bool) {
+    func configureMeeting(final: Bool) { configureMeeting(preset:final ? .cup : .sprint) }
+
+    func configureMeeting(preset: RaceMeeting.Preset) {
         guard eventMode == .race, menu.contains(.tracks) else { return }
-        meeting = .reverseHeats(final:final)
+        meeting = .make(preset)
+        trial.storage?.set(preset.rawValue,forKey:"apex.meetingPreset")
     }
 
     var modeTitle: String {
@@ -553,7 +594,7 @@ extension Session {
     var classifiedMeeting: RaceMeeting? {
         guard let result = meeting, let race = raceEvent, let flagTime,
               menu.last == .finish else { return nil }
-        return race.classify(result,flagTime:flagTime,playerDistance:playerDistance,retired:drive.retired)
+        return race.classify(result,flagTime:flagTime,playerDistance:playerDistance,retired:drive.retired,playerBest:drive.best)
     }
 }
 #endif

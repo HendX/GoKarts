@@ -3650,14 +3650,14 @@
       "geometry": null,
       "environment": null,
       "confidence": "published details only",
-      "next": "Find a Thomastown plan with direction, grid and a width reference.",
+      "next": "Obtain the linked Thomastown track-map.png and a matching adult lap with a width reference. Verify grid and direction.",
       "priority": 2,
       "width_m": null,
       "straight_width_m": null,
       "reference_capacity": null,
       "magnetic_strips": null,
       "reference_configurations": null,
-      "source_note": "Distinct from Holden Hill.",
+      "source_note": "Operator lists 14 turns. Linked plan pixels unavailable. Separate from Holden Hill.",
       "evidence": [
         "oz-thomastown.1",
         "oz-thomastown.2"
@@ -3667,7 +3667,7 @@
       "observations": [
         {
           "layout": "Indoor circuit",
-          "scope": "Distinct from Holden Hill.",
+          "scope": "Operator lists 14 turns. Linked plan pixels unavailable. Separate from Holden Hill.",
           "source": "https://ozekartsvic.com.au/locations/thomastown",
           "direction": null,
           "length_m": 330

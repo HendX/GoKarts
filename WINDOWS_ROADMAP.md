@@ -20,3 +20,7 @@ Review [free-to-play](https://partner.steamgames.com/doc/store/freetoplay), [DLC
 Use [Steam Input](https://partner.steamgames.com/doc/features/steam_controller) tests for prompts and duplicate input. Define [achievements](https://partner.steamgames.com/doc/features/achievements) from validated clean laps. Scope [Cloud](https://partner.steamgames.com/doc/features/cloud) to versioned progress with conflict handling. Keep hardware settings and grants out. Exercise [depot](https://partner.steamgames.com/doc/store/application/depots) separation, [SteamPipe builds](https://partner.steamgames.com/doc/sdk/uploading), private branch installation, [updates](https://partner.steamgames.com/doc/store/updates), downgrade and ownership loss. Check current [release process](https://partner.steamgames.com/doc/store/releasing), store page and build reviews before authorised launch. No live setup undertaken.
 
 The portable core smoke now exercises reverse grids, points and standings as well as four driving scenarios. Passed with PORTABLE_VECTORS on macOS. Native Windows and Steam runtime remain untested.
+
+### 30 December · Qualifying preview
+
+RacingCore smoke now asserts mixed valid and missing times, the resulting starting grid and final order. Native and PORTABLE_VECTORS both passed on Mac with a maximum numeric gap of 0.0000097 over eight driving runs. Repeat on Windows with Smoke.ps1. No Windows rendering, installer, wheel, purchase or Steam runtime evidence from this run.

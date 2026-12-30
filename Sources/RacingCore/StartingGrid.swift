@@ -33,15 +33,41 @@ extension Circuit {
 /// Session administration is independent of vehicle physics and platform UI.
 /// A round is committed only on advance. A retry discards the preview score.
 public struct RaceMeeting: Equatable {
+    public enum Preset: String, CaseIterable, Codable {
+        case sprint = "Sprint", cup = "Cup", grandPrix = "GP"
+        public var rule: String {
+            switch self {
+            case .sprint: return "Reverse the finish order for heat 2. Most points wins."
+            case .cup: return "Reverse heat 2. Points set the final grid and overall winner."
+            case .grandPrix: return "Two laps to qualify. Fastest clean lap takes pole."
+            }
+        }
+    }
+    public static func make(_ preset: Preset) -> RaceMeeting {
+        var rounds = [Round("Heat 1",grid:.previous,kind:.heat),Round("Heat 2",grid:.reverse(4),kind:.heat)]
+        switch preset {
+        case .sprint: break
+        case .cup: rounds.append(Round("Final",grid:.points,kind:.final))
+        case .grandPrix:
+            rounds = [Round("Qualifying",grid:.previous,kind:.qualifying),Round("Final",grid:.previous,kind:.final)]
+        }
+        var meeting = RaceMeeting(drivers:[3,2,1,27],rounds:rounds)
+        meeting.preset = preset
+        return meeting
+    }
+    public private(set) var preset: Preset?
+    public enum Kind { case qualifying, heat, race, final }
     public enum Grid: Equatable { case previous, reverse(Int), points }
     public struct Round: Equatable {
         public let title: String
         public let grid: Grid
         public let points: [Int]
-        public init(_ title: String, grid: Grid, points: [Int] = [10,7,5,3]) {
+        public let kind: Kind
+        public init(_ title: String, grid: Grid, kind: Kind = .race, points: [Int] = [10,7,5,3]) {
             self.title = title
             self.grid = grid
-            self.points = points
+            self.kind = kind
+            self.points = kind == .qualifying ? [] : points
         }
     }
     public let rounds: [Round]
@@ -61,11 +87,21 @@ public struct RaceMeeting: Equatable {
         let best = validTimes.mapValues { $0.filter { $0.isFinite && $0 > 0 }.min() ?? .infinity }
         return seed.sorted { best[$0,default:.infinity] < best[$1,default:.infinity] }
     }
+    public var qualifying: Bool { !complete && rounds[index].kind == .qualifying }
+    public private(set) var qualifyingTimes = [Int:Float]()
+    @discardableResult public mutating func recordQualifying(round: Int, best: [Int:Float]) -> Bool {
+        guard qualifying, round == index, best.keys.allSatisfy(drivers.contains) else { return false }
+        qualifyingTimes = best.filter { $0.value.isFinite && $0.value > 0 }
+        let order = Self.qualifyingGrid(drivers,validTimes:qualifyingTimes.mapValues { [$0] })
+        results.append(order.filter { qualifyingTimes[$0] != nil })
+        return true
+    }
     public var standings: [Int] {
         drivers.sorted { a,b in
             if scores[a] != scores[b] { return scores[a]! > scores[b]! }
             // Count back from the latest race, leaving equal DNFs in seed order.
-            for result in results.reversed() {
+            for i in results.indices.reversed() where rounds[i].kind != .qualifying {
+                let result = results[i]
                 let x = result.firstIndex(of:a) ?? drivers.count
                 let y = result.firstIndex(of:b) ?? drivers.count
                 if x != y { return x < y }
@@ -86,7 +122,7 @@ public struct RaceMeeting: Equatable {
     }
     /// Missing finishers receive no points. Reject stale or malformed submissions atomically.
     @discardableResult public mutating func record(round: Int, finishers: [Int]) -> Bool {
-        guard !complete, round == index, Set(finishers).count == finishers.count,
+        guard !complete, !qualifying, round == index, Set(finishers).count == finishers.count,
               finishers.allSatisfy(drivers.contains) else { return false }
         for (id,award) in zip(finishers,rounds[index].points) { scores[id,default:0] += award }
         results.append(finishers)

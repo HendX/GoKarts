@@ -575,8 +575,8 @@ struct GameMenu: View {
         let compact = layout.compact
         return VStack(alignment:.leading,spacing:compact ? 8 : 11) {
             if let meeting = s.meeting {
-                garageChoices("Event",[false,true],meeting.rounds.count == 3,layout,label:{ $0 ? "Heats + final" : "2 heats" }) {
-                    s.configureMeeting(final:$0)
+                garageChoices("Event",RaceMeeting.Preset.allCases,meeting.preset ?? .cup,layout,label:{ $0.rawValue }) {
+                    s.configureMeeting(preset:$0)
                 }
             }
             garageChoices("Race",[false,true],s.raceFormat.timed,layout,label:{ $0 ? "Timed" : "Laps" }) {
@@ -648,6 +648,23 @@ struct GameMenu: View {
                     .padPrimary().padPreferred()
             }.frame(width:layout.compact ? 395 : 460)
             Spacer()
+            if let meeting = s.meeting {
+                VStack(alignment:.trailing,spacing:10) {
+                    HStack(spacing:4) {
+                        ForEach(meeting.rounds.indices,id:\.self) { i in
+                            Text(meeting.rounds[i].title.uppercased())
+                                .font(.system(size:layout.compact ? 14 : 18,weight:.black).italic())
+                                .foregroundStyle(i == 0 ? Color.paddockGreen : Color.racingCream)
+                                .padding(.horizontal,18).frame(height:42)
+                                .background(i == 0 ? Color.racingCream : Color.paddockGreen,in:RacePlate())
+                        }
+                    }
+                    Text(meeting.preset?.rule ?? "").font(.headline).multilineTextAlignment(.trailing)
+                    Text(meeting.qualifying ? "Final  /  "+s.raceFormat.label : "Each race  /  "+s.raceFormat.label+"   •   10–7–5–3 pts")
+                        .font(.headline.italic()).foregroundStyle(Color.ice)
+                }.foregroundStyle(Color.racingCream).padding(16).background(.black.opacity(0.68))
+                    .fixedSize(horizontal:false,vertical:true).frame(maxHeight:.infinity,alignment:.topTrailing)
+            }
         }.frame(maxHeight:.infinity).padding(.bottom,32)
     }
 
@@ -677,7 +694,7 @@ struct GameMenu: View {
             }.frame(width:compact ? 328 : min(410,layout.width*0.286))
             VStack(alignment:.leading,spacing:compact ? 8 : 11) {
                 if let meeting = s.meeting {
-                    Text(meeting.rounds.count == 3 ? "Reverse grid for heat 2. Points set the final grid." : "Heat 2 reverses the finishing order.")
+                    Text(meeting.preset?.rule ?? "")
                         .font(.callout.bold())
                     Text("Each race  ·  "+s.raceFormat.label+"  /  10–7–5–3 points").foregroundStyle(Color.ice)
                 }

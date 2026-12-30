@@ -35,6 +35,19 @@ import RacingCore
         renderer?.releaseTargets()
     }
     var identity = DriverLook()
+    private var meetingTrack: EventTrack?
+    @Published private(set) var checkpoint = UserDefaults.standard.data(forKey:MobileMeetingSave.key)
+        .flatMap { try? PropertyListDecoder().decode(MobileMeetingSave.self,from:$0) }
+    private func save(_ value: MobileMeetingSave?) {
+        checkpoint = value
+        UserDefaults.standard.set(value.flatMap { try? PropertyListEncoder().encode($0) },forKey:MobileMeetingSave.key)
+    }
+    func continueMeeting(_ track: EventTrack) {
+        guard phase == .menu, let checkpoint, let restored = checkpoint.restore(for:track) else { return }
+        nightLighting = checkpoint.night
+        start(track,mode:.race,laps:checkpoint.laps,difficulty:checkpoint.difficulty,event:true,preset:checkpoint.preset)
+        meeting = restored
+    }
     private(set) var meeting: RaceMeeting?
     @Published private(set) var result: RaceMeeting?
     var run: SoloRun?
@@ -51,13 +64,14 @@ import RacingCore
     // Avoid building multiple full venues simultaneously after a cancelled selection.
     private static let loader = DispatchQueue(label:"Apex.venue",qos:.userInitiated)
 
-    func start(_ track: EventTrack, mode: GameMode, laps: Int, difficulty: RaceDifficulty, event: Bool = false) {
+    func start(_ track: EventTrack, mode: GameMode, laps: Int, difficulty: RaceDifficulty, event: Bool = false, preset: RaceMeeting.Preset = .cup) {
         guard phase == .menu, GameFeatures.shipping.allows(mode),
               GameFeatures.shipping.admitsOffline(track), (1...12).contains(laps) else { return }
         self.laps = laps
         self.difficulty = difficulty
         racing = mode == .race
-        meeting = racing && event ? .reverseHeats(final:true) : nil
+        meetingTrack = racing && event ? track : nil
+        meeting = racing && event ? .make(preset) : nil
         phase = .loading
         let id = UUID()
         request = id
@@ -84,12 +98,15 @@ import RacingCore
     }
     func nextRace() {
         guard phase == .finished, let result, !result.complete, let run else { return }
+        if let meetingTrack {
+            save(MobileMeetingSave(result,track:meetingTrack,difficulty:difficulty,laps:laps,night:nightLighting))
+        }
         meeting = result
         reset(run.course)
     }
     func reset(_ course: Course) {
         result = nil
-        let round = SoloRun(course:course,racing:racing,laps:laps,difficulty:difficulty,storage:.standard,grid:meeting?.grid)
+        let round = SoloRun(course:course,racing:racing,laps:meeting?.qualifying == true ? 2 : laps,difficulty:difficulty,storage:.standard,grid:meeting?.grid)
         round.camera = run?.camera ?? Camera(rawValue:UserDefaults.standard.string(forKey:"apex.camera") ?? "")?.roadView ?? .chase
         round.guide = run?.guide ?? true
         run = round
@@ -105,6 +122,10 @@ import RacingCore
         request = UUID()
         pause()
         pressure = false
+        if result?.complete == true, let meetingTrack, let meeting, checkpoint?.restore(for:meetingTrack) == meeting {
+            save(nil)
+        }
+        meetingTrack = nil
         meeting = nil
         result = nil
         run = nil

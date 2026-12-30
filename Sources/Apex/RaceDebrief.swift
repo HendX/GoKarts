@@ -18,7 +18,22 @@ struct RaceDebrief: View {
                 heading(order,race)
                 HStack(alignment:.top,spacing:compact ? 18 : 28) {
                     VStack(spacing:12) {
-                        standings(order)
+                        if let m = s.meeting, m.qualifying {
+                            let times = race.qualifyingTimes(playerBest:s.drive.best)
+                            let grid = RaceMeeting.qualifyingGrid(m.drivers,validTimes:times.mapValues { [$0] })
+                            VStack(spacing:4) {
+                                ForEach(grid,id:\.self) { id in
+                                    HStack {
+                                        Text("P"+String((grid.firstIndex(of:id) ?? 0)+1)).italic()
+                                        Text(race.entrants.first { $0.number == id }?.name ?? "You")
+                                        Spacer()
+                                        Text(times[id].map(clockText) ?? "No time").monospacedDigit()
+                                    }.font(.system(size:type,weight:.bold)).padding(inset)
+                                        .foregroundStyle(id == 27 ? Color.paddockGreen : Color.racingCream)
+                                        .background(id == 27 ? Color.racingCream : Color.paddockGreen,in:RacePlate())
+                                }
+                            }
+                        } else { standings(order) }
                         if s.meeting == nil && order.rows.count <= 4 {
                             cornerNotes
                         }
@@ -42,11 +57,11 @@ struct RaceDebrief: View {
 
     private func heading(_ order: RaceOrder,_ race: SprintRace) -> some View {
         let retired = order.rows.first { $0.number == order.viewerNumber }?.retired == true
-        let place = retired ? "DNF" : order.viewerRank.map { "P\($0)" } ?? "—"
+        let place = s.meeting?.qualifying == true ? "Q" : retired ? "DNF" : order.viewerRank.map { "P\($0)" } ?? "—"
         return HStack(spacing:compact ? 18 : 26) {
             Text(place).font(.system(size:compact ? 66 : 86,weight:.black).italic())
-                .foregroundStyle(Color.acid).padding(.trailing,6)
-                .accessibilityLabel(retired ? "Did not finish" : "Position \(order.viewerRank ?? 0)")
+                .foregroundStyle(Color.racingCream).padding(.trailing,6)
+                .accessibilityLabel(s.meeting?.qualifying == true ? "Qualifying" : retired ? "Did not finish" : "Position \(order.viewerRank ?? 0)")
             VStack(alignment:.leading,spacing:4) {
                 Text([s.meeting.map { $0.rounds[$0.index].title } ?? s.modeTitle,race.format.label,s.vehicle.rawValue].joined(separator:"   /   ").uppercased())
                     .font(.system(size:compact ? 13 : 16,weight:.bold)).tracking(1.2).foregroundStyle(Color.muted)
@@ -195,6 +210,14 @@ struct RaceDebrief: View {
         let result = s.classifiedMeeting
         let table = result ?? meeting
         return VStack(alignment:.leading,spacing:compact ? 8 : 13) {
+            if meeting.qualifying {
+                Text(result == nil ? "Provisional grid" : "Final grid").font(.title2.bold().italic()).foregroundStyle(Color.racingCream)
+                if result != nil, let slot = table.grid.firstIndex(of:27) {
+                    Text("You start P"+String(slot+1)).font(.largeTitle.bold().italic()).foregroundStyle(Color.ice)
+                }
+                Text("Fastest clean lap sets the grid. Drivers without a time start at the back.")
+                Text("Final  /  "+s.raceFormat.label).bold()
+            } else {
             Text(result == nil ? "Waiting for the field" : table.complete ? "Overall results" : "Event standings")
                 .font(.title3.bold()).foregroundStyle(Color.acid)
             ForEach(table.standings,id:\.self) { id in
@@ -212,7 +235,8 @@ struct RaceDebrief: View {
             } else if table.complete {
                 Text("Ties use the latest race result.").font(.caption)
             }
-        }.font(.system(size:type,weight:.semibold).monospacedDigit()).padding(inset).background(Color.panel)
+            }
+        }.font(.system(size:type,weight:.semibold).monospacedDigit()).padding(inset).background(Color.paddockGreen.opacity(0.86))
     }
 
     private var actions: some View {
@@ -220,7 +244,7 @@ struct RaceDebrief: View {
             ForEach(s.eventMenuActions,id:\.self) { action in
                 let focused = s.selectedEventAction == action
                 Button { s.performEventAction(action) } label: {
-                    let title = action == .restart && s.raceEvent != nil ? (s.meeting == nil ? "Race again" : "Retry this race") : action.rawValue
+                    let title = action == .nextRound && s.meeting?.qualifying == true ? "Start final" : action == .restart && s.raceEvent != nil ? (s.meeting == nil ? "Race again" : s.meeting?.qualifying == true ? "Retry qualifying" : "Retry this race") : action.rawValue
                     GridAction(name:title,icon:action.icon,height:compact ? 48 : 56,selected:focused)
                 }.buttonStyle(.plain).disabled(action == .nextRound && s.classifiedMeeting == nil).accessibilityAddTraits(focused ? .isSelected : [])
                     .onHover { if $0 { s.selectedEventAction = action } }
