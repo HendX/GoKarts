@@ -107,6 +107,7 @@ final class DeckRouteTests: XCTestCase {
         let both = Circuit(deckRoute:.combined)
         var keys = Set<String>()
         let session = Session.mainMenu(storage:nil)
+        session.circuitLab = true
         for route in DeckRoute.allCases {
             let choice = EventTrack.deck(route)
             session.chooseMode(.trial)

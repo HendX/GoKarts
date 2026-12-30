@@ -39,8 +39,13 @@ struct P1Accuracy {
         for (start,end) in zip(points,points.dropFirst()) {
             let d = end-start, determinant = cross(d,axis)
             guard abs(determinant) > 1e-6 else { continue }
-            let t = cross(gate.left-start,axis)/determinant
-            if t >= 0 && t < 1 { hits.append(cross(gate.left-start,d)/determinant) }
+            // Classify a shared vertex once using the same signed distance
+            // on both sides. Two rounded segment parameters can both hit 1/0
+            // (or both miss) at a timing seam.
+            let a = cross(start-gate.left,axis), b = cross(end-gate.left,axis)
+            if a == 0 || (a < 0 && b > 0) || (a > 0 && b < 0) {
+                hits.append(cross(gate.left-start,d)/determinant)
+            }
         }
         return hits.count == 1 ? hits[0] : nil
     }
@@ -67,15 +72,16 @@ struct P1Accuracy {
             let start = Int(t.corners[g.fromTurn-1].apex/t.step)
             var end = Int(ceil(t.corners[g.throughTurn-1].apex/t.step))
             if end < start { end += t.count }
-            func positions(offset: Float) -> [V] {
+            func positions(side: Float) -> [V] {
                 (start...end).map { i in
-                    let p = t.road[t.index(i)].across(offset)
+                    let j = t.index(i)
+                    let p = t.road[j].across(side*t.width(at:t.station(j))/2)
                     return surveyed ? p : project(p)
                 }
             }
-            guard let mid = Self.crossing(positions(offset:0),g),
-                  let l = Self.crossing(positions(offset:t.width/2),g),
-                  let r = Self.crossing(positions(offset:-t.width/2),g) else {
+            guard let mid = Self.crossing(positions(side:0),g),
+                  let l = Self.crossing(positions(side:1),g),
+                  let r = Self.crossing(positions(side:-1),g) else {
                 print("  "+g.name+"  missing or ambiguous crossing"); continue
             }
             if surveyed && l >= r {
@@ -100,6 +106,7 @@ struct P1Accuracy {
         let lookup = String(name.dropLast(direction?.count ?? 0))
         let tracks = EventTrack.all.filter { !$0.isGP }
         guard let track = tracks.first(where: { $0.name.caseInsensitiveCompare(lookup) == .orderedSame }),
+              (!reverse || track.allowsReverse),
               direction == nil || direction == " · REVERSE" || track.isMonarto else {
             throw Error("Choose a kart circuit: "+tracks.map(\.name).joined(separator:", "))
         }
@@ -108,6 +115,7 @@ struct P1Accuracy {
 
     static func trackReport(_ name: String, surveyFile: String?) throws {
         let (track,reverse) = try selection(name)
+        print(track.admission.detail+" · "+track.directionName(reverse:reverse))
         let circuit = track.circuit(reverse:reverse,terrain:nil), venue = circuit.venue
         if venue == .hindmarsh && !reverse { try P1Accuracy().report(surveyFile:surveyFile); return }
         let kart = track.recommended

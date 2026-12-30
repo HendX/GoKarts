@@ -1,0 +1,14 @@
+P1 Hindmarsh Time Trial OK
+P1 Hindmarsh Race OK
+Monarto · A Track Time Trial OK
+Monarto · A Track Race OK
+Monarto · B Track Time Trial OK
+Monarto · B Track Race OK
+Monarto · C Track Time Trial OK
+Monarto · C Track Race OK
+Monarto · D Track Time Trial OK
+Monarto · D Track Race OK
+Nuriootpa · Robinson Park Time Trial OK
+Nuriootpa · Robinson Park Race OK
+Power Kart Raceway · Canberra Time Trial OK
+Power Kart Raceway · Canberra Race OK

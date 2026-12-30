@@ -1,3 +1,4 @@
+import Foundation
 /// Grid coordinates are relative to the direction selected for the race.
 /// Station and lateral offset locate the vehicle centre inside the painted U.
 public struct GridBox {
@@ -12,6 +13,11 @@ extension Circuit {
         let length: Float = singleSeater ? 4.9 : 2.18
         let width: Float = singleSeater ? 2.4 : 1.64
         let right = !position.isMultiple(of:2)
+        if worldCircuit == .ozEkarts {
+            // Simulation grid only. Two kart boxes would overlap on this narrow trace.
+            let station = -1.5-Float(position)*2.55
+            return GridBox(station:station,lane:0,length:length,width:width,section:section(station))
+        }
         let row = singleSeater ? position : position/2
         let frontGap: Float = venue == .hindmarsh ? 0.63 : 0.9
         let stagger: Float = right && !singleSeater && venue != .hindmarsh ? 0.65 : 0
@@ -21,5 +27,69 @@ extension Circuit {
         let road = section(station)
         return GridBox(station:station,lane:lane,length:length,width:width,
                        section:Section(point:road.across(lane),forward:road.forward))
+    }
+}
+
+/// Session administration is independent of vehicle physics and platform UI.
+/// A round is committed only on advance. A retry discards the preview score.
+public struct RaceMeeting: Equatable {
+    public enum Grid: Equatable { case previous, reverse(Int), points }
+    public struct Round: Equatable {
+        public let title: String
+        public let grid: Grid
+        public let points: [Int]
+        public init(_ title: String, grid: Grid, points: [Int] = [10,7,5,3]) {
+            self.title = title
+            self.grid = grid
+            self.points = points
+        }
+    }
+    public let rounds: [Round]
+    public let drivers: [Int]
+    public private(set) var results = [[Int]]()
+    public private(set) var scores: [Int:Int]
+    public var index: Int { results.count }
+    public var complete: Bool { index == rounds.count }
+    public init(drivers: [Int], rounds: [Round]) {
+        precondition(!drivers.isEmpty && Set(drivers).count == drivers.count && !rounds.isEmpty)
+        self.drivers = drivers
+        self.rounds = rounds
+        scores = Dictionary(uniqueKeysWithValues:drivers.map { ($0,0) })
+    }
+    /// Fastest valid lap, then original seed. Missing times start behind qualifiers.
+    public static func qualifyingGrid(_ seed: [Int], validTimes: [Int:[Float]]) -> [Int] {
+        let best = validTimes.mapValues { $0.filter { $0.isFinite && $0 > 0 }.min() ?? .infinity }
+        return seed.sorted { best[$0,default:.infinity] < best[$1,default:.infinity] }
+    }
+    public var standings: [Int] {
+        drivers.sorted { a,b in
+            if scores[a] != scores[b] { return scores[a]! > scores[b]! }
+            // Count back from the latest race, leaving equal DNFs in seed order.
+            for result in results.reversed() {
+                let x = result.firstIndex(of:a) ?? drivers.count
+                let y = result.firstIndex(of:b) ?? drivers.count
+                if x != y { return x < y }
+            }
+            return false
+        }
+    }
+    public var grid: [Int] {
+        guard !complete, let previous = results.last else { return complete ? [] : drivers }
+        let missing = drivers.filter { !previous.contains($0) }
+        switch rounds[index].grid {
+        case .points: return standings
+        case .previous: return previous + missing
+        case .reverse(let count):
+            let n = min(max(0,count),previous.count)
+            return Array(previous.prefix(n).reversed()) + previous.dropFirst(n) + missing
+        }
+    }
+    /// Missing finishers receive no points. Reject stale or malformed submissions atomically.
+    @discardableResult public mutating func record(round: Int, finishers: [Int]) -> Bool {
+        guard !complete, round == index, Set(finishers).count == finishers.count,
+              finishers.allSatisfy(drivers.contains) else { return false }
+        for (id,award) in zip(finishers,rounds[index].points) { scores[id,default:0] += award }
+        results.append(finishers)
+        return true
     }
 }

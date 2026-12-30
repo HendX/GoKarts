@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// A rolling time-trial start ends at the exit of the last corner in the
 /// selected direction. Both the CPU and the player drive the same kart.

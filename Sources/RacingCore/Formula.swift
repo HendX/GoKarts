@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 public enum FormulaSection: String, CaseIterable, Codable {
     case hairpin = "Foundry", right = "Quarry", sweeper = "Meridian", left = "Harbour"

@@ -1,0 +1,8 @@
+P1 Hindmarsh Time Trial OK
+P1 Hindmarsh Race OK
+Auscarts Port Melbourne Time Trial OK
+Auscarts Port Melbourne Race OK
+Power Kart Raceway · Canberra Time Trial OK
+Power Kart Raceway · Canberra Race OK
+Drift City · Onboard study Time Trial offline only OK
+Drift City · Onboard study Race offline only OK

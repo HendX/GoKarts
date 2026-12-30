@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 public struct Controls {
     public var steering, gas, brake: Float
@@ -15,6 +17,7 @@ public struct Controls {
 }
 
 public struct Pose {
+    public var reverseGear = false
     public var point, forward: V
     public var speed, station: Float
     public var input: Controls
@@ -43,6 +46,44 @@ public struct Lap {
     // travelled (and therefore elapsed time) differs between trajectories.
     static func path(_ track: Circuit, _ vehicle: Vehicle) -> [V] {
         let room = track.width/2 - vehicle.clearance - 0.12
+        if track.deckRoute == .driftCity {
+            // The filmed guide already includes the driver's cut toward the
+            // shutters. A second full apex offset clips the inside rail.
+            // Fair from the guide in arc distance with recovery room.
+            var path = track.road.map(\.point)
+            fairKartLine(&path,track,room-vehicle.clearance)
+            return path
+        }
+        if track.worldCircuit == .ozEkarts {
+            // The narrowest return only has room for one kart.
+            var path = track.road.map(\.point)
+            fairKartLine(&path,track,min(room,0.35))
+            // Hold a wider arc through the tight return to clear the island.
+            for i in path.indices {
+                let d = abs(track.station(i)-track.corners[7].apex)
+                let q = clamp((7-d)/3)
+                path[i] += (track.road[i].across(-0.30)-path[i])*(q*q*(3-2*q))
+            }
+            return path
+        }
+        if track.worldCircuit == .pooraka || track.worldCircuit == .powerKart {
+            // Room already accounts for the kart and edge buffer. Reserve
+            // additional space for traffic corrections. The full extra
+            // clearance pinched the ACT esses, none increased pack contacts.
+            var path = track.road.map(\.point)
+            let recovery = track.worldCircuit == .powerKart ? vehicle.clearance*0.75 : vehicle.clearance
+            fairKartLine(&path,track,room-recovery)
+            return path
+        }
+        if track.worldCircuit == .nuriootpa && vehicle == .two {
+            // The regular apex targets pinch the T5 hairpin to a 2.7 m
+            // radius. Start at the road centre and share the bend between
+            // entry, apex and exit using the actual distances along the arc.
+            // The nominal 7 m width is conservative on the wider straight.
+            var path = track.road.map(\.point)
+            fairKartLine(&path,track,room)
+            return path
+        }
         let rooms = track.road.indices.map { track.width(at:track.station($0))/2 - vehicle.clearance - 0.12 }
         let p1Rental = !track.isReversed && track.venue == .hindmarsh && vehicle == .electric
         let late: Float
@@ -111,7 +152,15 @@ public struct Lap {
         if p1Rental {
             roundFirstLeft(&p,track,room)
         }
-        if track.venue == .theBend || track.venue == .auscarts { fairKartLine(&p, track, room) }
+        if track.venue == .theBend || track.venue == .auscarts {
+            fairKartLine(&p,track,room)
+            if track.venue == .auscarts && vehicle == .electric {
+                // In the linked Melbourne hairpins the electric kart runs
+                // outwards by ~0.42 m under power. Keep the first pass's
+                // arc, then refit it with exit clearance in both directions.
+                fairKartLine(&p,track,room-0.30)
+            }
+        }
         return p
     }
 
@@ -262,10 +311,34 @@ public struct Lap {
             return -9.80665*dot(track.gradient(at:p[i],station:track.station(i)),left(tangent))*(curvature[i] < 0 ? -1 : 1)
         }
         let raw = curvature
+        // At Robinson Park the closing pair shares one run out to the
+        // straight. Excess exit speed from the first apex costs the next
+        // apex before a driver can unwind. Plan over the linked sequence.
+        let closingPair: ClosedRange<Float>?
+        if track.worldCircuit == .nuriootpa, vehicle == .two,
+           let first = track.corners.suffix(2).first, let last = track.corners.last {
+            closingPair = first.start...last.end
+        } else {
+            closingPair = nil
+        }
         for i in p.indices {
             var sum: Float = 0
             for k in -6...6 { sum += raw[track.index(i+k)] * Float(7-abs(k)) }
             curvature[i] = sum/49
+            // On the fair sprint line, the smoothed steering demand can hide
+            // peak curvature within a single kart length. Keep the centreline
+            // and feed-forward steering smooth but plan speed for both axles.
+            // On Canberra's linked reversals, signed smoothing cancels the
+            // opposite steering demands. Cover both axles once, centred
+            // on the kart. The backward solve handles braking in advance.
+            let limitCurve: Float
+            if track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts {
+                let reach = Int(ceil(0.5*vehicle.wheelbase/track.step))
+                limitCurve = (-reach...reach).reduce(abs(curvature[i])) { max($0,abs(raw[track.index(i+$1)])) }
+            } else {
+                limitCurve = closingPair?.contains(track.station(i)) == true
+                ? max(abs(curvature[i]),abs(raw[track.index(i-1)]),abs(raw[i]),abs(raw[track.index(i+1)])) : abs(curvature[i])
+            }
             let aero: Float = pace.map { $0.aero*$0.car.tyre } ?? (vehicle == .formula ? 0.005 : 0)
             let grip = grips[i]
             let baseGrip = pace?.limits(at:0).cornering ?? (track.loadGrip(vehicle)*vehicle.lateral(0)*grip)
@@ -276,9 +349,9 @@ public struct Lap {
                 (station < track.corners[0].end || station > track.corners.last!.end)
             // Teach the venue's brief lift at T1. Keep the demonstration's
             // entry pace independent of the full grip available to a player.
-            let reserve: Float = firstLeft ? min(0.82,0.74*9.80665/baseGrip) : 0.92
+            let reserve: Float = firstLeft ? min(0.82,0.74*9.80665/baseGrip) : track.worldCircuit == .ozEkarts ? 0.70 : 0.92
             speed.append(min(pace == nil ? track.speedLimit(vehicle) : 98,
-                             sqrt(max(1,baseGrip*reserve+bankAssist[i])/max(abs(curvature[i])-aero*grip*reserve,0.0001))))
+                             sqrt(max(1,baseGrip*reserve+bankAssist[i])/max(limitCurve-aero*grip*reserve,0.0001))))
         }
         // Solve the cyclic speed envelope. Reserve lateral grip on entry and
         // limit acceleration by the motor and the remaining tyre budget.
@@ -338,7 +411,7 @@ public struct Lap {
             let accel = (speed[next]*speed[next]-v*v)/(2*ds[i])+gravity[i]
             let limits = pace?.limits(at:v)
             let coast = limits?.coasting ?? vehicle.coast
-            let pedalCapacity = limits?.fullPedalBraking ?? ((vehicle.braking(v)*track.venue.grip-vehicle.coast)*track.pedalScale(vehicle))
+            let pedalCapacity = limits?.fullPedalBraking ?? ((vehicle.braking(v)*track.dryGrip-vehicle.coast)*track.pedalScale(vehicle))
             let brake = clamp((-accel-coast)/pedalCapacity)
             let gas = clamp((accel+coast)/((limits?.acceleration ?? track.power(vehicle,at:v))+coast))
             let steer = -atan(curvature[i]*vehicle.wheelbase)/0.46
@@ -366,6 +439,23 @@ public struct Lap {
         }
         return pose(at: (Float(a)+(t-times[a])/(times[b]-times[a]))*track.step)
     }
+    @inline(__always)
+    private func cubic(_ v0: V,_ v1: V,_ v2: V,_ v3: V,_ f: Float) -> V {
+        let t1 = (v2-v0)*0.5, t2 = (v3-v1)*0.5
+        return v1 + (v2-v1)*(f*f*(3-2*f)) + (t1*(1-f)-t2*f)*(f*(1-f))
+    }
+
+    /// Same periodic Hermite curve as pose(at:). Traffic previews need
+    /// only position, often dozens of times per opponent per physics tick.
+    public func linePoint(at s: Float) -> V {
+        let u = wrap(s,track.length)/track.step
+        let n = samples.count, raw = Int(u)
+        let i = raw == n ? 0 : raw
+        let j = i+1 == n ? 0 : i+1
+        return cubic(samples[i == 0 ? n-1 : i-1].point,samples[i].point,
+                     samples[j].point,samples[j+1 == n ? 0 : j+1].point,u-floor(u))
+    }
+
     public func pose(at s: Float) -> Pose {
         let station = wrap(s,track.length), u = station/track.step
         let i = Int(u), f = u-floor(u)
@@ -378,12 +468,8 @@ public struct Lap {
         // Hermite interpolation keeps angular velocity and position continuous
         // across the sampled polyline, including the start/finish seam.
         let before = samples[track.index(i-1)], after = samples[(i+2)%samples.count]
-        func cubic(_ v0: V,_ v1: V,_ v2: V,_ v3: V) -> V {
-            let t1 = (v2-v0)*0.5, t2 = (v3-v1)*0.5
-            return v1 + (v2-v1)*(f*f*(3-2*f)) + (t1*(1-f)-t2*f)*(f*(1-f))
-        }
-        let point = cubic(before.point,a.point,b.point,after.point)
-        let direction = cubic(before.forward,a.forward,b.forward,after.forward)
+        let point = cubic(before.point,a.point,b.point,after.point,f)
+        let direction = cubic(before.forward,a.forward,b.forward,after.forward,f)
         return Pose(point: point, forward: normalize(direction),
                     speed: lerp(a.speed,b.speed,f), station: station, input: control)
     }

@@ -1,0 +1,16 @@
+monartoA-cw   36 finishes   0 driver impacts   75.716 s mean
+monartoA-ccw   36 finishes   0 driver impacts   76.248 s mean
+monartoB-cw   36 finishes   0 driver impacts   61.419 s mean
+monartoB-ccw   36 finishes   0 driver impacts   62.664 s mean
+monartoC-cw   36 finishes   0 driver impacts   57.952 s mean
+monartoC-ccw   36 finishes   0 driver impacts   58.835 s mean
+monartoD-cw   36 finishes   0 driver impacts   43.763 s mean
+monartoD-ccw   36 finishes   0 driver impacts   44.336 s mean
+monartoA-cw   108 finishes   0 driver impacts   74.760 s mean
+monartoA-ccw   108 finishes   0 driver impacts   75.496 s mean
+monartoB-cw   108 finishes   0 driver impacts   60.820 s mean
+monartoB-ccw   108 finishes   0 driver impacts   61.406 s mean
+monartoC-cw   108 finishes   0 driver impacts   57.321 s mean
+monartoC-ccw   108 finishes   0 driver impacts   57.863 s mean
+monartoD-cw   108 finishes   0 driver impacts   43.143 s mean
+monartoD-ccw   108 finishes   0 driver impacts   43.690 s mean

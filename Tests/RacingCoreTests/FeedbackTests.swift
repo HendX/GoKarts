@@ -10,14 +10,24 @@ private final class MockWheel: EffectTransport {
     private var packets = [[UInt8]]()
     var writes: [[UInt8]] { lock.withLock { packets } }
     var rejectStart = false
+    var magnitudeGate: DispatchSemaphore?
+    let blocked = DispatchSemaphore(value:0), played = DispatchSemaphore(value:0)
     var allocationGate: DispatchSemaphore?
+    let allocating = DispatchSemaphore(value:0)
     var reply: [UInt8] = [42,4,1]
     func output(_ data: [UInt8]) throws {
         lock.withLock { packets.append(data) }
+        if data == [33,4,1,1] { played.signal() }
+        if data.first == 32, data != [32,4,0,0], let gate = magnitudeGate {
+            magnitudeGate = nil
+            blocked.signal()
+            _ = gate.wait(timeout:.now()+1)
+        }
         if rejectStart && data == [33,4,1,1] { throw FeedbackError("Simulated disconnect") }
     }
     func allocate(_ request: [UInt8], query: [UInt8]) throws -> [UInt8] {
         try output(request)
+        allocating.signal()
         _ = allocationGate?.wait(timeout:.now()+1)
         guard query == [42,0,0] else { throw FeedbackError("Bad query") }
         return reply
@@ -111,6 +121,30 @@ final class FeedbackTests: XCTestCase {
         effect.close()
         XCTAssertEqual(link.writes.last,[34,4])
         XCTAssertThrowsError(try effect.apply(0.1) { true })
+    }
+
+    func testForceUsageIsRelativeToLimitAndExcludesStops() {
+        var t = FeedbackTiming()
+        for i in 1...19 {
+            t.sent(submitted:Double(i),start:Double(i),end:Double(i),output:i <= 10 ? -0.05 : 0.16,limit:0.20)
+        }
+        t.sent(submitted:20,start:20,end:20,output:0,limit:0.20)
+        XCTAssertNil(t.review)
+        t.sent(submitted:21,start:21,end:21,output:0.2,limit:0.20)
+        XCTAssertEqual(t.review,.init(count:20,typical:25,high:80,nearLimit:5))
+        t.interrupt()
+        XCTAssertEqual(t.review?.high,80)
+    }
+
+    func testStalePlayCompletionUnloadsWithoutWaitingForNextFrame() throws {
+        let link = MockWheel(), effect = WheelEffect(try WheelPID(descriptor:descriptor()),link)
+        try effect.prepare()
+        let value = try effect.apply(0.06) { !link.writes.contains([33,4,1,1]) }
+        XCTAssertEqual(value,0)
+        XCTAssertEqual(link.writes.suffix(3),[[33,4,1,1],[32,4,0,0],[33,4,3,1]])
+        try effect.stop()
+        XCTAssertEqual(link.writes.filter { $0 == [33,4,3,1] }.count,1)
+        effect.close()
     }
 
     func testRejectedAllocationCannotStart() throws {
@@ -472,5 +506,383 @@ final class FeedbackTests: XCTestCase {
         XCTAssertTrue(writes.contains([31,4,2,70,0,255,8,64]))
         XCTAssertGreaterThan(f.peakOutputPercent,4)
         f.disable()
+    }
+}
+
+extension FeedbackTests {
+    private func loadedBend(_ sign: Float = 1) -> Drive {
+        let lap = Lap(Circuit(.indoor),.electric)
+        var drive = Drive(lap,start:lap.pose(at:0),speed:10)
+        drive.directWheel = true
+        for _ in 0..<10 { drive.advance(1/120,Controls(steering:sign*0.16),digital:false) }
+        return drive
+    }
+
+    func testColumnRestoringMomentAndIsolation() {
+        for sign: Float in [-1,1] {
+            let d = loadedBend(sign)
+            var model = ColumnFeedback()
+            func sample(_ sources: ColumnFeedback.Sources) -> ColumnFeedback.Sample {
+                model.update(d,wheel:sign*0.16,range:900,lock:900,limit:0.4,dt:1/120,enabled:sources)
+            }
+            let s = sample(.all)
+            XCTAssertLessThan(s.mechanical*sign,0)
+            XCTAssertLessThan(s.pneumatic*sign,0)
+            XCTAssertLessThan(s.output*sign,0)
+            let sum = [ColumnFeedback.Sources.caster,.tyre,.jack,.scrub,.friction,.surface]
+                .reduce(Float(0)) { $0+sample($1).raw }
+            XCTAssertEqual(sum,s.raw,accuracy:0.0001)
+            XCTAssertEqual(sample([]).raw,0)
+            for _ in 0..<20 { XCTAssertLessThanOrEqual(abs(sample(.all).output),0.4) }
+            XCTAssertEqual(model.update(d,wheel:.nan,range:900,lock:900,limit:1,dt:1/120).output,0)
+            XCTAssertEqual(model.update(d,wheel:0,range:900,lock:900,limit:1,dt:0.1).output,0)
+        }
+    }
+
+    func testOscillationCutAndQuietRearming() {
+        let d = loadedBend()
+        var model = ColumnFeedback()
+        func update(_ wheel: Float) -> ColumnFeedback.Sample {
+            model.update(d,wheel:wheel,range:900,lock:900,limit:0.25,dt:1/120)
+        }
+        for i in 0..<16 {
+            let s = update(i.isMultiple(of:2) ? 0.02 : -0.02)
+            if i < 4 { XCTAssertFalse(s.unstable) }
+            if i >= 6 { XCTAssertTrue(s.unstable); XCTAssertEqual(s.output,0) }
+        }
+        for _ in 0..<45 { XCTAssertEqual(update(0).output,0) }
+        for _ in 0..<15 { _ = update(0) }
+        XCTAssertLessThan(update(0).output,0)
+    }
+
+    @MainActor func testLatestSampleWinsAndSuspendCancelsPending() async throws {
+        let suite = UUID().uuidString, storage = try XCTUnwrap(UserDefaults(suiteName:suite))
+        defer { storage.removePersistentDomain(forName:suite) }
+        storage.set(true,forKey:r3Axis().feedbackPreferenceKey(direction:1))
+        let preset = WheelFeedback(storage:storage)
+        preset.strength = 0.23
+        preset.selectProfile(.column)
+        preset.columnGain = 1.2
+        let d = loadedBend(), opposite = loadedBend(-1)
+        let layout = try WheelPID(descriptor:descriptor())
+        for pause in [true,false] {
+            let link = MockWheel(), f = WheelFeedback(storage:storage)
+            XCTAssertEqual(f.profile,.column)
+            XCTAssertEqual(f.columnGain,1.2)
+            XCTAssertEqual(f.strength,0.23)
+            let gate = DispatchSemaphore(value:0)
+            link.allocationGate = gate
+            f.bind(layout,link:link,steering:r3Axis(),direction:1)
+            f.update(d,steering:0.16,dt:1/60)
+            for _ in 0..<100 where link.writes.isEmpty { try await Task.sleep(nanoseconds:2_000_000) }
+            for _ in 0..<5 { f.update(opposite,steering:-0.16,dt:1/40) }
+            XCTAssertGreaterThan(f.requested,0)
+            if pause { f.suspend() }
+            try await Task.sleep(nanoseconds:60_000_000)
+            if !pause { f.update(opposite,steering:-0.16,dt:1/40) }
+            gate.signal()
+            if pause {
+                for _ in 0..<100 where link.writes.last != [34,4] { try await Task.sleep(nanoseconds:2_000_000) }
+                XCTAssertEqual(link.writes,[[41,1],[34,4]])
+                XCTAssertEqual(f.lastSent,0)
+            } else {
+                for _ in 0..<100 where f.lastSent == 0 { try await Task.sleep(nanoseconds:2_000_000) }
+                XCTAssertEqual(link.writes.filter { $0 == [33,4,1,1] }.count,1)
+                XCTAssertGreaterThan(f.lastSent,0)
+                XCTAssertLessThanOrEqual(f.lastSent,0.23)
+                XCTAssertTrue(f.diagnosticSummary.contains("expired 1"))
+                f.suspend()
+            }
+        }
+    }
+}
+
+extension FeedbackTests {
+    func testHostTimingStartsAtAxisPollAndSeparatesGameWork() {
+        var t = FeedbackTiming()
+        let read = FeedbackTiming.Poll(start:2,end:2.002)
+        XCTAssertTrue(t.accept(read,at:2.009))
+        t.sent(submitted:2.009,start:2.013,end:2.015,output:0.03,limit:0.06,poll:read)
+        XCTAssertTrue(t.summary.contains("median 15.00 ms / p95 15.00 ms"))
+        XCTAssertTrue(t.summary.contains("axis reads p95 2.00 ms · game work p95 7.00 ms"))
+        XCTAssertTrue(t.summary.contains("queue 4.00 ms / USB sequence 2.00 ms"))
+        XCTAssertFalse(t.accept(read,at:2.051))
+        XCTAssertFalse(t.accept(.init(start:3,end:2),at:3.01))
+        XCTAssertFalse(t.accept(.init(start:.nan,end:3),at:3))
+        XCTAssertEqual(t.latePolls,3)
+    }
+
+    @MainActor func testExpiredPollCannotArmOutputAndFreshInputRecovers() throws {
+        let suite = UUID().uuidString, storage = try XCTUnwrap(UserDefaults(suiteName:suite))
+        defer { storage.removePersistentDomain(forName:suite) }
+        storage.set(true,forKey:r3Axis().feedbackPreferenceKey(direction:1))
+        let bend = loadedBend()
+        for mode in [WheelFeedback.Profile.column,.classic] {
+            let f = WheelFeedback(storage:storage), link = MockWheel()
+            f.selectProfile(mode)
+            f.bind(try WheelPID(descriptor:descriptor()),link:link,steering:r3Axis(),direction:1)
+            defer { f.suspend() }
+            let stamp = ProcessInfo.processInfo.systemUptime
+            let late = FeedbackTiming.Poll(start:stamp-0.075,end:stamp-0.072)
+            f.update(bend,steering:0.16,dt:1/120,poll:late)
+            XCTAssertEqual(f.requested,0)
+            XCTAssertTrue(link.writes.isEmpty)
+            XCTAssertTrue(f.transportSummary.contains("1 stale polls"))
+            for _ in 0..<2 {
+                let now = ProcessInfo.processInfo.systemUptime
+                f.update(bend,steering:0.16,dt:1/120,poll:.init(start:now,end:now))
+                XCTAssertEqual(link.played.wait(timeout:.now()+1),.success)
+                f.update(bend,steering:0.16,dt:1/120,poll:late)
+                XCTAssertEqual(f.requested,0)
+                XCTAssertEqual(f.state,.armed)
+            }
+            // The first effect is stopped and returned before re-allocation.
+            XCTAssertTrue(link.writes.contains([33,4,3,1]))
+        }
+    }
+
+    func testFeedbackTimingMeasuresCompletionsAndSeparatesStaleWindows() throws {
+        var timing = FeedbackTiming()
+        XCTAssertNil(timing.rate)
+        for i in 0..<130 {
+            let t = Double(i)*0.01
+            timing.sent(submitted:t,start:t+0.001,end:t+0.003)
+        }
+        XCTAssertEqual(try XCTUnwrap(timing.rate),100,accuracy:0.01)
+        XCTAssertTrue(timing.summary.contains("120 active writes"))
+        timing.sent(submitted:3,start:3.1,end:3.11)
+        XCTAssertNil(timing.rate)
+    }
+
+    @MainActor func testZeroCrossingCancelsInFlightAllocationAndAllowsANewEffect() async throws {
+        let suite = UUID().uuidString, storage = try XCTUnwrap(UserDefaults(suiteName:suite))
+        defer { storage.removePersistentDomain(forName:suite) }
+        storage.set(true,forKey:r3Axis().feedbackPreferenceKey(direction:1))
+        let link = MockWheel(), f = WheelFeedback(storage:storage)
+        f.selectProfile(.column)
+        f.bind(try WheelPID(descriptor:descriptor()),link:link,steering:r3Axis(),direction:1)
+        let d = loadedBend()
+        let gate = DispatchSemaphore(value:0)
+        link.allocationGate = gate
+        f.update(d,steering:0.16,dt:1/60)
+        for _ in 0..<100 where link.writes.isEmpty { try await Task.sleep(nanoseconds:2_000_000) }
+        f.update(d,steering:0.16,dt:1/60)
+        f.update(Drive(d.lap),steering:0,dt:1/60)
+        gate.signal()
+        for _ in 0..<100 where link.writes.last != [34,4] { try await Task.sleep(nanoseconds:2_000_000) }
+        XCTAssertEqual(link.writes,[[41,1],[34,4]])
+        XCTAssertEqual(f.state,.armed)
+        gate.signal()
+        f.update(d,steering:0.16,dt:1/60)
+        for _ in 0..<100 where f.lastSent == 0 { try await Task.sleep(nanoseconds:2_000_000) }
+        XCTAssertLessThan(f.lastSent,0)
+        f.suspend()
+    }
+}
+
+extension FeedbackTests {
+    // Hold a report between magnitude and start, change direction, then
+    // block main-thread completion processing as a busy display would.
+    @MainActor func testReversalDropsStaleStartAndDrainsWithoutMainThread() throws {
+        let suite = UUID().uuidString, storage = try XCTUnwrap(UserDefaults(suiteName:suite))
+        defer { storage.removePersistentDomain(forName:suite) }
+        storage.set(true,forKey:r3Axis().feedbackPreferenceKey(direction:1))
+        let f = WheelFeedback(storage:storage), link = MockWheel()
+        let layout = try WheelPID(descriptor:descriptor())
+        let bend = loadedBend(), opposite = loadedBend(-1)
+        let gate = DispatchSemaphore(value:0)
+        link.magnitudeGate = gate
+        f.selectProfile(.column)
+        f.bind(layout,link:link,steering:r3Axis(),direction:1)
+        defer { gate.signal(); f.suspend() }
+        f.update(bend,steering:0.16,dt:1/60)
+        XCTAssertEqual(link.blocked.wait(timeout:.now()+1),.success)
+        for _ in 0..<5 { f.update(opposite,steering:-0.16,dt:1/40) }
+        let latest = f.requested
+        XCTAssertGreaterThan(latest,0)
+        gate.signal()
+        XCTAssertEqual(link.played.wait(timeout:.now()+0.3),.success)
+        let writes = link.writes
+        XCTAssertEqual(writes.last(where: { $0.first == 31 }),try layout.configure(4,positive:true))
+        XCTAssertEqual(writes.suffix(2),try [layout.magnitude(4,latest),layout.play(4,true)])
+        XCTAssertEqual(writes.filter { $0 == [33,4,1,1] }.count,1)
+    }
+}
+
+extension FeedbackTests {
+    func testHostGapReportSeparatesGameStallFromBusyUSBAndExcludesPausedTime() {
+        var t = FeedbackTiming()
+        func sample(_ time: Double, _ output: Float, work: Double = 0.003) {
+            t.request(time)
+            t.sent(submitted:time,start:time+0.001,end:time+work,output:output,limit:0.20)
+        }
+        sample(1,0.191)
+        sample(1.016,-0.16,work:0.082)
+        XCTAssertEqual(t.producerGaps,0)
+        XCTAssertEqual(t.returnGaps,1)
+        XCTAssertEqual(t.reversedWrites,1)
+        t.interrupt()
+        sample(10,0.1)
+        XCTAssertNil(t.rate)
+        sample(10.5,0.1)
+        XCTAssertEqual(t.producerGaps,1)
+        XCTAssertEqual(t.returnGaps,2)
+        XCTAssertEqual(t.reversedWrites,1)
+        XCTAssertTrue(t.summary.contains("near force limit 1 of 4"))
+        XCTAssertTrue(t.usage?.contains("25% near the force limit") == true)
+        XCTAssertTrue(t.summary.contains("worst request to return 82.00 ms"))
+    }
+}
+
+extension FeedbackTests {
+    func testColumnReleasesOldSideOnTheFirstReversedDemand() {
+        for sign: Float in [-1,1] {
+            let initial = loadedBend(sign), opposite = loadedBend(-sign)
+            for hz: Float in [30,60,120] {
+                var model = ColumnFeedback()
+                func frame(_ drive: Drive) -> ColumnFeedback.Sample {
+                    model.update(drive,wheel:0,range:900,lock:270,limit:0.4,dt:1/hz)
+                }
+                for _ in 0..<20 { _ = frame(initial) }
+                XCTAssertLessThan(model.sample.output*sign,-0.2)
+                let reverse = frame(opposite)
+                XCTAssertGreaterThan(reverse.filtered*sign,0)
+                XCTAssertGreaterThanOrEqual(reverse.output*sign,0)
+                let next = frame(opposite)
+                XCTAssertGreaterThan(next.output*sign,0)
+                XCTAssertLessThanOrEqual(abs(next.output-reverse.output),0.4*18/hz+0.00001)
+            }
+        }
+    }
+}
+
+extension FeedbackTests {
+    func testColumnReleaseTracksNextOppositeWriteWithoutIncludingPausesOrIdleTime() {
+        var t = FeedbackTiming()
+        func sample(_ time: Double,_ output: Float) {
+            t.request(time)
+            t.sent(submitted:time,start:time+0.001,end:time+0.004,output:output,limit:0.3)
+        }
+        sample(0,0.14)
+        t.interrupt(unloadedAt:0.016)
+        sample(0.032,-0.13)
+        XCTAssertEqual(t.throughNeutral,1)
+        XCTAssertEqual(t.reversedWrites,0)
+        XCTAssertEqual(t.worstNeutralMS,20,accuracy:0.001)
+        XCTAssertTrue(t.summary.contains("includes game tick"))
+        t.interrupt(unloadedAt:0.05)
+        t.interrupt()
+        sample(0.08,0.12)
+        t.interrupt(unloadedAt:0.096)
+        sample(0.12,0.11)
+        t.interrupt(unloadedAt:0.14)
+        sample(0.55,-0.14)
+        XCTAssertEqual(t.throughNeutral,1)
+        XCTAssertEqual(t.returnGaps,0)
+    }
+}
+
+extension FeedbackTests {
+    // Returning to a race re-allocates the PID effect. The driver can build
+    // or unwind lock during allocation without ever reversing the torque.
+    @MainActor func testAllocationStartsWithNewestSameSideLoad() throws {
+        let suite = UUID().uuidString, storage = try XCTUnwrap(UserDefaults(suiteName:suite))
+        defer { storage.removePersistentDomain(forName:suite) }
+        storage.set(true,forKey:r3Axis().feedbackPreferenceKey(direction:1))
+        let f = WheelFeedback(storage:storage), link = MockWheel()
+        let layout = try WheelPID(descriptor:descriptor())
+        let bend = loadedBend()
+        let gate = DispatchSemaphore(value:0)
+        link.allocationGate = gate
+        f.selectProfile(.column)
+        f.bind(layout,link:link,steering:r3Axis(),direction:1)
+        defer { gate.signal(); f.suspend() }
+        f.update(bend,steering:0.16,dt:1/120)
+        let initial = f.requested
+        XCTAssertEqual(link.allocating.wait(timeout:.now()+1),.success)
+        for _ in 0..<4 { f.update(bend,steering:0.16,dt:1/120) }
+        let latest = f.requested
+        XCTAssertGreaterThan(latest*initial,0)
+        XCTAssertGreaterThan(abs(latest-initial),0.005)
+        gate.signal()
+        XCTAssertEqual(link.played.wait(timeout:.now()+1),.success)
+        let first = link.writes.first { $0.first == 32 && $0 != [32,4,0,0] }
+        XCTAssertEqual(first,try layout.magnitude(4,latest))
+        XCTAssertLessThan(latest,0)
+        XCTAssertEqual(link.writes.filter { $0.first == 31 },[try layout.configure(4,positive:false)])
+    }
+}
+
+extension FeedbackTests {
+    func testSteeringDerivativeFollowsReadsAcrossFractionalAndSkippedTicks() throws {
+        let bend = loadedBend()
+        for hz in [60,75,90,120,144,165,240] {
+            var race = SprintRace(bend.lap,withRivals:false)
+            race.countdown = 0
+            var clock = FeedbackTiming.SampleClock()
+            var model = ColumnFeedback()
+            var time = 0.0, count = 0
+            for i in 0..<hz {
+                let step = (i.isMultiple(of:2) ? 0.78 : 1.22)/Double(hz)
+                time += step
+                let ticks = race.localGreenTime(Float(step))
+                if ticks == 0 { continue }
+                let poll = FeedbackTiming.Poll(start:time,end:time+step*0.1)
+                let dt = try XCTUnwrap(clock.interval(poll,step:ticks))
+                let rim = Float(time-0.5)*1.8/(2.5 * .pi)
+                let f = model.update(bend,wheel:rim,range:900,lock:900,limit:0.4,dt:dt,surfaceStep:ticks)
+                XCTAssertEqual(f.velocity,count == 0 ? 0 : 1.8,accuracy:0.0001)
+                XCTAssertFalse(f.unstable)
+                count += 1
+            }
+            XCTAssertGreaterThan(count,50)
+        }
+    }
+
+    @MainActor func testRepeatedPollParksBothModelsWithoutReusingOldAngle() throws {
+        let suite = UUID().uuidString, storage = try XCTUnwrap(UserDefaults(suiteName:suite))
+        defer { storage.removePersistentDomain(forName:suite) }
+        storage.set(true,forKey:r3Axis().feedbackPreferenceKey(direction:1))
+        let bend = loadedBend()
+        for mode in [WheelFeedback.Profile.column,.classic] {
+            let f = WheelFeedback(storage:storage), link = MockWheel()
+            f.selectProfile(mode)
+            f.bind(try WheelPID(descriptor:descriptor()),link:link,steering:r3Axis(),direction:1)
+            defer { f.suspend() }
+            let stamp = ProcessInfo.processInfo.systemUptime-0.015
+            let read = FeedbackTiming.Poll(start:stamp,end:stamp)
+            f.update(bend,steering:0.16,dt:1/120,poll:read)
+            let initial = f.requested
+            XCTAssertNotEqual(initial,0)
+            f.update(bend,steering:-0.2,dt:1/120,poll:read)
+            XCTAssertEqual(f.requested,0)
+            let now = ProcessInfo.processInfo.systemUptime
+            f.update(bend,steering:0.16,dt:1/120,poll:.init(start:now,end:now))
+            XCTAssertEqual(f.requested,initial,accuracy:0.00001)
+        }
+        var clock = FeedbackTiming.SampleClock()
+        XCTAssertNotNil(clock.interval(.init(start:1,end:1),step:1/120))
+        XCTAssertNil(clock.interval(.init(start:1.09,end:1.09),step:1/120))
+        XCTAssertNil(clock.interval(.init(start:0.95,end:0.95),step:1/120))
+        XCTAssertNil(clock.interval(nil,step:.nan))
+    }
+}
+
+extension FeedbackTests {
+    func testPickupIncludesAllocationAndSupersededRequestsButExcludesParking() throws {
+        var t = FeedbackTiming()
+        t.beginPickup(1)
+        t.request(1)
+        t.request(1.018)
+        XCTAssertTrue(t.summary.contains("awaiting host return"))
+        XCTAssertNil(t.completePickup(submitted:0.998,end:1.002))
+        XCTAssertEqual(try XCTUnwrap(t.completePickup(submitted:1.018,end:1.023)),23,accuracy:0.001)
+        XCTAssertNil(t.completePickup(submitted:1.030,end:1.032))
+        t.beginPickup(8)
+        t.interrupt()
+        XCTAssertNil(t.completePickup(submitted:8,end:8.050))
+        t.beginPickup(20)
+        XCTAssertEqual(try XCTUnwrap(t.completePickup(submitted:20,end:20.004)),4,accuracy:0.001)
+        XCTAssertTrue(t.summary.contains("2 confirmed / 1 interrupted"))
     }
 }

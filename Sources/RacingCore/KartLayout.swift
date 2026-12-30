@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Routes through the two South Australian outdoor complexes.
 public enum KartLayout: String, CaseIterable {
@@ -75,8 +77,11 @@ public enum KartLayout: String, CaseIterable {
         // North merge to café-side merge in the supplied 2330 × 2674 px aerial.
         // Register the timing stripe (548,1108) to the master venue drawing,
         // using the grid straight and its tangent points to orient and scale it.
+        // The two drawings disagree at the mouths. Register each endpoint
+        // to its shared master knot (74,479) and (488,484). Align the first
+        // handle with the hairpin and the last with the incoming diagonal.
         let pixels = [
-            V(698,295),V(588,293),V(453,305),V(391,340),
+            V(684,284),V(589,281),V(453,305),V(391,340),
             V(328,376),V(287,442),V(296,522),
             V(302,586),V(336,679),V(351,735),
             V(361,775),V(360,820),V(371,880),
@@ -84,7 +89,7 @@ public enum KartLayout: String, CaseIterable {
             V(389,1285),V(402,1398),V(391,1485),
             V(379,1570),V(354,1652),V(369,1720),
             V(382,1783),V(416,1827),V(489,1868),
-            V(552,1904),V(609,1921),V(668,1944)
+            V(552,1904),V(610,1907),V(664,1940)
         ]
         return MappedTurn("Paddock lane",pixels.map {
             grid + V($0.y-1108,548-$0.x)*0.25
@@ -178,7 +183,7 @@ extension Circuit {
     }
 
     init(mappedVenue: Venue, layout: KartLayout? = nil, turns: [MappedTurn], grid: V,
-         metres: Float, width: Float, anticlockwise: Bool = false) {
+         metres: Float, width: Float, anticlockwise: Bool = false, planNorth: V? = nil, sampleSpacing: Float = 0.8) {
         venue = mappedVenue
         kartLayout = layout
         self.anticlockwise = anticlockwise
@@ -209,10 +214,12 @@ extension Circuit {
         append(origin)
         let total = metres, scale = total/distances.last!
         let heading = anticlockwise ? -dir : dir
-        let north = venue == .monarto ? -heading : left(heading)
+        // A rotated source must use the same Y reflection as point(_:).
+        let north = planNorth.map { V(dot($0,heading),-dot($0,left(heading))) }
+            ?? (venue == .monarto ? -heading : left(heading))
         var frame = KartSiteFrame(origin:origin,direction:heading,scale:scale,mapUp:north)
         length = total
-        let count = Int(ceil(total/0.8)), ds = total/Float(count)
+        let count = Int(ceil(total/sampleSpacing)), ds = total/Float(count)
         step = ds
         var j = 0
         var sampled = [V]()
@@ -241,6 +248,9 @@ extension Circuit {
             Corner(name:c.name,number:i+1,start:reversed ? total-c.end*scale : c.start*scale,
                    apex:reversed ? total-c.apex*scale : c.apex*scale,end:reversed ? total-c.start*scale : c.end*scale,
                    sign:reversed ? -c.sign : c.sign,radius:c.radius*scale)
+        }
+        if let layout, layout.venue == .monarto {
+            registerMonarto(layout,bends:bends,scale:scale)
         }
     }
 }

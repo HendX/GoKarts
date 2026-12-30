@@ -184,9 +184,11 @@ final class SoundEffectsTests: XCTestCase {
         XCTAssertEqual(format.mChannelsPerFrame,2)
         XCTAssertEqual(format.mBytesPerFrame,2*UInt32(MemoryLayout<Float>.stride))
         var state = SoundState(vehicle:.electric,level:1)
-        state.rival.strength = 0.9
-        state.rival.frequency = 700
-        state.rival.pan = 1
+        var source = RivalSound()
+        source.strength = 0.9
+        source.frequency = 700
+        source.pan = 1
+        state.traffic.set(source,number:1)
         output.update(state)
         output.play(.green)
         var energy = SIMD2<Float>.zero
@@ -246,7 +248,8 @@ final class SoundEffectsTests: XCTestCase {
         let distant = RivalSound(listener:driver,rival:other,vehicle:.four)
         XCTAssertLessThan(distant.pan,0)
         XCTAssertLessThan(distant.strength,approaching.strength)
-        var state = SoundState(vehicle:.electric,level:1,rival:approaching)
+        var state = SoundState(vehicle:.electric,level:1)
+        state.traffic.set(approaching,number:1)
         var mixer = EffectsMixer(), levels = SIMD2<Float>.zero
         for _ in 0..<6000 {
             let sample = mixer.sample(state,volume:1)

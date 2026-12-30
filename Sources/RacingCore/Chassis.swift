@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Forces divided by vehicle mass, in m/s². Longitudinal limits are
 /// straight-line limits, before the tyres also have to corner.
@@ -62,6 +64,7 @@ struct Chassis {
         return atan2(vy+lever*yaw,max(2,vx))
     }
 
+    var kart = KartContacts()
     var yaw: Float = 0
     var transfer: Float = 0
     // Difference between rolling and actual rear tread speed (m/s).

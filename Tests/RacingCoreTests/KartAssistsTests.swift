@@ -76,15 +76,19 @@ final class KartAssistsTests: XCTestCase {
         XCTAssertTrue(lap.track.corners.allSatisfy { s.leanCommand(for:Drive(rolling:lap,at:$0.start),manual:0) == 0 })
     }
 
-    func testFormulaCircuitsAreOptInAcrossTrackPickers() {
+    func testRemovedTracksAreUnavailableEvenInCircuitLab() {
         let s = Session.mainMenu(storage:nil)
-        XCTAssertFalse(s.trackSites.contains(where:\.isGP))
-        s.chooseMode(.race); s.pickTrack(.gp(.adelaide))
-        XCTAssertEqual(s.eventTrack,.kart(.hindmarsh))
-        s.chooseRaceCircuit(.gulf)
-        XCTAssertNil(s.track.grandPrix)
-        s.formulaTracksEnabled = true
-        XCTAssertTrue(s.trackSites.contains(.gp(.adelaide)))
-        s.pickTrack(.gp(.adelaide)); XCTAssertTrue(s.eventTrack.isGP)
+        let removed: [EventTrack] = [.kart(.indoor),.kart(.outdoor),.kart(.saltpan)] + GrandPrix.allCases.map(EventTrack.gp)
+        for lab in [false,true] {
+            s.circuitLab = lab
+            s.chooseMode(.race)
+            for item in removed {
+                XCTAssertFalse(EventTrack.all.contains(item))
+                XCTAssertFalse(s.permitsTrack(item))
+                XCTAssertNil(EventTrack.onlineChoice(item.name,reverse:false))
+                s.pickTrack(item)
+                XCTAssertEqual(s.eventTrack,.kart(.hindmarsh))
+            }
+        }
     }
 }

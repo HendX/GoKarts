@@ -1,0 +1,86 @@
+site,reverse,kind,length_m,in_deg,out_deg,max_step_turn_deg,max_station_step_m,pit_intervals,swept_hits
+P1 Hindmarsh,false,indoor,45.101654,88.124886,90.00001,5.6250186,0.4900818,1,0
+P1 Hindmarsh · Reverse,true,indoor,45.101654,90.00001,88.124886,5.6250186,0.4900818,1,0
+Auscarts Port Melbourne,false,generated,40.31077,2.9019284,1.4770808,8.447304,1.5,1,0
+Auscarts Port Melbourne · Reverse,true,generated,40.31077,1.4770808,2.9019284,8.447304,1.5,1,0
+Rumble in Fort Wayne,false,generated,24.779034,8.734698,8.734793,12.1658945,0.79829407,1,0
+Rumble in Fort Wayne · Reverse,true,generated,24.779034,8.734793,8.734698,12.1658945,0.79829407,1,0
+Dock 12,false,generated,29.861145,7.733305,7.733245,11.055658,1.5994568,1,0
+Dock 12 · Reverse,true,generated,29.861145,7.733245,7.733305,11.055658,1.5994568,1,0
+Alpine Park,false,generated,58.96453,5.4899383,5.4900327,4.805654,1.5988464,1,0
+Alpine Park · Reverse,true,generated,58.96453,5.4900327,5.4899383,4.805654,1.598877,1,0
+Saltpan Kart Club,false,generated,40.26739,8.519256,8.519356,10.664586,1.598175,1,0
+Saltpan Kart Club · Reverse,true,generated,40.26739,8.519356,8.519256,10.664586,1.5982056,1,0
+The Bend Kartdrome · Grand Prix,false,partial,207.50293,18.326391,26.789536,32.032806,1.6000977,1,0
+The Bend Kartdrome · Grand Prix · Reverse,true,partial,207.50293,26.789526,18.326391,32.032806,1.6000977,1,0
+The Bend Kartdrome · Sprint,false,partial,125.855095,33.510567,28.120598,42.84198,1.6000061,1,0
+The Bend Kartdrome · Sprint · Reverse,true,partial,125.855095,28.120594,33.510582,42.84198,1.6000061,1,0
+The Bend Kartdrome · Challenge,false,generated,66.82042,14.136654,7.765218,11.661236,1.6000366,1,0
+The Bend Kartdrome · Challenge · Reverse,true,generated,66.82042,7.7652,14.136654,11.661236,1.6000366,1,0
+Monarto · A Track · CW,false,local,249.77547,1.9667723,0.7230255,3.5458007,1.6000366,1,0
+Monarto · A Track · ACW,true,local,249.77547,0.7230336,1.9667723,3.5458007,1.6000366,1,0
+Monarto · B Track · CW,false,local,256.81268,2.0247345,0.74943566,3.439868,1.6000366,1,0
+Monarto · B Track · ACW,true,local,256.81262,0.74944335,2.0247345,3.439868,1.6000366,1,0
+Monarto · C Track · CW,false,local,242.9685,2.05123,0.6343314,3.5665076,1.6000366,1,0
+Monarto · C Track · ACW,true,local,242.96852,0.6343399,2.0512333,3.5665076,1.6000366,1,0
+Monarto · D Track · CW,false,local,242.12392,2.006594,0.8601713,3.5665472,1.6000366,1,0
+Monarto · D Track · ACW,true,local,242.12378,0.86016446,2.006606,3.5665472,1.6000366,1,0
+Gravity MAX Wandsworth,false,generated,24.196335,7.6859612,7.686003,11.000755,1.0,1,0
+Gravity MAX Wandsworth · Reverse,true,generated,24.196335,7.686003,7.6859612,11.000755,1.0,1,0
+Gravity MAX Stratford · Nitro,false,generated,24.104239,7.5107026,7.5106826,10.796076,1.0,1,0
+Gravity MAX Stratford · Nitro · Reverse,true,generated,24.104239,7.5106826,7.5107026,10.796076,1.0,1,0
+Gravity MAX Stratford · SpaceKart,false,generated,24.28989,7.8612094,7.861166,11.202506,1.0,1,0
+Gravity MAX Stratford · SpaceKart · Reverse,true,generated,24.28989,7.861166,7.8612094,11.202506,1.0,1,0
+Gravity MAX Stratford · Super Track,false,generated,34.209248,5.065172,5.0651445,7.662092,1.5,1,0
+Gravity MAX Stratford · Super Track · Reverse,true,generated,34.209248,5.0651445,5.065172,7.662092,1.5,1,0
+TeamSport Edmonton,false,generated,57.11245,3.3144658,3.3144584,2.922033,1.0,1,0
+TeamSport Edmonton · Reverse,true,generated,57.11245,3.3144584,3.3144658,2.922033,1.0,1,0
+TeamSport Warrington,false,generated,57.112507,3.3143203,3.3144584,2.9220278,1.0,1,0
+TeamSport Warrington · Reverse,true,generated,57.112507,3.3144584,3.3143203,2.9220278,1.0,1,0
+Nuriootpa · Robinson Park,false,local,74.436455,1.0643439,0.15380894,3.1122396,1.5987244,2,0
+Port Elliot Pits,false,local,50.61601,1.9824494,1.3182609,8.547024,0.7992859,1,0
+Port Elliot Pits · Reverse,true,local,50.61601,1.3182609,1.9824494,8.547024,0.7992859,1,0
+Volt Raceway · Thrill Track,false,generated,32.404785,6.9633946,6.9632044,10.13898,1.6000061,1,0
+Volt Raceway · Thrill Track · Reverse,true,generated,32.404785,6.9632044,6.9633946,10.13898,1.6000061,1,0
+Dubai Kartdrome · Indoor,false,generated,53.87906,3.5215669,3.521485,3.1029103,1.6000366,1,0
+Dubai Kartdrome · Indoor · Reverse,true,generated,53.87906,3.521485,3.5215669,3.1029103,1.6000366,1,0
+Karting Genk · Fun Circuit,false,generated,49.98386,6.319162,6.318835,5.5111647,0.7994385,1,0
+Karting Genk · Fun Circuit · Reverse,true,generated,49.98386,6.318835,6.319162,5.5111647,0.7994385,1,0
+Suzuka · South Course,false,generated,59.109497,5.62879,5.6289244,4.9244123,1.5997314,1,0
+Suzuka · South Course · Reverse,true,generated,59.109497,5.6289244,5.62879,4.9244123,1.5997314,1,0
+Kartódromo do Algarve,false,generated,58.822598,5.35085,5.3510747,4.6866665,1.5998535,1,0
+Kartódromo do Algarve · Reverse,true,generated,58.822598,5.3510747,5.35085,4.6866665,1.5998535,1,0
+KF1 Kranji · Historic,false,generated,58.822502,5.3510704,5.3510475,4.6866508,1.6000366,1,0
+KF1 Kranji · Historic · Reverse,true,generated,58.822502,5.3510475,5.3510704,4.6866508,1.6000366,1,0
+South Garda Karting,false,generated,59.03672,5.5593324,5.5594687,4.865154,1.6000977,1,0
+South Garda Karting · Reverse,true,generated,59.03672,5.5594687,5.5593324,4.865154,1.6000977,1,0
+Le Mans Karting International,false,generated,58.864822,5.392881,5.392764,4.722384,1.6000977,1,0
+Le Mans Karting International · Reverse,true,generated,58.864822,5.392764,5.392881,4.722384,1.6000977,1,0
+ProKart Raceland,false,generated,58.96462,5.489994,5.4900293,4.805685,1.5994873,1,0
+ProKart Raceland · Reverse,true,generated,58.96462,5.4900293,5.489994,4.805685,1.5994873,1,0
+Åsum Ring,false,generated,58.82251,5.351395,5.3510475,4.686674,1.5994873,1,0
+Åsum Ring · Reverse,true,generated,58.82251,5.3510475,5.351395,4.686674,1.5994873,1,0
+Bahrain International Karting Circuit,false,generated,58.964626,5.490113,5.490018,4.805772,1.5995483,1,0
+Bahrain International Karting Circuit · Reverse,true,generated,58.964626,5.490018,5.490113,4.805772,1.5994873,1,0
+Trackhouse Motorplex,false,generated,58.822495,5.3513756,5.3510475,4.6867485,1.5991211,1,0
+Trackhouse Motorplex · Reverse,true,generated,58.822495,5.3510475,5.3513756,4.6867485,1.5991211,1,0
+K1 Speed Canary Wharf,false,generated,52.118164,3.4852507,3.4852011,3.0712297,0.8000488,1,0
+K1 Speed Canary Wharf · Reverse,true,generated,52.118164,3.4852011,3.4852507,3.0712297,0.8000488,1,0
+Game Over Queenstown,false,generated,26.968115,6.9537,6.9537845,10.127253,0.79837036,1,0
+Game Over Queenstown · Reverse,true,generated,26.968115,6.9537845,6.9537,10.127253,0.79837036,1,0
+Granja Viana · Traçado 110,false,generated,58.822456,5.351082,5.351059,4.68669,1.5997314,1,0
+Granja Viana · Traçado 110 · Reverse,true,generated,58.822456,5.351059,5.351082,4.68669,1.5997314,1,0
+Killarney Kart Circuit,false,generated,58.752632,5.2814646,5.281579,4.627047,1.6000366,1,0
+Killarney Kart Circuit · Reverse,true,generated,58.752632,5.281579,5.2814646,4.627047,1.6000366,1,0
+Pro Karts Pooraka,false,generated,35.77958,6.410415,6.4105134,9.448456,1.5975647,1,0
+Pro Karts Pooraka · Reverse,true,generated,35.77958,6.4105134,6.410415,9.448456,1.5975647,1,0
+Kartmania · Gepps Cross,false,generated,52.67418,4.285468,4.2854514,3.7677004,0.8000488,1,0
+Kartmania · Gepps Cross · Reverse,true,generated,52.67418,4.2854514,4.285468,3.7677004,0.8000488,1,0
+Drift City · Elizabeth South,false,generated,24.440294,7.948702,4.589948,11.383842,1.0,1,0
+Drift City · Elizabeth South · Reverse,true,generated,24.440294,4.589948,7.948702,11.383842,1.0,1,0
+Adelaide GP,false,none,,,,,,,
+Adelaide GP · Reverse,true,none,,,,,,,
+Adelaide MotoGP 2027,false,none,,,,,,,
+Adelaide MotoGP 2027 · Reverse,true,none,,,,,,,
+Gulf Coast Raceway,false,none,,,,,,,
+Gulf Coast Raceway · Reverse,true,none,,,,,,,

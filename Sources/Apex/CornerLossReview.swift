@@ -23,7 +23,7 @@ struct CornerLossReview: View {
                     .font(.caption).foregroundStyle(Color.muted)
                 if let worst = ranked.first {
                     HStack(spacing:10) {
-                        cornerMap(worst.turn)
+                        LossMap(trial:trial,plan:plan,turn:worst.turn)
                         VStack(spacing:4) {
                             ForEach(ranked.prefix(3)) { row in
                                 HStack(spacing:6) {
@@ -52,7 +52,13 @@ struct CornerLossReview: View {
             .background(Color.glass,in:RoundedRectangle(cornerRadius:12))
     }
 
-    private func cornerMap(_ turn: Corner) -> some View {
+}
+
+struct LossMap: View {
+    let trial: TimeTrial
+    let plan: CircuitMapPlan
+    let turn: Corner
+    var body: some View {
         Canvas { context,size in
             let transform = plan.transform(size)
             context.stroke(plan.outline.applying(transform),with:.color(.muted),lineWidth:2)

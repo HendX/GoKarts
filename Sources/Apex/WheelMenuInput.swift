@@ -14,6 +14,24 @@ import Observation
     @ObservationIgnored private var storage: UserDefaults?
     @ObservationIgnored private var key = ""
     @ObservationIgnored private var custom = false
+    // HID may deliver an entire press and release between display ticks.
+    // Keep edges in order, never queue repeat reports or analogue axes.
+    @ObservationIgnored private var changes: [(time: Double, value: PadState)] = []
+
+    func discardPending() {
+        changes.removeAll(keepingCapacity:true)
+        waitForRelease = !pressed.isEmpty || !hat.isEmpty
+    }
+
+    func nextFrame(now: Double = ProcessInfo.processInfo.systemUptime) -> PadState {
+        guard let first = changes.first else { return state }
+        guard now-first.time < 0.16 else {
+            changes.removeAll(keepingCapacity:true)
+            return state
+        }
+        changes.removeFirst()
+        return first.value
+    }
 
     var prompt: String? { draft.map { "Press "+Self.prompts[$0.count]+" on the wheel" } }
 
@@ -26,19 +44,29 @@ import Observation
             mapping = saved; custom = true
         } else { mapping = Self.defaults; custom = false }
         pressed = []; hat = []; waitForRelease = false; draft = nil
+        discardPending()
     }
 
     func startMapping() {
         draft = []
-        waitForRelease = !pressed.isEmpty || !hat.isEmpty
+        discardPending()
     }
 
     func cancelMapping() {
         draft = nil
-        waitForRelease = !pressed.isEmpty || !hat.isEmpty
+        discardPending()
     }
 
-    func receive(page: UInt32, usage: UInt32, value: Int, minimum: Int, maximum: Int) {
+    func receive(page: UInt32, usage: UInt32, value: Int, minimum: Int, maximum: Int,
+                 now: Double = ProcessInfo.processInfo.systemUptime) {
+        let old = state
+        defer {
+            let new = state
+            if old.x != new.x || old.y != new.y || old.confirm != new.confirm || old.back != new.back || old.menu != new.menu {
+                if changes.count >= 8 { changes.removeAll(keepingCapacity:true) }
+                changes.append((now,new))
+            }
+        }
         var keyDown: Int?
         if page == 1 && usage == 0x39 {
             let position = value-minimum

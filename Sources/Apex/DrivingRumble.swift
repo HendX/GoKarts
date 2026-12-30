@@ -40,7 +40,7 @@ struct DrivingRumble {
         let rolling = clamp((speed-0.12)/2.5)
         let speedGain = rolling*(0.74+0.26*clamp(speed/16))
         let surface: Float
-        switch drive.lap.track.venue.surface {
+        switch drive.lap.track.surface {
         case .sealed: surface = 0.18
         case .concrete: surface = 0.20
         case .prepared: surface = 0.21

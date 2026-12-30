@@ -1,0 +1,11 @@
+✔ eight seats, atomic roster lock, independent rooms and guest departure (16.834708ms)
+✔ movement fans out once to other drivers and directed replies go only to their seat (0.242209ms)
+✔ round changes keep the sockets and exclude updates queued in the old race (0.123083ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.840583

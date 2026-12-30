@@ -6,6 +6,11 @@ enum Hindmarsh {
     // Venue technique with visual landmarks from the onboards.
     static let guideURL = URL(string:"https://p1entertainment.com.au/go-karting/")!
     static let onboardURL = URL(string:"https://www.youtube.com/watch?v=iJTRRbRw_NI&t=507s")!
+    static func hasBlock(_ point: V,side: Float) -> Bool {
+        let nearWall = point.x > 18 || point.x < -35 || point.y > 37
+        let onGrid = abs(point.y)<0.3 && point.x<0.5
+        return side < 0 && (nearWall || onGrid)
+    }
     static func columnStation(_ track: Circuit) -> Float { track.corners[11].apex }
     static func cue(_ turn: Corner) -> String {
         switch turn.number {
@@ -25,7 +30,7 @@ enum Hindmarsh {
     }
     static let perimeter: [V] = [V(27,-3.9),V(-17,-3.9),V(-17,-29),V(-38,-29),
                                  V(-38,-3.9),V(-46,-3.9),V(-46,48),V(27,48)]
-    static let concrete = rgb(0xb5b4b0)
+    static let concrete = rgb(0xa49f96)
     static let mapUp = normalize(V(0.79,-0.61))
 
     static let pits = HindmarshPitLane.path
@@ -36,18 +41,19 @@ enum Hindmarsh {
 extension Mesh {
     func hindmarshFloor(_ track: Circuit,pit: CircuitPitLane,reversed: Bool) {
         let floor = Hindmarsh.concrete
-        quad(P(-46,-3.9,-0.028),P(27,-3.9,-0.028),P(27,48,-0.028),P(-46,48,-0.028),floor*0.87,4)
+        quad(P(-47,-3.9,-0.028),P(28,-3.9,-0.028),P(28,50,-0.028),P(-47,50,-0.028),floor*0.87,4)
         quad(P(-38,-29,-0.028),P(-17,-29,-0.028),P(-17,-3.9,-0.028),P(-38,-3.9,-0.028),floor*0.87,4)
         let pits = Hindmarsh.pits
         for (a,b) in zip(pits,pits.dropFirst()) {
             let l = left(a.forward)*HindmarshPitLane.halfWidth, r = left(b.forward)*HindmarshPitLane.halfWidth
             quad(ground(a.point-l),ground(a.point+l),ground(b.point+r),ground(b.point-r),floor,1)
         }
-        for (index,rail) in pit.rails.enumerated() {
-            let side: Float = index == 0 ? -1 : 1
-            for (a,b) in zip(rail,rail.dropFirst()) {
-                let outward = left(normalize(b-a))*side
-                hindmarshBarrier(a,b,outward,outward,block:true,redCap:false)
+        for barrier in PitBarrier.panels(pit) {
+            for panel in barrier.faces {
+                let color = panel.module.isMultiple(of:2) ? rgb(0xb82e30) : rgb(0xd6d3c8)
+                let fade = 0.97+0.045*sin(Float(panel.module)*1.97)
+                barrierRail(panel.a,panel.b,panel.start,panel.end,height:0.49,depth:0.45,
+                            face:color*fade,foot:graphite)
             }
         }
         // Painted directional chevrons lead around the charging island.
@@ -72,17 +78,6 @@ extension Mesh {
                      P(x+0.065,y+0.59,0.182),P(x-0.065,y+0.51,0.182),tint)
             }
         }
-        for y: Float in [-7.4,-13.4,-18] {
-            box(P(-26.4,y,0.89),P(0.4,0.62,1.42),rgb(0x34373b))
-            box(P(-26.4,y,1.59),P(0.5,0.69,0.11),steel,12)
-            box(P(-26.62,y,1.32),P(0.045,0.34,0.24),ink)
-            box(P(-26.65,y,1.35),P(0.018,0.22,0.045),rgb(0x83d6c1))
-            // Coiled leads stay on the service apron, clear of the kart lane.
-            let lead = [P(-26.62,y-0.16,1.12),P(-26.71,y-0.26,0.73),
-                        P(-26.73,y-0.16,0.56),P(-26.73,y+0.12,0.53),
-                        P(-26.70,y+0.22,0.69),P(-26.63,y+0.17,1.08)]
-            for (a,b) in zip(lead,lead.dropFirst()) { tube(a,b,0.026,ink,8) }
-        }
         for (x,title) in [(Float(-32),reversed ? "EXIT" : "PIT IN"),(-22,reversed ? "PIT IN" : "EXIT")] {
             // A sign suspended above each mouth leaves the full gate width clear.
             place(V(x,-4.6),V(0,-1))
@@ -102,20 +97,23 @@ extension Mesh {
                 box(P(exitX-HindmarshPitLane.halfWidth+(Float(i)+0.5)*4.7/12,-4.45+Float(j)*0.39,0.008),P(4.7/12,0.39,0.009),tint)
             }
         }
-        hindmarshTyres(track)
+        // Wall-side row behind the belt after the finish, standing on edge.
+        for x in stride(from:0.9,through:15,by:0.76) {
+            barrierTyre(P(Float(x),-3.69,IndoorTyres.floorZ+0.375),axle:P(0,1,0),radius:0.375,halfWidth:0.12)
+        }
     }
 
     // The track-side face is also the collision plane. The strap contains
     // the flat tyres. Red modular blocks appear along the warehouse walls.
-    func hindmarshBarrier(_ a: V,_ b: V,_ n: V,_ m: V,block: Bool,redCap: Bool) {
+    func hindmarshBarrier(_ a: V,_ b: V,_ n: V,_ m: V,block: Bool,redCap: Bool,side: Float) {
         let base = rgb(0x333435)
         barrierRail(a,b,n,m,height:block ? 0.49 : 0.34,depth:block ? 0.45 : 0.075,
-                    face:redCap ? rgb(0xaa3034) : base*1.11,foot:base*0.80)
+                    face:redCap ? rgb(0xaa3034) : base*1.11,foot:base*0.80,lightSide:side)
     }
 
     /// All offsets run away from the physical contact plane. The rub rail is
     /// the leading edge, with a recessed toe and a rolled, dirt-catching lip.
-    func barrierRail(_ a: V,_ b: V,_ n: V,_ m: V,height: Float,depth: Float,face: P,foot: P,baseA: Float = 0,baseB: Float = 0) {
+    func barrierRail(_ a: V,_ b: V,_ n: V,_ m: V,height: Float,depth: Float,face: P,foot: P,baseA: Float = 0,baseB: Float = 0,lightSide: Float = 0) {
         let sections: [(Float,Float,P)] = [
             (0.22,0,foot*0.64),(0.15,0.12,foot),(0.04,0.15,foot),
             (0,0.19,foot*1.08),(0,0.35,foot),(0.065,0.39,foot*0.76),
@@ -124,7 +122,16 @@ extension Mesh {
             (0.89,1,face*0.92),(1,0.92,foot),(1,0,foot)]
         for (lo,hi) in zip(sections,sections.dropFirst()) {
             quad(ground(a+n*(lo.0*depth),baseA+lo.1*height),ground(b+m*(lo.0*depth),baseB+lo.1*height),
-                 ground(b+m*(hi.0*depth),baseB+hi.1*height),ground(a+n*(hi.0*depth),baseA+hi.1*height),lo.2,7)
+                 ground(b+m*(hi.0*depth),baseB+hi.1*height),ground(a+n*(hi.0*depth),baseA+hi.1*height),lo.2,23)
+            if lightSide != 0 { railProfile(lightSide,lo.1,hi.1) }
+        }
+    }
+
+    // Interpolate local height around the moulded rail, independent of
+    // deck elevation. The shader also uses the side to colour floor spill.
+    func railProfile(_ side: Float,_ low: Float,_ high: Float) {
+        for (i,h) in [low,low,high,high,high,low].enumerated() {
+            vertices[vertices.count-6+i].normal = Q(side,h,0,-4)
         }
     }
 
@@ -171,44 +178,6 @@ extension Mesh {
         }
     }
 
-    private func hindmarshTyres(_ track: Circuit) {
-        let radius: Float = 0.34
-        for side: Float in [-1,1] {
-            var travelled: Float = 0, laid = 0
-            for i in track.road.indices {
-                let s = track.road[i], next = track.road[track.index(i+1)]
-                if HindmarshPitLane.opensFace(s.across(track.wallOffset*side),next.across(track.wallOffset*side)) { continue }
-                let offset = (track.wallOffset+0.43)*side
-                let a = s.across(offset), b = next.across(offset)
-                let span = distance(a,b)
-                var along = 0.70-travelled
-                while along <= span {
-                    let p = a+(b-a)*(along/span)
-                    if track.road.allSatisfy({ distance_squared($0.point,p) > powf(track.wallOffset+radius,2) }) {
-                        barrierTyre(ground(p,0.23),axle:up,radius:radius,halfWidth:0.18)
-                        if laid%5 == 2 {
-                            let inward = -left(s.forward)*side, width = s.forward*0.017
-                            let profile: [V] = [V(0.186,0.33),V(0.191,0.403),V(0.242,0.420),
-                                                 V(0.300,0.415),V(0.338,0.372),V(0.344,0.24)]
-                            for (lo,hi) in zip(profile,profile.dropFirst()) {
-                                let c = p+inward*lo.x, d = p+inward*hi.x
-                                quad(ground(c-width,lo.y),ground(c+width,lo.y),
-                                     ground(d+width,hi.y),ground(d-width,hi.y),rgb(0x282c2c),7)
-                            }
-                        }
-                        laid += 1
-                    }
-                    along += 0.70
-                }
-                travelled = span-along+0.70
-            }
-        }
-        // Wall-side row behind the belt after the finish, standing on edge.
-        for x in stride(from:0.9,through:15,by:0.76) {
-            barrierTyre(P(Float(x),-3.62,0.38),axle:P(0,1,0),radius:0.375,halfWidth:0.12)
-        }
-    }
-
     func hindmarshSignals(_ track: Circuit, running: Bool) {
         let tint = running ? rgb(0x46ff9f) : rgb(0xffb349)
         func panel(_ point: V,_ forward: V) {
@@ -216,7 +185,7 @@ extension Mesh {
             box(P(0,0,0.86),P(0.09,0.1,1.72),rgb(0x424a48))
             box(P(0,0,1.78),P(0.66,0.17,0.72),ink)
             box(P(0,-0.1,1.78),P(0.53,0.035,0.59),tint)
-            box(P(0,-0.122,1.78),P(0.44,0.012,0.50),tint*0.65+white*0.35)
+            box(P(0,-0.122,1.78),P(0.44,0.012,0.50),tint*0.80+white*0.20,22)
         }
         for i in [0,3,7,10,12] {
             let c = track.corners[i], s = track.section(c.apex)

@@ -14,14 +14,20 @@ struct TrackBackdrop: View {
         let lap = course.lap
         let turn = lap.track.corners.first { $0.radius > lap.track.width } ?? lap.track.corners[0]
         let atGrid = lap.track.venue.isIndoor && lap.track.deckRoute == nil || VenueScenery(lap.track.worldCircuit) != nil || lap.track.worldCircuit == .portElliot
-        let station: Float = atGrid ? 0 : turn.apex
-        var scene = Scene(course:course,pose:lap.pose(at:station),camera:lap.track.deckRoute == nil ? .chase : .high,guide:false,compare:false,motion:Motion())
+        var station: Float = atGrid ? 0 : turn.apex
+        // Use the ground-level approach, never the deck above the same XY.
+        if let entrance = lap.track.rentalEntrance {
+            station = entrance.station
+        }
+        var scene = Scene(course:course,pose:lap.pose(at:station),camera:lap.track.deckRoute == nil || lap.track.deckRoute == .driftCity ? .chase : .high,guide:false,compare:false,motion:Motion())
         scene.circuitPreview = true
-        scene.previewConditions = s.eventConditions
+        scene.nightLighting = s.nightLighting
+        if let identity = s.identity { scene.wear(identity) }
+        scene.previewConditions = lap.track.sessionConditions(s.eventConditions)
         return scene
     }
     var body: some View {
-        let track = s.previewCircuit, kart = s.eventTrack.recommended
+        let track = s.previewCircuit, kart = s.features.kart(for:s.eventTrack)
         let key = track.timingLayout
         Group {
             if preview {

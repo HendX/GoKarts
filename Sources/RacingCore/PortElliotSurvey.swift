@@ -1,3 +1,4 @@
+import Foundation
 /// Metric surroundings registered against the north end of the photographed shed.
 public enum PortElliotSurvey {
     public struct Building {

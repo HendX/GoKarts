@@ -1,14 +1,32 @@
 # Apex Kart Lab
 
-A Swift and Metal driving trainer for macOS 14 or later on Apple silicon. Open **dist/Apex Kart Lab.app**, choose an event, select a circuit and inspect your kart or Formula car in the garage.
+[Build 103 review](Validation/Presentation/README.md) · [Windows investigation](WINDOWS_ROADMAP.md). Choose speed units in Settings or mobile pause. Driver and Chase are the two driving views. Driving preferences include minimap visibility and cockpit comfort.
+
+[Driver studio, clean laps, listening comparisons and local purchase tests](Validation/Consumer/README.md). Open Driver studio on Home. Directional up/down selects the colour slot, left/right previews colours, bumpers adjust the number, X rotates, A equips available choices and B cancels. Use the pointer for typing and store actions.
+
+Native Swift and Metal karting for Apple silicon Macs (macOS 14+) and an initial [iPhone and iPad build](Mobile/README.md) (17+). Open **dist/Apex Kart Lab.app** on Mac. [Consumer release status](RELEASE_READINESS.md) · [Seven candidate layouts](Validation/Release/README.md). The shipping configuration in 0.44.1 offers Time Trial and Race. Two-player, network play and Practice are disabled. Older training, Formula and multiplayer instructions below document retained developer functionality. [Release checks](Validation/Release/README.md).
+
+The catalogue below describes development history. The build 103 release list takes precedence.
+
+## Power Kart Raceway · 0.40.14
+
+Choose Australia → State → ACT for the provisional [Canberra indoor course](Validation/Canberra/README.md). The fifteen-bend route follows the supplied numbered diagram. Electric rental is recommended. Width, scale, interior and fleet settings are estimates.
+
+## National browser
+
+Choose **Australia** on the Circuits screen. From a venue move left to the current tab, then up for state, use, setting and power. Move across to choose a filter and confirm to cycle compatible options. Down twice returns to the venue. Right opens local layouts where available. Select Australia again to clear all four. A dash indicates no matching fleet information. Only states with selectable content are offered. [Screen review](Validation/National/browser.jpg).
+
+## Circuit evidence
+
+**Australia** offers 13 estimated layouts across eight kart venues, plus a separate offline driving study at Drift City. The picker labels each estimate and its main limitation. The circuit catalogue contains only karting venues. No venue has a verified reconstruction. See the [layout audit](CIRCUIT_AUDIT.md), [national register](AUSTRALIAN_CIRCUIT_REGISTRY.md) and [research policy](CIRCUIT_RESEARCH_PROTOCOL.md).
+
+The offline developer flag `--circuit-lab` exposes blocked studies for inspection only. Venue names there identify research targets. Do not use those routes as real venue references. Blocked models are excluded from rooms and Drive again. Older saved selections stay on disk. Historic footage and screenshots from earlier builds may show a wider catalogue.
+
 
 | Mode | On track |
 | --- | --- |
 | Time Trial | Set clean laps. Escape opens the ten fastest saved laps for this track, direction and vehicle. |
-| Race | Start behind three rivals. Choose a lap count or a timed race in the garage. Timing starts at lights out. |
-| Two-player race | Race head-to-head over laps or time with two gamepads. Each player has a separate camera window. |
-| Online race | Race with 2–8 Macs through a private room code. Each driver uses their usual controls. |
-| Practice | Drive at your own pace. Open the pause menu for corner drills, lean practice or Formula exercises. |
+| Race | Start behind three rivals in a timed or lap race. After the flag, press left or right to review laps. Up and down select Race again, Race setup or Exit. |
 
 Choose **Drive again** on the home screen to repeat the last solo race or time trial with the same kart, layout, direction and conditions. Use **Indoor** or **Outdoor** above the circuit list to narrow the selection. Scroll the circuit list with the trackpad or mouse wheel, or move through it with the D-pad or arrow keys. Highlighting a venue changes the full-window circuit view and sector map. The badges identify the environment and default kart fleet. Choose **Forward** or **Reverse** on supported circuits, or **Clockwise** or **Anticlockwise** at Monarto. Robinson Park runs anticlockwise. Each direction keeps separate lap records.
 
@@ -18,7 +36,11 @@ In the race garage, choose **Laps** or **Timed** and adjust the distance from 1 
 
 **Controls.** A / D steer, S brakes and W accelerates. Escape or Space pauses the event. The pause menu has Resume, Settings, Restart and Exit to main menu. On an Xbox controller, pair it in macOS Bluetooth settings, then choose **Settings → Controls and wheel → Gamepad**. Steer with the left stick, brake with LT and accelerate with RT. In Formula, X downshifts and Y upshifts. Hold LB or RB for a progressive left or right lean in a kart. Tap View / Select to cycle camera angles, hold B to look behind, and press Menu to pause or resume. **Settings → Driving rumble** offers Off, Normal and Strong. Pavement gives a light rolling vibration and loose ground gives a heavier, uneven one in each affected grip. On gamepads with independent grips, a kerb plays on the side that crosses it. [Apple’s pairing guide](https://support.apple.com/en-au/111101)
 
-**Online race (2–8 drivers).** The host sets their relay’s HTTPS address under **Online race → Room server**, chooses **Create room**, then **Copy race invite**. Guests with Apex 0.36.2 or later open the invite and choose **Join room**. If their chat shows the link as plain text, they can copy it and choose **Online race → Paste race invite**. The link carries the relay address and room code. Guests can also use **Join with room code** with a 12-character code and the host’s relay address. This option works with compatible builds from 0.35.0.
+In **Driver** and **Body cam**, a white chevron shows a kart alongside. Two orange chevrons warn that the kart is very close or the paths are converging. Higher means further forward. The warning covers nearby side traffic. It can disappear when a kart moves directly across your nose.
+
+<details><summary>Archived multiplayer guide · disabled in 0.41.0</summary>
+
+**Online race (2–8 drivers).** The host sets their relay’s HTTPS address under **Online race → Room server**, chooses **Create room**, then **Copy invite**. Guests with Apex 0.36.2 or later open the invite and choose **Join room**. If their chat shows the link as plain text, they can copy it and choose **Online race → Paste race invite**. The link carries the relay address and room code. Guests can also use **Join with room code** with a 12-character code and the host’s relay address. This option works with compatible builds from 0.35.0. Use the D-pad and Confirm to enter characters, type the code, or paste it with ⌘V. After the twelfth character, confirm to continue. If the relay is missing, the game asks for it and keeps the code when you go back. Check the host’s address before joining. Changing the relay address clears the draft host key.
 
 In the lobby the host chooses **Choose track and kart → Use this setup**, then **Start race**. After the finish, **Return to lobby** keeps the room and connected drivers for the next race. Drivers can join between races.
 
@@ -26,9 +48,11 @@ In the lobby the host chooses **Choose track and kart → Use this setup**, then
 
 **Room server setup.** An operator deploys the bundled Worker from the project directory with `npx wrangler deploy --config OnlineRelay/wrangler.jsonc` and shares its HTTPS origin with the drivers. To restrict room creation, set a 16–128 character letters/digits/underscore/hyphen key with `npx wrangler secret put HOST_KEY --config OnlineRelay/wrangler.jsonc`. Only hosts enter that key. The server handles discovery and all race traffic. Other drivers receive seat numbers and racing data. Cloudflare and the service operator can see connecting IP addresses. [Cloudflare WebSocket rooms](https://developers.cloudflare.com/durable-objects/best-practices/websockets/) · [Cloudflare client IP headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/#cf-connecting-ip)
 
-**Robinson Park, Nuriootpa.** The circuit follows the supplied aerial, with the timing beam on the 8 m main straight, 7 m track width elsewhere and a 502 m anticlockwise lap. The out-grid is beside the final bend. Its turnaround beyond the image edge and the two intermediate timing strip positions are estimates. The elevation uses the bundled regional DEM. Select **Club lap records** in the circuit picker for the supplied qualifying and race references across 24 classes. [Barossa Go Kart Club circuit information](https://barossagokartclub.asn.au/general-information/)
+**Robinson Park, Nuriootpa.** The circuit follows the supplied aerial, with the timing beam on the 8 m main straight, 7 m track width elsewhere and a 502 m anticlockwise lap. To return to the grid, take the right-hand spur as the final sweeper turns left, stop at the return board and hold the brake with the throttle released for 1.25 seconds. The crew stages you on the separate out-grid beside the final bend. Drive forward to rejoin the main straight. Grid use invalidates the timed lap. Both access paths, the transfer and intermediate timing strips are estimates. The elevation uses the bundled regional DEM. Select **Club lap records** in the circuit picker for the supplied qualifying and race references across 24 classes. [Barossa Go Kart Club circuit information](https://barossagokartclub.asn.au/general-information/)
 
 **Two-player setup.** Pair both Xbox controllers with macOS, choose **Two-player race**, and select a circuit and vehicle. Start becomes available when the garage detects both pads. Player 2 opens in a separate resizable window on the other display when available. Either player can pause with Menu. Closing the second window pauses the race. Resume from the main window to reopen it. Both players use the same race clock and each has independent steering, pedals, camera and look-back.
+
+</details>
 
 **Reverse and contact.** Stop, release the brake, then press and hold it again to back up. Apply throttle to slow the reversing vehicle and pull away forwards. This low-speed recovery control is available in petrol karts too. A sustained drive against the circuit direction brings up a wrong-way warning. Every race entrant has a solid body. Formula damage defaults to **Simulation**. Glancing contact scrubs speed, stronger crashes reduce power and cornering grip, and a severe impact retires the car. Choose **Settings → Formula damage → Arcade** to keep racing after a crash.
 
@@ -42,7 +66,7 @@ Time Trial is highlighted on launch. Browse tracks, layouts and vehicles with th
 
 **Sound.** The stereo mix follows motor RPM and load, lateral tyre scrub, braking skid, kerbs, wind, wet asphalt, grass and barrier contact. Normal braking in the electric kart lets the motor note fall with road speed. A sliding rear axle adds a lower rubber scuff. Nearby rivals move across the stereo field. Indoor circuits have short reflections. Gear changes, race lights, sectors, laps and menu selections have distinct cues. Sound and volume preferences are saved in Settings.
 
-**Gamepad steering** is available in Settings before a session or from the pause menu. Low is the default. Very low gives finer control around the centre of the stick. All four settings reach the same maximum steering for the current speed. The cockpit wheel shows applied steering input while the front tyres show the resulting road angle. The Driver camera follows the chassis with a level horizon and a small sideways shift for deliberate kart lean. In Circuit and Overhead views, instruments sit above and below the road view.
+**Gamepad steering** is available in Settings before a session or from the pause menu. Low is the default. Very low gives finer control around the centre of the stick. Try **Circuit** if the last part of the stick travel is hard to hold on fast bends. It keeps Low’s initial sensitivity and timing, adds some steering midway and spreads the last few degrees of lock over more travel. All presets reach the same maximum steering at each speed. The kart’s wheel and driver follow the resulting rack angle. The Driver camera follows the chassis with a level horizon and a small sideways shift for deliberate kart lean. In Circuit and Overhead views, instruments sit above and below the road view.
 
 **HUD.** During a race the top centre shows the laps to complete or the remaining race time and current lap. When time runs out, finish the lap you are driving. The bottom-centre dash shows speed between a red brake meter on the left and a green accelerator meter on the right. Petrol karts have a segmented rev strip and digital crank RPM. Formula adds the current gear. On the lower-right map, the chequered stripe is the start/finish. The ribbon runs blue through sector one, lime through sector two and white through sector three. A single crossbar marks each split. Chase keeps the horizon level, holds a steady field of view and smooths changes in travel direction.
 
@@ -52,7 +76,7 @@ Time Trial is highlighted on launch. Browse tracks, layouts and vehicles with th
 
 **Assists.** Open Pause → Assists to switch the racing line and automatic kart lean. Auto-lean makes a brief outward shift on eligible corner entries and releases around the apex. Body cam shows the driver’s shoulders and helmet. At P1 it looks past the rental kart’s rear number plate. Manual lean overrides the assist. Electric rentals have three simulated controller maps. Training gives 55% motor output and 65% of the venue speed limit. Club gives 78% and 84%. Full uses the venue's normal output and limit. Apply a different power map with the labelled restart button. The field, guidance, ghosts and lap records then use that map. Existing electric records belong to Full. The map settings are simulator presets and can also be chosen under Settings → Assists before a session.
 
-Formula car circuits are hidden by default. Launch the executable with `-ApexFormulaTracks YES` to enable them for that launch. The single-corner Formula lessons remain available.
+The full-lap catalogue is karting only. Standalone Formula corner lessons remain separate.
 
 **Live pedal cues.** Pale green means coast. Increasing throttle deepens the green. Light braking is blush pink and heavy braking is red. The road colour starts blending a few metres before a pedal change. The throttle and brake gauges show your applied inputs. Press L to toggle the guide.
 
@@ -62,19 +86,11 @@ Formula car circuits are hidden by default. Launch the executable with `-ApexFor
 
 [Start screen](dist/Dashboard.png) · [On track](dist/Driving.png) · [Result](dist/Result.png)
 
-- **Time Trial** and **Race** start on the grid at the selected circuit in both karting and Formula.
-- **Practice** opens the same track and vehicle selectors. Pause to open **Practice tools** for a single kart corner or try **Formula drills** on a Formula circuit.
+- **Time Trial** and **Race** start on the grid at the selected circuit.
+- **Practice** opens the same track and vehicle selectors. Pause to open **Practice tools** for a single kart corner.
 - **Settings** holds controls and driving preferences. Coaching cues are suggestions. **L** hides them. Watching a demo, practising lean alone or using automatic steering in a pedals-only kart drill requires a separate choice.
 
 A corner attempt ends with one tip. **Space** retries the same corner. Open **Details** for the comparison.
-
-## Full circuits
-
-Choose **Time Trial → Adelaide GP → Garage → Start time trial** for a standing start, continuous timed laps and the selected Formula car setup. The 3.780 km clockwise street circuit follows the 1985–95 route through Victoria Park, East Terrace, Brewery Bend and Brabham Straight. Its plan uses projected geographic coordinates with fitted corner radii. Width, kerbs, surfaces and scenery are estimates. Road height follows the Adelaide terrain map when loaded. [Historical layout](https://www.racingcircuits.info/australasia/australia/adelaide.html) · [Geographic trace and licence](Tools/Adelaide-Track-Notice.txt)
-
-**Adelaide MotoGP 2027** uses the published 4.130 km, 15-turn street circuit proposal. The track picker overlays the historic F1 course as a dashed line. The routes share Rundle Road and Dequetteville Terrace. The new pit straight, opening hairpin and parklands link follow the proposed layout. The layout and corner radii are a reconstruction of the proposed course. [South Australian circuit design and official maps](https://dit.sa.gov.au/infrastructure/projects/circuit-redevelopment/design/during-events)
-
-**Gulf Coast Raceway** is an original 2.640 km Formula circuit with faster linked corners. **Saltpan Kart Club** is a nine-corner outdoor kart circuit under **Karting → Change track or kart**. [Adelaide cockpit](dist/Adelaide-GP.png) · [Gulf Coast](dist/Gulf-Coast.png) · [Saltpan](dist/Saltpan.png)
 
 ## Formula
 
@@ -192,7 +208,7 @@ To edit a part, choose it under **Asset library** in ScadBox and export a colour
 
 Select **Outdoor → Port Elliot Pits** for the historic Brickyard Road circuit. Forward runs clockwise, heading north past the shed. The pit entry branches left on this straight, passes the kart staging area and rejoins at the bend just north of the shed. The default four-stroke wears the yellow bumpers, black side pods and red steering cover seen in period photos. The reconstruction uses the reviewed centreline, a provisional 430 m lap and 5 m racing width. The timing line, race direction and pit connections are estimates. [Circuit study and period photos](dist/Port-Elliot-Pits.html)
 
-Brickyard Road, Port Elliot Road, Brittain Street, the Mitre 10 footprint and its access roads follow the supplied OpenStreetMap export. The surviving shed measures about 23.3 × 6.7 m. Its north wall anchors the scene and the period reconstruction extends it roughly 7 m to the south. Elevation comes from a separate one-arcsecond ground-height tile resampled at 24 m. It captures the broad slope across the lap. Building heights, road widths and yard surfaces are estimates. Map geometry © OpenStreetMap contributors. [Site preview](dist/Port-Elliot-Site.jpg) · [Map and elevation sources](Tools/Port-Elliot-Site-Notice.txt)
+Brickyard Road, Port Elliot Road, Brittain Street, the Mitre 10 footprint and its access roads follow the supplied OpenStreetMap export. The surviving shed measures about 23.3 × 6.7 m. Its north wall anchors the scene and the period reconstruction extends it roughly 7 m to the south. The wider district uses modern mapped footprints, woodland and streets with estimated roofs and planting. The separate one-arcsecond elevation tile is sampled at 24 m, then at 48 m beyond 2.3 km north. The landscape is a regional approximation. Building heights, road widths and yard surfaces are estimates. Map geometry © OpenStreetMap contributors. [Site preview](dist/Port-Elliot-Site.jpg) · [Map and elevation sources](Tools/Port-Elliot-Site-Notice.txt)
 
 The hire kart's rigid bodywork comes from the editable ScadBox model. Its dimensions are fitted to the game's axles and estimated from period photographs. The build packs the coloured export into a mesh shared by the pit fleet and the race karts. [Kart model](Models/PortElliot/HireKart.scad) · [Garage and chase comparison](dist/Port-Elliot-Kart-Comparison.png) · [ScadBox workflow and timing report](Models/PortElliot/ScadBox-review.md)
 
@@ -204,7 +220,35 @@ The Bend starts with a **Sodi RT8**. Its 390 cc four-stroke, rollbar, four-point
 
 At Monarto, the pit access road has a simulated 30 km/h limit that drops to 12 km/h beside the timing cabin. Trackside boards and the HUD show the active limit. Shared bends, shortcuts and pit-side buildings follow the supplied aerials. The clockwise Monarto onboard shows blue-and-white kerbs, painted tyre stacks and a raised timing cabin on the grid straight. The venue diagrams determine which branches are driven. Each route is scaled to its nominal lap length. Road widths, kerbs, barriers, timing lines and individual corner radii are approximate. The Bend uses level pavement. Bend numbers follow the venue diagrams. Monarto numbers follow the driving order used by the trainer. [The Bend GP map](dist/Bend-GP.png) · [Monarto A map](dist/Monarto-A.png) · [Clockwise onboard on the pit straight](https://www.youtube.com/watch?v=gF0MQYsCilw&t=30s)
 
-The Bend, Monarto and Adelaide each ship with a regional Terrarium elevation tile for offline racing. The three Bend routes share one geographic frame, as do the two Adelaide layouts. The map is sampled at approximately 31 m per pixel here. All four Monarto layouts and both directions share their site’s surface. The grid position and heading are aligned approximately from the venue location and aerial image. Gravity affects acceleration, coasting, braking and the pedal forecast. If the tile is unavailable, the garage identifies the flat fallback and offers a retry. Each session keeps its starting surface, and flat and terrain lap records are stored separately. Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017, distributed by Mapzen. [Terrain Tiles dataset](https://registry.opendata.aws/terrain-tiles/) · [Attribution and data sources](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+The Bend and Monarto each ship with a regional Terrarium elevation tile for offline racing. The three Bend routes share one geographic frame, as do the two Adelaide layouts. The map is sampled at approximately 31 m per pixel here. All four Monarto layouts and both directions share their site’s surface. The grid position and heading are aligned approximately from the venue location and aerial image. Gravity affects acceleration, coasting, braking and the pedal forecast. If the tile is unavailable, the garage identifies the flat fallback and offers a retry. Each session keeps its starting surface, and flat and terrain lap records are stored separately. Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017, distributed by Mapzen. [Terrain Tiles dataset](https://registry.opendata.aws/terrain-tiles/) · [Attribution and data sources](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+
+## Adelaide rental tracks
+
+Select **Race → Circuits → Australia** for the Pooraka aerial estimate. Kartmania remains blocked. Choose **Drift City · Onboard study** here to drive the [recorded path](Validation/Rentals/DriftCity.md) offline. Only the filmed direction is offered. Width, ramps, height and scale are estimates. The incompatible prototype has been retired.
+
+**Pooraka in 0.40.6** follows the supplied aerial. The return beside the workshop ends at a stop board. Stop and hold the brake for 1.25 seconds to transfer to the separate launch area. Older best laps are kept apart. [See the new route, cockpit lap and pit views](dist/Pooraka%20Review/index.html).
+
+The Pooraka direction and gates remain unverified. **Custom reverse** is a simulator option. [Reference details](CIRCUIT_ACCURACY.md)
+
+## Circuit Lab only · Northern Adelaide
+
+These models have no confirmed route trace. The following launch instructions and review images are for the offline developer lab only.
+
+|Venue|Practice layouts|Default kart|
+|---|---|---|
+|OZ EKARTS · Holden Hill|188 m indoor, 10 turns|Electric, up to 35 km/h|
+|Southern Go Kart Club · Waterloo Corner|Championship 982 m or Classic 760 m, both directions|2-stroke|
+|X Karts · Evanston South|Adult 350 m or Junior 220 m, separate outdoor circuits|Petrol or electric respectively|
+
+[Numbered maps and in-game views](dist/Northern%20Adelaide%20Review/index.html) · [Sources and limitations](CIRCUIT_ACCURACY.md)
+
+These are fictional route studies at reference lengths. The outlines, gates and elevations are estimates. Junior uses a provisional 30 km/h electric limit. Selecting a different kart is a game option. Only Southern has evidence here for both directions.
+
+## Circuit Lab only · Mallala Kartdrome
+
+Choose **Race → Circuits → Australia → Mallala Kartdrome**. Confirm once to enter the garage. The suggested 390 cc Sodi RT8 stands in for the RT10. Clockwise follows a documented meeting. Reverse is a custom game option.
+
+[See the numbered plan, cockpit lap and race screens](dist/Mallala%20Review/index.html). The lap matches the published 790 m. The nine game turns, width, staging area and background are provisional. [Read the evidence](CIRCUIT_ACCURACY.md#mallala-kartdrome--build-82).
 
 ## P1 Hindmarsh
 
@@ -224,9 +268,11 @@ The square track signals glow green during a lap and amber when paused. Select *
 
 ## Indoor circuits and measurements
 
-**Auscarts Port Melbourne** pairs its 450 m, 12-turn circuit with a 6.5 hp GT5 R rental preset. **Rumble in Fort Wayne** pairs the 2026 indoor oval with a 360 lb four-stroke clone-class preset. The Melbourne banking and the Fort Wayne groove use estimated profiles. Each circuit preview identifies the reconstruction. [Auscarts track](https://www.auscarts.com.au/track/) · [Fort Wayne 2026 event](https://waynedalenews.com/2026/12/indoor-racing-returns-to-fort-wayne-for-annual-rumble/)
+[Indoor venue art review](Indoor.md) · [Compare 21 driver views](dist/Indoor/index.html). The indoor buildings use a structural grid, recessed workshops and spectator rooms, modular rail hardware and wear along the simulated driving line. The rooms and fittings are visual reconstructions. The circuit and map cameras lift the roof to keep the driving layout legible.
 
-The UK venues add six multi-level layouts. Choose **Gravity MAX Wandsworth** for a short electric lap with a banked bend and climbing spiral. **Gravity MAX Stratford** offers Nitro, SpaceKart and the linked Super Track. **TeamSport Edmonton** pairs its flyover with a 200 cc-class four-stroke. **TeamSport Warrington** spans three levels with a covered tunnel. The track picker previews the elevation along the lap. Each route has its own timing records. [Stratford selection](dist/Stratford-Selection.png) · [Wandsworth cockpit](dist/Wandsworth-Cockpit.png) · [Warrington upper deck](dist/Warrington-Upper-Deck.png)
+**Auscarts Port Melbourne** pairs its 450 m, 12-turn circuit with a 6.5 hp GT5 R rental preset. The lab-only oval study **Rumble in Fort Wayne** pairs the 2026 indoor oval with a 360 lb four-stroke clone-class preset. The Melbourne banking and the Fort Wayne groove use estimated profiles. Each circuit preview identifies the reconstruction. [Auscarts track](https://www.auscarts.com.au/track/) · [Fort Wayne 2026 event](https://waynedalenews.com/2026/12/indoor-racing-returns-to-fort-wayne-for-annual-rumble/)
+
+**Circuit Lab only** · The following UK venue names are research targets. The layouts, links and levels are fictional studies.
 
 Run the installed executable with `--p1-accuracy` to compare the linked left against the two onboards. Use `--track-accuracy "Auscarts Port Melbourne"` for the measured mesh length and a lap through the player physics. Both reports also accept a JSON file of measured track-edge pairs. [Kart circuit measurements](dist/Kart-Track-Measurements.txt) · [Measurement procedure and limitations](Calibration.md)
 
@@ -246,7 +292,6 @@ A neutral stance is a useful starting point. A modest shift can affect how a kar
 
 Choose **Karting → Options → Practice tools → Watch a lap** to follow the full lap. The menu beside the camera switches kart posture. The Body cam gives a close rear view. Study opens a table of measured points from both paths.
 
-In **Drive**, try the indoor Dock 12 circuit. You can put wheels on the blue and white strips. A slight vibration and a small grip change accompany kerb contact. A brush against the wall removes outward velocity and lets the kart slide along it. Ease off and steer away. Outdoor grass adds drag. Selecting posture changes the model's inside-rear scrub in Drive. The demo lines stay fixed.
 
 Sound effects start enabled. **Settings → Sound** controls the stereo mix and volume. Adjust keyboard steering response in **Options → Controls**.
 
@@ -257,7 +302,7 @@ The Demo graph and scrubber use distance around the centreline. Both vehicles ar
 | Profile | Exercise |
 | --- | --- |
 | 4-stroke petrol rental | Watch how long it takes to regain speed. Try one steering input and a short coast through the turn. |
-| Electric rental | Compare the stronger low-speed drive and stronger lift-off deceleration with the petrol rental on Dock 12. |
+| Electric rental | Compare the stronger low-speed drive and stronger lift-off deceleration with the petrol rental at Auscarts. |
 | 2-stroke petrol sprint | Keep momentum through the linked turns. This example has a stronger mid-speed power band and less lift-off deceleration. |
 | Formula | Watch the initial brake application and how pressure tapers as speed drops. This is a hypothetical high-downforce car on the same layout. |
 
@@ -285,10 +330,14 @@ Choose **Options → Controls** for input settings. Pause is automatic when the 
 ## Connecting a wheel
 
 1. Connect the base and pedals. In Controls select **Racing wheel** and check the three bars. This mode requests exclusive access to a wheel recognised by [Apple Game Controller](https://developer.apple.com/documentation/gamecontroller/racing-wheel-device-support). Switching input releases it.
-2. If the device only appears as a generic joystick or driving controller, choose **USB axes**. Centre the wheel and release the pedals. Click **Steer right** and turn right. Return to centre. Click **Throttle** and press the accelerator. Release it, then repeat for **Brake**. The mapper learns direction and supports separate USB controllers. Each control needs a distinct analogue axis.
-3. Check that steering rests at 50%, both pedals rest at 0% and each moves the expected bar. For twitchy steering, open **Steering response → Use calm steering**. Its 1× gain, 1% dead zone and 35% curve turn 10% rim movement into about 6% kart steering while preserving full lock. The live readout compares physical rim travel with the steering sent to the kart. **FFB centre weight** adjusts resistance around centre. **All-speed FFB** adds 50% steering effort by default and adjusts from +0% to +100%. **Low-speed extra** adds another 30% by default through 36 km/h and fades out by 60 km/h. It adjusts from +0% to +150%. At high steering loads the boost tapers as torque approaches the limit. The saved force limit applies throughout. Apex saves each assignment as you make it and restores it when the wheel or pedals connect, including after launch. Driving controls shows which saved axes are still waiting for their device.
-4. For a stiff brake pedal, hold your hardest comfortable press and choose **Use current pressure**. The live brake bar should now read 100% at that pressure. **Full brake at** sets that endpoint. **Progressive brake** is on by default and applies about 36% braking at half the calibrated travel. Turn it off for a linear pedal.
+2. If the device only appears as a generic joystick or driving controller, choose **USB axes**. Centre the wheel and release the pedals. Select **Steer right** and turn right. Return to centre. Select **Throttle** and press the accelerator. Release it, then repeat for **Brake**. The mapper learns direction and supports separate USB controllers. Each control needs a distinct analogue axis.
+3. Check that steering rests at 0% in the middle, both pedals rest at 0% and each moves the expected bar. For twitchy steering, open **Steering response → Use calm steering**. Its 1× gain, 1% dead zone and 35% curve turn 10% rim movement into about 6% kart steering while preserving full lock. The live readout compares physical rim travel with the steering sent to the kart. Classic’s **Centre weight** adjusts resistance around centre. **All-speed FFB** adds 50% steering effort by default and adjusts from +0% to +100%. **Low-speed extra** adds another 30% by default through 36 km/h and fades out by 60 km/h. It adjusts from +0% to +150%. At high steering loads the boost tapers as torque approaches the limit. The saved force limit applies throughout. Apex saves each assignment as you make it and restores it when the wheel or pedals connect, including after launch. Driving controls shows which saved axes are still waiting for their device.
+4. For a stiff brake pedal, hold your hardest comfortable press and choose **Use pressure**. The live brake bar should now read 100% at that pressure. **Full brake at** sets that endpoint. **Progressive brake** is on by default and applies about 36% braking at half the calibrated travel. Turn it off for a linear pedal.
 5. On the USB R3, the D-pad moves through menus, A selects, B goes back and Menu pauses or resumes. **D-pad up** cycles the camera while driving. Choose **Map menu buttons** to bind another rim layout. Apex saves the completed button map for that wheel model.
+
+In **Driving controls**, move between rows with the D-pad or arrows. Select a slider to edit it, hold left or right to change it, then confirm or go back to leave the row. Changes save immediately. Back also cancels an unfinished axis assignment. On the gamepad page use the D-pad while moving the stick to check the live target after the response curve.
+
+In **Steering response**, match **Wheel range** to the total rotation configured on your base. Turn to the angle where you want maximum steering and choose **Set lock from wheel** while holding that position. Either direction works. For example, 135° each way gives 270° total. The graph shows where you reach full steering and how much movement the dead zone discards. This changes steering gain in Apex. It does not program the hardware rotation.
 
 Wheel input raises the speedometer, pedal bars and minimap by default. The timing, instruments and minimap scale with the game window. Under **Settings → Driving preferences**, choose **Large** for more magnification or adjust **HUD height** for wheel clearance. Apex remembers both choices.
 
@@ -303,11 +352,20 @@ After reproducing a problem, press **Option–Command–C** or choose **Help →
 This build supports optional USB force feedback for the R3. Regression tests use a descriptor captured from a physical PC-mode R3 (346E:0005) and a simulated USB transport. The test pulse checks the physical response and direction on your base. MOZA lists [Xbox and Windows PC support](https://support.mozaracing.com/en/support/solutions/articles/70000668605-moza-r3-wheel-base-support) for the Xbox bundle.
 
 1. Secure the base. Connect the wheelbase USB cable to the Mac with the pedals still connected to the base. With the ESX wheel, hold **S1 + S2 for five seconds** to switch from Xbox to PC mode. Look for pulsing red, yellow and green LEDs. See [MOZA’s Xbox instructions](https://support.mozaracing.com/en/support/solutions/articles/70000663979-xbox-faq).
-2. Choose **Options → Controls → USB axes**. Map the three inputs as described above. The **Racing wheel** and **Gamepad** options are input only. A recognised R3 steering axis and a compatible USB descriptor are required before the test becomes available.
+2. Choose **Settings → Controls and wheel → USB axes**. Map the three inputs as described above. The **Racing wheel** and **Gamepad** options are input only. A recognised R3 steering axis and a compatible USB descriptor are required before the test becomes available.
 3. Centre the wheel, release both pedals, keep hands clear and press **Test pulse**. Apex requests one 70 ms pulse at 3% of the reported range. Watch the wheel. Once it has stopped, centre it again. Select **Left** or **Right** to identify the observed pull and enable feedback. If uncertain, select **No pull / cancel**. Never guess the direction.
 4. Start in **Drive** at low speed. The steering should resist turning. Pausing stops wheel output, and resuming brings it back. To disable it, choose **Switch off** in the wheel settings. Switching apps suspends force until you return to driving. Apex saves the confirmed pull direction for the mapped wheel. Quitting, disconnecting or switching inputs stops output. When the same USB steering binding returns, feedback resumes on the next driving input. A base with a serial number can move USB ports. For a base identified by its port, use the same port to restore the confirmation. **Switch off** clears that confirmation.
-5. The **Force limit** starts at 6% and can be adjusted up to 60%. Apex remembers the chosen limit between launches. Wheel settings show the peak command for the current connection as a percentage of the USB range. There is a light road texture while rolling. Steering resistance builds with front tyre load through smooth turns, eases as the fronts slide and pulses on ripple strips. Driving forces are suspended during demos and automatic steering.
+5. The **Force limit** starts at 6% and can be adjusted up to 60%. Apex remembers the chosen limit between launches. Wheel settings show the peak command and how often active writes reach 95% of the chosen limit. Changing profile or reconnecting starts a fresh comparison. Frequent requests near the limit can hide variation in effort. Try reducing gain while keeping the same force limit. Classic adds a light road texture while rolling. Steering resistance builds with front tyre load through smooth turns, eases as the fronts slide and pulses on ripple strips. Driving forces are suspended during demos and automatic steering.
 6. If the wheel maps but the test fails, **Copy USB details** copies the hardware IDs, HID report descriptor when available and the status message. It does not transmit anything. Keep feedback off and use steering and pedals while investigating.
+
+**Check the force being sent.** In **Steering response**, Output off means there is no armed effect. After 20 nonzero writes, USB / limit shows the typical command and the 95th percentile relative to your current cap. A median of 50% at a 6% cap corresponds to a 3% command. These figures describe software output. They cannot measure torque at your hands. Changing the force limit, profile or gain clears the sample history.
+
+**Try the R3 column profile.** Keep the base secured. Check the direction test if the binding or wheel has changed. Begin with a low force limit, especially if an earlier build saved a high value. Choose **R3 column** once armed. In **Steering response**, match **Wheel range** to the configured rotation on the base. Leave **Column gain** at 1.00× initially. Existing steering and brake calibration stays in place. At rest, paused or reversing the column profile gives no force. Stop and switch off feedback if it pulls into a turn or starts oscillating.
+
+On a clear Monarto practice run, compare small corrections, a steady bend, one left-right transition and a kerb with Classic at the same limit. Pause and resume. Copy diagnostics after each run and note the wheelbase rotation, firmware settings and where steering felt light or delayed. The report separates time waiting in the queue from time spent issuing USB reports. It counts gaps of at least one 70 ms effect duration between active game requests and between completed writes. A long game gap points to update pacing. Long write gaps with steady requests merit a closer look at the USB timings. The report cannot measure actual delivered torque. The optional developer overlay is available by launching `"dist/Apex Kart Lab.app/Contents/MacOS/Apex" --ffb-lab` from the repository root.
+
+The column profile unloads when the rate limit would keep pulling in the old direction. Diagnostics count releases and report the longest interval from a release request to an opposite write returning, including the intervening game tick. This is host timing. The wheel does not report the torque actually delivered.
+
 
 Implementation uses the [USB Physical Interface Device specification](https://www.usb.org/sites/default/files/pid1_01.pdf) and the two [R3 hardware IDs](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-ids.h). It allocates one short constant-force effect and renews it while driving. The app sends no firmware commands or global gain changes. The requested timeout depends on the wheel honouring its descriptor. No third-party driver or system configuration changes are installed.
 
@@ -325,13 +383,41 @@ Open Package.swift in Xcode and run the Apex executable, or use a terminal from 
 "dist/Apex Kart Lab.app/Contents/MacOS/Apex" --formula-replay
 ```
 
-The Swift package has no external dependencies. The release app includes a compiled Metal library and shader source. The offscreen preview uses the same camera and geometry with a software rasteriser. It approximates the Metal lighting and omits GPU multisample antialiasing.
+The Swift package has no external dependencies. The release app includes a compiled Metal library and shader source. Choose **Driving preferences → Graphics quality** for Performance, Balanced or Ultra. The [rendering review](Graphics.md) covers the lighting and materials, quality presets, matched screenshots and GPU profiling. Use `--metal-review dist/Graphics/Metal` to capture the live Metal pipeline and its GPU timings. Use `--graphics-review dist/Graphics/After` for software captures with the same cameras, geometry and shared lighting code. The software previews omit temporal and other GPU-specific effects.
 
 ## Kart circuits and comparison car limits
 
-Alpine Park and Dock 12 are fictional. P1 Hindmarsh is an approximation based on the supplied map, onboard footage and venue guide. All vehicle parameters and demonstration lines are illustrative. The demo smooths a sequence of line targets, estimates curvature and solves forward acceleration and backward braking limits around a closed loop. The driving model integrates a speed-dependent bicycle model in steps up to 1/120 s, with combined grip limits, steering scrub, yaw and tyre response, kerbs and glancing barrier contact and local centreline projection. The demonstration follows a planned path and does not drive the manual physics model. A standing first lap will be slower than the rolling demonstration.
+P1 Hindmarsh is an approximation based on the supplied map, onboard footage and venue guide. All vehicle parameters and demonstration lines are illustrative. The demo smooths a sequence of line targets, estimates curvature and solves forward acceleration and backward braking limits around a closed loop. The driving model integrates a speed-dependent bicycle model in steps up to 1/120 s, with combined grip limits, steering scrub, yaw and tyre response, kerbs and glancing barrier contact and local centreline projection. The demonstration follows a planned path and does not drive the manual physics model. A standing first lap will be slower than the rolling demonstration.
 
-Dock 12 assumes a lower-grip indoor surface. P1 uses its own lap-time calibration. Actual venues vary. Speeds, braking points and lap times are illustrative. The rear-load display and small wheel lift are illustrative. A simplified model combines lateral acceleration, deceleration, steering and upper body displacement. It does not solve three-dimensional chassis flex or measure real tyre forces. The karts use fixed drive ratios and simplified engine and tyre curves. Outdoor weather and dynamic tyre behaviour use repeatable presets and estimated coefficients. Published vehicle specifications and onboard timing comparisons are listed in the calibration notes. It is a visual learning tool and solo time trial. Use the venue's briefing and instructor guidance for real driving.
+P1 uses its own lap-time calibration. Actual venues vary. Speeds, braking points and lap times are illustrative. The rear-load display and small wheel lift are illustrative. A simplified model combines lateral acceleration, deceleration, steering and upper body displacement. It does not solve three-dimensional chassis flex or measure real tyre forces. The karts use fixed drive ratios and simplified engine and tyre curves. Outdoor weather and dynamic tyre behaviour use repeatable presets and estimated coefficients. Published vehicle specifications and onboard timing comparisons are listed in the calibration notes. It is a visual learning tool and solo time trial. Use the venue's briefing and instructor guidance for real driving.
 
 
-The international catalogue includes South Garda, Le Mans, Wackersdorf, Åsum Ring, Bahrain, Trackhouse, Canary Wharf, Queenstown, Granja Viana and Killarney, alongside Volt, Dubai, Genk, Suzuka South, Algarve and historic Kranji. The simulator scales each estimated route to its published length. See the [calibration notes](Calibration.md) for the other dimensions confirmed at each site.
+The offline Circuit Lab retains prototype studies for South Garda, Le Mans, Wackersdorf, Åsum Ring, Bahrain, Trackhouse, Canary Wharf, Queenstown, Granja Viana and Killarney, alongside Volt, Dubai, Genk, Suzuka South, Algarve and historic Kranji. The simulator scales each estimated route to its published length. See the [calibration notes](Calibration.md) for the other dimensions confirmed at each site.
+
+## Development and validation
+
+[Compare driver fit and motion](dist/Reach%20Review/index.html) · [Monarto grid study](dist/Site%20Review/index.html) · [Australian circuit evidence](AUSTRALIAN_CIRCUIT_REGISTRY.md). The comparisons use local developer outputs.
+
+See the [roadmap](DEVELOPMENT_ROADMAP.md), [resume notes](DEVELOPMENT_PROGRESS.md), [technical decisions](TECHNICAL_DECISIONS.md) and [validation results](VALIDATION_RESULTS.md) for the 0.39.2 development build.
+
+Run `swift run -c release PhysicsLab` to compare the standard and four-contact kart under identical commands. Use **Inspect** to switch between them, **Step** for one 120 Hz tick and **Replay** to reuse the recorded inputs. In the game, start `"dist/Apex Kart Lab.app/Contents/MacOS/Apex" --four-contact` and select **Practice** to try the experimental solver. Normal launches and competitive modes retain the standard solver.
+
+After a release build, `.build/release/PhysicsLab --recovery recovery.csv` compares hard braking and progressive slowing from the same increasing-speed skidpad run. Use `.build/release/PhysicsLab --crawl crawl.csv` to check low pedal travel, turning and release to rest. Both write new measurements without changing the game settings.
+
+**Steering response** includes the physical **Wheel range** and the total travel to **Kart lock**. Setting the range describes the steering base to the game. The physical end stops stay as configured on the base. The driving display options include **Driver field of view**, measured vertically.
+
+[Compare driving controls, R3 setup, gamepad response and the two updated venues](dist/Connection%20Review/index.html).
+
+[Compare the menu layouts at six display sizes](dist/Rig%20Review/index.html). Drag the divider to see the previous build. The menu captures use native SwiftUI and a software scene preview. See the [Force Feedback Lab](Validation/Rig/forces.png) and the [latest validation notes](VALIDATION_RESULTS.md) for steering and race measurements.
+
+[Inspect the 0.39.2 P1 and Robinson Park comparisons](dist/Recovery/index.html). Both sides use the updated dynamics.
+
+In Physics Lab choose **Force feedback** for an offline [comparison](Validation/Rig/forces.png). Select a manoeuvre, dynamics model and lock. Drag through the run and disable contributions individually. The lab never connects to a wheel. Export the full trace with `.build/release/PhysicsLab --forces /tmp/forces.csv` and verify with `python3 Tools/Validation/force_check.py /tmp/forces.csv`.
+
+In Physics Lab choose **Brake response**. Compare the sprint kart at three points on the increasing-speed skidpad. Select direct or filtered pedals and drag the brake cap or time cursor. The orange line always uses the full filtered reference. The cap affects the laboratory replay only. [View the charts](Validation/Recovery/braking.png) or export all 72 branches with `.build/release/PhysicsLab --brake-sweep /tmp/brake-sweep.csv` after a release build.
+
+## Reviewing a finish
+
+[Results at six display sizes](dist/Results%20Review/index.html) · [P1 fleet comparison](dist/P1%20Fleet%20Comparison.mp4)
+
+Provisional means another kart can still finish. Gaps are relative to the leader. Lap review compares clean laps with your quickest clean lap in this race. Corner losses use the personal reference available when you drove that lap. An orange × marks a sector with contact. Invalid laps stay available for review until you leave or restart. Online, use Return to lobby to keep the group together.

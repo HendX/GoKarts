@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// A regular east/north grid in metres, centred on the venue’s geographic anchor.
 public struct TerrainGrid: Codable {

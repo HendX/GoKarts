@@ -576,3 +576,56 @@ extension DrivingEventTests {
                        long.kartRPM(.two,speed:long.speedLimit(.two),throttle:1))
     }
 }
+
+extension DrivingEventTests {
+    func testElizabethHeldStickUnderPower() {
+        let lap = Lap(Circuit(.driftCity),.electric)
+        for axis: Float in [-1,1] {
+            var drive = Drive(lab:lap,station:0,offset:0,heading:0,speed:13)
+            drive.thumbstickSteering = true
+            for frame in 1...60 {
+                drive.advance(1/120,Controls(steering:axis,gas:1),digital:false)
+                if frame >= 42 {
+                    XCTAssertGreaterThan(abs(drive.yawRate),0.85)
+                    XCTAssertGreaterThan(drive.pose.speed,12.9)
+                }
+            }
+            XCTAssertEqual(drive.impactCount,0)
+        }
+    }
+
+    func testSealedElectricStickResponseKeepsOtherInputsAndPeakSlipLimit() {
+        for venue in [Venue.hindmarsh,.driftCity,.indoor] {
+            let lap = Lap(Circuit(venue),.electric)
+            func sample(_ speed: Float,_ axis: Float,virtual: Bool = false,frames: Int = 42) -> Drive {
+                var d = Drive(lab:lap,station:0,offset:0,heading:0,speed:speed)
+                d.thumbstickSteering = true
+                d.virtualSteering = virtual
+                for _ in 0..<frames {
+                    d.advance(0.35/Float(frames),Controls(steering:axis,gas:1),digital:false)
+                }
+                return d
+            }
+            for sign: Float in [-1,1] {
+                let slow = sample(3,sign*0.8)
+                XCTAssertEqual(slow.motion.roadAngle,sample(3,sign*0.8,virtual:true).motion.roadAngle)
+                let pad = sample(13,sign*0.8)
+                let original = sample(13,sign*0.8,virtual:true)
+                XCTAssertEqual(pad.yawRate,sample(13,sign*0.8,frames:21).yawRate,accuracy:0.0001)
+                if venue != .indoor {
+                    XCTAssertEqual(pad.yawRate,original.yawRate)
+                    let lock = sample(13,sign)
+                    XCTAssertEqual(lap.track.speedLimit(.electric),50/3.6,accuracy:0.001)
+                    XCTAssertGreaterThan(abs(lock.yawRate),0.85)
+                    XCTAssertEqual(lock.impactCount,0)
+                    XCTAssertLessThanOrEqual(abs(lock.frontTyres.slip),TyreState.peakDemand/Chassis.kartStiffness+0.002)
+                } else {
+                    XCTAssertGreaterThan(abs(pad.yawRate),abs(original.yawRate)*1.15)
+                    let lock = sample(13,sign)
+                    XCTAssertGreaterThan(abs(lock.yawRate),abs(pad.yawRate))
+                    XCTAssertLessThanOrEqual(abs(lock.frontTyres.slip),TyreState.peakDemand/Chassis.kartStiffness+0.002)
+                }
+            }
+        }
+    }
+}

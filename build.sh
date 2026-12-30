@@ -5,6 +5,7 @@ mkdir -p "$CLANG_MODULE_CACHE_PATH"
 runSwift() {
     swift "$1" --build-system native --disable-sandbox --cache-path "$PWD/.build/cache" "${@:2}"
 }
+python3 -B Tools/Validation/research.py --check
 python3 Tools/BakeHireKart.py
 if [[ ${1:-} == test ]]; then
     runSwift test
@@ -12,13 +13,15 @@ if [[ ${1:-} == test ]]; then
 fi
 xcrun -sdk macosx metal -fmodules-cache-path="$CLANG_MODULE_CACHE_PATH" -mmacosx-version-min=14.0 Sources/Apex/Scene.metal -o .build/Scene.metallib
 runSwift build -c release
-app="dist/Apex Kart Lab.app"
+app="dist/Emu Karts.app"
 resources="$app/Contents/Resources"
 mkdir -p "$app/Contents/MacOS" "$resources"
 cp .build/release/Apex "$app/Contents/MacOS/"
 cp Tools/Info.plist "$app/Contents/"
 rm -f "$resources/OnlinePeer.js"
-cp Sources/Apex/Scene.metal Sources/Apex/Surfaces.rgba Sources/Apex/HireKart.mesh "$resources/"
+cp Sources/Apex/Lighting.h Sources/Apex/Scene.metal Sources/Apex/Surfaces.rgba Sources/Apex/HireKart.mesh "$resources/"
+cp -R Sources/Apex/Brand "$resources/"
+cp Tools/PrivacyInfo.xcprivacy "$resources/"
 cp Tools/Adelaide-Track-Notice.txt Tools/Port-Elliot-Site-Notice.txt "$resources/"
 cp map.osm "$resources/Port-Elliot.osm"
 mkdir -p "$resources/Terrain" "$resources/Paddock"
@@ -30,8 +33,8 @@ codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 echo "Built $app"
 if [[ ${1:-} == preview ]]; then
-    "$app/Contents/MacOS/Apex" --preview
-    "$app/Contents/MacOS/Apex" --preview-timing
+    .build/release/Apex --preview
+    .build/release/Apex --preview-timing
     cp .build/demo-90.png dist/Timing-HUD.png
     cp .build/demo-91.png dist/Clean-Laps.png
     cp .build/demo-63.png dist/Dashboard.png
@@ -39,13 +42,13 @@ if [[ ${1:-} == preview ]]; then
     cp .build/demo-79.png dist/Race-Results.png
     cp .build/demo-78.png dist/Garage.png
     cp .build/demo-69.png dist/Circuit-View.png
-    cp .build/demo-70.png dist/Adelaide-MotoGP.png
+    cp .build/demo-70.png dist/Drift-Study.png
     cp .build/demo-72.png dist/P1-Cockpit.png
     cp .build/demo-73.png dist/Assists.png
     cp .build/demo-74.png dist/Stratford-Selection.png
     cp .build/demo-75.png dist/Wandsworth-Cockpit.png
     cp .build/demo-76.png dist/Warrington-Upper-Deck.png
-    cp .build/demo-71.png dist/Formula-Garage.png
+    cp .build/demo-71.png dist/Drift-Garage.png
     cp .build/demo-7.png dist/Body-position.png
     cp .build/demo-5.png dist/Braking.png
     cp .build/demo-9.png dist/P1-Hindmarsh.png
@@ -73,9 +76,9 @@ if [[ ${1:-} == preview ]]; then
     cp .build/demo-53.png dist/Setup.png
     cp .build/demo-54.png dist/Setup-Test.png
     cp .build/demo-55.png dist/Grip.png
-    cp .build/demo-56.png dist/Adelaide-GP.png
-    cp .build/demo-57.png dist/Gulf-Coast.png
-    cp .build/demo-58.png dist/Saltpan.png
+    cp .build/demo-56.png dist/Pooraka-Drive.png
+    cp .build/demo-57.png dist/Port-Elliot-Drive.png
+    cp .build/demo-58.png dist/Robinson-Park-Drive.png
     cp .build/demo-59.png dist/Bend-RT8.png
     cp .build/demo-60.png dist/Bend-GP.png
     cp .build/demo-61.png dist/Monarto-Grid.png
@@ -83,5 +86,5 @@ if [[ ${1:-} == preview ]]; then
     cp .build/demo-52.png dist/Keyboard-Braking.png
 fi
 if [[ ${1:-} == replay ]]; then
-    "$app/Contents/MacOS/Apex" --replay
+    .build/release/Apex --replay
 fi

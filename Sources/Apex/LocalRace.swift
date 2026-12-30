@@ -50,10 +50,34 @@ extension Session {
                   paint:OnlineRace.paints[number-27],pace:1,lane:0,distance:car.distanceRun,speed:pose.speed,pose:pose,motion:car.motion)
     }
     func secondScene(_ player: LocalDriver, forecast: PedalForecast? = nil) -> Scene {
-        Scene(course:course,pose:player.visiblePose,camera:player.finish == nil ? player.camera : .chase,guide:player.finish == nil && !player.drive.inPitLane && guide,compare:false,motion:player.cooldown.map { course.lap.motion(at:$0.pose.station) } ?? player.drive.motion,
+        var view = Scene(course:course,pose:player.visiblePose,camera:player.finish == nil ? player.camera : .chase,guide:player.finish == nil && !player.drive.inPitLane && guide,compare:false,motion:player.cooldown.map { course.lap.motion(at:$0.pose.station) } ?? player.drive.motion,
               livePedals:forecast,driverNumber:28,driverPaint:rgb(0x47bcec),running:playing || player.finish != nil,
-              racers:[humanEntry(drive,number:27,pose:pose)],trackside:player.finish != nil,lookingBack:player.finish == nil && player.lookingBack,timingScreenData:TimingScreenData(player.drive,player.timing),weatherTime:weatherElapsed)
+              racers:[humanEntry(drive,number:27,pose:pose)],trackside:player.finish != nil,lookingBack:player.finish == nil && player.lookingBack,timingScreenData:TimingScreenData(player.drive,player.timing),weatherTime:weatherElapsed,emission:WheelEmission(player.drive),driverLens:driverLens,startLights:raceEvent?.startLights)
+        sampleKarts(&view,local:player.drive,other:drive)
+        return view
     }
+
+    // In local races the clock remainder belongs to the field. Both windows
+    // must draw each driver at the same instant. Online peers are already
+    // sampled on their own network timeline.
+    func sampleKarts(_ view: inout Scene, local: Drive, other: Drive?) {
+        guard fixedRaceClock, !view.trackside, drill == nil, practice == nil else { return }
+        let fraction = raceEvent?.displayFraction ?? local.displayFraction
+        guard fraction > 0.0001 else { return }
+        (view.pose,view.motion) = local.presentation(at:fraction)
+        if view.ghost != nil { view.ghost = trial.ghost(local.elapsed+fraction/120) }
+        for i in view.racers.indices where view.racers[i].finish == nil {
+            if other != nil {
+                let finished = view.racers[i].number == 27 ? raceEvent?.playerFinish : second?.finish
+                if finished != nil { continue }
+            }
+            guard let car = other ?? view.racers[i].dynamics else { continue }
+            let sample = car.presentation(at:fraction)
+            view.racers[i].pose = sample.pose
+            view.racers[i].motion = sample.motion
+        }
+    }
+
     func pollControllers(time: Double,dt: Float) {
         let devices = GCController.controllers().filter { $0.extendedGamepad != nil }
         seats.update(devices.map(ObjectIdentifier.init))
@@ -68,19 +92,27 @@ extension Session {
         firstPad = first
         secondPad = next
         if padCount != min(2,devices.count) { padCount = min(2,devices.count) }
-        let state = next.map(PadState.init) ?? PadState()
+        let state = next.map { PadState($0) } ?? PadState()
         defer { lastSecondPad = state }
         if second != nil && !enoughControllers && playing { pauseMenu() }
-        var primary = first.map(PadState.init) ?? PadState()
-        if source == .usb && NSApp?.isActive == true {
-            let wheel = usb.menuButtons.state
+        var primary = first.map { PadState($0,stickNavigation:!(settings && source == .gamepad)) } ?? PadState()
+        if primary.confirm || primary.back || primary.menu || max(abs(primary.x),abs(primary.y)) > 0.55 {
+            nav.wheelHints = false
+        }
+        var fromWheel = false
+        if NSApp?.isActive == true && (source == .usb || !menu.isEmpty || settings || panel != nil) {
+            let wheel = usb.menuButtons.nextFrame()
+            fromWheel = wheel.confirm
+            if wheel.x != 0 || wheel.y != 0 || wheel.confirm || wheel.back || wheel.menu {
+                nav.wheelHints = true
+            }
             if wheel.x != 0 { primary.x = wheel.x }
             if wheel.y != 0 { primary.y = wheel.y }
             primary.confirm = primary.confirm || wheel.confirm
             primary.back = primary.back || wheel.back
             primary.menu = primary.menu || wheel.menu
-        }
-        handlePad(primary,time:time,dt:dt)
+        } else { usb.menuButtons.discardPending() }
+        handlePad(primary,time:time,dt:dt,wheelConfirm:fromWheel)
         guard second != nil else { return }
         secondInput = Self.controls(next)
         if state.menu && !lastSecondPad.menu && first?.buttonMenu.isPressed != true {
@@ -113,16 +145,20 @@ extension Session {
 
     func stepRace(_ dt: Float, input: Controls, digital: Bool) {
         guard var race = raceEvent else { return }
-        let endTime = race.time+dt
+        let fixed = fixedRaceClock
+        let endTime = fixed ? Float(race.greenTicks)/120 : race.time+dt
         var primary = drive, other = second
-        let count = max(1,Int(ceil(dt*120))), tick = dt/Float(count)
+        let count = fixed ? Int((dt*120).rounded()) : max(1,Int(ceil(dt*120)))
+        let tick: Float = fixed ? 1/120 : dt/Float(count)
         if other != nil {
             other?.drive.stickResponse = stickResponse
             if let driver = second { other?.drive.leanInput = leanCommand(for:driver.drive,manual:secondLean) }
             other?.drive.realisticDamage = formulaDamage
         }
-        for _ in 0..<count {
+        for i in 0..<count {
+            if fixed { race.time = Float(race.greenTicks-count+i)/120 }
             race.advance(tick,player:race.playerFinish == nil && !primary.inPitLane ? primary.pose : nil,playerVelocity:primary.velocity)
+            if fixed { race.time = Float(race.greenTicks-count+i+1)/120 }
             let previous = primary.laps
             if race.playerFinish == nil && !primary.retired { primary.advance(tick,input,digital:digital) }
             if var rival = other {

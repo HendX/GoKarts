@@ -3,6 +3,8 @@ import simd
 
 extension Mesh {
     func robinsonPark(_ frame: KartSiteFrame) {
+        southernBoundary(frame)
+        parkBoundary(frame)
         for (row,chain) in RobinsonPark.tyreWalls.enumerated() {
             for (a,b) in zip(chain,chain.dropFirst()) {
                 let start = frame.point(a), delta = frame.point(b)-start
@@ -19,17 +21,13 @@ extension Mesh {
             tube(.zero,up*10.2,0.15,steel,8,end:0.068)
             box(P(0,0,10.1),P(1.45,0.4,0.36),graphite)
         }
-        for (i,p) in RobinsonPark.trees.enumerated() {
-            place(frame.point(p))
-            let h = Float(8+i%5)
-            tube(.zero,up*h*0.79,0.28,rgb(0x776e60),7,end:0.12)
-            for branch in 0..<3 {
-                let a = Float(i+branch)*2.4
-                let top = P(cos(a)*1.55,sin(a)*1.55,h*(0.74+0.08*Float(branch)))
-                tube(up*h*0.33,top,0.15,rgb(0x8a8174),6,end:0.06)
-                leafyBough(top,P(3.1,3.4,2.6),rgb(0x57694d),seed:i*3+branch)
-            }
+        parkTrees(frame)
+        for (i,p) in [V(336,456),V(412,458),V(518,471),V(741,307)].enumerated() {
+            serviceBay(at:frame.point(p),forward:normalize(frame.point(p)-frame.point(V(p.x,1000))),
+                       shade:i==1 ? rgb(0x375370) : white,rack:i==2)
         }
+        marshalHut(frame.point(V(155,1110)),lookingAt:frame.point(V(395,1060)),board:"P1")
+        marshalHut(frame.point(V(2291,595)),lookingAt:frame.point(V(2165,896)),board:"P2")
         for p in [V(132,1340),V(646,258)] {
             place(frame.point(p))
             box(up*1.25,P(4.4,5.8,2.5),rgb(0x9f9b87),9)

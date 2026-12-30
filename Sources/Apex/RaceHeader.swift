@@ -13,12 +13,13 @@ struct RaceHeader: View {
 
     var body: some View {
         HStack(alignment:.top,spacing:6) {
-            LapComparison(drive:drive,trial:trial,driver:"P\(position)/\(fieldSize)  \(driver)")
+            LapComparison(drive:drive,trial:trial,driver:"P\(position) / \(fieldSize)"+(driver.isEmpty ? "" : "  "+driver))
                 .frame(maxWidth:.infinity,alignment:.leading)
             VStack(spacing:4) {
                 if let lit = race.startLights { StartLights(lit:lit) }
                 else { progress }
                 if paused { Text("Paused").modifier(Plate()) }
+                else if drive.atReturnBay { GridTransferBadge(drive:drive).modifier(Plate()) }
                 else if let zone = drive.pitSpeedZone { PitLimitBadge(zone:zone).modifier(Plate()) }
                 else if drive.wrongWay { Label("Wrong way",systemImage:"arrow.uturn.backward").foregroundStyle(.orange).modifier(Plate()) }
                 else if drive.damage > 0 && !drive.retired { Text("Damage \(Int(ceil(drive.damage*100)))%").modifier(Plate()) }
@@ -52,34 +53,19 @@ struct RaceHeader: View {
     }
 
     private func reading(_ value: String) -> some View {
-        Text(value).font(.system(size:30,weight:.heavy,design:.rounded).monospacedDigit())
+        Text(value).font(.system(size:30,weight:.black).width(.condensed).italic().monospacedDigit())
             .lineLimit(1).foregroundStyle(Color.acid)
     }
 }
 
-struct StartLights: View {
-    let lit: Int
-    var handover = false
+struct GridTransferBadge: View {
+    let drive: Drive
     var body: some View {
-        HStack(spacing:9) {
-            ForEach(0..<SprintRace.lampCount,id:\.self) { index in
-                let on = index < lit
-                Circle().fill(RadialGradient(colors:on
-                    ? [Color(red:1,green:0.31,blue:0.17),Color.red,Color(red:0.70,green:0.025,blue:0.02)]
-                    : [Color(white:0.18),Color(white:0.13),Color(white:0.085)],
-                    center:.center,startRadius:0,endRadius:17))
-                    .frame(width:34,height:34)
-                    .overlay(Circle().strokeBorder(.white.opacity(on ? 0.38 : 0.15),lineWidth:1))
-                    .shadow(color:on ? .red.opacity(0.54) : .clear,radius:4)
-            }
-            if handover {
-                Text(lit == 0 ? "You drive" : "Control in "+String(lit))
-                    .font(.headline.monospacedDigit()).foregroundStyle(.white)
-            }
-        }.padding(.horizontal,12).padding(.vertical,10)
-            .background(Color(white:0.05),in:RoundedRectangle(cornerRadius:12))
-            .overlay(RoundedRectangle(cornerRadius:12).strokeBorder(.white.opacity(0.18)))
-            .accessibilityElement(children:.ignore)
-            .accessibilityLabel(handover ? (lit == 0 ? "You have control" : "Control in "+String(lit)) : lit == 0 ? "Lights out. Race started." : "\(lit) of \(SprintRace.lampCount) red start lights")
+        VStack(spacing:4) {
+            Label("Hold brake for out-grid",systemImage:"arrow.right.square")
+                .font(.headline).foregroundStyle(Color.ice)
+            ProgressView(value:Double(min(1,drive.transferHold/1.25)))
+                .progressViewStyle(.linear).tint(Color.acid).frame(width:164)
+        }
     }
 }

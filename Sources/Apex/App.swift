@@ -6,6 +6,11 @@ import RacingCore
 @main
 enum Launcher {
     @MainActor static func main() throws {
+        // Packaged consumer launches cannot enter review, replay or preview factories.
+        if Bundle.main.bundleURL.pathExtension == "app" && !CommandLine.arguments.contains("--p1-benchmark") {
+            Apex.main()
+            return
+        }
         if CommandLine.arguments.contains("--p1-benchmark") { P1Benchmark().report() }
         else if CommandLine.arguments.contains("--kart-performance") { KartPerformance.report() }
         else if let i = CommandLine.arguments.firstIndex(of:"--p1-accuracy") {
@@ -30,11 +35,20 @@ enum Launcher {
             let folder = URL(fileURLWithPath:path,isDirectory:true)
             let circuits: [(String,Circuit,Vehicle)] = [
                 ("Rental",Circuit(.auscarts),.four), ("Electric",Circuit(.hindmarsh),.electric),
-                ("Sprint",Circuit(world:.nuriootpa),.two), ("RT8",Circuit(.outdoor),.rt8)
+                ("Sprint",Circuit(world:.nuriootpa),.two), ("RT8",Circuit(kartLayout:.bendGP),.rt8)
             ]
             for (name,track,vehicle) in circuits {
                 try autoreleasepool { try KartAssetReview.run(in:folder.appendingPathComponent(name),track:track,vehicle:vehicle) }
             }
+        }
+        else if let i = CommandLine.arguments.firstIndex(of:"--metal-review"), let path = CommandLine.arguments.dropFirst(i+1).first {
+            try GraphicsReview.run(URL(fileURLWithPath:path,isDirectory:true),metal:true)
+        }
+        else if let i = CommandLine.arguments.firstIndex(of:"--indoor-review"), let path = CommandLine.arguments.dropFirst(i+1).first {
+            try GraphicsReview.run(URL(fileURLWithPath:path,isDirectory:true),metal:CommandLine.arguments.contains("--gpu"),indoor:true)
+        }
+        else if let i = CommandLine.arguments.firstIndex(of:"--graphics-review"), let path = CommandLine.arguments.dropFirst(i+1).first {
+            try GraphicsReview.run(URL(fileURLWithPath:path,isDirectory:true))
         }
         else if CommandLine.arguments.contains("--preview-timing") { try previews(90..<93) }
         else if CommandLine.arguments.contains("--preview-venues") { try previews(80..<90) }
@@ -57,14 +71,16 @@ enum Launcher {
 struct Apex: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var playActivity = PlayActivity()
-    @State private var session = Session.mainMenu(storage:.standard)
+    @State private var session = Session.mainMenu(storage:.standard,features:.shipping)
     @State private var secondWindow = SecondPlayerWindow()
     var body: some SwiftUI.Scene {
-        Window("Apex Kart Lab",id:"main") {
+        Window("Emu Karts",id:"main") {
             Dashboard(session:session)
                 .frame(minWidth:1000,minHeight:700)
                 .preferredColorScheme(.dark)
                 .background(FrameClock(session:session))
+                .task { await ClubStore.shared.activate() }
+                .onChange(of:ClubStore.shared.equipped) { _,look in session.identity = look }
                 .onAppear { session.begin(); NSApp.activate(ignoringOtherApps:true) }
                 .onChange(of:scenePhase == .active && session.needsPlayActivity,initial:true) { _,active in
                     playActivity.setActive(active)
@@ -80,6 +96,7 @@ struct Apex: App {
                 }
                 .onReceive(NotificationCenter.default.publisher(for:NSApplication.willResignActiveNotification)) { _ in
                     session.history.record("Application lost focus")
+                    session.usb.menuButtons.discardPending()
                     playActivity.setActive(false)
                     if session.eventMode != nil && session.running && session.menu.isEmpty { session.pauseMenu() } else if session.eventMode != .online { session.pause() }
                     session.usb.feedback.suspend()
@@ -138,6 +155,7 @@ struct Apex: App {
         case 80...87:
             s = Session.mainMenu(storage:nil)
             s.chooseMode(.trial)
+            s.circuitLab = true
             s.pickTrack(.world([WorldCircuit.bahrain,.wackersdorf,.leMans,.granja][(i-80)%4]))
             if i>=84 {
                 s.enterGarage(); s.startEvent(); s.camera = .driver; s.guide = false
@@ -153,6 +171,7 @@ struct Apex: App {
         case 77...79:
             s = Session.mainMenu(storage:nil)
             s.chooseMode(.race)
+            s.circuitLab = true
             s.pickTrack(.world(.genk))
             s.reverseGrid = true
             if i > 77 {
@@ -179,6 +198,7 @@ struct Apex: App {
             s = Session.mainMenu(storage:nil)
             let route: DeckRoute = i == 74 ? .combined : i == 75 ? .wandsworth : .warrington
             s.chooseMode(.trial)
+            s.circuitLab = true
             s.pickTrack(.deck(route))
             if i != 74 {
                 s.enterGarage(); s.startEvent()
@@ -197,8 +217,8 @@ struct Apex: App {
             s.advanceDrive(0.2,Controls(steering:0.30,gas:0.65),digital:false)
         case 70:
             s = Session.mainMenu(storage:nil)
-            s.formulaTracksEnabled = true
-            s.chooseMode(.trial); s.pickTrack(.gp(.adelaideMoto))
+            s.circuitLab = true
+            s.chooseMode(.trial); s.pickTrack(.deck(.driftCity))
         case 71: s.enterGarage()
         case 63: s = Session.mainMenu(storage:nil)
         case 64: s.chooseMode(.trial); s.pickTrack(.layout(.bendGP))
@@ -213,12 +233,12 @@ struct Apex: App {
             s.camera = .map
         case 68: s.advanceDrive(3,Controls(),digital:false); s.advanceDrive(0.04,Controls(gas:1),digital:false)
         case 1: s.channel = .brake; s.camera = .high; s.seek(77)
-        case 2: s.select(.indoor,vehicle:.electric); s.camera = .chase; s.seek(11)
+        case 2: s.select(.hindmarsh,vehicle:.electric); s.camera = .chase; s.seek(11)
         case 3: s.select(vehicle:.formula); s.camera = .driver; s.seek(26)
-        case 4: s.select(.outdoor,vehicle:.two); s.camera = .map; s.setMode(true)
+        case 4: s.select(.monarto,vehicle:.two); s.camera = .map; s.setMode(true)
         case 5...8:
             s.setMode(false)
-            s.select(.outdoor,vehicle:.four,versus:.formula)
+            s.select(.monarto,vehicle:.four,versus:.formula)
             s.startLesson(Topic.allCases[i-5],turn:s.track.corners[0])
         case 9:
             s.setMode(false)
@@ -369,28 +389,7 @@ struct Apex: App {
             s.seek(-8)
         case 56...58:
             s = Session.onGrid()
-            if i == 58 { s.chooseKartTrack(.saltpan) }
-            else {
-                s.changeDiscipline(formula:true)
-                s.formulaTracksEnabled = true
-                s.chooseRaceCircuit(i == 56 ? .adelaide : .gulf)
-                s.toggleDrive()
-                let target = i == 56 ? s.track.corners[10].start-320 : s.track.corners[0].start-95
-                if i == 57 { s.camera = .chase }
-                // Use the normal input path so screenshots also exercise
-                // the gearbox, tyres, timing and approach to the corner.
-                for _ in 0..<16000 {
-                    let pose = s.drive.pose
-                    if pose.station >= target { break }
-                    let lap = s.course.lap
-                    let offset = lap.pose(at:pose.station+max(5,pose.speed*0.39)).point-pose.point
-                    let curvature = 2*dot(offset,left(pose.forward))/max(1,length_squared(offset))
-                    let speed = lap.pose(at:pose.station+max(5,pose.speed*0.65)).speed*0.81
-                    let error = speed-pose.speed
-                    s.advanceDrive(1/120,Controls(steering:-atan(curvature*lap.vehicle.wheelbase)/0.46,
-                                                  gas:clamp(error*0.4),brake:clamp(-error*0.27)),digital:false)
-                }
-            }
+            s.chooseWorldCircuit([.pooraka,.portElliot,.nuriootpa][i-56])
         case 53: s.changeDiscipline(formula:true); s.openPanel(.car)
         case 52:
             s = Session.onGrid()

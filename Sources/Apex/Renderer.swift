@@ -4,6 +4,10 @@ import simd
 import RacingCore
 
 final class Course {
+    private(set) var startPanels = [Mesh]()
+    private(set) var acoustics: HallAcoustics?
+    private(set) var floorAssets = [Mesh]()
+    private(set) var hallAssets = [Mesh]()
     let lap: Lap
     lazy var mapPlan = CircuitMapPlan(lap.track,pit:lap.pitLane)
     lazy var circuitFraming = CircuitFraming(lap.track,pit:lap.pitLane)
@@ -84,17 +88,30 @@ final class Course {
         reference = previewOnly ? lap : Lap(track,versus)
         landscape.buildTrack(track,groove:lap)
         let site = track.isReversed ? track.reversed() : track
+        if venue == .hindmarsh || site.worldCircuit == .pooraka {
+            floorAssets = IndoorTyres.assets(site,pit:site.worldCircuit == .pooraka ? lap.pitLane : nil)
+        }
         if venue == .hindmarsh {
-            roof.hindmarshHall(site)
             runningLights.hindmarshSignals(site,running:true)
             pausedLights.hindmarshSignals(site,running:false)
-        } else if venue.reconstruction != nil || (track.worldCircuit != nil && venue.isIndoor) {
-            roof.indoorHall(track,roof:true)
-
         }
-        else if venue.isIndoor { roof.ceiling(); roof.dockDetails() }
-        if venue.isIndoor { roof.ceilingLights(HallLighting(site)) }
-        if venue != .hindmarsh && track.deckRoute == nil { roof.turnMarkers(track) }
+        if venue.isIndoor {
+            let building = IndoorVenue(lap,mesh:roof)
+            building.build(track)
+            roof.driftUnderpass(site)
+            hallAssets = building.assets
+            startPanels = building.startPanels
+            acoustics = HallAcoustics(building)
+        } else {
+            roof.turnMarkers(track,keepingClearOf:site.worldCircuit == .pooraka ? lap.pitLane : nil)
+            if let hall = RentalHall(site) {
+                roof.mixedHall(hall,site:site)
+                acoustics = HallAcoustics(site:site,hall:hall)
+            }
+            if let board = GridBoard(lap) {
+                startPanels = board.build(in:landscape,track:track)
+            }
+        }
         if track.kartLayout != nil { mapEdges.kartMapEdges(track) }
         if previewOnly {
             landscape.followGround(track); roof.followGround(track)
@@ -109,12 +126,13 @@ final class Course {
 
 struct Scene {
     let course: Course
-    let pose: Pose
+    var pose: Pose
     let camera: Camera
     let guide, compare: Bool
-    let motion: Motion
+    var motion: Motion
     var posture: Posture = .neutral
     var livePedals: PedalForecast?
+    var appearance: DriverLook?
     var driverNumber = 27
     var driverPaint: P? = nil
     var second = false
@@ -125,7 +143,10 @@ struct Scene {
     var previewConditions: TrackConditions?
     var showroomVehicle: Vehicle?
     var showroom = false
+    var studioRear: Bool?
     var hero = false
+    // Home camera only. Azimuth, elevation, focal scale and aim height.
+    var showroomShot: Q?
     var circuitPreview = false
     var trackside = false
     var lookingBack = false
@@ -134,13 +155,58 @@ struct Scene {
     var seatOffset: Float = 0
     var timingScreenData = TimingScreenData()
     var weatherTime: Float = 0
+    var emission: WheelEmission?
+    var nightLighting = false
+    var steadyView = false
+    var driverLens: DriverLens?
+    var startLights: Int?
     var model: Vehicle { showroomVehicle ?? (second ? course.reference.vehicle : course.lap.vehicle) }
-    var rider: Driver { Driver(motion,model,posture,seatOffset:seatOffset) }
+    // The kart has a solid column. Both the driver and the steering rim
+    // follow the displayed rack, including interpolated and peak-slip limits.
+    // Formula retains its separate input animation.
+    private func column(_ p: Pose,_ m: Motion) -> Float {
+        model == .formula ? p.input.steering : m.roadAngle/0.46
+    }
+    var rider: Driver { Driver(motion,model,posture,seatOffset:seatOffset,steering:column(pose,motion)) }
     func castsShadow(_ mesh: Mesh,kart: Mesh) -> Bool {
-        mesh === kart || mesh === course.landscape || (mesh === course.roof && course.lap.track.venue == .hindmarsh)
+        mesh.hallCaster || mesh === kart || mesh === course.landscape || (mesh === course.roof && (course.lap.track.venue.isIndoor || course.lap.track.worldCircuit == .kartmania))
     }
     func frame(_ aspect: Float) -> Frame {
-        var frame = Frame(camera,pose,model,course.lap.track,aspect,motion,rider,framing:course.circuitFraming,conditions:previewConditions,weatherTime:weatherTime)
+        var frame = Frame(camera,pose,model,course.lap.track,aspect,motion,rider,framing:course.circuitFraming,conditions:previewConditions,weatherTime:weatherTime,lens:driverLens ?? .original)
+        // above.w encodes 1 = hall, 2 = concrete hall. Bit 2 is visual only.
+        if nightLighting && frame.above.w > 0 {
+            frame.above.w += 4
+            // Share the pair with the reflection and pavement passes. Session
+            // time stops on pause and stays continuous across the timing line.
+            let track = course.lap.track
+            let pair: (Q,Q,Q,Q)
+            switch track.worldCircuit {
+            case .ozEkarts:
+                pair = (Q(1,0.31,0.015,0),Q(1,0.66,0.02,0),Q(0.02,0.24,1,0),Q(0.07,0.55,1,0))
+            case .powerKart:
+                pair = (Q(0.04,1,0.34,0),Q(0.38,1,0.035,0),Q(0.09,0.15,1,0),Q(0.35,0.05,1,0))
+            default:
+                switch track.venue {
+                case .hindmarsh:
+                    pair = (Q(0.01,1,0.57,0),Q(0.01,0.65,0.86,0),Q(1,0.22,0.015,0),Q(1,0.48,0.03,0))
+                case .auscarts:
+                    pair = (Q(0.04,0.27,1,0),Q(0.16,0.05,1,0),Q(0.99,0.025,0.38,0),Q(0.91,0.035,0.8,0))
+                default:
+                    pair = (Q(0.62,0.035,1,0),Q(1,0.025,0.64,0),Q(0.008,0.76,1,0),Q(0.01,1,0.6,0))
+                }
+            }
+            let phase = weatherTime*(2*Float.pi/19)
+            frame.railLeft = pair.0+(pair.1-pair.0)*(0.5-0.5*cos(phase))
+            frame.railRight = pair.2+(pair.3-pair.2)*(0.5-0.5*cos(phase+1.1))
+        }
+        if !steadyView && (running || driverLens != nil) && camera == .driver && !lookingBack && !trackside && !showroom && !circuitPreview && model != .formula {
+            let lateral = clamp(motion.lateral/12,-1,1)
+            let longitudinal = clamp(motion.braking/11,-1,1)
+            let buzz: Float = model == .electric ? 0 : clamp(motion.engineRPM/12000)*sin(motion.wheelTravel*9.6)*0.0009
+            let right = P(frame.right.x,frame.right.y,frame.right.z)
+            let offset = right*(0.018*lateral)+ground(pose.forward)*(0.024*longitudinal)
+            frame.eye += Q(offset+up*(0.32*motion.vibration+buzz-0.005*abs(longitudinal)),0)
+        }
         if trackside {
             let track = course.lap.track
             let span = track.venue.isIndoor ? Float(14) : 32
@@ -154,6 +220,11 @@ struct Scene {
             let ahead = normalize(axis-side*0.24), right = normalize(cross(ahead,up))
             frame.eye = Q(eye,2.15); frame.ahead = Q(ahead,0)
             frame.right = Q(right,aspect); frame.above = Q(cross(right,ahead),frame.above.w)
+        } else if circuitPreview, let view = course.lap.track.rentalEntrance {
+            let axis = normalize(ground(pose.point,0.65)-view.eye)
+            let right = normalize(cross(axis,up))
+            frame.eye = Q(view.eye,1.54); frame.ahead = Q(axis,0)
+            frame.right = Q(right,aspect); frame.above = Q(cross(right,axis),frame.above.w)
         } else if circuitPreview && course.lap.track.deckRoute != nil {
             // Look over the perimeter and lift the roof to expose both levels.
             // A camera on the driving line can be underneath another deck.
@@ -196,34 +267,102 @@ struct Scene {
             let ahead = normalize(ground(-pose.forward,-0.075)), right = normalize(cross(ahead,up))
             frame.eye = Q(eye,1.6); frame.ahead = Q(ahead,0)
             frame.right = Q(right,aspect); frame.above = Q(cross(right,ahead),frame.above.w)
+        } else if let shot = showroomShot, showroom {
+            let floor = course.lap.track.height(at:pose.point,station:pose.station)
+            let center = ground(pose.point,floor+shot.w)
+            let radial = pose.forward*cos(shot.x)+left(pose.forward)*sin(shot.x)
+            let axis = -ground(radial*cos(shot.y),sin(shot.y))
+            let right = normalize(cross(axis,up))
+            // Keep the subject in the right-hand opening as the lens changes.
+            let distance: Float = 3.45
+            let zoom = shot.z*clamp(aspect/1.53,0.68,1.28)
+            let eye = center-axis*distance-right*(distance*aspect*0.46/zoom)
+            frame.eye = Q(eye,zoom)
+            frame.ahead = Q(axis,0); frame.right = Q(right,aspect)
+            frame.above = Q(cross(right,axis),frame.above.w)
         } else if showroom {
             let size: Float = model == .formula ? 1.6 : 1
             let center = ground(pose.point,course.lap.track.height(at:pose.point,station:pose.station)+0.52*size)
-            let eye = center+ground(pose.forward*3.7+left(pose.forward)*3.6,1.9)*size
+            let along: Float = studioRear == true ? -4.7 : 3.7
+            let across: Float = studioRear == true ? 1.4 : 3.6
+            let eye = center+ground(pose.forward*along+left(pose.forward)*across,1.9)*size
             let ahead = normalize(center-eye), right = normalize(cross(ahead,up))
-            let zoom: Float = hero ? 3.8 : 4.3
-            let shift = hero ? right*distance(eye,center)*aspect*0.46/zoom : .zero
+            // The garage reserves its left third for specifications.
+            // Protect the entire kart on the taller indoor presentation.
+            let garage = showroomVehicle != nil && !hero
+            let zoom: Float = studioRear != nil ? min(4.0,aspect*3.55) : hero ? 3.8 : garage ? min(4.6,aspect*(model == .formula ? 1.95 : 2.47)) : 4.3
+            let offset: Float = studioRear != nil ? 0 : hero ? 0.46 : garage ? 0.34 : 0
+            let shift = right*distance(eye,center)*aspect*offset/zoom
             frame.eye = Q(eye-shift,zoom)
             frame.ahead = Q(ahead,0); frame.right = Q(right,aspect)
             frame.above = Q(cross(right,ahead),frame.above.w)
         }
+        if frame.above.w > 0 && frame.ahead.w == 0 && model != .formula {
+            let track = course.lap.track
+            if nightLighting {
+                withUnsafeMutableBytes(of:&frame.glow) { bytes in
+                    let lamps = bytes.bindMemory(to:Q.self)
+                    func add(_ p: Pose,_ colour: P,_ index: Int) {
+                        let z = track.height(at:p.point,station:p.station)
+                        lamps[2*index] = Q(p.point.x,p.point.y,p.forward.x,p.forward.y)
+                        lamps[2*index+1] = Q(z,colour.x,colour.y,colour.z)
+                    }
+                    let glow = appearance?.glow ?? .amber
+                    if glow != .off { add(pose,glow.light,0) }
+                    for (i,car) in racers.prefix(3).enumerated() {
+                        let tint = i == 0 ? P(0.52,0.95,0.08) : i == 1 ? P(0.35,0.65,1) : P(1,0.15,0.42)
+                        add(car.pose,tint,i+(glow == .off ? 0 : 1))
+                    }
+                }
+            }
+            let central = track.venue == .hindmarsh && model == .electric
+            let eye = V(frame.eye.x,frame.eye.y)
+            var nearest = [Pose]()
+            func collect(_ p: Pose) {
+                guard p.reverseGear || p.input.brake > 0.04, distance_squared(p.point,eye) < 32*32 else { return }
+                let i = nearest.firstIndex { distance_squared($0.point,eye) > distance_squared(p.point,eye) } ?? nearest.count
+                if i < 4 {
+                    nearest.insert(p,at:i)
+                    if nearest.count > 4 { nearest.removeLast() }
+                }
+            }
+            if !lookingBack { collect(pose) }
+            for car in racers { collect(car.pose) }
+            withUnsafeMutableBytes(of:&frame.brakes) { bytes in
+                let lights = bytes.bindMemory(to:Q.self)
+                for (i,p) in nearest.enumerated() {
+                    let offset = -p.forward * (central ? 0.821 : 0.885)
+                    let point = p.point+offset
+                    let height: Float = central ? 0.336 : 0.192
+                    let z = track.height(at:p.point,station:p.station)+dot(track.gradient(at:p.point,station:p.station),offset)
+                    lights[2*i] = Q(point.x,point.y,z+height,central ? 0 : 0.518)
+                    lights[2*i+1] = Q(-p.forward.x,-p.forward.y,height,p.reverseGear ? 2 : 1)
+                }
+            }
+        }
         return frame
     }
-    func vehicle() -> Mesh {
-        let mesh = Mesh()
+    // The viewport owns one CPU staging array. Metal copies the finished
+    // vertices before returning. Snapshots use independent storage by default.
+    func vehicle(into mesh: Mesh = Mesh()) -> Mesh {
+        mesh.vertices.removeAll(keepingCapacity:true)
+        mesh.resetTransform()
         let p1Rental = course.lap.track.venue == .hindmarsh && model == .electric
-        let defaultPaint = course.lap.track.worldCircuit == .portElliot && model == .four ? rgb(0xbd5640) : (p1Rental ? rgb(0xc92c35) : lime)
+        let defaultPaint = course.lap.track.worldCircuit == .powerKart ? rgb(0x09ad54) : course.lap.track.worldCircuit == .portElliot && model == .four ? rgb(0xbd5640) : (p1Rental ? rgb(0xc92c35) : lime)
         if !lookingBack {
-            mesh.buildVehicle(pose,model,camera,motion,posture,rider,lean:lean,
-                          kartPaint:defaultPaint,livery:driverPaint,rentalNumber:p1Rental ? driverNumber : nil,raceNumber:driverNumber,shells:course.kartShells)
+            var displayed = pose
+            if showroom { displayed.speed = 0 }
+            mesh.buildVehicle(displayed,model,camera,motion,posture,rider,lean:lean,
+                          kartPaint:defaultPaint,livery:driverPaint,rentalNumber:p1Rental ? driverNumber : nil,raceNumber:driverNumber,shells:course.kartShells,appearance:appearance)
             mesh.followSlope(course.lap.track,at:pose.point,station:pose.station)
         }
         for car in racers where distance(car.pose.point,pose.point) < 100 || camera == .map {
-            let m = car.motion ?? course.lap.motion(at:car.pose.station)
-            let rival = Mesh()
-            rival.buildVehicle(car.pose,model,.chase,m,.neutral,Driver(m,model,.neutral),livery:rgb(car.paint),rentalNumber:p1Rental ? car.number : nil, raceNumber:car.number,shells:course.kartShells)
-            rival.followSlope(course.lap.track,at:car.pose.point,station:car.pose.station)
-            mesh.vertices.append(contentsOf:rival.vertices)
+            var m = car.motion ?? course.lap.motion(at:car.pose.station)
+            if car.motion == nil { m.roadAngle = car.pose.input.steering*0.46 }
+            let start = mesh.vertices.count
+            mesh.resetTransform()
+            mesh.buildVehicle(car.pose,model,.chase,m,.neutral,Driver(m,model,.neutral,steering:column(car.pose,m)),livery:rgb(car.paint),rentalNumber:p1Rental ? car.number : nil, raceNumber:car.number,shells:course.kartShells)
+            mesh.followSlope(course.lap.track,at:car.pose.point,station:car.pose.station,from:start)
         }
         if let ghost {
             let delta = ghost.point-pose.point
@@ -233,7 +372,7 @@ struct Scene {
                 var m = course.lap.motion(at:ghost.station)
                 m.roadAngle = ghost.input.steering*0.46
                 let rival = Mesh()
-                rival.buildVehicle(ghost,model,.chase,m,.neutral,Driver(m,model,.neutral),rentalNumber:p1Rental ? 27 : nil,shells:course.kartShells)
+                rival.buildVehicle(ghost,model,.chase,m,.neutral,Driver(m,model,.neutral,steering:column(ghost,m)),rentalNumber:p1Rental ? 27 : nil,shells:course.kartShells)
                 rival.followSlope(course.lap.track,at:ghost.point,station:ghost.station)
                 mesh.vertices.reserveCapacity(mesh.vertices.count+rival.vertices.count)
                 for var v in rival.vertices {
@@ -262,13 +401,18 @@ struct Scene {
     }
 
     var staticMeshes: [Mesh] {
-        var meshes = [course.landscape]
+        var meshes = [course.landscape]+course.floorAssets
         if camera == .map && !course.mapEdges.vertices.isEmpty { meshes.append(course.mapEdges) }
         if !course.roof.vertices.isEmpty && (lookingBack || camera != .high && camera != .map) {
             meshes.append(course.roof)
+            meshes += course.hallAssets
             if !course.runningLights.vertices.isEmpty {
-                meshes.append(running ? course.runningLights : course.pausedLights)
+                meshes.append(running && (startLights ?? 0) == 0 ? course.runningLights : course.pausedLights)
             }
+        }
+        if (lookingBack || camera != .high && camera != .map),
+           let count = startLights, count > 0, count <= course.startPanels.count {
+            meshes.append(course.startPanels[count-1])
         }
         if guide { meshes.append(trainingLine ?? (second ? course.secondLine : course.line)) }
         if compare { meshes.append(course.alternative) }
@@ -277,6 +421,7 @@ struct Scene {
     }
 }
 
+#if os(macOS)
 struct Viewport: NSViewRepresentable {
     let scene: Scene
     func makeNSView(context: Context) -> NSView {
@@ -302,14 +447,16 @@ struct Viewport: NSViewRepresentable {
     }
 }
 
+
+#endif
 // World-space sunlight projection. Snap the horizontal and vertical coordinates
 // to whole texels so the shadow map stays still as the camera follows the kart.
 struct TrackShadow {
     var horizontal, vertical, depth: Q
-    init(_ frame: Frame, pixels: Int) {
+    init(_ frame: Frame, pixels: Int, range: Float? = nil) {
         let lamp = frame.above.w > 0 ? normalize(P(-0.35,-0.24,0.90)) : P(frame.lighting.sun.x,frame.lighting.sun.y,frame.lighting.sun.z)
         let side = normalize(cross(up,lamp)), top = cross(lamp,side)
-        let reach: Float = frame.above.w > 0 ? 33 : 58
+        let reach: Float = range ?? (frame.above.w > 0 ? 33 : 84)
         let ahead = P(frame.ahead.x,frame.ahead.y,frame.ahead.z)
         let center = P(frame.eye.x,frame.eye.y,frame.eye.z)+ahead*reach*0.42
         let texel = 2*reach/Float(pixels)
@@ -322,179 +469,24 @@ struct TrackShadow {
     }
 }
 
+#if os(macOS)
 final class MetalScene: MTKView {
     var scene: Scene?
-    private var course: Course?
-    private var buffers = [ObjectIdentifier:MTLBuffer]()
-    private let queue: MTLCommandQueue
-    private let pipeline, sky, rainfall: MTLRenderPipelineState
-    private let shadowPipeline, reflectionPipeline: MTLRenderPipelineState
-    private var reflectionTarget: RoadReflectionTarget?
-    private let emptyReflection: MTLTexture
-    private let shadowMap, surfaceTextures: MTLTexture
-    private let depth, rainDepth: MTLDepthStencilState
-
+    private let renderer: MetalRenderer
     init(_ gpu: MTLDevice) throws {
-        let resource = Bundle.main.url(forResource:"Scene",withExtension:"metal")
-            ?? Bundle.module.url(forResource:"Scene",withExtension:"metal")!
-        let library: MTLLibrary
-        if let url = Bundle.main.url(forResource:"Scene",withExtension:"metallib"),
-           let binary = try? gpu.makeLibrary(URL:url) {
-            library = binary
-        } else {
-            library = try gpu.makeLibrary(source:String(contentsOf:resource,encoding:.utf8),options:nil)
-        }
-        let samples = gpu.supportsTextureSampleCount(4) ? 4 : 1
-        func program(_ vs: String, _ fs: String, blend: Bool = false, singleSample: Bool = false) throws -> MTLRenderPipelineState {
-            let spec = MTLRenderPipelineDescriptor()
-            spec.vertexFunction = library.makeFunction(name:vs)
-            spec.fragmentFunction = library.makeFunction(name:fs)
-            spec.colorAttachments[0].pixelFormat = .bgra8Unorm
-            if blend, let color = spec.colorAttachments[0] {
-                color.isBlendingEnabled = true
-                color.sourceRGBBlendFactor = .sourceAlpha
-                color.destinationRGBBlendFactor = .oneMinusSourceAlpha
-            }
-            spec.depthAttachmentPixelFormat = .depth32Float
-            spec.rasterSampleCount = singleSample ? 1 : samples
-            return try gpu.makeRenderPipelineState(descriptor:spec)
-        }
-        let shadowSpec = MTLRenderPipelineDescriptor()
-        shadowSpec.vertexFunction = library.makeFunction(name:"projectShadow")
-        shadowSpec.depthAttachmentPixelFormat = .depth32Float
-        shadowPipeline = try gpu.makeRenderPipelineState(descriptor:shadowSpec)
-        let texture = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.depth32Float,width:1536,height:1536,mipmapped:false)
-        texture.storageMode = .private
-        texture.usage = [.renderTarget,.shaderRead]
-        guard let map = gpu.makeTexture(descriptor:texture) else { throw CocoaError(.fileReadTooLarge) }
-        shadowMap = map
-        guard let surfaces = SurfaceAtlas.shared?.texture(on:gpu) else { throw CocoaError(.fileReadCorruptFile) }
-        surfaceTextures = surfaces
-        reflectionPipeline = try program("reflectScene","reflectionColor",singleSample:true)
-        let fallback = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.bgra8Unorm,width:1,height:1,mipmapped:false)
-        fallback.usage = .shaderRead
-        guard let empty = gpu.makeTexture(descriptor:fallback) else { throw CocoaError(.fileReadTooLarge) }
-        emptyReflection = empty
-        pipeline = try program("project","paint")
-        sky = try program("skyVertex","sky")
-        rainfall = try program("rainVertex","rainFragment",blend:true)
-        let options = MTLDepthStencilDescriptor()
-        options.depthCompareFunction = .lessEqual
-        options.isDepthWriteEnabled = true
-        depth = gpu.makeDepthStencilState(descriptor:options)!
-        options.isDepthWriteEnabled = false
-        rainDepth = gpu.makeDepthStencilState(descriptor:options)!
-        queue = gpu.makeCommandQueue()!
+        renderer = try MetalRenderer(gpu)
         super.init(frame:.zero,device:gpu)
         colorPixelFormat = .bgra8Unorm
-        depthStencilPixelFormat = .depth32Float
-        sampleCount = samples
         isPaused = true
         enableSetNeedsDisplay = true
     }
-    private func reflectionMap(_ settings: inout RoadReflection, frame: inout Frame, size: V,
-                               draws: [(Mesh,MTLBuffer)], scene: Scene, kart: Mesh,
-                               gpu: MTLDevice, command: MTLCommandBuffer) -> MTLTexture {
-        guard settings.finish.x > 0 else { return emptyReflection }
-        let scale = min(0.5,640/max(size.x,size.y))
-        let width = max(1,Int(size.x*scale)), height = max(1,Int(size.y*scale))
-        if reflectionTarget?.color.width != width || reflectionTarget?.color.height != height {
-            reflectionTarget = RoadReflectionTarget(device:gpu,width:width,height:height)
-        }
-        guard let target = reflectionTarget else { settings.finish.x = 0; return emptyReflection }
-        let pass = MTLRenderPassDescriptor()
-        pass.colorAttachments[0].texture = target.color
-        pass.colorAttachments[0].loadAction = .clear
-        pass.colorAttachments[0].clearColor = MTLClearColorMake(0,0,0,0)
-        pass.colorAttachments[0].storeAction = .store
-        pass.depthAttachment.texture = target.depth
-        pass.depthAttachment.loadAction = .clear
-        pass.depthAttachment.storeAction = .dontCare
-        guard let pen = command.makeRenderCommandEncoder(descriptor:pass) else { settings.finish.x = 0; return emptyReflection }
-        pen.label = "Road reflection"
-        pen.setRenderPipelineState(reflectionPipeline)
-        pen.setDepthStencilState(depth)
-        pen.setVertexBytes(&frame,length:MemoryLayout<Frame>.stride,index:1)
-        pen.setVertexBytes(&settings,length:MemoryLayout<RoadReflection>.stride,index:2)
-        for (mesh,buffer) in draws where mesh === kart || mesh === scene.course.landscape || mesh === scene.course.roof ||
-            mesh === scene.course.runningLights || mesh === scene.course.pausedLights {
-            pen.setVertexBuffer(buffer,offset:0,index:0)
-            pen.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:mesh.vertices.count)
-        }
-        pen.endEncoding()
-        guard let blit = command.makeBlitCommandEncoder() else { settings.finish.x = 0; return emptyReflection }
-        blit.generateMipmaps(for:target.color)
-        blit.endEncoding()
-        return target.color
-    }
     required init(coder: NSCoder) { fatalError("Use init(_:)") }
     override func draw(_ dirtyRect: NSRect) {
-        guard let scene, let gpu = device, let pass = currentRenderPassDescriptor,
-              let drawable = currentDrawable, let command = queue.makeCommandBuffer() else { return }
-        if course !== scene.course {
-            buffers.removeAll()
-            course = scene.course
-        }
-        var size = V(Float(drawableSize.width),Float(drawableSize.height))
-        var frame = scene.frame(size.x/size.y)
-        let kart = scene.vehicle()
-        let draws = (scene.staticMeshes+[kart]).compactMap { mesh -> (Mesh,MTLBuffer)? in
-            guard !mesh.vertices.isEmpty else { return nil }
-            let key = ObjectIdentifier(mesh)
-            guard let buffer = buffers[key] ?? gpu.makeBuffer(bytes:mesh.vertices,length:mesh.vertices.count*MemoryLayout<Vertex>.stride,options:.storageModeShared) else { return nil }
-            if mesh !== kart { buffers[key] = buffer }
-            return (mesh,buffer)
-        }
-        var shadow = TrackShadow(frame,pixels:shadowMap.width)
-        let shadowPass = MTLRenderPassDescriptor()
-        shadowPass.depthAttachment.texture = shadowMap
-        shadowPass.depthAttachment.loadAction = .clear
-        shadowPass.depthAttachment.clearDepth = 1
-        shadowPass.depthAttachment.storeAction = .store
-        guard let caster = command.makeRenderCommandEncoder(descriptor:shadowPass) else { return }
-        if frame.ahead.w == 0 {
-            caster.setRenderPipelineState(shadowPipeline)
-            caster.setDepthStencilState(depth)
-            caster.setDepthBias(0.00020,slopeScale:1.2,clamp:0.001)
-            caster.setVertexBytes(&shadow,length:MemoryLayout<TrackShadow>.stride,index:1)
-            for (mesh,buffer) in draws where scene.castsShadow(mesh,kart:kart) {
-                caster.setVertexBuffer(buffer,offset:0,index:0)
-                caster.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:mesh.vertices.count)
-            }
-        }
-        caster.endEncoding()
-        var reflection = RoadReflection(frame:frame,track:scene.course.lap.track,camera:scene.camera)
-        let mirror = reflectionMap(&reflection,frame:&frame,size:size,draws:draws,scene:scene,kart:kart,gpu:gpu,command:command)
-        guard let encoder = command.makeRenderCommandEncoder(descriptor:pass) else { return }
-        encoder.setFragmentTexture(shadowMap,index:0)
-        encoder.setFragmentTexture(surfaceTextures,index:1)
-        encoder.setFragmentTexture(mirror,index:2)
-        encoder.setFragmentBytes(&reflection,length:MemoryLayout<RoadReflection>.stride,index:4)
-        encoder.setFragmentBytes(&shadow,length:MemoryLayout<TrackShadow>.stride,index:3)
-        encoder.setVertexBytes(&frame,length:MemoryLayout<Frame>.stride,index:1)
-        encoder.setFragmentBytes(&frame,length:MemoryLayout<Frame>.stride,index:1)
-        encoder.setFragmentBytes(&size,length:MemoryLayout<V>.stride,index:2)
-        encoder.setRenderPipelineState(sky)
-        encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:3)
-        encoder.setDepthStencilState(depth)
-        encoder.setRenderPipelineState(pipeline)
-        let colours = scene.pedalColours
-        colours.withUnsafeBytes { bytes in
-            encoder.setVertexBytes(bytes.baseAddress!,length:bytes.count,index:2)
-        }
-        for (mesh,buffer) in draws {
-            encoder.setVertexBuffer(buffer,offset:0,index:0)
-            encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:mesh.vertices.count)
-        }
-        let drops = RainField.drops(frame)
-        if !drops.isEmpty, let buffer = gpu.makeBuffer(bytes:drops,length:drops.count*MemoryLayout<Q>.stride,options:.storageModeShared) {
-            encoder.setRenderPipelineState(rainfall)
-            encoder.setDepthStencilState(rainDepth)
-            encoder.setVertexBuffer(buffer,offset:0,index:0)
-            encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:6,instanceCount:drops.count)
-        }
-        encoder.endEncoding()
-        command.present(drawable)
-        command.commit()
+        // Let MTKView acquire and retire the drawable even though we use a
+        // custom pass with an additional history attachment for presentation.
+        guard let scene, currentRenderPassDescriptor != nil, let drawable = currentDrawable else { return }
+        _ = renderer.render(scene,to:drawable.texture,drawable:drawable)
     }
 }
+
+#endif

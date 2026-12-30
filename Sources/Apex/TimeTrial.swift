@@ -10,7 +10,7 @@ extension TrackConditions {
 extension Circuit {
     // Ghost points and timed corner attempts belong to the layout they used.
     var timingLayout: String {
-        let course = grandPrix == .adelaideMoto || venue == .auscarts || worldCircuit == .nuriootpa ? name+".layout2" : name
+        let course = worldCircuit == .ozEkarts ? name+".rails2" : venue == .driftCity ? name+".rental2" : grandPrix == .adelaideMoto || venue == .auscarts || worldCircuit == .nuriootpa || worldCircuit == .pooraka ? name+".layout2" : name
         let layout = venueTerrain != nil ? course+".layout2" : terrain != nil ? course+".terrain1" : venue == .hindmarsh ? name+".layout4" : course
         let surface = conditions.weather == .dry && conditions.tyres == .slick ? layout : layout+"."+conditions.weather.rawValue+"."+conditions.tyres.rawValue
         return conditions.timeOfDay == .day ? surface : surface+"."+conditions.timeOfDay.rawValue
@@ -40,10 +40,20 @@ struct CornerSplit: Identifiable {
     let lap: Lap
     let storage: UserDefaults?
     private let player: Int
+    private let experimentalContacts: Bool
     private var key: String {
-        "apex.trial.v2."+lap.timingCombo+(player == 1 ? "" : ".p\(player)")
+        (experimentalContacts ? "apex.lab.contacts.v1." : "apex.trial.v2.")+lap.timingCombo+(player == 1 ? "" : ".p\(player)")
     }
     private(set) var records = LapRecords()
+    struct RaceLap {
+        let number: Int
+        let timing: TimedLap
+        let clean: Bool
+        let affected: Set<Int>
+        let corners: [CornerSplit]
+    }
+    // A complete, session-local record, including laps excluded from PBs.
+    private(set) var raceLaps: [RaceLap] = []
     private(set) var sessionBests = LapRecords()
     private(set) var sectorColours = [SplitColour?](repeating:nil,count:3)
     private(set) var lastColours = [SplitColour?](repeating:nil,count:3)
@@ -71,6 +81,7 @@ struct CornerSplit: Identifiable {
     @ObservationIgnored private var lastElapsed: Float
 
     init(_ drive: Drive, pace: Pace = .club, storage: UserDefaults? = nil, race: Bool = false, player: Int = 1) {
+        experimentalContacts = drive.fourContact
         awaitingBeam = drive.awaitingTimingLine
         flying = drive.awaitingTimingLine
         self.player = player
@@ -237,6 +248,12 @@ struct CornerSplit: Identifiable {
             previous = splits.count == 2 ? splits+[time] : (1...3).map { recording.time(at:length*Float($0)/3) }
             let row = TimedLap(time:time,sectors:[previous[0],previous[1]-previous[0],time-previous[1]])
             let clean = drive.lastWasClean && row.valid
+            if clean, player == 1, !experimentalContacts, let storage {
+                let route = EventTrack.model(lap.track)
+                if GameFeatures.shipping.admits(route,reverse:lap.track.isReversed || lap.track.anticlockwise) {
+                    Mastery.record(route.name,store:storage)
+                }
+            }
             if clean {
                 // Score the final gates before a new PB can replace the reference.
                 scoreCorners()
@@ -244,6 +261,10 @@ struct CornerSplit: Identifiable {
                     lastCornerLap = drive.laps
                     lastCornerSplits = cornerSplits
                 }
+            }
+            if race, raceLaps.last?.number != drive.laps {
+                raceLaps.append(RaceLap(number:drive.laps,timing:row,clean:clean,
+                                        affected:Set(drive.lastContactSectors),corners:clean ? cornerSplits : []))
             }
             cornerSplits = []
             nextCorner = 0

@@ -1,0 +1,42 @@
+Control tape, production P1, force summary and stepped reversal report match their reference files.
+Across 30,240 force samples only these columns differ ['output', 'slew']
+Before opposed 27 peak absolute output 0.35990953
+After opposed 0 peak absolute output 0.35990953
+Geometry change compared to build 72
+-10.0 driver static bytes delta 331776 submitted triangle delta 384
+-10.0 map static bytes delta 0 submitted triangle delta 0
+12.0 driver static bytes delta 331776 submitted triangle delta 384
+12.0 map static bytes delta 0 submitted triangle delta 0
+55.0 driver static bytes delta 331776 submitted triangle delta -1152
+55.0 map static bytes delta 0 submitted triangle delta 0
+112.0 driver static bytes delta 331776 submitted triangle delta 4396
+112.0 map static bytes delta 0 submitted triangle delta 0
+167.0 driver static bytes delta 331776 submitted triangle delta -1152
+167.0 map static bytes delta 0 submitted triangle delta 0
+215.0 driver static bytes delta 331776 submitted triangle delta 1708
+215.0 map static bytes delta 0 submitted triangle delta 0
+acoustics.txt identical
+pass.csv DIFFERS
+pass.raw identical
+rooms.raw identical
+recovery.csv identical
+handling.csv identical
+contacts.csv identical
+brake-sweep.csv identical
+crawl.csv identical
+load.csv identical
+exit.csv identical
+transfer.csv identical
+rentals.csv identical
+camera-after.csv identical
+original-pilot.txt identical
+preview.txt identical
+observation.csv identical
+metered.csv identical
+wet.csv identical
+wet-metered.csv identical
+pass.csv time excluded, levels match
+All-channel digest P1 0 2658601072728375041
+All-channel digest P1 3 16242293490124587033
+All-channel digest Nuriootpa 0 15270677781399378046
+All-channel digest Nuriootpa 3 9981898221001749016

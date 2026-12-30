@@ -1,0 +1,5 @@
+venue,conditions,difficulty,seed,number,time,kind,station,speed,impactSpeed,otherKarts
+Canberra,dry,sport,1,0,4.7500134,kart,23.537256,6.1900744,0.7754311,3
+Canberra,dry,sport,1,2,71.05471,wall,240.87016,7.5914316,3.7432313,
+Canberra,dry,sport,78,2,70.74645,wall,240.83438,7.6253486,3.8717344,0
+Canberra,dry,sport,78,2,109.053764,wall,240.83113,7.5794406,3.9126532,0

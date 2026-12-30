@@ -151,6 +151,7 @@ struct WheelPID {
     }
 
     private let effect, constant, operation, free, control, create, load: Report
+    static let durationMilliseconds = 70
     private let duration: Int
 
     init(descriptor: [UInt8]) throws {
@@ -164,7 +165,7 @@ struct WheelPID {
               try effect.field(0x57).g.hi >= 255 else {
             throw FeedbackError("Cannot verify force scale, direction or timeout.")
         }
-        duration = 70 * Int(pow(10.0,Double(-3-time.exponent)))
+        duration = Self.durationMilliseconds * Int(pow(10.0,Double(-3-time.exponent)))
         guard duration < time.hi else { throw FeedbackError("No short effect duration available.") }
         // Preflight every operation, including shutdown, without touching USB.
         _ = try request(); _ = try enable()

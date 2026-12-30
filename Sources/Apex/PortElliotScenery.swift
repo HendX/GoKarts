@@ -8,11 +8,13 @@ extension Mesh {
         let north = site.mapUp, east = -left(north)
         // Keep ground samples aligned with the regional elevation grid. The
         // finer surface facets also keep the lawn below the narrow kart ribbon.
-        for row in -48..<48 {
-            for col in -48..<48 {
-                func p(_ x: Int,_ y: Int) -> P { ground(site.portElliotPoint(V(Float(x)*8,Float(y)*8)),-0.16) }
-                let tint: Float = 0.98+0.02*sinf(Float(col)*0.2)+0.015*cosf(Float(row)*0.29)
-                quad(p(col,row),p(col+1,row),p(col+1,row+1),p(col,row+1),grass*tint,2)
+        if !districtGround(track,tint:grass,recess:-0.16) {
+            for row in -48..<48 {
+                for col in -48..<48 {
+                    func p(_ x: Int,_ y: Int) -> P { ground(site.portElliotPoint(V(Float(x)*8,Float(y)*8)),-0.16) }
+                    let tint: Float = 0.98+0.02*sinf(Float(col)*0.2)+0.015*cosf(Float(row)*0.29)
+                    quad(p(col,row),p(col+1,row),p(col+1,row+1),p(col,row+1),grass*tint,2)
+                }
             }
         }
         portElliotRoads(site)
@@ -103,16 +105,18 @@ extension Mesh {
         }
         tube(P(0,-2,2.83),P(0,2,2.83),0.05,steel,6)
 
-        // Distant housing on the eastern skyline comes from the period photos.
-        // Keep this backdrop beyond the eastern edge of the supplied map.
-        for i in 0..<22 {
-            let pos = V(260+Float(i%4)*17,155-Float(i)*15)
-            place(site.portElliotPoint(pos),normalize(north+east*(0.3*sinf(Float(i)))))
-            let eaves: Float = 2.65, roof = [rgb(0x8a6356),steel,iron][i%3]
-            box(up*1.25,P(8,6,2.8),[iron,rgb(0xc6ac97),rgb(0xb9b8ae)][i%3])
-            for sign: Float in [-1,1] {
-                quad(P(sign*4.25,-3.2,eaves),P(0,-2,eaves+1.25),P(0,2,eaves+1.25),P(sign*4.25,3.2,eaves),roof)
-                tri(P(-4.25,sign*3.2,eaves),P(0,sign*2,eaves+1.25),P(4.25,sign*3.2,eaves),roof)
+        if !mappedHorizon || District.town == nil {
+            // Distant housing on the eastern skyline comes from the period photos.
+            // Keep this backdrop beyond the eastern edge of the supplied map.
+            for i in 0..<22 {
+                let pos = V(260+Float(i%4)*17,155-Float(i)*15)
+                place(site.portElliotPoint(pos),normalize(north+east*(0.3*sinf(Float(i)))))
+                let eaves: Float = 2.65, roof = [rgb(0x8a6356),steel,iron][i%3]
+                box(up*1.25,P(8,6,2.8),[iron,rgb(0xc6ac97),rgb(0xb9b8ae)][i%3])
+                for sign: Float in [-1,1] {
+                    quad(P(sign*4.25,-3.2,eaves),P(0,-2,eaves+1.25),P(0,2,eaves+1.25),P(sign*4.25,3.2,eaves),roof)
+                    tri(P(-4.25,sign*3.2,eaves),P(0,sign*2,eaves+1.25),P(4.25,sign*3.2,eaves),roof)
+                }
             }
         }
         for i in 0..<54 {

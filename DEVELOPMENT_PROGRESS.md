@@ -1,0 +1,437 @@
+# Programme log
+
+Start here when resuming. Use the latest priorities in [the roadmap](DEVELOPMENT_ROADMAP.md). Append actual changes here and record assumptions and evidence in the two linked ledgers. Pending rows have no implementation or sign-off in this programme.
+
+## Resume after 0.44.1 (103) · 30 December 2026
+
+[Build 103 review](Validation/Presentation/README.md). Check the disputed Holden Hill trace before any further work there. Verify real-device controls, purchases and display comfort. [Windows core probe](WINDOWS_ROADMAP.md) ready for a Windows runner.
+
+## Earlier work at 0.43.1 (100) · 30 December 2026
+
+[Consumer validation](Validation/Consumer/README.md). Shared impact voice, driver profile, four colour slots, earned rewards and an optional Coast purchase path. Nine new indoor leads. Run the signed-build studio and transaction matrix next. Do not assume access, audio acceptance or circuit verification.
+
+## Earlier work at 0.42.1 (97) · 30 December 2026
+
+Start with [release readiness](RELEASE_READINESS.md). Consumer catalogue restricted to seven provisional layouts. Restored events and review shortcuts guarded. Runoff now invalidates personal bests and a remote departure prompts recovery. Relative touch steering, hand preference, graphics profiles and interruption handling added. [Evidence](Validation/Release/README.md). Next run signed builds and confirm Nuriootpa recovery.
+
+## Earlier checkpoint 0.41.0 (95) · 30 December 2026
+
+Solo shipping policy applied to Mac and a new landscape iPhone/iPad app. Both mobile SDKs linked. Mac packaged. Corrected shared off-course finish detection. Begin with [device acceptance](Validation/Mobile/README.md). Xcode archive, mobile launch and distribution remain open. No further Canberra measurement requested.
+
+## Earlier checkpoint 0.40.17 (94)
+
+[Canberra pixel study](Validation/Canberra/Scale.md). Two clips support lower rails and two-row paint. No change to driving dimensions or benchmark. Next verify the stripe, T9–10 and opening bends.
+
+## Previous checkpoint after 0.40.16 (93)
+
+ACT driver and surface review. [All turns](Validation/Canberra/Comparison.md). Scripted flying lap 33.025 s. Test T12 traffic and T15 on a lift. The previous ACT build remains archived.
+
+## Earlier checkpoint after 0.40.15 (92) · 30 December 2026
+
+[Canberra footage](Validation/Canberra/Video.md) supports the right-side fleet, loading walk, gallery relation, red and white rails, concrete and green apron. Added instanced parked rentals. No physical access, course, input or handling changes. The film comparison localises timing differences without calibration. Retain prior national priorities and outstanding hardware checks.
+
+## Earlier checkpoint after 0.40.14 (91) · 30 December 2026
+
+[Canberra](Validation/Canberra/README.md) adds the first provisional ACT venue. 50 identified sites, 56 layout records, 8 playable venues with 13 provisional layouts and one separate study. No verified reconstruction. Check the simulated grid width, AI traffic at the first bend and real fleet settings when new evidence arrives. The release and development-0414 checkpoint are in dist.
+
+## History after 0.40.13 (90) · 30 December 2026
+
+National registry expanded from 40 to 50 sites and 50 to 55 layout records. The [state and category matrices](AUSTRALIAN_CIRCUIT_REGISTRY.md) exclude prototypes and the offline study from playable totals. The 7 normal venues and 12 routes remain unchanged. New browser facets use existing venue and local route focus. [Desktop and TV review](Validation/National/browser.jpg). Resume with geographic acquisition for Hume and Dromeside and the Canberra plan. Keep the older Pooraka reverse case available as a regression test. Packaged build and development-0413 checkpoint in dist.
+
+## History after 0.40.12 (89) · 30 December 2026
+
+[Pooraka replays](Validation/Pooraka/following/README.md) show fewer false passing conflicts. Investigate the saved wet reverse Club 41 recovery before extending the lane rule to other courses. The R3 now arms in the requested direction and records host pickup. Obtain a physical trace before changing gains. Wodonga is research only. Release ZIP and source checkpoint development-0412 are under dist.
+
+## History after 0.40.11 (88) · 30 December 2026
+
+[Pooraka exit review](Validation/Pooraka/exit/README.md) documents the seven repeat wall reports that no longer occur and the wet following trade-off. The racing guide can accelerate while a rival is still moving outward. The new controller checks the turn demanded by its velocity and aim point. No player command or course changed. Mildura is research only. Confirmed different event scopes on Monarto B. No evidence promotion. See [the backlog](QUALITY_BACKLOG.md) for hardware and wet following checks.
+
+## History after 0.40.10 (87) · 30 December 2026
+
+Removed Dock 12, Alpine Park, Saltpan Kart Club, Gulf Coast Raceway, Adelaide GP and Adelaide MotoGP 2027 from the catalogue, including developer and online selection. Obsolete launch preferences have no effect. Saved records remain on disk. Existing kart layouts, including The Bend GP and Drift City, keep their identifiers. Standalone Formula technique drills and internal simulation fixtures remain outside the circuit list.
+
+## History after 0.40.9 (86) · 30 December 2026
+
+The player asked to keep Drift City. The [filmed route](Validation/Rentals/DriftCity.md) replaces both disproved directions as one explicit offline study. No developer switch needed. The authenticated count remains zero. The release also fixes end-of-lap drill indexing and avoids a second apex cut in the onboard guide. Test at the seat for the covered left and crest. No additional onboard lap requested. The next useful independent controls are P1 T7, Auscarts T6–7 and a shared level datum at Elizabeth South.
+
+## History after 0.40.8 (85) · 30 December 2026
+
+[Drift City research](Validation/Rentals/DriftCity.md) now includes a relative camera reconstruction, a level-by-level diagram and a local viewer. Seven passes from the same recording agree on the major bends, with material uncertainty in their spacing. The lab prototype still conflicts with the footage. Both directions remain blocked. Do not request another lap. See the latest validation entry for repeatability and sensitivity. No release or game behaviour change.
+
+## Earlier checkpoint · 0.40.7 (84)
+
+29 December 2026 · [Application archive](dist/Apex%20Kart%20Lab%200.40.7.zip) · [Reconstruction audit](CIRCUIT_AUDIT.md) · [Source checkpoint](dist/Checkpoints/development-0407.tgz)
+
+The previous programme had treated plausible local studies as selectable venues. The normal catalogue now admits explicitly marked original circuits and provisional traces. 32 models were isolated, with their tests and geometry retained for comparison. Of 38 Australian research venues, seven kart sites have twelve selectable estimated base layouts. Eight other Australian kart models are lab-only. No approved survey-level reconstruction. No change to road sampling, driving inputs, simulation, assists or controls.
+
+The audit includes source lineages, uncertainty by feature, turn-sign exports, directional restrictions, old-save and room gates, and a local-width survey fix. Use [the current queue](QUALITY_BACKLOG.md) and [validation ledger](VALIDATION_RESULTS.md). The first useful geometry work needs independent control. Use existing clips and plans before requesting anything. Earlier build notes below are history.
+
+## Resume from 0.40.6 (83)
+
+29 December 2026 · [App archive](dist/Apex%20Kart%20Lab%200.40.6.zip) · [Pooraka review](dist/Pooraka%20Review/index.html) · [Driving evidence](Validation/Pooraka/README.md) · [Source checkpoint](dist/Checkpoints/development-0406.tgz)
+
+Replaced the Pooraka practice schematic with the supplied image fit. Two service aprons, tyre rows, lot, fencing and workshop now share one oriented frame. Removed two turn markers from the access paths. Isolated old timing data and retained the menu identity. Compared four driving variants on the new shape and removed a wider braking change after it increased total impact reports. No pad, wheel or physics parameter changes. No local OSM trace was available. Start the next comparison with the raw way and a dated lap, keeping the current evidence as a reproducible baseline.
+
+## Earlier checkpoint · 0.40.5 (82)
+
+29 December 2026 · [App archive](dist/Apex%20Kart%20Lab%200.40.5.zip) · [Mallala review](dist/Mallala%20Review/index.html) · [Validation](Validation/Mallala/README.md) · [Source checkpoint](dist/Checkpoints/development-0405.tgz)
+
+Added Mallala Kartdrome as one outdoor venue under Australia. A second reference exposed a missing left in the first fit. Rebuilt the finish, retested both directions and split the surface by physical station. Replaced the generic location with the control room, stands, service sheds, closed pavement stubs and field edges. Checked the last row, garage, race, finish and retry. The lap is playable with estimated geometry. The first local recognition check and wet pack review remain open.
+
+## Earlier checkpoint · 0.40.4 (81)
+
+29 December 2026 · [Application archive](dist/Apex%20Kart%20Lab%200.40.4.zip) · [Five route gallery](dist/Northern%20Adelaide%20Review/index.html) · [Replays and checks](Validation/Northern/README.md) · [Source checkpoint](dist/Checkpoints/development-0404.tgz)
+
+Added OZ EKARTS at Holden Hill, Southern Go Kart Club at Waterloo Corner and X Karts at Evanston South to the existing Australia selection. Bolivar was already in the registry as a research site. It now has two connected configurations in the same local coordinate frame. X Karts has two independent ribbons and changes the suggested kart when the player switches layouts. Capture and inspection caught the missing Z glyph, fixed-white lighting on the coloured strip, a petrol label on Junior and incorrect garage access from the last row. Full steering and brake inputs still use the player's established settings.
+
+Test laps exposed a fast-chicane issue for sprint opponents and an impassable shoulder at a generated pit divider. Added grip and stopping-distance preview for sprint rivals and cut the divider back to the barrier line. The recorded Classic failures cleared. Retain the long challenge before declaring a pit change safe to ship. Start with [the evidence limits](CIRCUIT_ACCURACY.md) before revising any coordinates.
+
+## Earlier checkpoint · 0.40.2 (79)
+
+29 December 2026 · [App archive](dist/Apex%20Kart%20Lab%200.40.2.zip) · [Matched footage and stills](dist/Playtest%20Review/index.html) · [Player feedback](PLAYTEST_FEEDBACK.md) · [Evidence](Validation/Playtest/README.md)
+
+The intake source matched the 0.40.1 checkpoint. Began with the two reported grid issues. Replaced nearest-point joins at Monarto and separated the Robinson Park in-grid from the out-grid. Drove both directions of all four Monarto layouts and the separate links at Robinson Park. Timing and collision tests pass. Treat the latter as a provisional reconstruction. The new event sources establish which facilities are mentioned, without locating every gate.
+
+Replaced the invented Port Elliot skyline with a larger HGT field, mapped streets, pitched roofs and woodland masks. The first pass removed too many trees and stopped on the rising northern hillside. A second pass extended the field north, added spatially masked canopy and kept more distant relief. Updated the visibility model after comparing matched frames with period stills. Gave Monarto and Robinson Park matching terrain extensions where the shipped grids agree.
+
+Linked the rim and upper-body pose to actual rack movement, preserved the controller and direct wheel baselines, and exposed Circuit as an optional persistent gamepad response. The default did not change. The scripted results journey, release tests, packaged benchmarks and software captures passed. No R3, Xbox, TV or live Metal sign-off. No new supported ScadBox finding. The local source checkpoint includes the evidence and the new register. Resume with the priorities above the historical table in the roadmap.
+
+## Earlier checkpoint · 0.40.1 (78)
+
+29 December 2026 · [Application](dist/Apex%20Kart%20Lab%200.40.1.zip) · [P1 before and after](dist/Traffic%20Review/P1%20Club%20comparison.mp4) · [4K catalogue](dist/Catalogue%20Review/After/monarto-tv.png) · [Evidence and rerun instructions](Validation/Fieldwork/README.md)
+
+Reopened indoor traffic. The old field tests left out a moving player on six indoor seeds. Two P1 rivals sat in a queue for over 353 seconds. Evaluating where an approaching kart will cross the lane, reserving space for a turned bumper, releasing stale side assignments and rechecking the exit of a blocked reversing kart let both finish. A first pass cut reports to 2,784 but worsened severe P1 wall strikes. Replaying the pit exit exposed a passing target held at the road edge. Reserving room to straighten when the bumpers will stay clear cut the final 720-race count from 3,605 to 2,564. On 360 additional starts, player reports fell from 875 to 591. The six-race P1 grid sample still added four reports overall. Player physics, controls and the automated pilot stayed on the existing models.
+
+Reworked catalogue navigation. Left jumps from a venue to its active filter. Down returns to the highlighted venue. Right opens the selected route at a multi-layout site. Moving off a venue and back restores its variant and direction. Australia contains six venues and eleven layouts. Research in Queensland added three sites, including event evidence for both directions at Emerald. No newly researched site appears in the playable list.
+
+Release tests passed with three environmental skips. Inspect the [limitations](VALIDATION_RESULTS.md) before drawing conclusions about hardware or feel. The new archive is dist/Checkpoints/development-0401.tgz with a separate tracked patch. Preserve the archive because most of the programme is outside Git HEAD and .git is read-only here.
+
+## Earlier checkpoint · 0.40.0 (77)
+
+29 December 2026 · [Application](dist/Apex%20Kart%20Lab%200.40.0.zip) · [Matched P1 start](dist/P1%20Fleet%20Comparison.mp4) · [Kart inspection](dist/Fleet%20Review/index.html) · [Results](dist/Results%20Review/index.html) · [Evidence](Validation/Audit)
+
+Started from the working copy matching all 637 files in development-0399. Git metadata remains read-only. Use dist/Checkpoints/development-0400.tgz for the source checkpoint. The tracked patch alone omits new files. Preserve the substantial earlier work beyond 240f5fa.
+
+* Reopened the finish journey after a driven P1 race. Old captures had no usable lap history, gaps or clear distinction between live and settled places. A trial revision reused the last corner row during browsing. The final version stores the corresponding splits on each clean lap. Initial focus stays on the immediate rematch. Setup returns to the same circuit, format and conditions.
+* Reproduced a constant physical wheel motion appearing to accelerate and decelerate because the display and local green clocks do not advance together. Fixed the input time base and kept road motion on simulation time. Hardware feel is unresolved.
+* Compared the P1 cockpit and nearby AI with supplied footage. Replaced the generic exposed-wheel silhouette on this fleet. Rejected the first rail for tyre overlap and the second for an incorrect external envelope. Final dimensions share the existing wall projection. Reran the fit checks after narrowing the tyres and extending the nose and tail.
+* Cross-checked Oakleigh, Esperance, Newcastle, Bunbury and Todd Road. Three additional venue records are research only. Keep the original P1 layout until better evidence explains the barrier and time residuals.
+* Retained the existing dynamic driver, graphics pipeline, driving model, online protocol and sounds. Controller play, physical steering, a live room and GPU output still require real-device testing. No new ScadBox issue was observed.
+
+Continue from [the ranked backlog](QUALITY_BACKLOG.md). On a machine without the rig, work from actual traffic traces and independent circuit evidence. Avoid another blind gain or reach adjustment.
+
+## Earlier checkpoint · 0.39.9 (76)
+
+29 December 2026 · [App ZIP](dist/Apex%20Kart%20Lab%200.39.9.zip) · [Driver and overlays](dist/Fit%20Review/index.html) · [Garage](dist/Garage%20Review/index.html) · [Monarto](dist/Strips%20Review/index.html) · [Reproduction and data](Validation/Fit)
+
+Checked 606 baseline files against development-0398 before editing. The existing working tree already included substantial work beyond 240f5fa. Git metadata is read-only in this environment. Preserve the working tree and use dist/Checkpoints/development-0399.tgz as the complete source checkpoint. The tracked patch alone omits new files.
+
+1. Addressed the forward-seat posture first. Checked the driver, pedals, wheel, seat and body mesh together, discarded a discontinuous clearance experiment, and revised torso support, clavicles and wrist articulation. Reviewed six cameras and three animations with the same targets. The diagnostic viewer now shows the projected joint chains.
+2. Checked Monarto A through D against local footage and the club and event records. Added direction-aware paint occupancy and matched the edge response to the existing wheel model. Rejected the incidental change to the tyre footprint. Refreshed all route checks and added Bolivar, Glenburnie and Chris Wark to research. No new selectable circuit or height source.
+3. Included acquisition in the R3 freshness budget and separated host timings. Kept device limits and input profiles intact. Reworked garage composition, action focus and the kart preview. Checked controller navigation, backing sizes and regression tapes.
+4. Traced the wet D following incident. Compared four forecasts on full race fields and retained the projected closure version. Tested all eight Monarto directions and repeated long races. See [the trial data](Validation/Fit/trials.csv). Other variants are experimental evidence only.
+5. Rebuilt and verified the arm64 ZIP. Captured offscreen indoor and outdoor output. GPU and physical-device checks remain pending. Reviewed the existing ScadBox report. No additional reproducible ScadBox issue arose during rigging, strip authoring or control work.
+
+Continue from [the ranked backlog](QUALITY_BACKLOG.md). Keep paired references for the same seated adult and compare new body sizes separately. If the wheel and TV are unavailable, prioritise the remaining incident traces and independently sourced right-edge and pit evidence. The [measurement ledger](VALIDATION_RESULTS.md) records the exact results and limitations.
+
+## Earlier checkpoint · 0.39.8 (75)
+
+29 December 2026 · [Application ZIP](dist/Apex%20Kart%20Lab%200.39.8.zip) · [Driver study](dist/Reach%20Review/index.html) · [Monarto](dist/Site%20Review/index.html) · [Evidence](Validation/Reach)
+
+Verified 578 files against development-0397 before editing. HEAD remains 240f5fa with earlier local changes preserved. Git metadata is read-only here. Use the verified source archive in dist/Checkpoints/development-0398.tgz. The tracked patch by itself omits new files.
+
+1. Reopened the fit problem. Grounded the torso and pedals against the existing seat stops, added collarbone rotation, split the knee and forearm constraints, reworked wrist twist and glove skinning. Rejected an earlier pose with an elbow discontinuity. Re-rendered P1 from the unobstructed side in both builds. [Lock sweep](dist/Reach%20Review/Steering.mp4), [wet corner](dist/Reach%20Review/Loaded.mp4), [kerb](dist/Reach%20Review/Kerb.mp4).
+2. The original Monarto timing structure extended into the paved pit lane. Rebuilt it and checked the fit both ways on A–D. Identified a common-trace scale mismatch. Added event-specific observations and independent checks for the national register. No new playable route or changed racing edge.
+3. Traced the wet Club and Sport starts to player convergence with the outside kart. Added peripheral overlap cues for both local screens, using the displayed field including network rivals. The deterministic test driver cannot react to visual information. The four impacts remain. No extra grip, changes to opponent pace or controller assistance.
+4. A HID start can finish too late. Unload immediately on return in that case. Added force status and cap-relative command distribution to Steering response. Tested mock output in both profiles, desktop and TV capture sizes and the normal gamepad journeys.
+5. Verified release app, unpacked ZIP, replay, braking, race, audio, relative CPU cost and offscreen renders. Review the outstanding gates in [the backlog](QUALITY_BACKLOG.md). The release is ad hoc signed. Preserve the earlier ad hoc package for comparison.
+
+Next session should use a fresh release test build before running the developer tools. Public club sources give directions for all Monarto variants. Collect reliable geometric control before inferring a new course from a conflicting meeting length. Independently check the forward seat and high-load steering on a live display.
+
+## Previous checkpoint 0.39.7 (74)
+
+29 December 2026 · [packaged app](dist/Apex%20Kart%20Lab%200.39.7.zip) · [steering viewer](dist/Driver%20Review/index.html) · [comparison film](dist/Driver%20Review/Steering.mp4) · [source archive](dist/Checkpoints/development-0397.tgz)
+
+Verified 521 intake files against 0.39.6. The working tree is still ahead of 240f5fa. Keep the local work in place. Git metadata is read-only here. A complete programme source and evidence archive accompanies the tracked diff. The archive includes the new files the diff cannot represent. The large renders and app remain separate.
+
+1. Revisited the unresolved arms first. The neutral elbows were almost level with the shoulders. The high fixed bend also left little usable wrist articulation. Refitted the seat-to-rim chain, elbow plane, shoulder movement, gloves, legs, collar and helmet. Added an offline steering viewer with both-arm measurements, a sweep and stills from six cameras.
+2. Established the [national register](AUSTRALIAN_CIRCUIT_REGISTRY.md) and [circuit checks](CIRCUIT_ACCURACY.md). Replaced generic strip placement at Robinson Park with image-derived left/right masks, a shared bevel profile and per-tyre overlap. Kept existing track alignments. Alternate-route previews now show their full venue and preserve the chosen direction within the site.
+3. A newly exposed outside strip changed corner exit behaviour. Replayed dry forward and wet reverse failures. The whole-lap peak limit then failed a traffic guard. Restricted planning to the linked last pair and repeated all scenarios. See the [comparison](Validation/Posture/comparison.txt) and [remaining contacts](Validation/Posture/races.csv).
+4. Gated mock effect allocation exposed stale first torque after a same-direction input change. Drop superseded requests after allocation. No output gain changes. Confirm physical behaviour on the R3. The Xbox and keyboard processing stayed intact.
+5. Built and verified the native app and unpacked ZIP, inspected software captures, checked controller and rig journeys, ran both driver models and compared CPU costs. Hardware gates remain open. No new ScadBox limitation was demonstrated.
+
+Resume with the [ranked work](QUALITY_BACKLOG.md). On a headless host, compare the two incident files in Validation/Posture against fresh side-by-side trajectories. Obtain a current floor plan and independent height controls before any bridge or relief edits. Do not rerun the original lighting, building or controller projects without specific evidence.
+
+## Previous checkpoint 0.39.6 (73)
+
+29 December 2026 · [App ZIP](dist/Apex%20Kart%20Lab%200.39.6.zip) · [source checkpoint](dist/Checkpoints/development-0396.tgz) · [matched captures](dist/Race%20Room%20Review/index.html) · [validation](VALIDATION_RESULTS.md) · [next checks](QUALITY_BACKLOG.md).
+
+Verified the 486 files in the 0.39.5 checkpoint before editing. This working tree contains prior development beyond Git HEAD. Preserve it. The managed workspace keeps Git metadata read-only. The checkpoint includes source, tests, tools and measurement files. Keep the existing repository assets and map for packaging.
+
+1. Reproduced a second reversal problem in the column output ramp after the earlier USB queue fix. Unload residual opposing output and distinguish neutral releases in diagnostics. Capture short wheel taps without queues on steering, throttle or brake. The control tape is unchanged.
+2. Rebuilt online navigation for the large-screen layout, preserving the host’s established D-pad sequence. Code entry, clipboard review and missing-server recovery now share state. Fixed a regression found by the hosted host test. The comparison uses a simulated room.
+3. Profiled dynamic mesh emission. Shared tube rims and batched shell writes preserve the vehicle stream. Replaced flat distant strips with rolling fields, refined roadside trees, added a layout-specific briefing board and updated the instanced rental helmet and returns. Reviewed and revised shelter belt shapes. No ScadBox operation was needed or product issue established.
+4. Added a 120 Hz trace through the Nuriootpa slide and adjusted sprint traffic planning. An early approach slowed for a kart already spinning away and led to a later Monarto wall strike. The final projection takes relative lane drift into account. The Monarto 151 incident sequence matches 0.39.5 again.
+
+Run release tests before the validation tools. In this environment use `swift test --build-system native --disable-sandbox --cache-path "$PWD/.build/cache" -c release`, then `bash Tools/Validation/review.sh`. The new review cases are `Rim` and `Traffic --merge`. Use `bash Tools/Validation/run.sh Profile --all-vertices` for vehicle comparisons and `bash Tools/Validation/run.sh MenuReview /tmp/apex-room --room` for the six room pages. Run `./build.sh` last because it relinks without testing enabled.
+
+## Historical handoff · 0.39.5 (72)
+
+29 December 2026 · [Current app ZIP](dist/Apex%20Kart%20Lab%200.39.5.zip) · [source checkpoint](dist/Checkpoints/development-0395.tgz) · [results](VALIDATION_RESULTS.md) · [ranked backlog](QUALITY_BACKLOG.md).
+
+The 0.39.4 checkpoint is preserved. Continued into the two high-speed incidents exposed by that pass. On both approaches the driver followed the speed of the racing line while travelling across it. The AI now uses the curvature of the return path when it has been pushed wide. The race controller still uses the production tyre solver and pedals. Changes since 71 are confined to rival planning, test coverage, project documentation and the version numbers.
+
+Run release tests with testing enabled, then `bash Tools/Validation/review.sh`. The review adds `Traffic --approach` and a six-seed `--challenge` with per-driver contact checks. The challenge set is now known. Use fresh seeds for independent testing. Keep 0.39.4 and 0.39.3 measurements in place as the baselines. The [UI and venue gallery](dist/Connection%20Review/index.html) compares 70 with 71. The same UI and venue code is in 72. Hardware testing still leads the queue.
+
+## Resume from 0.39.4 (71)
+
+On 29 December 2026 the incoming worktree matched the 429-file 0.39.3 archive. Git HEAD 240f5fa predates that work. The managed checkout keeps Git metadata read-only. Use [the source checkpoint](dist/Checkpoints/development-0394.tgz) with the same base repository, including its existing model resources. The companion tracked patch alone omits untracked work. Preserve newer local changes.
+
+* [Build 71](dist/Apex%20Kart%20Lab%200.39.4.zip) and the [comparison gallery](dist/Connection%20Review/index.html) cover the R3 output fix, setup and calibration, traffic, and two venue refinements. See [measured results](VALIDATION_RESULTS.md) and [current priorities](QUALITY_BACKLOG.md).
+* Reproduced an obsolete force start by holding the magnitude write through a steering reversal. The USB worker now replaces waiting requests and checks direction before issuing play. Added host timing, pressure against the chosen limit and gap diagnostics. Preserve direction confirmation, the 70 ms expiry, strength cap, per-axis restoration and Classic default.
+* A PC-mode R3 can navigate to controls before mapping. A D-pad can edit and hold a value without losing its row. Driving controls display the actual steering curve, wheel lock teaching and independent pedal endpoints. Gamepad steering tests show both stick and target. The original controller and Classic driving tape remains byte-identical.
+* Traced the Dock Club 100 pile-up to the time between traffic forecasts. A first correction lowered overall contacts but worsened Monarto rival wall strikes. Captured rear breakaway there and compared four driver responses. Kept release of both pedals with front wheels aimed along their velocity during the slide. The scripted driver and the vehicle solver stay fixed. The reserve set then exposed a post-impact oscillation at Dock. Electric rivals now release the pedals and track front-axle velocity until lateral motion subsides. Added mirrored impact tests and a separate reserve wall check.
+* P1 now has continuous mitred barriers with instanced joins around the pit lane. The Robinson Park service-road planting and fencing preserve the out-grid approach. Matched camera captures cover dry, wet, trackside, cockpit and charging views.
+* Run release tests with testing enabled before running `bash Tools/Validation/review.sh`. It now includes reserve seeds 7, 41, 65 and 92 in addition to the earlier starts. The same build can run `bash Tools/Validation/run.sh MenuReview .build/setup-shots --rig`. Run `./build.sh` last because it relinks release modules without testing enabled.
+* Next, use [the R3 procedure](README.md#moza-r3-force-feedback--experimental) with a physical base and compare the Xbox and wheel journeys from the cockpit TV. Without devices, trace the isolated wet Nuriootpa wall strike and residual indoor post-contact sequences from [the race records](Validation/Connection/Traffic/). Keep the player script and seeds unchanged for comparisons. The previous sessions' hardware checks remain open.
+
+## Previous handoff from 0.39.3 (70)
+
+The 0.39.2 driving and Classic response tape remains unchanged. R3 column feedback is explicitly selectable and reversible. It remains experimental pending a physical comparison. Use Settings → Controls and wheel → USB axes. The offline Physics Lab comparison and live host diagnostics are ready. Do not substitute a USB write result for measured shaft torque. The [menu gallery](dist/Rig%20Review/index.html) covers six configurations. The project still uses macOS SwiftUI and Metal.
+
+* Home is a single ordered list. The controller and wheel tests cover room setup, catalogue navigation, settings, race start, pause and return. Opacity is applied only to the incoming menu. Retaining the prior view during transition caused a rapid Back to leave the page without focus.
+* A failed extra-seed run on wet Monarto exposed an opponent continuing at full throttle after a spin. Reproduced and fixed through normal steering and pedal input. A first attempt treated crossing the preview target as a spin and caused long stalls on tight sections. Check track heading too. The regression runner now records four extra seeds and rejects prolonged stops. Keep those seeds as regression cases from now on.
+* See [active priorities](QUALITY_BACKLOG.md) and the end of [validation](VALIDATION_RESULTS.md). Use the latest source checkpoint in dist/Checkpoints. The Git base predates the existing development work. Preserve all of it.
+
+### Release check and next investigation
+
+The local arm64 app and ZIP are in dist. Build 70 passed signature and packaged benchmark checks. See [the incident log](Validation/Rig/Traffic/incidents.csv) and [contact breakdown](Validation/Rig/review.txt). Dock Club 100 provides a specific replay for the next session. Investigate the approach to station 37 m and the subsequent wall contacts. Keep the old guide driver alongside any new human or recovery trace. Two alternative turn previews have already been measured and rejected. See [the results](VALIDATION_RESULTS.md#linked-corners--separating-wall-and-kart-impacts). The source archive is dist/Checkpoints/development-0393.tgz. Its companion patch covers tracked files only.
+
+## Previous handoff from 0.39.2 (69)
+
+The first pass reached phase 14. The follow-up now includes sprint compliance and electric low-speed behaviour, P1 tyre stacks, turn numbers and the Robinson Park tree line. Read the [latest evidence](VALIDATION_RESULTS.md) and [decisions](TECHNICAL_DECISIONS.md) before continuing. The production solver is still the default.
+
+* Wet Robinson Park, dry Monarto A, both original drivers, metered variants and the frozen adverse steering tape now pass. Preserve all gates in `Tools/Validation/review.sh`.
+* The contact sprint still pushes wide on the 14 m rising-speed circle. Start from [the recovery branches](Validation/Recovery/recovery.csv). The [brake sweep](Validation/Recovery/pressure.csv) isolates the loss of rear cornering force before lock. Compare the independent lateral and longitudinal envelopes and predicted pitch against measured forces at matched speeds. Keep the 8, 10 and 12 s branches separate. Compare with progressive deceleration and the [previous branch results](Validation/Recovery/recovery-before.csv). Do not make the diagnostic controller compensate. Real wheel loads, torque data, pace and the weight-transfer model still need calibration.
+* The electric 17% parking manoeuvre and release from both steering directions have dedicated regressions. Continue the platform and venue review in the roadmap.
+
+The earlier phase notes below are chronological. Later results supersede earlier measurements.
+
+* Launch the local build at [Apex Kart Lab](dist/Apex%20Kart%20Lab.app). The [versioned ZIP](dist/Apex%20Kart%20Lab%200.39.2.zip) is ad hoc signed for local testing.
+* Review [12 new matched venue views](dist/Recovery/index.html) before the older [32 camera pairs](dist/Programme/index.html), the [P1 flying lap](dist/Programme/P1-Comparison.mp4) and the [brake panel](Validation/Recovery/braking.png).
+* From the repository root, run `swift test -c release --build-system native` and then `bash Tools/Validation/review.sh` before rebuilding the app. The diagnostic tools link the release test modules. The script prints a new directory with CSVs and input tapes, checks both simulated clocks, and reports incomplete or unclean driving tests. Use `./build.sh` to package the game.
+* Test with the current Metal quality setting using `"dist/Apex Kart Lab.app/Contents/MacOS/Apex" --metal-review .build/hardware-outside --4k` and `"dist/Apex Kart Lab.app/Contents/MacOS/Apex" --indoor-review .build/hardware-inside --gpu --4k`. Omit `--4k` for the smaller run. Record device, preset and display refresh rate.
+* The source checkpoints in dist/Checkpoints include the original working tree and the subsequent phase snapshots. Inspect each archive before restoring into a separate directory. They cover source and validation files and depend on the rest of the repository for bulk assets. The workspace blocked Git index writes.
+
+## 1 · Physics Lab
+
+Inspected the local 0.38.1 tree. The driver integrates variable slices of at most 1/120 s. Front and rear TyreState are per-mass pairs, with left and right road contact reduced before solving. The rear speed deficit represents braking only. Existing tests and the P1 benchmark are useful controls.
+
+Next capture the original build, then instrument without changing force equations. Freeze scenario results before changing dynamics.
+
+### Phase 1 checkpoint
+
+Built a separate SwiftPM executable. Run `swift run -c release PhysicsLab` for live charts, slow motion, step, manual commands and input tapes. The default game does not start this tool. Use `.build/release/PhysicsLab --suite .build/runs` to generate CSV summaries and per-scenario JSON. To export every tick, use `.build/release/PhysicsLab --replay .build/runs/Electric-slalom.json .build/slalom.csv`. Save to new paths to preserve comparisons. See Validation/Baseline. The lab's contact drawing represents load and direction, not a measured pressure distribution. Interactive hardware testing remains outstanding.
+
+## 2 · Vehicle
+
+Next replace the frame-dependent kart step and paired tyre calculation. Compare the same commands and driver benchmarks. Preserve Formula and the existing calibration tests. Local source checkpoints are under dist/Checkpoints because the workspace denies .git/index.lock creation. Use the complete tar files for untracked sources. The patches contain only tracked changes relative to HEAD.
+
+### Vehicle checkpoint
+
+Both regular and experimental karts now use a 120 Hz accumulator. The experimental contact solver is the Physics Lab default. Launch `"dist/Apex Kart Lab.app/Contents/MacOS/Apex" --four-contact` and choose Practice to drive it. The launch switch has no effect in competitive modes. Practice stores separate records. Formula retains its integration and suspension path.
+
+The first candidate had severe snap oversteer. It also made hundreds of pre-existing corner, deck and race checks fail. That build was rejected. The next model resolves each hub velocity, shares shaft inertia, varies stiffness with load and bounds the walking-speed rolling constraint during a slide. It carries opposite surface losses through the yaw equation and handles bumper impact at a contact point. No full rollout until it meets the old controller, lap and handling checks. Review notes in the validation ledger. Continue through inputs and handling with both models available.
+
+## 3 · Controls
+
+The device profile already maps signed axes and retains gain, response and brake saturation. Physical pedals still go through a second exponential filter after calibration. Measure the step delay, remove duplicate conditioning and verify calibration and output limits. Maintain the existing force safety interlocks.
+
+### Controls checkpoint
+
+Separated wheel response from acquisition and removed the additional pedal filter for physical USB and Game Controller wheels, including player-driven Formula exercises. Added wheel range and kart lock in Steering response, support for reduced lock, and saved configuration. Diagnostic reports include pedal path, active vehicle model and steering travel. The existing keyboard pressure ramp and thumbstick response remain separate. The lab pilot retains its input filter for comparison. Recheck on the R3 with the actual base rotation, particularly centre reversal, lift-off and applying both pedals.
+
+## 4 · Handling
+
+Investigate the original pilot's large entry error on the alternative model. Test brake transitions, steering reversal and sustained turning with direct pedal controls. Preserve raw input and distinguish controller issues from model stability.
+
+### Handling checkpoint
+
+Use `.build/release/PhysicsLab --handling .build/handling.csv` for the direct steering and pedal tests. Re-run the original driver with `.build/release/Apex --p1-benchmark --four-contact` and add `--preview-pilot` to change the controller. Neither requires a wheel. Both now drive P1 cleanly. Do not release the alternative as default. Investigate Dock 12 turn-in, out-of-line recovery, Melbourne benchmark steering and the off-track response before promotion. A human evaluation still needs a Mac with wheel hardware.
+
+## 5 · Outdoor
+
+Captured starting indoor and outdoor frames with the signed app and the existing GraphicsReview manifests. These are native software renders. Metal review exited with no device available.
+
+### Outdoor checkpoint
+
+Ranked the missing road and near tree cover first, flat gravel runoffs second, abrupt kerb boundaries third and missing approach markers fourth. Added the southern road, local forked crowns and contour-following raked gravel to Robinson Park. Kept backdrop trunks away from the new road. Added outside approach boards on long kart-layout entries. The first comparison left the Monarto driver frame nearly unchanged, so added a depressed, exposed dirt shoulder with sparse tufts behind the kerb. Future work includes tree bark and silhouette variety and stronger transitions into the distant bush. Review local copies in dist/Programme/Outside.
+
+## 6 · Indoor
+
+Checked P1 at grid approach, first turn, mid-lap, the charging lane and T11, and the Wandsworth gallery. Compare against supplied P1 onboard stills under .build/onboard-check. The most obvious mismatch is the bare pit edge and low-contrast grey perimeter compared with the striped loading edge and red/white dividers. Second is the empty charging aisle. Third is pale concrete and uniform rail wear. Preserve steel, fan and truss work.
+
+The P1 release tape, low guide, masonry joints, grille, warmed slab, alternating pit dividers and double-sided charging bays are in place. Added a reproducible view from the exit lane to catch parts out of frame in the original reception view. The camera check exposed an overlap with the separate number plates. Moved them below the displays. The static chargers are scenery, with no changes to pit routing or barriers used by the simulation.
+
+## 7 · Assets
+
+The driving view is dominated by the safety belt, but the same thin box and cap are repeated at every joint. The fleet uses closed steering discs, floating wheels and stands without crossbars. Improve these shared assets using the existing instancing and distance transitions. Check at driver eye level and compare submitted detail.
+
+Reworked the stored kart and repeated safety modules. Added filler necks, lifting grips, inset reflectors, exposed spindles and folding service stands. The next asset pass should focus on the visible indoor tyre stacks and distinct workshop interior layouts. Use Tools/ProgrammeReview.html alongside the Inside and Outside directories in dist/Programme to inspect the matched pairs.
+
+## 8 · Viewpoint
+
+The seat camera already receives filtered motion. Its fixed wide vertical field and coupling to the running flag move the eye when pausing and make display matching difficult. Retain the original lens as the default, allow explicit vertical angles, preserve the horizon, and compare the original and new positions. Keep the lessons, generated regression views and map framing independent of user settings.
+
+Display settings now retain the driver lens across launches. Both local race views and online use it. Existing 1.21 kart and 1.49 formula zoom remain the default. No driver control or steering changes. Future work includes camera interpolation and checking the Metal shutter on a variable refresh display.
+
+## 9 · Sound
+
+The existing mixer has continuous engine synthesis, separate impact and UI voices, nearest-rival panning and Doppler, tyre resonances, and a pair of first reflections. Only P1 follows the actual walls. Other indoor circuits use identical delays and a sparse pair of repeats. Improve early reflections using the built envelope and add a diffuse, damped return for physical sources. Keep announcements dry.
+
+Every indoor course now supplies first-return directions, distances and late decay to the live mixer. No changes to hardware output or fallback handling. A listener check, multiple independent opponent sources, and occlusion behind walls remain outstanding.
+
+## 10 · Traffic
+
+Rivals drive through Drive and share a pre-step traffic snapshot. They already plan lanes, react to blocked approaches and reserve space during overlap. Measure whether following and passing work under sustained traffic. Run bash Tools/Validation/run.sh Traffic after a release test build.
+
+Added linked-bend preview to RivalTraffic and a Dock Pro regression for the problem seeds. Ran separate holdout races. Remaining issues include contact in close passes and the Monarto pair near 458 m. Incident counters are per vehicle so one pair impact may register twice. Tests cover a three-rival field without a human. Preserve existing player-blockage and overlapping-corner tests.
+
+## 11 · Environmental effects
+
+The particle renderer already responds to player axle work and wetness. Rivals only generate wet spray. A sliding kart can therefore cross the driver's view on dirt or under braking without a wake. The new contact model also loses left/right information when using the axle estimate. Emit from physical tyre work where available. Check dry, damp and stationary cases and keep a bounded particle count.
+
+Added dry rival emissions from simulated dynamics, individual contact work on the experimental kart, per-source ground slope and velocity-driven drift. Still need to inspect on hardware and compare mixed-condition opacity. No dynamic track grip changes or remote packet expansion.
+
+## 12 · Race presentation
+
+The indoor gantry contains five static dark lenses while the HUD and sound use three phases. P1 flag boards use running alone and can show green before the release. Derive the physical lights from SprintRace and verify the transition on both local screens. Preserve the separate pit handover.
+
+The indoor gantry now uses three shrouded lamp assemblies, and P1 boards stay amber while the race clock holds cars. The HUD remains necessary at front grid slots too near to see the gantry. Further work includes matching outdoor gantries and fuller control-room views.
+
+## 13 · Frame cost
+
+The Metal renderer already caches static meshes, partitions draws, instances indoor fixtures, culls by view and shadow frusta and scales resolution and shadows. Dynamic vehicles build and copy large vertex arrays every frame. Compare race and solo work, preserve generated vertices and measure median and tail times.
+
+Release measurements identified CPU kart geometry construction as the dominant cost among the measured parts of a frame, with a much smaller tick and AI cost. Reused CPU staging, removed redundant array copies and reduced repeated angular calculations. Future work needs actual GPU pass timings, including shadow and mirror passes, before changing draw quality.
+
+## 14 · Cross-system review
+
+1. The experimental contact model still fails cross-circuit checks and lacks measured tyre data. Keep competition on the calibrated solver and make the transfer check reproducible.
+2. The fixed vehicle clock is inside a variable race clock. Check whether collision, AI and start timing can still depend on the display rate. Reproduce with scripted grid runs and correct any drift.
+3. Metal pass timings, controller feel, physical feedback, subjective sound and windowed input are unverified on this host.
+4. Indoor slab response, outdoor tree variety, wheel particle appearance and high-speed camera feel need visual checks on Metal. Keep comparable views.
+5. Offline audio still mixes only the nearest opponent. The simplified rivalry model can still make contact. Recheck effects and AI after corrections.
+
+### First review pass
+
+The local countdown, AI, contact resolution and finish screen now advance on the same 120 Hz clock. The test with three rivals and a stationary player reproduced a maximum pairwise discrepancy of 16.2 cm across refresh rates. The repeated test produced the same positions and speeds at each rate. Formula and online keep their existing event clocks.
+
+Removed the experimental steering-based yaw blend at low forward speeds. Integrated the velocity vector and added a coupled frictional impulse at the bumper. Both test drivers finish Dock 12 with contact. They fail at Melbourne at their usual target speeds. A replay trace shows the preview driver rotating rapidly through the direction change around 258–266 m and continuing to command power into the wall. The bench drivers have no reversing logic. Retained the failures in the report and left competition on the standard model.
+
+### Second review pass
+
+Measured repeated driver-eye positions after the fixed-step conversion. Interpolate the visual kart, wheel travel and head movement between the current tick and a predicted tick. Both local windows see the same poses. Reran the cadence test, comparison drivers and traffic seeds. Scored movement is unchanged. The launch test now measures a distinct kart position in every sample. Native frame pacing and close-contact appearance on screen still require a display.
+
+Physics Lab now advances both models on a shared command tape. Use **Inspect** to switch models while paused or running. Gap measures distance between karts. The velocity and yaw differences subtract standard from experimental. The speed and steering control loop follows the experimental kart. Replay an identical tape to CSV with `--replay` for four contacts and `--standard` for the production model. The electric view reports estimated rear longitudinal power. Combustion vehicles show engine RPM.
+
+### Remaining priorities after review
+
+1. Experimental transfer and pace remain the highest dynamics risks. Use the recorded speed sweep and the pair traces to separate pilot mistakes, tyre response and venue line errors. Preserve the failed runs for comparison.
+2. Native graphics and physical controls remain the largest verification gap. Measure full-frame GPU times and pacing, then evaluate repeated tyre stacks, workshop and spectator detail, outdoor silhouettes, surface response and spray in motion.
+3. Check audio in both halls with nearby traffic and test loss and restoration of the default output. The offline checks establish signal levels and decay only.
+4. Validate longer races with a moving human and more interaction. The current automated tests use a limited field. Keep the online, local multiplayer and Formula regression suites intact.
+
+## 0.39.1 · Transfer checkpoint
+
+Resumed from the review archive after reproducing the six-track control. Revised the practice-only electric model, exposed model torque and wheel speeds in Copy Diagnostics, added an eight-hall audit, and tested a revised Robinson Park two-stroke line. The sprint sensitivity report separates path geometry, power and braking from driver performance. An initial 311-test run had no failures. Full numbers and residual risks are in the validation ledger.
+
+The revised guide uncovered a braking problem in three-wide racing at Robinson Park. Trace the new impact report before accepting it. The longer event tool uses an independent scripted player and the production contact solver. Preserve both original short-race seed sets. Native Metal, R3 and HDMI verification remain open.
+
+## 0.39.1 · Sprint traffic checkpoint
+
+Retained the revised guide after resolving the opening-corner regression in the original seeds. Two-stroke drivers now plan for the lane they hold, take lateral closing speed into account and release the brake under cornering load. The longer scripted-player test and additional outdoor seeds are part of Tools/Validation/review.sh. This script also checks the electric transfer and axle error bounds. Evidence in Validation/Passing. Remaining collisions need human racing and analysis of the start and merge. Next address the audible discontinuity when the nearest opponent changes.
+
+## 0.39.1 · Opponent sound checkpoint
+
+Replaced the nearest-kart oscillator with independent voices and added wall and deck screening in indoor venues. Reproduce the controlled passes with Tools/Validation/run.sh PassBy and an optional interleaved stereo signed 16-bit PCM output path. Device routing is unchanged. Mix balance, HDMI route changes and timing under a real online field require a listening session.
+
+## 0.39.1 · Rental checkpoint
+
+Reproduced the standard electric Melbourne contacts in both directions and the experimental four-stroke issue at several indoor venues. Adjusted Melbourne electric guide clearance and extended the loaded rear patch response to the ordinary petrol rental. The bidirectional rental comparison now passes 264 laps. Keep the standard physics default. Next examine driver-height race starts outdoors and the remaining sprint boundaries.
+
+## 0.39.1 · Outdoor starts
+
+Outdoor grid captures showed no physical start reference ahead of the kart. Added temporary starting boards for Monarto, The Bend and Robinson Park. Corrected the support position at the traced tyre wall after inspecting the first build. Compared pole and fourth place with fixed camera and light settings. Reproduce the current frames after release tests with `bash Tools/Validation/run.sh Starts .build/grid-review --all`. The HUD still provides the countdown at other outdoor venues. Check wet reflections, visibility through traffic and moving-camera readability on Metal.
+
+## 0.39.1 · Sprint review
+
+Separated on-road driving and sideslip from the older contact-free metric. Preserved the original failures in [the observations](Validation/Sprint/observation.csv). The [metered experiment](Validation/Sprint/metered.csv) controls only the test driver's throttle. Both are now part of the automated review. Keep the raw experimental failures visible. A blanket transfer of rental tyre response to the sprint kart worsened a nominal Nuriootpa run and was rejected. Exit traction and reference pace still need work.
+
+## 0.39.1 · Sprint load transfer and build 68
+
+Replayed the original Monarto commands to separate wheelspin from the later kerb strike. Changed sprint pitch response and rear longitudinal compliance in experimental practice only. Preserved the calibrated race solver, pilot inputs, static friction coefficients and torque maps. Dry steady groups improved from 21 to 59 out of 64. The added wet control improved from 21 to 46. The last two seconds of the increasing-speed circle and the original countersteer still show poorer recovery. See the final section of [validation](VALIDATION_RESULTS.md) for exact comparisons.
+
+After release tests use `bash Tools/Validation/run.sh CornerExit` for the fixed-input trace and `bash Tools/Validation/run.sh SprintAudit --wet` for the wet driver matrix. Add `--meter-throttle` to the latter for the diagnostic driver. The full review includes both, and now fails on a nominal dry sprint excursion or any regression in the wet original driver's 32 cases. The automatically generated results live under .build. The frozen inputs and measurements live under Validation/Sprint.
+
+Built and verified the local app and ZIP. The checkpoint in dist/Checkpoints/development-0391.tgz includes source, tools, tests, documentation and measured results. The previous checkpoints in this cycle are transfer, passing, voices, rentals and starts. The tracked patch alone omits untracked files.
+
+## 0.39.2 · Compliance and parking
+
+Reproduced the original sprint failures from the 0.39.1 archive, including the Monarto input tape. Traced rear contact loads through the wet Robinson Park exit. Replaced the sprint jack multiplier with a tyre and frame compliance model in experimental practice, exposed solved tyre loading to presentation, removed stationary camber thrust and reduced electric overrun at parking speed. All unmodified sprint driver cases now pass. The rising-speed circle and immediate full-brake return regressed. See [the paired results](VALIDATION_RESULTS.md) before changing the tyre model again. The production model, online sessions and race dynamics retain the existing behaviour.
+
+## 0.39.2 · Venue follow-up
+
+After the handling pass, the wet failure camera showed repeated evenly spaced trees at Robinson Park. The P1 driver reference also exposed a stretched floating tyre profile. Replaced the baked P1 infield tyres with profiled stacks, checked storage and column clearances, rebuilt the Robinson Park tree line from the supplied aerial and fixed the turn board spacing found during recapture. The [gallery](dist/Recovery/index.html) includes a wet exit control at the same physics tick. The [results](VALIDATION_RESULTS.md) distinguish software geometry counts from hardware timing. Live camera transitions, P1 spectator and workshop details and distant hillside silhouettes remain open.
+
+## 0.39.2 · Brake response and handover
+
+Run `swift run -c release PhysicsLab` and open **Brake response**. Start at 12 s, choose filtered pedals and 80%, then inspect 350 ms. The reference shows zero tread speed with the kart still moving at 12.65 m/s. Inspect 200–300 ms to see rear lateral force dropping before the shaft stops. The direct-pedal case reaches lock sooner. The selector changes only this experiment. The original live lab session pauses and can be resumed afterwards.
+
+Use `.build/release/PhysicsLab --brake-sweep /tmp/brake-sweep.csv` for raw samples. The integrated review now verifies replay, direct and filtered processing, normal loads and moderate braking at all three entry points. Future work should compare matched-speed steady-state steering demand and rear combined-slip forces with instrumented data. A lower pedal cap by itself would hide the failure in the emergency branch.
+
+The final checkpoint is [development-0392.tgz](dist/Checkpoints/development-0392.tgz). It covers source, documentation, tests, validation data and tools. The app, ZIP and [comparison gallery](dist/Recovery/index.html) remain separate. Git metadata was read-only in this workspace.
+
+To reproduce this pass, run the release Swift tests before `bash Tools/Validation/review.sh` so Apex exposes the test module. The runner writes to a new directory under .build. For new screenshots use `bash Tools/Validation/run.sh MenuReview /tmp/apex-review` and keep the old gallery untouched. The gallery template lives at Tools/RigReview.html. Run ./build.sh after the validation tools, as packaging replaces the testable release module.
+
+## 0.40.3 (80) · 29 December 2026 · Adelaide rentals
+
+The player accepted the previous pit changes, Xbox steering and driver movement. Port Elliot's southern skyline remains untried. [Playtest follow-up](PLAYTEST_FEEDBACK.md) records the scope of that feedback. Kept the driving and wheel models intact.
+
+Three new provisional routes are playable through the Australia filter. Pooraka has an outdoor petrol ribbon and a service yard. Kartmania has a dry hybrid route with a banked bend, portal shed and position-dependent sound returns. Drift City uses a separate upper deck collision surface over the tunnel, electric fleet and an eight-place painted grid. Registration covers nine playable Australian sites, fourteen layouts and 35 national records. Real direction, pit geometry and layout traces for the new sites remain open.
+
+Reproduced uphill and descent contact at Drift City, moved the linked turns apart and verified both directions. Replaced two weak overview shots with approach cameras. Tested a close-barrier braking change on independent fields and removed it when contacts increased. The next pass should focus on the first Pooraka traffic cluster, genuine site plans, Port Elliot feedback and physical rig data. Preserve the 79 inputs and the 80 race seeds.
+
+[Build 80 evidence](Validation/Adelaide/README.md) · [Offline gallery](dist/Adelaide%20Review/index.html) · [Source checkpoint](dist/Checkpoints/development-0403.tgz)
+
+## Drift City reference pass · 29 December 2026 · build 82 unchanged
+
+[Current simulator route](CIRCUIT_ACCURACY.md#drift-city-video-check--29-december-2026). No accessible continuous real lap or verified floor plan was located. Kept the estimated layout and timing identity. Added developer capture of pose and height alongside the flying lap. The review plots game positions at both levels and marks key frames for comparison with a future real lap. Preserve the distinction between a model landmark and real-world evidence.
+
+## 0.40.8 · 29 December 2026 · Drift City onboard review
+
+The player supplied the local copy after the earlier link failed. [Video sequence and discrepancies](Validation/Rentals/DriftCity.md) supersede the build 82 research note. Reviewed three stripe returns in detail and checked recurring views across 25 intervals. The kart turns right directly into the rise and sweeps left under the deck. Both simulator directions start left and the fictional base model crosses beneath the bridge in a straight. No release, new layout, direction, timing change or geometry edit. The next useful evidence is an elevated or two-floor plan with shared supports and scale.
+
+Recorded the conflict in the gate, source list, requests and national audit. The offline picker now flags the disagreement, labels model statistics and keeps its disclosure clear of input hints. Updated the old simulation review labels. Normal selection, controller profiles and physics are unchanged. [Build checks](VALIDATION_RESULTS.md) include a matched normal-catalogue comparison and a fresh route export. No hardware playtest in this pass.
+
+Build 91 follow-up · Canberra timing study recorded. Compare sector landmarks on a dated timed lap before changing the released guide. Benchmark-only experiment, no distribution change.
+
+## Indoor lighting preview
+
+Changed shared hall shading and added a brake highlight pass for indoor races. See [driver and chase comparisons](Validation/Lighting/README.md). The separate local Mac build preserves the existing app identity. No changes to steering, physics or circuit geometry.
+
+## [Indoor preview](Validation/IndoorPreview/README.md) · 30 December 2026
+
+Port Melbourne and Elizabeth South now selectable. Reduced overhead floor reflections and removed numeric race pedal labels.
+
+## [Control preview](Validation/IndoorControl/README.md)
+
+Sealed electric stick response and separate pause analysis. Mac preview signed locally and iOS SDK linked. Physical steering and live display tests remain open.
+
+[Handling Preview](Validation/IndoorControl/Handling/README.md) removes research qualifiers from normal circuit selection and driving. Elizabeth shares the Hindmarsh rental response. Old lap data is isolated. Physical controller validation remains open.
+
+30 December · [Production event cycle](Validation/ProductionEvent/README.md). Two-heat and final flows, points, grids, home redesign and three identity directions. Six selectable venues unchanged including Elizabeth. Bayswater added to research. The existing commercial and Apple product IDs remain untouched.
+
+## Emu Karts preview · 30 December 2026
+
+Consumer preview now uses Emu Karts throughout, with four indoor choices, one electric class, direct tile confirmation, a separate kart picker, illustrated fleet liveries and optional illuminated barriers. [Preview evidence](Validation/Emu/README.md)

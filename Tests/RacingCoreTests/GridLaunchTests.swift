@@ -106,3 +106,24 @@ final class GridLaunchTests: XCTestCase {
         }
     }
 }
+
+extension GridLaunchTests {
+    func testRaceCountdownAndFieldRemainOnOneClock() {
+        var reference: [Float]?
+        for rate in [30,60,90,120,144,165,240] {
+            let s = Session.mainMenu(storage:nil)
+            s.chooseMode(.race)
+            s.enterGarage()
+            s.startEvent()
+            s.raceEvent = SprintRace(s.course.lap,seed:17)
+            for frame in 1...(rate*18) {
+                s.advanceDrive(1/Float(rate),Controls(),digital:false)
+                if frame == rate*3 { XCTAssertEqual(s.raceEvent?.startLights,0) }
+            }
+            XCTAssertEqual(s.raceEvent?.time,15)
+            let result = s.racingField.flatMap { [$0.pose.station,$0.pose.point.x,$0.pose.point.y,$0.speed] }
+            if let reference { XCTAssertEqual(result,reference,"at \(rate) Hz") }
+            else { reference = result }
+        }
+    }
+}

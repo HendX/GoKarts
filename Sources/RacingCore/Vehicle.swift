@@ -1,5 +1,19 @@
 import Foundation
 
+/// Adult N35 envelope published by P1. The rounded corner remains an
+/// approximation shared by the contact projection and the outer rail.
+public enum ElectricFootprint {
+    public static let halfWidth: Float = 0.705
+    public static let halfLength: Float = 1.018
+    public static let cornerRadius: Float = 0.24
+
+    /// Support of the rounded bumper on the road normal. The arguments
+    /// are the forward axis projected on the road tangent and normal.
+    public static func lateralExtent(along: Float, across: Float) -> Float {
+        (halfWidth-cornerRadius)*abs(along) + (halfLength-cornerRadius)*abs(across) + cornerRadius
+    }
+}
+
 public enum Vehicle: String, CaseIterable, Codable {
     case four = "4-stroke", electric = "Electric", two = "2-stroke", formula = "Formula"
     case rt8 = "Sodi RT8"
@@ -51,6 +65,14 @@ public enum Vehicle: String, CaseIterable, Codable {
     public var clearance: Float { self == .formula ? 1.16 : 0.82 }
     public var coast: Float {
         switch self { case .rt8: 0.65; case .four: 0.72; case .electric: 1.25; case .two: 0.46; case .formula: 1.5 }
+    }
+    /// The electric controller blends out overrun braking near standstill.
+    /// Keep a finite rolling loss so the kart settles when the pedal is lifted.
+    /// Both the 2 m/s blending point and the rolling coefficient are estimates.
+    func contactCoast(at speed: Float) -> Float {
+        guard self == .electric, speed < 2 else { return coast }
+        let u = max(0,speed*0.5)
+        return lerp(0.015*9.80665,coast,u*u*(3-2*u))
     }
     static func petrolDrive(speed: Float,top: Float,watts: Float,torque: Float,loadedMass: Float) -> Float {
         let ratio = 3600*(2*Float.pi/60)/top

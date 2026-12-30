@@ -1,0 +1,7 @@
+station,onboard_frames,nominal_m,scenario_p05_m,scenario_p95_m,scale
+Stripe,3,5.4,4.89,6.06,relative
+T5–6,2,5.25,4.61,6.3,relative
+T9–10,3,5.76,5.03,6.64,relative
+T11–12,3,5.31,4.87,6.1,relative
+T12–13,3,5.14,4.43,5.83,relative
+T14–15,4,5.4,4.73,6.22,relative

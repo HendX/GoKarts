@@ -29,51 +29,33 @@ extension Mesh {
         if track.deckRoute != nil { origin.z = track.height(at:V(origin.x,origin.y),station:run.start+run.apex) }
         box(P(0,0,0.96),P(0.08,0.08,0.76),lime)
         box(P(0,0,1.39),P(0.96,0.1,0.43),ink)
-        word("APEX",P(0,-0.056,1.37),0.24,lime)
+        word("EMU KARTS",P(0,-0.056,1.37),0.13,lime)
         place()
     }
 
-    func dockDetails() {
-        // Keep directional cues on the perimeter, with a warmer stripe
-        // at the shutter end of the building and cyan across the back.
-        let indigo = rgb(0x5f51de), frame = rgb(0x394264)
-        box(P(0,25,10),P(129,81,0.2),rgb(0x101331))
-        for y in stride(from:-10,through:60,by:10) {
-            let y = Float(y)
-            box(P(0,y,7.8),P(128,0.22,0.22),frame)
-            for x in stride(from:-64,to:64,by:4) {
-                let p = P(Float(x),y,7.88)
-                tube(p,p+P(2,0,1.92),0.055,frame,5)
-                tube(p+P(2,0,1.92),p+P(4,0,0),0.055,frame,5)
+    /// Five metre bays. Local +X points up the terrace, away from the track.
+    func coveredStand(blocks: Int, deck: P, riser: P) {
+        for block in 0..<blocks {
+            let base = P(0,Float(block)*5-2.5*Float(blocks-1),0)
+            for row in 0...5 {
+                let h: Float = 0.86+Float(row)*0.47
+                box(base+P(Float(row),0,h-0.10),P(1,5,0.18),deck,12)
+                box(base+P(Float(row)-0.49,0,h-0.33),P(0.05,5,0.48),riser,12)
             }
-            box(P(0,y,7.65),P(127,0.08,0.04),indigo)
-        }
-        for direction in [V(1,0),V(-1,0),V(0,1),V(0,-1)] {
-            let side = direction.x != 0
-            let half = side ? 40 : 64
-            let tint = direction.y < 0 ? rgb(0xff9051) : cyan
-            place(V(0,25)+direction*(side ? 63.3 : 39.3),direction)
-            for i in stride(from:-half,to:half,by:8) {
-                let x = Float(i+4)
-                box(P(x,0,2.43),P(7.8,0.29,4.86),ink)
-                box(P(x,-0.18,2.29),P(6.8,0.13,4.55),frame)
-                for j in 1...15 {
-                    box(P(x,-0.26,Float(j)*0.29),P(6.8,0.06,0.034),rubber)
-                }
-                box(P(x-3.75,-0.24,4.7),P(0.35,0.48,9.4),frame)
-                box(P(x-3.75,-0.49,2.3),P(0.085,0.05,4.6),tint)
-                box(P(x,-0.36,4.58),P(6.9,0.09,0.13),tint)
-                box(P(x,0,7.45),P(7.7,0.27,2.22),rgb(0x5874a2))
-                for j in -3...3 {
-                    box(P(x+Float(j),-0.21,7.45),P(0.065,0.19,2.32),ink)
-                }
-                if i.isMultiple(of:24) {
-                    box(P(x,-0.45,3.18),P(7.1,0.13,1.74),indigo)
-                    word("DOCK 12",P(x,-0.54,3.11),1.04,white)
+            for x: Float in [0,5.7] {
+                box(base+P(x,-2.47,3.32),P(0.15,0.16,6.88),steel,12)
+            }
+            box(base+P(2.61,0,6.84),P(7.41,5,0.18),deck,12)
+            // Diagonal stringer below the stepped floor. Close the
+            // open end of the final bay with the same roof supports.
+            tube(base+P(0,-2.46,0.65),base+P(5.7,-2.46,3.31),0.089,riser,6)
+            if block == blocks-1 {
+                for x: Float in [0,5.7] {
+                    box(base+P(x,2.47,3.32),P(0.15,0.16,6.88),steel,12)
                 }
             }
+            grandstandDetail(base,block:block)
         }
-        place()
     }
 
     func grandstandDetail(_ base: P, block: Int) {

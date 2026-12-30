@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// A timed path. Distance is unwrapped at the stripe, so the final sample
 /// has station == length even though its position is on the starting grid.

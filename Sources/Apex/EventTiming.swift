@@ -109,6 +109,7 @@ struct RaceEntry {
     let pace, lane: Float
     var distance, speed: Float
     var pose: Pose
+    var recovery = RivalRecovery()
     var trafficLane: Float = 0
     var alongsideSides: [Int:Float] = [:]
     var alongsideLane: Float?
@@ -125,6 +126,7 @@ struct RaceEntry {
 
 struct SprintRace {
     let format: RaceFormat
+    let startingOrder: [Int]
     var playerCooldown: CooldownKart?
     var time: Float = 0
     static let lampCount = 3
@@ -135,13 +137,18 @@ struct SprintRace {
         return time < 0.65 ? 0 : nil
     }
     var entrants: [RaceEntry]
+    private var previousPlayerSpeed: Float?
+    private var playerDeceleration: Float = 0
     var playerFinish: Float?
     var sectorBests = [Float?](repeating:nil,count:3)
     var bestLap: Float?
     let lap: Lap
 
     init(_ lap: Lap, withRivals: Bool = true, format: RaceFormat = .laps(3),
-         difficulty: RaceDifficulty = .sport, seed: UInt64 = 1, setup: FormulaSetup = FormulaSetup(), damage: Bool = false) {
+         difficulty: RaceDifficulty = .sport, seed: UInt64 = 1, setup: FormulaSetup = FormulaSetup(), damage: Bool = false, grid: [Int]? = nil) {
+        let normal = withRivals ? [3,2,1,27] : [27]
+        if let grid, grid.sorted() == normal.sorted() { startingOrder = grid }
+        else { startingOrder = normal }
         self.format = format
         self.lap = lap
         entrants = []
@@ -149,7 +156,7 @@ struct SprintRace {
         let specs = [("Blake",0xf28a39),("Morgan",0x31baf0),("Ellis",0xd05da1)]
         var field = RivalFieldGenerator(seed:seed)
         for (i,spec) in specs.enumerated() {
-            let box = lap.track.gridBox(specs.count-1-i)
+            let box = lap.track.gridBox(startingOrder.firstIndex(of:i+1)!)
             var drive = Drive(lap,setup:setup)
             drive.driverMass = field.draw(60...92)
             drive.formula?.automatic = true
@@ -165,6 +172,23 @@ struct SprintRace {
                                       dynamics:drive,motion:drive.motion))
         }
     }
+    // A local race advances the entire field together. Otherwise an AI
+    // decision or collision can happen even when no car has taken a step.
+    private var fractionalTicks: Double = 0
+    var displayFraction: Float { countdown > 0 ? 0 : clamp(Float(fractionalTicks)) }
+    private(set) var greenTicks = 0
+    mutating func localGreenTime(_ dt: Float) -> Float {
+        guard dt > 0, dt <= 60 else { return 0 }
+        fractionalTicks += Double(dt)*120
+        let ticks = Int(fractionalTicks + 0.0001)
+        fractionalTicks -= Double(ticks)
+        let remaining = Int((countdown*120).rounded())
+        let held = min(remaining,ticks)
+        countdown = Float(remaining-held)/120
+        greenTicks += ticks-held
+        return Float(ticks-held)/120
+    }
+
     mutating func greenTime(_ dt: Float) -> Float {
         let held = min(dt,countdown)
         countdown -= held
@@ -175,9 +199,23 @@ struct SprintRace {
         // Each driver reacts to the same instant, independent of grid order.
         var traffic = entrants.compactMap { other -> TrafficKart? in
             guard other.finish == nil else { return nil }
-            return TrafficKart(number:other.number,pose:other.pose,velocity:other.dynamics?.velocity ?? other.pose.forward*other.speed)
+            return TrafficKart(number:other.number,pose:other.pose,velocity:other.dynamics?.velocity ?? other.pose.forward*other.speed,
+                               deceleration:other.dynamics?.motion.braking ?? 0)
         }
-        if let player { traffic.append(TrafficKart(number:0,pose:player,velocity:playerVelocity ?? player.forward*player.speed)) }
+        // Observe speed change, never the player's pedals. Match the velocity
+        // derivative in Drive.motion and discard history across a grid reset.
+        if let player {
+            if let previousPlayerSpeed, dt > 0 {
+                let slowing = clamp((previousPlayerSpeed-player.speed)/dt,-14,20)
+                playerDeceleration = lerp(playerDeceleration,slowing,1-exp(-dt*12))
+            }
+            previousPlayerSpeed = player.speed
+            traffic.append(TrafficKart(number:0,pose:player,velocity:playerVelocity ?? player.forward*player.speed,
+                                       deceleration:playerDeceleration))
+        } else {
+            previousPlayerSpeed = nil
+            playerDeceleration = 0
+        }
         for i in entrants.indices {
             var car = entrants[i]
             if var cooldown = car.cooldown {
@@ -195,7 +233,7 @@ struct SprintRace {
             let aimStation = car.pose.station+look
             let plan = trafficPlan(&car,field:traffic,aimStation:aimStation,desiredSpeed:targetSpeed*car.pace,dt:dt)
             let old = car.distance
-            car.driveToward(plan.aim,speed:plan.speed,dt:dt)
+            car.driveToward(plan.aim,speed:plan.speed,dt:dt,field:traffic)
             let step = lap.track.delta(wrap(old,lap.track.length),car.pose.station)
             car.distance += step
             let nextGate = lap.track.length*Float(car.gate)/3
@@ -249,6 +287,36 @@ struct SprintRace {
         return (t ?? .infinity) < (u ?? .infinity)
     }
     func position(playerDistance: Float) -> Int {
-        1+entrants.filter { (time == 0 && abs($0.distance-playerDistance) < 0.01) || Self.ahead(distance:$0.distance,finish:$0.finish,of:playerDistance,finish:playerFinish) }.count
+        if time == 0, entrants.count == 3 { return (startingOrder.firstIndex(of:27) ?? 3)+1 }
+        return 1+entrants.filter { (time == 0 && abs($0.distance-playerDistance) < 0.01) || Self.ahead(distance:$0.distance,finish:$0.finish,of:playerDistance,finish:playerFinish) }.count
+    }
+}
+
+extension RaceMeeting {
+    static func reverseHeats(final: Bool) -> RaceMeeting {
+        var rounds = [RaceMeeting.Round("Heat 1",grid:.previous),
+                      RaceMeeting.Round("Heat 2",grid:.reverse(4))]
+        if final { rounds.append(.init("Final",grid:.points)) }
+        return RaceMeeting(drivers:[3,2,1,27],rounds:rounds)
+    }
+}
+
+extension SprintRace {
+    func classify(_ meeting: RaceMeeting, flagTime: Float, playerDistance: Float, retired: Bool) -> RaceMeeting? {
+        var result = meeting
+        let pending = entrants.contains { $0.finish == nil && $0.dynamics?.retired != true }
+        guard !pending || time-flagTime >= 25 else { return nil }
+        var rows = [(number:Int,distance:Float,time:Float)]()
+        for entry in entrants {
+            if let time = entry.finish, entry.dynamics?.retired != true {
+                rows.append((entry.number,entry.distance,time))
+            }
+        }
+        if let time = playerFinish, !retired { rows.append((27,playerDistance,time)) }
+        let classified = rows.sorted {
+            SprintRace.ahead(distance:$0.distance,finish:$0.time,of:$1.distance,finish:$1.time)
+        }.map(\.number)
+        guard result.record(round:result.index,finishers:classified) else { return nil }
+        return result
     }
 }

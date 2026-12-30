@@ -1,0 +1,15 @@
+ConsoleTests.swift:104: -[RacingCoreTests.ConsoleTests testLocalUDPDelivery] : Test skipped - Loopback bind denied by the test sandbox
+RenderTests.swift:147: -[RacingCoreTests.RenderTests testMetalDrawsAcrossQualityAndCameraChanges] : Test skipped - Metal device unavailable
+TrackRaceTests.swift:312: -[RacingCoreTests.TrackRaceTests testPlayerTwoHasADistinctMovableResizableWindow] : Test skipped - A window server is required.
+	 Executed 367 tests, with 3 tests skipped and 0 failures (0 unexpected) in 52.037 (52.056) seconds
+	 Executed 367 tests, with 3 tests skipped and 0 failures (0 unexpected) in 52.037 (52.056) seconds
+Rig sweep · max step m 0.003106216 elbow degrees 91.13906 148.05254 wrist 25.042904 shoulder travel m 0.038691502 length error m 1.1920929e-07
+RT8 57.6 km/h to rest, flat asphalt. Dry slick 22.18 m, damp slick 26.16 m, wet slick 36.32 m, wet rain 26.46 m.
+Cabin monartoA false 0.71181273 1.0270926
+Cabin monartoA true 0.71181273 1.0270926
+Cabin monartoB false 0.83576775 1.4516255
+Cabin monartoB true 0.83576775 1.4516255
+Cabin monartoC false 0.59191084 0.6164671
+Cabin monartoC true 0.59191084 0.6164671
+Cabin monartoD false 0.5770261 0.5654913
+Cabin monartoD true 0.5770261 0.5654913

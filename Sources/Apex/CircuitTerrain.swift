@@ -46,11 +46,11 @@ import RacingCore
         }
     }
 
-    static func bundledGrid(_ site: Site) -> TerrainGrid? {
+    static func bundledGrid(_ site: Site,radius: Int? = nil) -> TerrainGrid? {
         let bundle = Bundle.main.bundleURL.pathExtension == "app" ? Bundle.main : Bundle.module
         let url = bundle.url(forResource:site.filename,withExtension:"png",subdirectory:"Terrain")
         guard let url, let data = try? Data(contentsOf:url) else { return nil }
-        return decode(data,site:site)
+        return decode(data,site:site,radius:radius)
     }
 
     @MainActor func fetch() async {
@@ -60,6 +60,7 @@ import RacingCore
         if let data = try? Data(contentsOf:cache), let saved = Self.decode(data,site:site) {
             grid = saved; status = "Terrain loaded"; onLoad?(); return
         }
+        guard GameFeatures.shipping.network else { status = "Terrain unavailable · offline"; return }
         status = "Loading terrain…"
         do {
             var request = URLRequest(url:URL(string:"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/\(site.tile.x)/\(site.tile.y).png")!)
@@ -75,7 +76,7 @@ import RacingCore
     }
     func load() { Task { @MainActor in await fetch() } }
 
-    static func decode(_ data: Data, site: Site) -> TerrainGrid? {
+    static func decode(_ data: Data, site: Site,radius: Int? = nil) -> TerrainGrid? {
         guard let source = CGImageSourceCreateWithData(data as CFData,nil),
               let image = CGImageSourceCreateImageAtIndex(source,0,nil), image.width == 256, image.height == 256 else { return nil }
         // Preserve channel values. Terrarium stores metres as R*256+G+B/256−32768.
@@ -97,9 +98,11 @@ import RacingCore
             let k = (y*256+x)*4
             return Float(Int(rgba[k])*256+Int(rgba[k+1])-32768)+Float(rgba[k+2])/256
         }
+        let size = radius ?? site.radius
+        guard (1...128).contains(size) else { return nil }
         var values = [Float]()
-        for n in -site.radius...site.radius {
-            for e in -site.radius...site.radius {
+        for n in -size...size {
+            for e in -size...size {
                 let u = anchorX+Double(e*24)/metresPerPixel, v = anchorY-Double(n*24)/metresPerPixel
                 let x = Int(floor(u)), y = Int(floor(v))
                 guard x >= 0, x < 255, y >= 0, y < 255 else { return nil }
@@ -107,6 +110,6 @@ import RacingCore
                 values.append(lerp(lerp(sample(x,y),sample(x+1,y),f),lerp(sample(x,y+1),sample(x+1,y+1),f),Float(v-Double(y))))
             }
         }
-        return TerrainGrid(side:2*site.radius+1,spacing:24,heights:values)
+        return TerrainGrid(side:2*size+1,spacing:24,heights:values)
     }
 }

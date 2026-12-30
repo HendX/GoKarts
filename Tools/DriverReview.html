@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex Kart Lab · Driver study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eef2f4;background:#11161b;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:2rem auto;width:min(95%,1920px)}header,nav,section,footer,aside{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}h1{font-size:clamp(24px,2.8vw,44px);letter-spacing:-.04em;margin:0}i{color:#cdf630;margin-right:.4em}
+nav{margin:1.6rem 0 .75rem}select,button,a{background:#273039;color:#fff;font:inherit;padding:.65em .9em;border:none;border-radius:.2rem;text-decoration:none;cursor:pointer}
+button:hover,a:hover,select:hover{background:#3a4754}button[aria-pressed=true]{background:#cdf630;color:#10181e}
+article{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}figure{margin:0;min-width:0}.stage{position:relative}.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}.stage svg:empty{display:none}img{display:block;width:100%;aspect-ratio:16/9}
+figcaption{font-weight:bold;text-transform:uppercase;font-size:.9em;letter-spacing:.06em;padding:.7em 0}figure:last-child figcaption{color:#cdf630}
+table{width:100%;border-collapse:collapse;font-size:clamp(13px,1.16vw,20px)}td,th{padding:.55em 0;text-align:right;border-bottom:1px solid #34404b}
+th{color:#bdcbd3;font-weight:500}th:first-child,td:first-child{text-align:left}section{margin-top:1.3em;background:#1a222b;padding:.9rem}
+input{accent-color:#cdf630;flex:1;min-width:9rem}output{min-width:7rem;text-align:center;font-weight:600}footer{margin-top:1.6rem}p{line-height:1.5;color:#becbd3;max-width:72ch}
+@media(max-width:800px){main{margin:.8rem auto}article{grid-template-columns:1fr}nav,section,header{gap:.45rem}nav{margin-top:.7rem}}
+</style>
+<main>
+<header><h1><i>APEX</i>Driver study</h1><aside><a href="Steering.mp4">Lock to lock ↗</a><a href="Loaded.mp4">Wet corner ↗</a><a href="Kerb.mp4">Kerb · slow motion ↗</a></aside></header>
+<nav>
+<select aria-label="Driver and kart" id="kart">
+<option value="club">Two-stroke · Robinson Park</option>
+<option value="rental">RT8 · Forward seat stop</option>
+<option value="rear">RT8 · Rear seat stop</option>
+<option value="electric">Electric · P1 Hindmarsh</option>
+</select>
+<select aria-label="Camera" id="view">
+<option value="quarter">Three-quarter</option><option value="eye">Driver eye</option>
+<option value="front">Front</option><option value="side">Side</option><option value="above">Overhead</option><option value="chase">Chase</option>
+</select>
+<button id="joints" aria-pressed="false">Show joints</button><button id="centre">Centre</button><button id="play" aria-pressed="false">Sweep</button>
+</nav>
+<article></article>
+<section><button id="left">Full left</button><input aria-label="Wheel rotation" id="step" type="range" min="0" max="24" value="12"><output for="step"></output><button id="right">Full right</button></section>
+<footer>
+<p>Show joints to see the spine in white, the driver’s left side in cyan and right in amber. Hidden joints are drawn through the kart. Drag the slider or use the arrow keys. Steering, pedal pressure and load vary together. Elbow is the included angle. Wrist measures the bend from forearm to grip. Drop and spread are relative to the shoulder. Reach shows shoulder travel relative to the chest. These are rig measurements in software previews.</p>
+<aside><a href="Before/pose.csv">Original data</a><a href="After/pose.csv">Revised data</a></aside>
+</footer>
+</main>
+<script src="angles.js"></script>
+<script>
+const get=id=>document.getElementById(id);
+const kart=get('kart'), view=get('view'), step=get('step'), play=get('play');
+const sides=['Before','After'].map((folder,i)=>{
+    const panel=document.createElement('figure');
+    panel.innerHTML='<figcaption>'+['0.39.8 · Original','0.39.9 · Revised'][i]+'</figcaption><div class="stage"><img><svg viewBox="0 0 960 540" aria-hidden="true"></svg></div><table><thead><tr><th>Arm</th><th>Elbow</th><th>Wrist</th><th>Drop</th><th>Spread</th><th>Reach</th></tr></thead><tbody></tbody></table>';
+    document.querySelector('article').append(panel);
+    return {folder,svg:panel.querySelector('svg'),img:panel.querySelector('img'),body:panel.querySelector('tbody')};
+});
+let timer, direction=1, overlay=false;
+function skeleton(paths) {
+    return paths.map((path,i)=>{
+        const colour=i===0?'#fff':i<=2?'#5bf2ff':'#ffb04e';
+        let mark='',last;
+        for(const point of path){
+            if(!point.length){last=null;continue}
+            const [x,y]=point;
+            if(last)mark+='<path d="M'+last.join(' ')+' L'+x+' '+y+'" stroke="'+colour+'" stroke-width="3"/>';
+            mark+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+colour+'" stroke="#142330" stroke-width="1.6"/>';
+            last=point;
+        }
+        return mark;
+    }).join('');
+}
+get('joints').onclick=()=>{
+    overlay=!overlay;
+    get('joints').setAttribute('aria-pressed',String(overlay));
+    get('joints').textContent=overlay?'Hide joints':'Show joints';
+    draw(+step.value);
+};
+function stop(){
+    clearInterval(timer);timer=null;play.setAttribute('aria-pressed','false');play.textContent='Sweep';
+}
+function draw(v){
+    const stride=kart.value==='club' && ['eye','quarter'].includes(view.value)?1:6;
+    const n=Math.min(24,Math.max(0,Math.round(v/stride)*stride));
+    step.step=stride;step.value=n;
+    document.querySelector('output').textContent=((n-12)*8.25).toFixed(1)+'°';
+    for(const {folder,img,body,svg} of sides){
+        const file=kart.value+'-'+view.value+'-'+String(n).padStart(2,'0')+'.png';
+        img.src=folder+'/'+file;
+        svg.innerHTML=overlay?skeleton(rig[folder][file]):'';
+        img.alt=folder+' · '+kart.selectedOptions[0].text+' · '+view.selectedOptions[0].text;
+        const data=angles[folder][kart.value][n];
+        body.innerHTML=data.map(([elbow,spread,drop,wrist,reach],i)=>'<tr><td>'+['Left','Right'][i]+'</td><td>'+elbow+'°</td><td>'+wrist+'°</td><td>'+drop+' mm</td><td>'+spread+' mm</td><td>'+reach+' mm</td></tr>').join('');
+    }
+}
+function manual(n){stop();draw(n);}
+step.oninput=()=>manual(+step.value);view.onchange=kart.onchange=step.oninput;
+get('left').onclick=()=>manual(0);get('right').onclick=()=>manual(24);get('centre').onclick=()=>manual(12);
+play.onclick=()=>{
+    if(timer)return stop();
+    play.setAttribute('aria-pressed','true');play.textContent='Pause';
+    timer=setInterval(()=>{
+        if(+step.value===0)direction=1;if(+step.value===24)direction=-1;
+        draw(+step.value+direction*step.step);
+    },+step.step===1?125:440);
+};
+document.onkeydown=event=>{
+    if(event.target.matches('select,input')||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();manual(+step.value+(event.key==='ArrowLeft'?-1:1)*step.step);
+};
+document.onvisibilitychange=()=>{if(document.hidden)stop()};
+draw(12);
+</script>
+</html>

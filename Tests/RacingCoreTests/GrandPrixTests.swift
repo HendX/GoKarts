@@ -4,27 +4,16 @@ import RacingCore
 @testable import Apex
 
 final class GrandPrixTests: XCTestCase {
-    func testGridSetupSwitchingAndRestart() throws {
+    func testRetiredTracksCannotReplaceCornerPractice() throws {
         let session = Session.onGrid()
         session.changeDiscipline(formula:true)
         let lab = try XCTUnwrap(session.lab)
         lab.configure { $0.autoShift = false; $0.year = 2025 }
-        session.formulaTracksEnabled = true
-        session.chooseRaceCircuit(.adelaide)
-        XCTAssertNil(session.lab)
-        XCTAssertEqual(session.track.name,"Adelaide GP")
-        XCTAssertEqual(session.track.length,3780)
-        XCTAssertEqual(session.track.corners.count,16)
-        XCTAssertEqual(session.drive.formula?.setup,lab.setup)
-        session.toggleDrive()
-        session.advanceDrive(0.8,Controls(gas:1),digital:true)
-        XCTAssertGreaterThan(session.pose.speed,1)
-        XCTAssertEqual(session.drive.formula?.gear,1)
-        session.retryDrive()
-        XCTAssertEqual(session.pose.station,0)
-        XCTAssertEqual(session.drive.formula?.gear,1)
-        session.chooseRaceCircuit(.gulf)
-        XCTAssertEqual(session.track.length,2640)
+        for race in GrandPrix.allCases {
+            session.chooseRaceCircuit(race)
+            XCTAssertTrue(session.lab === lab)
+            XCTAssertNil(session.track.grandPrix)
+        }
         session.changeDiscipline(formula:false)
         XCTAssertEqual(session.track.venue,.hindmarsh)
         XCTAssertEqual(session.vehicle,.electric)

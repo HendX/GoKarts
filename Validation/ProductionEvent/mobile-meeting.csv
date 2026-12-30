@@ -1,0 +1,28 @@
+round,player_grid,points,layout,entrants,trial_kmh,static_mesh_MiB,one_lap_s,end_station_m,end_kmh,impacts
+1,4,5,P1 Hindmarsh,3,22,20,38.19,0,36,3
+2,2,10,P1 Hindmarsh,3,22,20,37.75,0,36,2
+3,4,17,P1 Hindmarsh,3,22,20,38.16,0,36,3
+1,4,7,Auscarts Port Melbourne,3,23,23,61.52,0,39,8
+2,3,14,Auscarts Port Melbourne,3,23,23,61.48,0,39,7
+3,2,21,Auscarts Port Melbourne,3,23,23,61.01,0,39,6
+1,4,3,Monarto · A Track,3,27,46,84.47,0,79,0
+2,1,6,Monarto · A Track,3,27,46,83.94,0,79,1
+3,4,9,Monarto · A Track,3,27,46,84.47,0,79,0
+1,4,3,Monarto · B Track,3,27,42,68.90,0,76,0
+2,1,6,Monarto · B Track,3,27,42,68.36,0,76,0
+3,4,9,Monarto · B Track,3,27,42,68.90,0,76,0
+1,4,3,Monarto · C Track,3,27,41,63.71,0,79,0
+2,1,8,Monarto · C Track,3,27,41,63.12,0,79,0
+3,3,11,Monarto · C Track,3,27,41,63.36,0,79,0
+1,4,3,Monarto · D Track,3,27,37,48.12,0,79,0
+2,1,10,Monarto · D Track,3,27,37,47.53,0,79,0
+3,3,13,Monarto · D Track,3,27,37,47.77,0,79,0
+1,4,10,Nuriootpa · Robinson Park,3,25,86,45.84,0,67,3
+2,4,17,Nuriootpa · Robinson Park,3,25,86,45.28,0,67,1
+3,1,24,Nuriootpa · Robinson Park,3,25,86,46.59,0,67,2
+1,4,3,Drift City · Onboard study,3,29,13,25.28,0,32,1
+2,1,10,Drift City · Onboard study,3,29,13,23.27,0,32,0
+3,3,15,Drift City · Onboard study,3,29,13,23.81,0,32,2
+1,4,10,Power Kart Raceway · Canberra,3,28,14,46.60,0,31,4
+2,4,17,Power Kart Raceway · Canberra,3,28,14,46.56,0,31,3
+3,1,24,Power Kart Raceway · Canberra,3,28,14,45.96,0,31,1

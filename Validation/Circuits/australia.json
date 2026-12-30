@@ -1,0 +1,4154 @@
+{
+  "schema": 2,
+  "coordinates": "WGS84 lat, lon. Game terrain or building anchor only.",
+  "unknown": null,
+  "venues": [
+    {
+      "id": "barossa",
+      "state": "SA",
+      "locality": "Nuriootpa",
+      "venue": "Robinson Park",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": [
+        -34.4591,
+        138.98665
+      ],
+      "layouts": [
+        {
+          "name": "Club",
+          "reference_m": 502,
+          "direction": "ACW",
+          "game": "Nuriootpa · Robinson Park",
+          "timing_reference": null,
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "Nuriootpa · Robinson Park",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://barossagokartclub.asn.au/general-information/",
+        "https://www.kartingsa.com.au/calendar/",
+        "https://kartingsa.mymedia.delivery/wp-content/uploads/Barossa-Go-Kart-Club-rnd5-Harvest-Sprint-2026.pdf#page=1"
+      ],
+      "imagery": "user aerial 2738 x 2112",
+      "elevation": "Mapzen regional tile, ~31 m source",
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "traced plan, variable width, 19 image-estimated paint runs",
+      "environment": "Mapzen district ±720 m, mapped tyre wall breaks. In-grid stop, transfer and gate use inferred.",
+      "confidence": "published details only",
+      "next": "Confirm the western return, out-grid join and 502 vs 503 m discrepancy with the club. Check beams, grid, paint and kerb sections.",
+      "priority": 1,
+      "width_m": 7,
+      "straight_width_m": 8,
+      "reference_capacity": 24,
+      "magnetic_strips": 3,
+      "reference_configurations": null,
+      "source_note": null,
+      "observations": [
+        {
+          "layout": "Club",
+          "source": "https://kartingsa.mymedia.delivery/wp-content/uploads/Barossa-Go-Kart-Club-rnd5-Harvest-Sprint-2026.pdf#page=1",
+          "scope": "2026 Harvest Sprint · separate grid references, length differs from club",
+          "direction": "ACW",
+          "length_m": 503
+        }
+      ],
+      "pit": {
+        "kind": "split",
+        "return_estimate_px": [
+          [
+            584,
+            904
+          ],
+          [
+            135,
+            1016
+          ]
+        ],
+        "departure_estimate_px": [
+          [
+            133,
+            1447
+          ],
+          [
+            678,
+            1518
+          ]
+        ],
+        "confidence": "low",
+        "frame": "2738x2112 user plan",
+        "transfer": "simulated only"
+      },
+      "evidence": [
+        "barossa.1",
+        "barossa.2",
+        "barossa.3"
+      ],
+      "last_audit": "2026-12-29",
+      "request": 7
+    },
+    {
+      "id": "gkcsa",
+      "state": "SA",
+      "locality": "Monarto",
+      "venue": "Go Kart Club of SA",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": [
+        -35.11984,
+        139.17395
+      ],
+      "layouts": [
+        {
+          "name": "A",
+          "reference_m": 1020,
+          "direction": "CW / ACW",
+          "game": "Monarto · A Track",
+          "timing_reference": null,
+          "model_segments": [
+            "pit",
+            "left",
+            "west",
+            "tip",
+            "link",
+            "top",
+            "elbow",
+            "last",
+            "grid"
+          ],
+          "model_grid_px": [
+            280,
+            513
+          ],
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "Monarto · A Track",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "B",
+          "reference_m": 840,
+          "direction": "CW / ACW",
+          "game": "Monarto · B Track",
+          "timing_reference": null,
+          "model_segments": [
+            "pit",
+            "innerEntry",
+            "shortWest",
+            "joinNorth",
+            "top",
+            "elbow",
+            "last",
+            "grid"
+          ],
+          "model_grid_px": [
+            280,
+            513
+          ],
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "Monarto · B Track",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "C",
+          "reference_m": 780,
+          "direction": "CW / ACW",
+          "game": "Monarto · C Track",
+          "timing_reference": null,
+          "model_segments": [
+            "pit",
+            "left",
+            "west",
+            "tip",
+            "shortEast",
+            "join",
+            "last",
+            "grid"
+          ],
+          "model_grid_px": [
+            280,
+            513
+          ],
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "Monarto · C Track",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "D",
+          "reference_m": 580,
+          "direction": "CW / ACW",
+          "game": "Monarto · D Track",
+          "timing_reference": null,
+          "model_segments": [
+            "pit",
+            "innerEntry",
+            "inside",
+            "join",
+            "last",
+            "grid"
+          ],
+          "model_grid_px": [
+            280,
+            513
+          ],
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "Monarto · D Track",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://kartingsa.mymedia.delivery/wp-content/uploads/2023-GKCSA-Interclub-1-Supplementary-Regulations.pdf#page=2",
+        "https://www.kartingsa.com.au/calendar/",
+        "https://www.gokartclubofsa.au/the-track",
+        "https://kartingsa.mymedia.delivery/wp-content/uploads/FSC-Rnd-4-GKCSA-2024-Supplementary-Regulations.pdf#page=1",
+        "https://kartingsa.mymedia.delivery/wp-content/uploads/GKCSA-SA-Stars-Series-Rd-3-and-4-2025.pdf#page=1",
+        "https://kartingsa.mymedia.delivery/wp-content/uploads/GKCSA-Bartel-Classic-2025.pdf#page=1",
+        "https://kartingsa.mymedia.delivery/wp-content/uploads/2024-SA-Kart-Championship-Supplementary-Regulations.pdf#page=3"
+      ],
+      "imagery": "Project master drawing, supplied pit aerial and local clockwise onboard gF0MQYsCilw (D, C, B, A). Original camera date unknown.",
+      "elevation": "Mapzen regional tile, ~31 m source",
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "Shared plan with scale fitted per route. Twelve clockwise left-side kerb runs estimated from gF0MQYsCilw across A to D. Right edge nominal.",
+      "environment": "Timing decks estimated from onboard, common access road tied to both ends in the pit aerial, regional relief ±1680 m.",
+      "confidence": "published details only",
+      "next": "Check in-grid and out-grid operations by direction. Verify right-side apexes, B length, scale, stairs and timing beams.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": 36,
+      "magnetic_strips": null,
+      "reference_configurations": 4,
+      "source_note": "Club B 840 m both ways. Rechecked September 2024 ACW 840 m and August 2025 CW 860 m. Different event scopes alone cannot establish another link.",
+      "observations": [
+        {
+          "layout": "A",
+          "source": "https://www.gokartclubofsa.au/the-track",
+          "scope": "Club configuration list",
+          "direction": "CW / ACW",
+          "length_m": 1020
+        },
+        {
+          "layout": "B",
+          "source": "https://www.gokartclubofsa.au/the-track",
+          "scope": "Club configuration list",
+          "direction": "CW / ACW",
+          "length_m": 840
+        },
+        {
+          "layout": "C",
+          "source": "https://www.gokartclubofsa.au/the-track",
+          "scope": "Club configuration list",
+          "direction": "CW / ACW",
+          "length_m": 780
+        },
+        {
+          "layout": "D",
+          "source": "https://www.gokartclubofsa.au/the-track",
+          "scope": "Club configuration list",
+          "direction": "CW / ACW",
+          "length_m": 580
+        },
+        {
+          "layout": "B",
+          "source": "https://kartingsa.mymedia.delivery/wp-content/uploads/FSC-Rnd-4-GKCSA-2024-Supplementary-Regulations.pdf#page=1",
+          "scope": "2024 round 4",
+          "direction": "ACW",
+          "length_m": 840
+        },
+        {
+          "layout": "B",
+          "source": "https://kartingsa.mymedia.delivery/wp-content/uploads/GKCSA-SA-Stars-Series-Rd-3-and-4-2025.pdf#page=1",
+          "scope": "2025 rounds 3 and 4",
+          "direction": "CW",
+          "length_m": 860
+        },
+        {
+          "layout": "C",
+          "source": "https://kartingsa.mymedia.delivery/wp-content/uploads/GKCSA-SA-Stars-Series-Rd-3-and-4-2025.pdf#page=1",
+          "scope": "2025 rounds 3 and 4",
+          "direction": "CW",
+          "length_m": 780
+        },
+        {
+          "layout": "A",
+          "source": "https://kartingsa.mymedia.delivery/wp-content/uploads/GKCSA-Bartel-Classic-2025.pdf#page=1",
+          "scope": "2025 Bartel Classic · out-grid beside side access",
+          "direction": "CW",
+          "length_m": 1020
+        },
+        {
+          "layout": null,
+          "source": "https://kartingsa.mymedia.delivery/wp-content/uploads/2024-SA-Kart-Championship-Supplementary-Regulations.pdf#page=3",
+          "scope": "2024 SA championship · out-grid by trolley access",
+          "direction": "ACW",
+          "length_m": 1020
+        }
+      ],
+      "pit": {
+        "kind": "continuous simulation",
+        "confidence": "image-estimated, gate operation unconfirmed",
+        "frame": "master plan",
+        "ends_px": [
+          [
+            488,
+            484
+          ],
+          [
+            74,
+            479
+          ]
+        ]
+      },
+      "evidence": [
+        "gkcsa.1",
+        "gkcsa.2",
+        "gkcsa.3",
+        "gkcsa.4",
+        "gkcsa.5",
+        "gkcsa.6",
+        "gkcsa.7"
+      ],
+      "last_audit": "2026-12-30",
+      "request": 7
+    },
+    {
+      "id": "bend",
+      "state": "SA",
+      "locality": "Tailem Bend",
+      "venue": "The Bend Kartdrome",
+      "type": "outdoor rental",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": [
+        -35.31416,
+        139.51173
+      ],
+      "layouts": [
+        {
+          "name": "Grand Prix",
+          "reference_m": 1171,
+          "direction": null,
+          "game": "The Bend Kartdrome · Grand Prix",
+          "timing_reference": null,
+          "model_segments": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "crest",
+            "loop",
+            "north",
+            "cut",
+            "east",
+            "kink",
+            "esses",
+            "hook",
+            "pin",
+            "approach",
+            "last"
+          ],
+          "model_grid_px": [
+            403,
+            557
+          ],
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "The Bend Kartdrome · Grand Prix",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Sprint",
+          "reference_m": 440,
+          "direction": null,
+          "game": "The Bend Kartdrome · Sprint",
+          "timing_reference": null,
+          "model_segments": [
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "split",
+            "finish"
+          ],
+          "model_grid_px": [
+            369,
+            557
+          ],
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "The Bend Kartdrome · Sprint",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Challenge",
+          "reference_m": 680,
+          "direction": null,
+          "game": "The Bend Kartdrome · Challenge",
+          "timing_reference": null,
+          "model_segments": [
+            "loop",
+            "north",
+            "cut",
+            "east",
+            "kink",
+            "esses",
+            "hook",
+            "pin",
+            "challengeLink",
+            "elbow",
+            "startBend"
+          ],
+          "model_grid_px": [
+            476,
+            416
+          ],
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "The Bend Kartdrome · Challenge",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.thebend.com.au/karting",
+        "https://cdn-stg.rydges.com/wp-content/uploads/sites/53/2019/12/16054238/The-Bend-Motorsport-Park-Hire-Brochure.pdf#page=21",
+        "https://playandgo.com.au/family-tandem-karts-tailem-bend/"
+      ],
+      "imagery": "project plan",
+      "elevation": "Mapzen regional tile, ~31 m source",
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "shared plan with length fit per route",
+      "environment": "approximate surroundings",
+      "confidence": "published details only",
+      "next": "Resolve older 1,171 m vs game 1,172 m GP and rounded marketing length. Check route names, directions, islands, crossover and pit closures on an operator plan.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": 3,
+      "source_note": null,
+      "evidence": [
+        "bend.1",
+        "bend.2",
+        "bend.3"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "elliot",
+      "state": "SA",
+      "locality": "Brickyard Road, Port Elliot",
+      "venue": "Port Elliot Pits",
+      "type": "outdoor rental",
+      "status": "historical",
+      "checked": "2026-12-29",
+      "anchor": [
+        -35.53010005,
+        138.66391515
+      ],
+      "layouts": [
+        {
+          "name": "Historical",
+          "reference_m": null,
+          "direction": null,
+          "game": "Port Elliot Pits",
+          "timing_reference": null,
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "Port Elliot Pits",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.flickr.com/photos/ryanthescooterguy/55091591309",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "imagery": "user photographs and local video",
+      "elevation": "S36E138 one arcsecond, 24 m sampling extending 2304 m each way with northern 48 m strip to 4080 m. Vertical datum unconfirmed.",
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "historical estimate, 430 m game assumption",
+      "environment": "Present-day OSM streets, footprints and woodlots around a historical circuit. Inferred roofs and planting.",
+      "confidence": "historical lead",
+      "next": "Confirm period of operation, dated southern skyline, bare-earth elevation and pit dimensions. Check two independent distances against a dated plan.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "pit": {
+        "kind": "continuous simulation",
+        "confidence": "historic estimate"
+      },
+      "evidence": [
+        "elliot.1",
+        "elliot.2"
+      ],
+      "last_audit": "2026-12-29",
+      "request": 7
+    },
+    {
+      "id": "p1",
+      "state": "SA",
+      "locality": "Hindmarsh",
+      "venue": "P1 Entertainment",
+      "type": "indoor electric",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Indoor",
+          "reference_m": 300,
+          "direction": null,
+          "game": "P1 Hindmarsh",
+          "timing_reference": null,
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "P1 Hindmarsh",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://p1entertainment.com.au/go-karting/",
+        "https://p1entertainment.com.au/first-time-go-karting-adelaide/"
+      ],
+      "imagery": "local onboard reference",
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "Estimated plan. The visual perimeter of the P1 adult electric kart and its wall contact projection share the published overall envelope.",
+      "environment": "modelled commercial interior",
+      "confidence": "published details only",
+      "next": "Check local narrowing around the 5.5 m nominal width, lane dividers and lap beam against a current floor plan.",
+      "priority": 1,
+      "width_m": 5.5,
+      "straight_width_m": null,
+      "reference_capacity": 12,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "The game represents a full-size kart. Fleet trim and cockpit proportions estimated from supplied onboard iJTRRbRw_NI at 05:00–05:31. The corner radius and wheel sections are estimates.",
+      "fleet_reference": {
+        "source": "https://p1entertainment.com.au/go-karting/",
+        "checked": "2026-12-29",
+        "senior": {
+          "model": "N35",
+          "length_m": 2.036,
+          "width_m": 1.41,
+          "top_speed_kmh": [
+            45,
+            50
+          ]
+        },
+        "junior": {
+          "model": "N32",
+          "length_m": 1.86,
+          "width_m": 1.3,
+          "top_speed_kmh": [
+            25,
+            30
+          ],
+          "implemented": false
+        }
+      },
+      "evidence": [
+        "p1.1",
+        "p1.2"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "auscarts",
+      "state": "VIC",
+      "locality": "Port Melbourne",
+      "venue": "Auscarts",
+      "type": "indoor combustion",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Indoor",
+          "reference_m": 450,
+          "direction": "Operator turn order (inferred)",
+          "game": "Auscarts Port Melbourne",
+          "timing_reference": null,
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "Auscarts Port Melbourne",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.auscarts.com.au/track/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "plan estimate",
+      "environment": "modelled indoor hall",
+      "confidence": "published details only",
+      "next": "Confirm the inferred forward order independently, pit bridge, clearances, grade and T6–7 width.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "auscarts.1"
+      ],
+      "last_audit": "2026-12-30",
+      "request": "Dated onboard from the front straight through the pit bridge and back, with the pit entrance visible."
+    },
+    {
+      "id": "pooraka",
+      "state": "SA",
+      "locality": "Pooraka",
+      "venue": "Pro Karts Pooraka",
+      "type": "outdoor rental",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Outdoor",
+          "reference_m": 393,
+          "direction": null,
+          "game": "Pro Karts Pooraka",
+          "timing_reference": null,
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "Pro Karts Pooraka",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://prokartsracecentre.com.au/contact/",
+        "https://www.purplesector.dev/tracks/pro-karts-pooraka",
+        "https://www.aussiekarting.com.au/tracks/pro-karts-pooraka/",
+        "https://mapcarta.com/W176792037",
+        "https://www.openstreetmap.org/way/176792037"
+      ],
+      "imagery": "Player-supplied 589 × 1280 aerial on 2026-12-29, capture date unknown, west approximately up. No bitmap bundled.",
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "Local image fit to the visible asphalt around 12 model turns, scaled to a 393 m reference lap. Width 6 m is estimated. No registration to geographic coordinates.",
+      "environment": "Workshop side, solar roof, parking apron and perimeter trees estimated from the aerial. Heights, lot details and distant sheds are illustrative. No elevation control.",
+      "confidence": "Visual topology supported by one image. Timing, operating direction, width and usable pit links unverified.",
+      "next": "Inspect raw OSM geometry for surface vs centreline, then check a permitted lap for direction, stripe location, distance and access behind the workshop.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "30 Research Road. Purple Sector reports a mapped lap. The Mapcarta OSM index identifies way 176792037 as leisure=pitch and sport=karting. Raw nodes unavailable. The indexed point is a search hint only. No OSM shape imported.",
+      "access": "Separate workshop return and launch estimates. Stop and hold the brake for the simulated transfer. No path through the building. Strip and game direction provisional.",
+      "observations": [
+        {
+          "layout": "Outdoor",
+          "length_m": null,
+          "direction": null,
+          "scope": "OSM karting pitch index, geometry unchecked",
+          "source": "https://mapcarta.com/W176792037"
+        }
+      ],
+      "evidence": [
+        "pooraka.1",
+        "pooraka.2",
+        "pooraka.3",
+        "pooraka.4",
+        "pooraka.5"
+      ],
+      "last_audit": "2026-12-29",
+      "request": 6
+    },
+    {
+      "id": "kartmania",
+      "state": "SA",
+      "locality": "Gepps Cross",
+      "venue": "Kartmania",
+      "type": "mixed rental",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Mixed",
+          "reference_m": 600,
+          "direction": null,
+          "game": "Kartmania · Gepps Cross",
+          "timing_reference": null,
+          "reconstruction": "insufficient evidence",
+          "availability": "lab only",
+          "audit_model": "Kartmania · Gepps Cross",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Indoor wet conversion",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartmania.com.au/",
+        "https://www.kartmania.com.au/track-map.html",
+        "https://www.kartmania.com.au/gokarts"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "14 turns, one banked bend. Alignment, transition stations, bank profile and width estimated.",
+      "environment": "Portal shed and industrial lots in a local frame. No regional terrain.",
+      "confidence": "venue and reference scale only, provisional plan",
+      "next": "Check the two portal tangents, turn order and banking against authorised operator geometry. Seek a separate wet route plan.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Port Wakefield Road. Operator describes a fully indoor wet changeover. Only the dry mixed plan is offered.",
+      "access": "Generated service lane, timing line and grid. Operations and real direction unknown.",
+      "reference_turns": 14,
+      "evidence": [
+        "kartmania.1",
+        "kartmania.2",
+        "kartmania.3"
+      ],
+      "last_audit": "2026-12-29",
+      "request": 3
+    },
+    {
+      "id": "drift-city-elizabeth",
+      "state": "SA",
+      "locality": "Elizabeth South",
+      "venue": "Drift City",
+      "type": "multi-level indoor electric",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Indoor",
+          "reference_m": 175,
+          "direction": null,
+          "game": "Drift City · Onboard study",
+          "timing_reference": null,
+          "reconstruction": "partial",
+          "availability": "offline study",
+          "audit_model": "Drift City · Onboard study",
+          "last_geometry_verification": null,
+          "camera_study": "Validation/Rentals/drift-fit.json"
+        }
+      ],
+      "sources": [
+        "https://driftcity.com.au/go-karting-faqs/",
+        "https://driftcity.com.au/karting/",
+        "https://www.youtube.com/watch?v=qA35SE1ghsw"
+      ],
+      "imagery": "Player-supplied onboard qA35SE1ghsw. Seven windows solved in relative coordinates.",
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "The recorded path guides an offline study. Uncalibrated horizontal dimensions and estimated deck. The discordant tangent plan has been retired.",
+      "environment": "Turquoise and yellow barriers, overhead rails, glazed wall, dark cladding, lime deck edge, padded supports and orange viewing fascia visible. Placement unmeasured.",
+      "confidence": "Medium for travel order in one recording. Low for relative positioning. No independent metric checks.",
+      "next": "[Onboard study](Validation/Rentals/DriftCity.md) available offline. Need both levels, shared columns, measured scale, ramp ends and bay confirmation for metric reconstruction.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": 8,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "5B, 180 Philip Highway. Approximate operator figures. Uses the game electric rental, with no claim to reproduce a specific drift tyre or kart tune.",
+      "access": "Opening on driver left beside parked karts before stripe. Function, grid, sensor and exact connections unknown. Generated service lane unsupported.",
+      "width_range_m": [
+        5.5,
+        6
+      ],
+      "evidence": [
+        "drift-city-elizabeth.1",
+        "drift-city-elizabeth.2",
+        "drift.video.qA35SE1ghsw"
+      ],
+      "last_audit": "2026-12-30",
+      "request": 1,
+      "request_status": "onboard and non-metric camera study complete, venue reconstruction blocked"
+    },
+    {
+      "id": "eastern-creek",
+      "state": "NSW",
+      "locality": "Eastern Creek",
+      "venue": "Eastern Creek Karts",
+      "type": "outdoor rental and club use",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Long",
+          "reference_m": 1024,
+          "direction": "ACW (meeting)",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Short",
+          "reference_m": 849,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Combined",
+          "reference_m": 1800,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://easterncreekkarts.com.au/faqs/",
+        "https://sikc.com.au/about-us/",
+        "https://kansw.mymedia.delivery/wp-content/uploads/2026/01/2026-Greater-Sydney-March-7th.pdf#page=1",
+        "https://portal.kartingnsw.com.au/event_documents/Supplementary_Regulations_2022.05.22_Eastern_Creek_4SKANSW_FINAL.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Tie Long and Short to the private course. Establish the 2021 hire-loop connection and date current access separately.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "observations": [
+        {
+          "layout": "Long",
+          "source": "https://kansw.mymedia.delivery/wp-content/uploads/2026/01/2026-Greater-Sydney-March-7th.pdf#page=1",
+          "scope": "March 2026 Greater Sydney",
+          "direction": "ACW",
+          "length_m": 1024
+        },
+        {
+          "layout": "Long",
+          "source": "https://portal.kartingnsw.com.au/event_documents/Supplementary_Regulations_2022.05.22_Eastern_Creek_4SKANSW_FINAL.pdf#page=1",
+          "scope": "May 2022 Track A",
+          "direction": "ACW",
+          "length_m": 1024
+        },
+        {
+          "layout": "Combined",
+          "source": "https://sikc.com.au/about-us/",
+          "scope": "2021 City of Sydney, 32 turns including hire loop",
+          "direction": null,
+          "length_m": 1800
+        }
+      ],
+      "evidence": [
+        "eastern-creek.1",
+        "eastern-creek.2",
+        "eastern-creek.3",
+        "eastern-creek.4"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "ipswich",
+      "state": "QLD",
+      "locality": "Willowbank",
+      "venue": "Ipswich Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [],
+      "sources": [
+        "https://www.ipswichkartclub.org.au/site_files/5513/upload_files/IKC%20Club%20Handbook%20%282025%29.pdf?dl=1#page=5"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "listing only",
+      "next": "Register handbook variants to current site, confirm sanctioned distances and direction by meeting.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "ipswich.1"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "darwin",
+      "state": "NT",
+      "locality": "Hidden Valley",
+      "venue": "Darwin Karting Association",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [],
+      "sources": [
+        "https://www.kartingnt.com.au/clubs/",
+        "https://www.motorsportsnt.com.au/clubs/dka/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "listing only",
+      "next": "Locate kart loop separately from motor circuit and obtain a current plan.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "darwin.1",
+        "darwin.2"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "canberra",
+      "state": "ACT",
+      "locality": "Pialligo",
+      "venue": "Circuit Mark Webber",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Main",
+          "reference_m": 1110,
+          "direction": "ACW (meeting)",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://canberrakarts.com.au/track/track-information/",
+        "https://portal.kartingnsw.com.au/event_documents/Supp_Regs_Rnd6_Canberra_4SKA_approved.pdf#page=1",
+        "https://4skansw.com.au/wp-content/uploads/4SKANSW-Canberra-FEB-2025-Supp-Regs-Approved.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Validate published relief over 18 m against dated ground data and check new works before fitting gradients.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Relief is from indexed club information. Clockwise event does not establish junction choice.",
+      "observations": [
+        {
+          "layout": "Main",
+          "source": "https://portal.kartingnsw.com.au/event_documents/Supp_Regs_Rnd6_Canberra_4SKA_approved.pdf#page=1",
+          "scope": "August 2025 whole circuit",
+          "direction": "ACW",
+          "length_m": 1110
+        },
+        {
+          "layout": null,
+          "source": "https://4skansw.com.au/wp-content/uploads/4SKANSW-Canberra-FEB-2025-Supp-Regs-Approved.pdf#page=1",
+          "scope": "February 2025, route identity unresolved",
+          "direction": "CW",
+          "length_m": null
+        }
+      ],
+      "evidence": [
+        "canberra.1",
+        "canberra.2",
+        "canberra.3"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "wanneroo",
+      "state": "WA",
+      "locality": "Neerabup",
+      "venue": "Wanneroo International Raceway",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Main",
+          "reference_m": 1025,
+          "direction": "both",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://tigerkartclub.com.au/our-tracks/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Obtain individual maps for 16 advertised configurations. Confirm 8 m width, junction gates and meeting directions.",
+      "priority": 2,
+      "width_m": 8,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": 16,
+      "source_note": null,
+      "evidence": [
+        "wanneroo.1"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "cockburn",
+      "state": "WA",
+      "locality": "Henderson",
+      "venue": "Cockburn International Kartway",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Main",
+          "reference_m": 1070,
+          "direction": "both",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://tigerkartclub.com.au/our-tracks/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Obtain individual maps for 10 advertised configurations. Confirm 8 m width, junction gates and meeting directions.",
+      "priority": 2,
+      "width_m": 8,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": 10,
+      "source_note": null,
+      "evidence": [
+        "cockburn.1"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "briant",
+      "state": "TAS",
+      "locality": "Smithton",
+      "venue": "Briant Park",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Club",
+          "reference_m": 755,
+          "direction": "ACW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingtas.net.au/clubs/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Confirm current site identity, map, grid and boundary evidence with the club.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Indexed Karting Tasmania club list. Direct URL redirected to national site on recheck. Verify before reconstruction.",
+      "evidence": [
+        "briant.1"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "archer",
+      "state": "TAS",
+      "locality": "Turners Marsh",
+      "venue": "Archerville",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Club",
+          "reference_m": 775,
+          "direction": "CW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingtas.net.au/clubs/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Confirm current site identity, map, grid and boundary evidence with the club.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Indexed Karting Tasmania club list. Direct URL redirected to national site on recheck. Verify before reconstruction.",
+      "evidence": [
+        "archer.1"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "burnie",
+      "state": "TAS",
+      "locality": "Highclere",
+      "venue": "Hardings Group Burnie Kart Centre",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Club",
+          "reference_m": 770,
+          "direction": "CW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingtas.net.au/clubs/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Confirm current site identity, map, grid and boundary evidence with the club.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Indexed Karting Tasmania club list. Direct URL redirected to national site on recheck. Verify before reconstruction.",
+      "evidence": [
+        "burnie.1"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "awc",
+      "state": "TAS",
+      "locality": "Orielton",
+      "venue": "AWC Kartway",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Club",
+          "reference_m": 773,
+          "direction": "ACW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingtas.net.au/clubs/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Confirm current site identity, map, grid and boundary evidence with the club.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Indexed Karting Tasmania club list. Direct URL redirected to national site on recheck. Verify before reconstruction.",
+      "evidence": [
+        "awc.1"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "slideways-gc",
+      "state": "QLD",
+      "locality": "Nerang",
+      "venue": "Slideways Gold Coast",
+      "type": "multi-level mixed rental",
+      "status": "closed-unspecified",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Three levels",
+          "reference_m": 450,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://gokartinggoldcoast.com.au/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Confirm duration of closure and route era before reconstructing.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "slideways-gc.1"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "slideways-bne",
+      "state": "QLD",
+      "locality": "Brisbane",
+      "venue": "Slideways Brisbane",
+      "type": "multi-level mixed rental",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Mixed",
+          "reference_m": 425,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://gokartingbrisbane.com.au/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Separate outdoor loop and ramps by floor, verify address and current operation.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "slideways-bne.1"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "gameover-gc",
+      "state": "QLD",
+      "locality": "Gold Coast",
+      "venue": "Game Over Gold Coast",
+      "type": "indoor electric",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Indoor",
+          "reference_m": 200,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.gameovergc.com.au/go-karts"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Locate current adult course plan and stripe-to-stripe lap with entry and exit landmarks.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "gameover-gc.1"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Indoor",
+          "scope": "Operator confirms 200 m indoor electric track and OLT Superleggero fleet. Adult, junior and duo offerings.",
+          "source": "https://www.gameovergc.com.au/go-karts",
+          "direction": null,
+          "length_m": 200
+        }
+      ]
+    },
+    {
+      "id": "lemans",
+      "state": "VIC",
+      "locality": "Melbourne",
+      "venue": "Le Mans Entertainment",
+      "type": "outdoor rental",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Lakeside",
+          "reference_m": 650,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.lemansentertainment.com.au/things-to-do-melbourne/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Separate other circuits and age-specific layouts on the same estate.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "lemans.1"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "todd-road",
+      "state": "VIC",
+      "locality": "Port Melbourne",
+      "venue": "Melbourne International Karting Venue",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Club",
+          "reference_m": 966,
+          "direction": "CW / ACW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Full Track",
+          "reference_m": 1005,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://gkcv.com.au/Our-Track",
+        "https://gkcv.com.au/Portals/gkcv/documents/2025/GKCV-April-Club-day-Sup-Regs-2025.pdf?ver=HpbEzu5ivwb97V9u7oXySA%3D%3D#page=1",
+        "https://www.kartingvic.net.au/wp-content/uploads/2025/07/CityOfMelbourneTitles-39th-GKCV-2025-SuppRegs.pdf#page=1"
+      ],
+      "imagery": "Three club plan illustrations linked. No redistribution assumed.",
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Recover separate Todd Road full-course connection and timing points. Resolve 931 and 966 m against dated plans. Keep separate from Auscarts.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": 40,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "observations": [
+        {
+          "layout": "Club",
+          "source": "https://gkcv.com.au/Our-Track",
+          "scope": "Club track guide",
+          "direction": "CW / ACW",
+          "length_m": 966
+        },
+        {
+          "layout": "Full Track",
+          "source": "https://gkcv.com.au/Our-Track",
+          "scope": "Club day and endurance",
+          "direction": null,
+          "length_m": 1005
+        },
+        {
+          "layout": null,
+          "source": "https://gkcv.com.au/Portals/gkcv/documents/2025/GKCV-April-Club-day-Sup-Regs-2025.pdf?ver=HpbEzu5ivwb97V9u7oXySA%3D%3D#page=1",
+          "scope": "April 2025, check route identity",
+          "direction": "ACW",
+          "length_m": 931
+        },
+        {
+          "layout": null,
+          "source": "https://www.kartingvic.net.au/wp-content/uploads/2025/07/CityOfMelbourneTitles-39th-GKCV-2025-SuppRegs.pdf#page=1",
+          "scope": "39th City of Melbourne Titles, 2025",
+          "direction": "ACW",
+          "length_m": 931
+        }
+      ],
+      "evidence": [
+        "todd-road.1",
+        "todd-road.2",
+        "todd-road.3"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "lithgow",
+      "state": "NSW",
+      "locality": "Lithgow",
+      "venue": "Lithgow City Raceway",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Track A",
+          "reference_m": 751.2,
+          "direction": "CW (meeting)",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://portal.kartingnsw.com.au/event_documents/4SKA___Origin_Cleaning_Services_Lithgow_Supp_Regs___Approved.pdf#page=1",
+        "https://www.cdkc.com.au/about-us/track-facts/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Locate the current A boundary and covered grid, separate the pre-1992 course and verify kerbs.",
+      "priority": 2,
+      "width_m": 8,
+      "straight_width_m": null,
+      "reference_capacity": 32,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "observations": [
+        {
+          "layout": "Track A",
+          "source": "https://portal.kartingnsw.com.au/event_documents/4SKA___Origin_Cleaning_Services_Lithgow_Supp_Regs___Approved.pdf#page=1",
+          "scope": "4SKA named option",
+          "direction": "CW",
+          "length_m": 751.2
+        },
+        {
+          "layout": null,
+          "source": "https://www.cdkc.com.au/about-us/track-facts/",
+          "scope": "Club figure rounded to metres",
+          "direction": null,
+          "length_m": 751
+        }
+      ],
+      "evidence": [
+        "lithgow.1",
+        "lithgow.2"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "sandy-creek",
+      "state": "QLD",
+      "locality": "Warwick",
+      "venue": "Sandy Creek Raceway",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Race circuit",
+          "reference_m": null,
+          "direction": "CW / ACW (meetings)",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingqld.com.au/wp-content/uploads/Warwick-Power-Republic-Junior-Top-Guns-2025.pdf#page=1",
+        "https://www.kartingqld.com.au/wp-content/uploads/Warwick-Sunday-11_08_2024.pdf#page=1",
+        "https://www.kartingqld.com.au/wp-content/uploads/2025-_-Ken-O_Dea-Memorial-_-Round-2.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Resolve the 997 and 999 m figures and whether the same timing line is used before fitting either direction.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "observations": [
+        {
+          "layout": "Race circuit",
+          "source": "https://www.kartingqld.com.au/wp-content/uploads/Warwick-Power-Republic-Junior-Top-Guns-2025.pdf#page=1",
+          "scope": "April 2025 Junior Top Guns",
+          "direction": "ACW",
+          "length_m": 997
+        },
+        {
+          "layout": "Race circuit",
+          "source": "https://www.kartingqld.com.au/wp-content/uploads/Warwick-Sunday-11_08_2024.pdf#page=1",
+          "scope": "August 2024",
+          "direction": "CW",
+          "length_m": 999
+        },
+        {
+          "layout": "Race circuit",
+          "source": "https://www.kartingqld.com.au/wp-content/uploads/2025-_-Ken-O_Dea-Memorial-_-Round-2.pdf#page=1",
+          "scope": "March 2025 round 2",
+          "direction": "ACW",
+          "length_m": 999
+        }
+      ],
+      "evidence": [
+        "sandy-creek.1",
+        "sandy-creek.2",
+        "sandy-creek.3"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "bolivar",
+      "state": "SA",
+      "locality": "Waterloo Corner",
+      "venue": "Southern Go Kart Club · Bolivar Raceway",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Championship",
+          "reference_m": 982,
+          "direction": "CW / ACW",
+          "game": "Southern Go Kart Club · Championship",
+          "timing_reference": null,
+          "reconstruction": "partial",
+          "availability": "lab only",
+          "audit_model": "Southern Go Kart Club · Championship",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Classic",
+          "reference_m": 760,
+          "direction": "CW / ACW",
+          "game": "Southern Go Kart Club · Classic",
+          "timing_reference": null,
+          "reconstruction": "partial",
+          "availability": "lab only",
+          "audit_model": "Southern Go Kart Club · Classic",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.sgkc.au/",
+        "https://kartingsa.mymedia.delivery/wp-content/uploads/2023-SGKC-Club-Champ-Rd-1-Supp-Regs.pdf#page=2",
+        "https://kartingsa.mymedia.delivery/wp-content/uploads/2022-Southern-Vintage-Supplementary-Regulations.pdf#page=1",
+        "https://www.kartingsa.com.au/wp-content/uploads/SGKC-Club-Championship-Rd-2-x-SRC-Rd-1-2025.pdf#page=1",
+        "https://www.purplesector.dev/tracks/bolivar-raceway",
+        "https://kartingsa.mymedia.delivery/wp-content/uploads/SGKC-Club-Championship-Rd-2-2024-Supp-Regs.pdf#page=1",
+        "https://www.kartsportnews.com/c16/news_160708-1.html"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "Nominal lengths. Nine-turn Classic uses a historical driving guide. Six additional design bends for Championship. Common grid, chicane and return. Junctions, competition width, kerb extents and sectors unknown.",
+      "environment": "Trackside grandstands, clubrooms and covered paddock estimated in the same local frame. Ground level unmeasured.",
+      "confidence": "Club confirms two configurations and directions. Present-day outlines unverified.",
+      "next": "Get date-matched data for both routes. Verify spur location, 960 vs 982 m, pit gates and turn numbers. Do not assign older meeting figures to a layout without evidence.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": 36,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Club confirms both directions. Purple Sector links names to nominal lengths. The 2016 Pro Tour guide predates the extension. Alternate meeting measurements retained below.",
+      "observations": [
+        {
+          "layout": null,
+          "source": "https://www.sgkc.au/",
+          "scope": "Club circuit statement",
+          "direction": null,
+          "length_m": 982
+        },
+        {
+          "layout": "Championship",
+          "source": "https://www.sgkc.au/",
+          "scope": "Club configuration",
+          "direction": "CW / ACW",
+          "length_m": null
+        },
+        {
+          "layout": "Classic",
+          "source": "https://www.sgkc.au/",
+          "scope": "Club configuration",
+          "direction": "CW / ACW",
+          "length_m": null
+        },
+        {
+          "layout": "Championship",
+          "source": "https://kartingsa.mymedia.delivery/wp-content/uploads/2023-SGKC-Club-Champ-Rd-1-Supp-Regs.pdf#page=2",
+          "scope": "2023 round 1",
+          "direction": "ACW",
+          "length_m": 960
+        },
+        {
+          "layout": null,
+          "source": "https://kartingsa.mymedia.delivery/wp-content/uploads/2022-Southern-Vintage-Supplementary-Regulations.pdf#page=1",
+          "scope": "2022 vintage demonstration",
+          "direction": "ACW",
+          "length_m": 782
+        },
+        {
+          "layout": null,
+          "source": "https://www.kartingsa.com.au/wp-content/uploads/SGKC-Club-Championship-Rd-2-x-SRC-Rd-1-2025.pdf#page=1",
+          "scope": "2025 round 2",
+          "direction": "CW",
+          "length_m": 760
+        },
+        {
+          "layout": "Championship",
+          "source": "https://www.purplesector.dev/tracks/bolivar-raceway",
+          "scope": "Nominal long circuit",
+          "direction": "CW / ACW",
+          "length_m": 982
+        },
+        {
+          "layout": "Classic",
+          "source": "https://www.purplesector.dev/tracks/bolivar-raceway",
+          "scope": "Short circuit reference",
+          "direction": null,
+          "length_m": 760
+        },
+        {
+          "layout": null,
+          "source": "https://kartingsa.mymedia.delivery/wp-content/uploads/SGKC-Club-Championship-Rd-2-2024-Supp-Regs.pdf#page=1",
+          "scope": "2024 club round 2",
+          "direction": "ACW",
+          "length_m": 760
+        }
+      ],
+      "access": "Common practice service lane. Verify actual in-grid and out-grid connections on Robinson Road.",
+      "evidence": [
+        "bolivar.1",
+        "bolivar.2",
+        "bolivar.3",
+        "bolivar.4",
+        "bolivar.5",
+        "bolivar.6",
+        "bolivar.7"
+      ],
+      "last_audit": "2026-12-29",
+      "request": 5
+    },
+    {
+      "id": "glenburnie",
+      "state": "SA",
+      "locality": "Glenburnie",
+      "venue": "Glenburnie Raceway",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Race circuit",
+          "reference_m": 761,
+          "direction": "ACW (meeting)",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://kartingsa.mymedia.delivery/wp-content/uploads/Mount-Gambier-Karting-Club-February-CDR-2025-1.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Locate the timing line and collect a permitted plan for the Mount Gambier club. Verify any other directions separately.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": 32,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Club or event scope only. No imagery licensed for the game by this entry.",
+      "observations": [
+        {
+          "layout": "Race circuit",
+          "source": "https://kartingsa.mymedia.delivery/wp-content/uploads/Mount-Gambier-Karting-Club-February-CDR-2025-1.pdf#page=1",
+          "scope": "2025 Mount Gambier club meeting",
+          "direction": "ACW",
+          "length_m": 761
+        }
+      ],
+      "evidence": [
+        "glenburnie.1"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "chris-wark",
+      "state": "WA",
+      "locality": "Davenport, Bunbury",
+      "venue": "Chris Wark Raceway",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Long Track",
+          "reference_m": 745,
+          "direction": "CW (meetings)",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingwa.com.au/eventdocs/32464/BCKC-October-Supp-Regs.pdf#page=3",
+        "https://www.kartingwa.com.au/eventdocs/32013/BCKC-Western-Cup-Round-3-Supp-Regs.pdf#page=3",
+        "https://www.kartingwa.com.au/wp-content/uploads/2024/12/BCKC-Apr-Clubday.pdf#page=1",
+        "https://www.kartingwa.com.au/wp-content/uploads/2024/12/BCKC-Mar-Clubday.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Resolve 745 m Long Track vs 751 m unnamed alignment at Lot 505. Do not infer a separate route from the length alone.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": 28,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Club or event scope only. No imagery licensed for the game by this entry.",
+      "observations": [
+        {
+          "layout": "Long Track",
+          "source": "https://www.kartingwa.com.au/eventdocs/32464/BCKC-October-Supp-Regs.pdf#page=3",
+          "scope": "October club regulations",
+          "direction": "CW",
+          "length_m": 745
+        },
+        {
+          "layout": "Long Track",
+          "source": "https://www.kartingwa.com.au/eventdocs/32013/BCKC-Western-Cup-Round-3-Supp-Regs.pdf#page=3",
+          "scope": "Western Cup round 3",
+          "direction": "CW",
+          "length_m": 745
+        },
+        {
+          "layout": null,
+          "source": "https://www.kartingwa.com.au/wp-content/uploads/2024/12/BCKC-Apr-Clubday.pdf#page=1",
+          "scope": "April 2025, same Davenport address, indexed",
+          "direction": "CW",
+          "length_m": 751
+        },
+        {
+          "layout": null,
+          "scope": "March 2025 at Lot 505 Davenport, unnamed course",
+          "source": "https://www.kartingwa.com.au/wp-content/uploads/2024/12/BCKC-Mar-Clubday.pdf#page=1",
+          "direction": "CW",
+          "length_m": 751
+        }
+      ],
+      "evidence": [
+        "chris-wark.1",
+        "chris-wark.2",
+        "chris-wark.3",
+        "chris-wark.4"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null
+    },
+    {
+      "id": "oakleigh",
+      "state": "VIC",
+      "locality": "Clayton South",
+      "venue": "Oakleigh Go Kart Racing Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "National Circuit",
+          "reference_m": 1012,
+          "direction": "CW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Long Circuit",
+          "reference_m": 1056,
+          "direction": "CW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-Kart-Club-Social-Karting-Activity-Supplementary-Regulations-2025.pdf#page=2",
+        "https://www.kartingvic.net.au/wp-content/uploads/2025/03/Oakleigh-April-club-day-Supp-Regs-2025.pdf#page=1",
+        "https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-February-club-day-Supp-Regs-2025.pdf#page=1",
+        "https://ogkrc.com.au/track-info/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Identify the 44 m route difference on a dated Deals Road plan. Do not assign the 834 m listing, width or capacity to either named circuit.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Club or event scope only. No imagery licensed for the game by this entry.",
+      "observations": [
+        {
+          "layout": "National Circuit",
+          "source": "https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-Kart-Club-Social-Karting-Activity-Supplementary-Regulations-2025.pdf#page=2",
+          "scope": "2025 social regulations, indexed",
+          "direction": "CW",
+          "length_m": 1012
+        },
+        {
+          "layout": "Long Circuit",
+          "source": "https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-Kart-Club-Social-Karting-Activity-Supplementary-Regulations-2025.pdf#page=2",
+          "scope": "2025 social regulations, indexed",
+          "direction": "CW",
+          "length_m": 1056
+        },
+        {
+          "layout": "National Circuit",
+          "source": "https://www.kartingvic.net.au/wp-content/uploads/2025/03/Oakleigh-April-club-day-Supp-Regs-2025.pdf#page=1",
+          "scope": "April 2025 meeting, indexed",
+          "direction": "CW",
+          "length_m": 1012
+        },
+        {
+          "layout": null,
+          "source": "https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-February-club-day-Supp-Regs-2025.pdf#page=1",
+          "scope": "February 2025, same length as Long",
+          "direction": "CW",
+          "length_m": 1056
+        },
+        {
+          "layout": null,
+          "source": "https://ogkrc.com.au/track-info/",
+          "scope": "Undated club guide, 7 m wide",
+          "direction": null,
+          "length_m": 834
+        }
+      ],
+      "evidence": [
+        "oakleigh.1",
+        "oakleigh.2",
+        "oakleigh.3",
+        "oakleigh.4"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "esperance",
+      "state": "WA",
+      "locality": "Myrup Road, Esperance",
+      "venue": "Esperance Kart Klub",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Race circuit",
+          "reference_m": 655,
+          "direction": "CW (meetings)",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingwa.com.au/wp-content/uploads/2025/03/WA-Karting-Series-Rd-4-Esperance.pdf#page=1",
+        "https://www.kartingwa.com.au/wp-content/uploads/2025/01/EKK-Aug-Clubday.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Identify grid, gravel runoffs and surveyed boundaries on a permitted plan. Check timing line and alternative meeting directions.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": 28,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Club or event scope only. No imagery licensed for the game by this entry.",
+      "observations": [
+        {
+          "layout": "Race circuit",
+          "source": "https://www.kartingwa.com.au/wp-content/uploads/2025/03/WA-Karting-Series-Rd-4-Esperance.pdf#page=1",
+          "scope": "2025 WA round 4",
+          "direction": "CW",
+          "length_m": 655
+        },
+        {
+          "layout": "Race circuit",
+          "source": "https://www.kartingwa.com.au/wp-content/uploads/2025/01/EKK-Aug-Clubday.pdf#page=1",
+          "scope": "August club meeting, indexed",
+          "direction": "CW",
+          "length_m": 655
+        }
+      ],
+      "evidence": [
+        "esperance.1",
+        "esperance.2"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "newcastle",
+      "state": "NSW",
+      "locality": "Cameron Park",
+      "venue": "Newcastle Kart Racing Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Race circuit",
+          "reference_m": null,
+          "direction": "ACW (meetings)",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.nkrc.com.au/about-us/",
+        "https://kansw.mymedia.delivery/wp-content/uploads/2026/01/2026-NKRC-Sup-Regs.pdf#page=1",
+        "https://portal.kartingnsw.com.au/event_documents/Supp_Regs_Rnd5_Newcastle_Approved_.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": "Club reports six crests and 8.5 m range, no profile or height datum.",
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Resolve the 2 m residual. Check six crests, 160 m and 96 m straights, dual assembly grid and breakdown lane against georeferenced data.",
+      "priority": 2,
+      "width_m": 8,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Club or event scope only. No imagery licensed for the game by this entry.",
+      "observations": [
+        {
+          "layout": "Race circuit",
+          "source": "https://www.nkrc.com.au/about-us/",
+          "scope": "Club profile, 8 m wide",
+          "direction": null,
+          "length_m": 1058
+        },
+        {
+          "layout": "Race circuit",
+          "source": "https://kansw.mymedia.delivery/wp-content/uploads/2026/01/2026-NKRC-Sup-Regs.pdf#page=1",
+          "scope": "2026 championship round 1, indexed",
+          "direction": "ACW",
+          "length_m": 1056
+        },
+        {
+          "layout": "Race circuit",
+          "source": "https://portal.kartingnsw.com.au/event_documents/Supp_Regs_Rnd5_Newcastle_Approved_.pdf#page=1",
+          "scope": "July 2025 endurance, indexed",
+          "direction": "ACW",
+          "length_m": null
+        }
+      ],
+      "landmarks": {
+        "source": "https://www.nkrc.com.au/about-us/",
+        "main_straight_m": 160,
+        "back_straight_m": 96,
+        "crest_count": 6,
+        "relief_m": 8.5
+      },
+      "evidence": [
+        "newcastle.1",
+        "newcastle.2",
+        "newcastle.3"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "emerald",
+      "state": "QLD",
+      "locality": "Emerald",
+      "venue": "Emerald Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Competition",
+          "reference_m": 1006,
+          "direction": "CW / ACW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingqld.com.au/wp-content/uploads/Emerald-Round-1-1.pdf#page=1",
+        "https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Reg-_-June-2025.pdf#page=1",
+        "https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-regs-March-2026.pdf#page=1",
+        "https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Regs-May-2026.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Match both directions at Lot 2 Capricorn Highway to a usable site plan. Check whether the grid, timing beam, pit mouths and kerbs change before authoring either route.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": 40,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Club or event scope only. No imagery licensed for the game by this entry.",
+      "observations": [
+        {
+          "layout": "Competition",
+          "source": "https://www.kartingqld.com.au/wp-content/uploads/Emerald-Round-1-1.pdf#page=1",
+          "scope": "March 2025 regulations",
+          "direction": "CW",
+          "length_m": 1006
+        },
+        {
+          "layout": "Competition",
+          "source": "https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Reg-_-June-2025.pdf#page=1",
+          "scope": "June 2025 round 3",
+          "direction": "ACW",
+          "length_m": 1006
+        },
+        {
+          "layout": "Competition",
+          "source": "https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-regs-March-2026.pdf#page=1",
+          "scope": "March 2026 round 1",
+          "direction": "ACW",
+          "length_m": 1006
+        },
+        {
+          "layout": "Competition",
+          "source": "https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Regs-May-2026.pdf#page=1",
+          "scope": "May 2026 meeting",
+          "direction": "CW",
+          "length_m": 1006
+        }
+      ],
+      "evidence": [
+        "emerald.1",
+        "emerald.2",
+        "emerald.3",
+        "emerald.4"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "cooloola",
+      "state": "QLD",
+      "locality": "Glanmire",
+      "venue": "Cooloola Coast Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Competition",
+          "reference_m": 890,
+          "direction": "CW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingqld.com.au/wp-content/uploads/2025-Wide-Bay-Burnett-Cup-_-CCKC-Round-3-Supp-Regs.pdf#page=1",
+        "https://kartingqld.mymedia.delivery/wp-content/uploads/CCKC-Round-2-2026-Supp-Regs.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Use 10 Runge Road to distinguish the Glanmire track from other Gympie facilities. Seek a plan with the out grid, lamp positions and kerb boundaries.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": 36,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Club or event scope only. No imagery licensed for the game by this entry.",
+      "observations": [
+        {
+          "layout": "Competition",
+          "source": "https://www.kartingqld.com.au/wp-content/uploads/2025-Wide-Bay-Burnett-Cup-_-CCKC-Round-3-Supp-Regs.pdf#page=1",
+          "scope": "April 2025 round 3",
+          "direction": "CW",
+          "length_m": 890
+        },
+        {
+          "layout": "Competition",
+          "source": "https://kartingqld.mymedia.delivery/wp-content/uploads/CCKC-Round-2-2026-Supp-Regs.pdf#page=1",
+          "scope": "2026 round 2",
+          "direction": "CW",
+          "length_m": 890
+        }
+      ],
+      "evidence": [
+        "cooloola.1",
+        "cooloola.2"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "suncity",
+      "state": "QLD",
+      "locality": "Bohle",
+      "venue": "Suncity Raceway",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Competition",
+          "reference_m": 1015,
+          "direction": "CW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingqld.com.au/wp-content/uploads/Townsville-March-2025_-Club-round-2.pdf#page=1",
+        "https://www.kartingqld.com.au/wp-content/uploads/Harrold-Transports-NQ-Sprint-titles-2025-April.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Check later configurations against 233 Shaw Road, Bohle. Match a current club plan to boundaries, start line and pit access.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": 40,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Club or event scope only. No imagery licensed for the game by this entry.",
+      "observations": [
+        {
+          "layout": "Competition",
+          "source": "https://www.kartingqld.com.au/wp-content/uploads/Townsville-March-2025_-Club-round-2.pdf#page=1",
+          "scope": "March 2025 club round",
+          "direction": "CW",
+          "length_m": 1015
+        },
+        {
+          "layout": "Competition",
+          "source": "https://www.kartingqld.com.au/wp-content/uploads/Harrold-Transports-NQ-Sprint-titles-2025-April.pdf#page=1",
+          "scope": "April 2025 sprint titles",
+          "direction": "CW",
+          "length_m": 1015
+        }
+      ],
+      "evidence": [
+        "suncity.1",
+        "suncity.2"
+      ],
+      "last_audit": "2026-12-29",
+      "request": null
+    },
+    {
+      "id": "oz-ekarts",
+      "state": "SA",
+      "locality": "Holden Hill",
+      "venue": "OZ EKARTS",
+      "type": "indoor electric rental",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Indoor",
+          "reference_m": 188,
+          "direction": "Clockwise inferred from numbering",
+          "game": "OZ EKARTS · Holden Hill · Indoor",
+          "timing_reference": null,
+          "reference_turns": 10,
+          "reference_capacity": null,
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "audit_model": "OZ EKARTS · Holden Hill · Indoor",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://ozekarts.com.au/track/",
+        "https://ozekarts.com.au/assets/photos/track-map-dark.webp?v=47ad5bf8",
+        "Validation/Circuits/HoldenHill.md"
+      ],
+      "imagery": "Operator plan inspected",
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "Numbered plan traced at nominal 188 m. Estimated width from onboard ratios, grid estimated, no geographic alignment.",
+      "environment": "Coated concrete and LED rails. Hall form and fixtures estimated.",
+      "confidence": "Medium on sequence, low on dimensions",
+      "next": "Confirm T8 clear width, fleet bumper dimensions and timing stripe against the current configuration.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Operator adult maximum 35 km/h. Gradient reported, no surveyed profile.",
+      "access": "Pit signs at T7 and T9. No measured connectors.",
+      "evidence": [
+        "oz-ekarts.1",
+        "oz.diagram",
+        "oz.onboard"
+      ],
+      "last_audit": "2026-12-30",
+      "request": 2
+    },
+    {
+      "id": "x-karts",
+      "state": "SA",
+      "locality": "Evanston South",
+      "venue": "X Karts",
+      "type": "outdoor rental",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Adult",
+          "reference_m": 350,
+          "direction": null,
+          "game": "X Karts · Adult",
+          "timing_reference": null,
+          "reference_turns": 10,
+          "reference_capacity": 14,
+          "reconstruction": "insufficient evidence",
+          "availability": "lab only",
+          "audit_model": "X Karts · Adult",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Junior",
+          "reference_m": 220,
+          "direction": null,
+          "game": "X Karts · Junior",
+          "timing_reference": null,
+          "reference_turns": 8,
+          "reference_capacity": 10,
+          "reconstruction": "insufficient evidence",
+          "availability": "lab only",
+          "audit_model": "X Karts · Junior",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://xkarts.com.au/adults-track/",
+        "https://xkarts.com.au/junior-track/",
+        "https://xkarts.com.au/adult-karts/",
+        "https://xkarts.com.au/junior-karts/",
+        "https://playandgo.com.au/xtreme-karts-leisure-evanston-south-review/",
+        "https://racesimulator.com.au/xkarts-extreme-go-karts-and-leisure-gawler-62.html"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "Two separate layouts constrained by length, width and bend counts. Relative placement is illustrative.",
+      "environment": "Earth berms, shared hire centre and staging canopies estimated. No regional elevation.",
+      "confidence": "Operator figures, unsupported route study",
+      "next": "Verify both lap traces, relative orientation, junior speed setting, gates and timing marks.",
+      "priority": 1,
+      "width_m": 6,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Adult RT10 petrol and junior electric. Vehicle models use class proxies. Reference grid limits describe the real circuits only.",
+      "access": "Generated service lane, timing line and grid. Operations and real direction unknown.",
+      "evidence": [
+        "x-karts.1",
+        "x-karts.2",
+        "x-karts.3",
+        "x-karts.4",
+        "x-karts.5",
+        "x-karts.6"
+      ],
+      "last_audit": "2026-12-29",
+      "request": 4
+    },
+    {
+      "id": "mallala",
+      "state": "SA",
+      "locality": "Mallala",
+      "venue": "Mallala Kartdrome",
+      "type": "outdoor rental and competition",
+      "status": "listed",
+      "checked": "2026-12-29",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Kartdrome",
+          "reference_m": 790,
+          "direction": "CW",
+          "game": "Mallala Kartdrome",
+          "timing_reference": null,
+          "model_segments": [
+            "turn1",
+            "turn2",
+            "turn3",
+            "banana",
+            "link-hairpin",
+            "rejoin",
+            "hairpin",
+            "esses",
+            "clubhouse"
+          ],
+          "reconstruction": "partial",
+          "availability": "lab only",
+          "audit_model": "Mallala Kartdrome",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.mallala.com/karting",
+        "https://www.wacc.asn.au/media/website_posts/373/WACCAPR24.pdf#page=19",
+        "https://d3pbdxdl8c65wb.cloudfront.net/n/547/2022/Sep/20/Sep%2021%2C%202022.pdf#page=16",
+        "https://kartsportsa.com.au/wp-content/uploads/2025/10/Mallala-November-25.pdf#page=2",
+        "https://speedcafe.com/miniature-mallala-kart-track-set-to-open/",
+        "https://www.kartsportnews.com/2022/03/07/mini-mallala-kart-track-to-open/",
+        "https://www.theracetorque.com/2022/01/mallalas-missing-metres/",
+        "https://circuitexcelsa.com.au/wp-content/uploads/Documents/circuit_excel_beginners_info_pack.pdf#page=5",
+        "https://www.purplesector.dev/guides/mallala-motor-sport-park-corners"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "Nominal 790 m including the 386 m link and 404 m shared pavement. Inferred radii, tie-ins, width and timing line. Flat model.",
+      "environment": "Parent circuit facilities inform the tower, grandstand and paddock. Local placements and field boundaries estimated.",
+      "confidence": "Good for length and shared use. Direction evidenced for one meeting. Low for shape, placement and operation.",
+      "next": "Trace the infield, check the transition onto the back straight and register the return, grid, timing beam and kerbs against a dated lap.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "The 2022 opening report supersedes the March preview distance. The 2024 club report corroborates 790 m. The full motor circuit contributes context only. RT8 is a 390 cc petrol class proxy for the reported RT10.",
+      "access": "Generated service loop. The 2025 event ran clockwise. Reverse in game is custom. No surveyed approach or merge.",
+      "observations": [
+        {
+          "layout": null,
+          "scope": "Pre-opening report, March 2022",
+          "source": "https://speedcafe.com/miniature-mallala-kart-track-set-to-open/",
+          "length_m": 880,
+          "direction": null
+        },
+        {
+          "layout": "Kartdrome",
+          "scope": "Opening report, September 2022",
+          "source": "https://d3pbdxdl8c65wb.cloudfront.net/n/547/2022/Sep/20/Sep%2021%2C%202022.pdf#page=16",
+          "length_m": 790,
+          "direction": null
+        },
+        {
+          "layout": "Kartdrome",
+          "scope": "WACC club visit, April 2024 issue",
+          "source": "https://www.wacc.asn.au/media/website_posts/373/WACCAPR24.pdf#page=19",
+          "length_m": 790,
+          "direction": null
+        },
+        {
+          "layout": "Kartdrome",
+          "scope": "SA Kart Grand Prix, Nov 2025 §11.1",
+          "source": "https://kartsportsa.com.au/wp-content/uploads/2025/10/Mallala-November-25.pdf#page=2",
+          "length_m": null,
+          "direction": "CW"
+        }
+      ],
+      "evidence": [
+        "mallala.1",
+        "mallala.2",
+        "mallala.3",
+        "mallala.4",
+        "mallala.5",
+        "mallala.6",
+        "mallala.7",
+        "mallala.8",
+        "mallala.9"
+      ],
+      "last_audit": "2026-12-29",
+      "request": 5
+    },
+    {
+      "id": "mildura",
+      "state": "VIC",
+      "locality": "Mildura South",
+      "venue": "Mildura Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Mildura Kart Raceway",
+          "reference_m": 801,
+          "direction": "ACW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingvic.net.au/mildura/",
+        "https://www.kartingvic.net.au/wp-content/uploads/2026/05/Mildura-NorthWestTitles-SuppRegs-2026.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Obtain the dated circuit diagram, both access points and a continuous lap. The 2026 field density of 32 differs in scope from the listed 36-place grid.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": 36,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Karting Victoria profile and event document share lineage. Surface described as hot mix. Unusable profile diagram link.",
+      "observations": [
+        {
+          "layout": "Mildura Kart Raceway",
+          "source": "https://www.kartingvic.net.au/mildura/",
+          "scope": "Karting Victoria club profile",
+          "direction": "ACW",
+          "length_m": 801
+        },
+        {
+          "layout": "Mildura Kart Raceway",
+          "source": "https://www.kartingvic.net.au/wp-content/uploads/2026/05/Mildura-NorthWestTitles-SuppRegs-2026.pdf#page=1",
+          "scope": "53rd North West Titles, June 2026 p1",
+          "direction": "ACW",
+          "length_m": 801
+        }
+      ],
+      "evidence": [
+        "mildura.1",
+        "mildura.2"
+      ],
+      "last_audit": "2026-12-30",
+      "request": 8
+    },
+    {
+      "id": "albury-wodonga",
+      "state": "VIC",
+      "locality": "Wodonga",
+      "venue": "Albury Wodonga Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Wodonga Karting Complex",
+          "reference_m": 1007,
+          "direction": "CW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingvic.net.au/wp-content/uploads/2026/01/2026-PinkPlate-Albury-Wodonga-SuppRegs-2026.pdf#page=1",
+        "https://www.kartingvic.net.au/wp-content/uploads/2026/10/2026-GoldenPowerSeries-RND7-AlburyWodongaKartClub.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Find a dated course plan including access lanes and match the clockwise turn sequence to an uncut competition lap.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Both events use 102 Sheathers Road. Shared Karting Victoria lineage. The 40-kart density applies to Round 7.",
+      "observations": [
+        {
+          "layout": "Wodonga Karting Complex",
+          "source": "https://www.kartingvic.net.au/wp-content/uploads/2026/01/2026-PinkPlate-Albury-Wodonga-SuppRegs-2026.pdf#page=1",
+          "scope": "Albury Ladies Pink Plate p1",
+          "length_m": 1007,
+          "direction": "CW"
+        },
+        {
+          "layout": "Wodonga Karting Complex",
+          "source": "https://www.kartingvic.net.au/wp-content/uploads/2026/10/2026-GoldenPowerSeries-RND7-AlburyWodongaKartClub.pdf#page=1",
+          "scope": "Golden Power Series Round 7 p1",
+          "length_m": 1007,
+          "direction": "CW"
+        }
+      ],
+      "evidence": [
+        "albury-wodonga.1",
+        "albury-wodonga.2"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null
+    },
+    {
+      "id": "manning-valley",
+      "state": "NSW",
+      "locality": "Wingham",
+      "venue": "Manning Valley Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [],
+      "sources": [
+        "https://www.kartingnsw.com.au/our-clubs"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "listing only",
+      "next": "Identify the physical circuit and meeting layout at Wingham with a club map and dated event rules.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "manning-valley.1"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null
+    },
+    {
+      "id": "grenfell",
+      "state": "NSW",
+      "locality": "Grenfell",
+      "venue": "Grenfell Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [],
+      "sources": [
+        "https://www.kartingnsw.com.au/our-clubs"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "listing only",
+      "next": "Identify the physical circuit and meeting layout at Grenfell with a club map and dated event rules.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "grenfell.1"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null
+    },
+    {
+      "id": "orange",
+      "state": "NSW",
+      "locality": "Orange",
+      "venue": "Orange Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [],
+      "sources": [
+        "https://www.kartingnsw.com.au/our-clubs"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "listing only",
+      "next": "Identify the physical circuit and meeting layout at Orange with a club map and dated event rules.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "orange.1"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null
+    },
+    {
+      "id": "sapphire-coast",
+      "state": "NSW",
+      "locality": "Bega",
+      "venue": "Sapphire Coast Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [],
+      "sources": [
+        "https://www.kartingnsw.com.au/our-clubs"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "listing only",
+      "next": "Identify the physical circuit and meeting layout at Bega with a club map and dated event rules.",
+      "priority": 3,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "sapphire-coast.1"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null
+    },
+    {
+      "id": "eastern-lions",
+      "state": "VIC",
+      "locality": "Hilldene",
+      "venue": "Eastern Lions Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Hume International Raceway",
+          "reference_m": 1064,
+          "direction": "CW / ACW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingvic.net.au/easternlions/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Match a scaled Hume plan to a lap per direction. Verify crossing and grid access separately.",
+      "priority": 2,
+      "width_m": 8,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "eastern-lions.1"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Hume International Raceway",
+          "scope": "Club profile at 1005 Seymour-Tooborac Road. Both directions listed.",
+          "source": "https://www.kartingvic.net.au/easternlions/",
+          "direction": "CW / ACW",
+          "length_m": 1064
+        }
+      ]
+    },
+    {
+      "id": "albany-city",
+      "state": "WA",
+      "locality": "Drome",
+      "venue": "Albany City Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "January 2025 club day",
+          "reference_m": 935,
+          "direction": "CW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingwa.com.au/wp-content/uploads/2024/12/ACKC-Jan-Clubday.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Confirm turn order and return road from a dated Drome plan. The breakdown lane was excluded for this event.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "albany-city.1"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "January 2025 club day",
+          "scope": "January 2025 meeting p1 at 35831 Albany Highway",
+          "source": "https://www.kartingwa.com.au/wp-content/uploads/2024/12/ACKC-Jan-Clubday.pdf#page=1",
+          "direction": "CW",
+          "length_m": 935
+        }
+      ]
+    },
+    {
+      "id": "bundaberg",
+      "state": "QLD",
+      "locality": "Branyan",
+      "venue": "Bundaberg Kart Club",
+      "type": "competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Dromeside Raceway",
+          "reference_m": 767,
+          "direction": "CW",
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.kartingqld.com.au/wp-content/uploads/BKC-Club-Champs-Round-3-2024.pdf#page=1"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Confirm current route against the 2024 Dromeside configuration and locate timing line.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "bundaberg.1"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Dromeside Raceway",
+          "scope": "Club championship round 3 in 2024 at 5 University Drive",
+          "source": "https://www.kartingqld.com.au/wp-content/uploads/BKC-Club-Champs-Round-3-2024.pdf#page=1",
+          "direction": "CW",
+          "length_m": 767
+        }
+      ]
+    },
+    {
+      "id": "wise-group",
+      "state": "NT",
+      "locality": "Hidden Valley",
+      "venue": "Top End Dirt Karts",
+      "type": "dirt competition",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Wise Group Raceway",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.motorsportsnt.com.au/clubs/tedk/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Obtain dirt course boundaries, direction and surface reference independently of the sealed track.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "wise-group.1"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Wise Group Raceway",
+          "scope": "Motorsports NT identifies a separate dirt facility opened July 2019.",
+          "source": "https://www.motorsportsnt.com.au/clubs/tedk/",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "hyperdrive",
+      "state": "TAS",
+      "locality": "Kingston",
+      "venue": "Hyperdrive Kart Racing",
+      "type": "mixed electric rental",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Combined indoor and outdoor",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Indoor Sprint",
+          "reference_m": 250,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.spiritoftasmania.com.au/things-to-do/hyperdrive-kart-racing/",
+        "https://hyperdrive.racing/",
+        "https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Inspect the Sprint poster geometry and align a continuous indoor lap at the stripe. Keep Combined separate.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "hyperdrive.1",
+        "hyperdrive.sprint",
+        "hyperdrive.guide"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Combined indoor and outdoor",
+          "scope": "Tourism listing describes a bridge and more than 550 m combined. No exact length.",
+          "source": "https://www.spiritoftasmania.com.au/things-to-do/hyperdrive-kart-racing/",
+          "direction": null,
+          "length_m": null
+        },
+        {
+          "layout": "Indoor Sprint",
+          "scope": "Separate indoor electric wet-day circuit. Exclude the combined route and drawbridge.",
+          "source": "https://hyperdrive.racing/",
+          "direction": null,
+          "length_m": 250
+        },
+        {
+          "layout": "Indoor Sprint",
+          "scope": "Operator indoor poster identifies a timing line and esses. Text alone cannot locate them.",
+          "source": "https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "power-kart",
+      "state": "ACT",
+      "locality": "Griffith",
+      "venue": "Power Kart Raceway",
+      "type": "indoor electric",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Numbered indoor course",
+          "reference_m": 320,
+          "direction": "ACW",
+          "game": "Power Kart Raceway · Canberra",
+          "timing_reference": {
+            "source": "power-kart.board",
+            "best_ms": 27730,
+            "scope": "Displayed ranks 1–9, period and class unknown"
+          },
+          "reconstruction": "provisional",
+          "availability": "normal",
+          "last_geometry_verification": null,
+          "audit_model": "Power Kart Raceway · Canberra",
+          "reference_turns": 15
+        }
+      ],
+      "sources": [
+        "https://canberraexcursions.org.au/power-kart-raceway",
+        "https://powerkarts.com.au/track",
+        "Validation/Canberra/README.md",
+        "https://hercanberra.com.au/city/family-city/five-fun-and-covid-safe-family-nights-out/",
+        "https://coachhire.com.au/canberra/go-kart-canberra",
+        "https://hercanberra.com.au/city/roadtest-power-kart-raceway/",
+        "https://powerkarts.com.au/karting",
+        "Validation/Canberra/README.md#leaderboard-snapshot",
+        "Validation/Canberra/Video.md#onboard",
+        "Validation/Canberra/Video.md#garran",
+        "https://kart1.com/wp-content/uploads/2020/06/2020-OTL-STORM-EFD-KART-Technical-Data-Sheet.pdf",
+        "https://au.linkedin.com/company/power-kart-raceway"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "modelled",
+      "geometry": "Illustration trace. Constant estimated width and nominal scale.",
+      "environment": "Filmed rail, hall and fleet references. Dimensions approximate.",
+      "confidence": "illustrated route, scale estimate",
+      "next": "Confirm Storm variant and clear stripe width, pit joins and adult fleet acceleration.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Numbered guide supplied 30 December. Historical 320 m figure used for scale only.",
+      "evidence": [
+        "power-kart.1",
+        "power-kart.2",
+        "power-kart.plan",
+        "power-kart.length",
+        "power-kart.coach",
+        "power-kart.historic",
+        "power-kart.session",
+        "power-kart.board",
+        "power-kart.onboard",
+        "power-kart.garran",
+        "power-kart.storm",
+        "power-kart.profile"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Numbered indoor course",
+          "source": "Validation/Canberra/README.md",
+          "scope": "Supplied operator diagram and guide. Stripe to left T1, right T4 hairpin, T15 returns to stripe.",
+          "direction": "ACW",
+          "length_m": null
+        },
+        {
+          "layout": "Numbered indoor course",
+          "source": "https://hercanberra.com.au/city/family-city/five-fun-and-covid-safe-family-nights-out/",
+          "scope": "HerCanberra indexed concrete track length",
+          "direction": null,
+          "length_m": 320
+        },
+        {
+          "layout": "Numbered indoor course",
+          "source": "https://coachhire.com.au/canberra/go-kart-canberra",
+          "scope": "Coach Hire Canberra indexed indoor length",
+          "direction": null,
+          "length_m": 320
+        }
+      ]
+    },
+    {
+      "id": "ep-penrith",
+      "state": "NSW",
+      "locality": "Jamisontown",
+      "venue": "Entertainment Park Penrith",
+      "type": "multi-level indoor electric",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Multi-level circuit",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://entertainmentpark.com.au/e-karting/",
+        "https://www.visitpenrith.com.au/things-to-do/family-fun/entertainment-park-penrith"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Obtain level plans and match ramp landings to a dated lap.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Separate Penrith indoor site.",
+      "evidence": [
+        "ep-penrith.1",
+        "ep-penrith.2"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Multi-level circuit",
+          "scope": "Separate Penrith indoor site.",
+          "source": "https://entertainmentpark.com.au/e-karting/",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "ep-bankstown",
+      "state": "NSW",
+      "locality": "Bankstown Aerodrome",
+      "venue": "Entertainment Park Bankstown",
+      "type": "indoor electric rental",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Indoor circuit",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://entertainmentpark.com.au/bankstown-aerodrome/e-karting-bankstown-aerodrome/",
+        "https://entertainmentpark.com.au/e-karting/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Find a complete Bankstown lap with grid and pit turnoff.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Bankstown area figure cannot establish route distance.",
+      "evidence": [
+        "ep-bankstown.1",
+        "ep-bankstown.2"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Indoor circuit",
+          "scope": "Bankstown area figure cannot establish route distance.",
+          "source": "https://entertainmentpark.com.au/bankstown-aerodrome/e-karting-bankstown-aerodrome/",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "c1-speed",
+      "state": "NSW",
+      "locality": "Albion Park Rail",
+      "venue": "C1 Speed",
+      "type": "indoor electric rental",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Main track",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.c1speed.com.au/",
+        "https://www.c1speed.com.au/faq",
+        "https://www.c1speed.com.au/mini-track-and-karts"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Obtain independent plans of both courses and verify pit access.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Main and Mini offerings must be separated.",
+      "evidence": [
+        "c1-speed.1",
+        "c1-speed.2",
+        "c1-speed.3"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Main track",
+          "scope": "Main and Mini offerings must be separated.",
+          "source": "https://www.c1speed.com.au/",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "hyper-sydney",
+      "state": "NSW",
+      "locality": "Moore Park",
+      "venue": "Hyper Karting Sydney",
+      "type": "indoor electric rental",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Main",
+          "reference_m": 410,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Sprint",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://hyperkarting.com.au/",
+        "https://hyperkarting.com.au/blogs/articles/watching-friends-race-at-hyper-karting",
+        "https://hyperkarting.com.au/pages/main-track-info",
+        "https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Match the dated Sprint diagram to an onboard session. Establish independent length, direction and grade.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Main course. Session names are leads only.",
+      "evidence": [
+        "hyper-sydney.1",
+        "hyper-sydney.2",
+        "hyper-sydney.3",
+        "hyper-sydney.sprint"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Main",
+          "scope": "Main course. Session names are leads only.",
+          "source": "https://hyperkarting.com.au/",
+          "direction": null,
+          "length_m": 410
+        },
+        {
+          "layout": "Sprint",
+          "scope": "Operator homepage links Sydney Sprint artwork. No Main length carried across.",
+          "source": "https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "hyper-docklands",
+      "state": "VIC",
+      "locality": "Docklands",
+      "venue": "Hyper Karting Melbourne",
+      "type": "indoor electric rental",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Docklands circuit",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://hyperkarting.com.au/blogs/articles/hyper-karting-junior-or-intermediate-track",
+        "https://hyperkarting.com.au/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Obtain a Docklands plan and complete lap independent of Sydney.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Single course in The District.",
+      "evidence": [
+        "hyper-docklands.1",
+        "hyper-docklands.2"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Docklands circuit",
+          "scope": "Single course in The District.",
+          "source": "https://hyperkarting.com.au/blogs/articles/hyper-karting-junior-or-intermediate-track",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "oz-thomastown",
+      "state": "VIC",
+      "locality": "Thomastown",
+      "venue": "OZ-EKARTS Thomastown",
+      "type": "indoor electric rental",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Indoor circuit",
+          "reference_m": 330,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://ozekartsvic.com.au/locations/thomastown",
+        "https://ozekartsvic.com.au/indoor-electric-go-karting"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Find a Thomastown plan with direction, grid and a width reference.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Distinct from Holden Hill.",
+      "evidence": [
+        "oz-thomastown.1",
+        "oz-thomastown.2"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Indoor circuit",
+          "scope": "Distinct from Holden Hill.",
+          "source": "https://ozekartsvic.com.au/locations/thomastown",
+          "direction": null,
+          "length_m": 330
+        }
+      ]
+    },
+    {
+      "id": "pp-bibra-lake",
+      "state": "WA",
+      "locality": "Bibra Lake",
+      "venue": "PowerPlay Bibra Lake",
+      "type": "multi-level indoor electric",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Two-level course",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.powerplay.com.au/locations/bibra-lake",
+        "https://www.powerplay.com.au/race-and-play"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Locate separate upper and lower plans at Bibra Lake and match ramps to a continuous lap.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Operator-level description. No shared layout assumed.",
+      "evidence": [
+        "pp-bibra-lake.1",
+        "pp-bibra-lake.2"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Two-level course",
+          "scope": "Operator-level description. No shared layout assumed.",
+          "source": "https://www.powerplay.com.au/locations/bibra-lake",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "pp-joondalup",
+      "state": "WA",
+      "locality": "Joondalup",
+      "venue": "PowerPlay Joondalup",
+      "type": "multi-level indoor electric",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Two-level course",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.powerplay.com.au/locations/joondalup",
+        "https://www.powerplay.com.au/race-and-play"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Locate separate upper and lower plans at Joondalup and match ramps to a continuous lap.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Operator-level description. No shared layout assumed.",
+      "evidence": [
+        "pp-joondalup.1",
+        "pp-joondalup.2"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Two-level course",
+          "scope": "Operator-level description. No shared layout assumed.",
+          "source": "https://www.powerplay.com.au/locations/joondalup",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "pp-moorabbin",
+      "state": "VIC",
+      "locality": "Moorabbin",
+      "venue": "PowerPlay Moorabbin",
+      "type": "multi-level indoor electric",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Two-level course",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.powerplay.com.au/locations/moorabbin",
+        "https://www.powerplay.com.au/race-and-play"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Locate separate upper and lower plans at Moorabbin and match ramps to a continuous lap.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Operator-level description. No shared layout assumed.",
+      "evidence": [
+        "pp-moorabbin.1",
+        "pp-moorabbin.2"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Two-level course",
+          "scope": "Operator-level description. No shared layout assumed.",
+          "source": "https://www.powerplay.com.au/locations/moorabbin",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "villawood",
+      "state": "NSW",
+      "locality": "Villawood",
+      "venue": "Extreme Indoor Go Karting Sydney",
+      "type": "multi-level indoor combustion",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Extreme Track 2.0",
+          "reference_m": 500,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Sprint Track 2.0",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://extremegokartingsydney.com.au/tracks/",
+        "https://extremegokartingsydney.com.au/kids-party-packages",
+        "https://assets.cdn.filesafe.space/nlLhkKa0lHOqbW6JCo4s/media/680f022c33fee483fa431cdf.png",
+        "https://assets.cdn.filesafe.space/nlLhkKa0lHOqbW6JCo4s/media/67e0e29e7c85541941d0408f.png"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Obtain separate dated laps through the two underpasses and Sprint bypass plus bridge length.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "500 m only applies to Extreme. Bridge topology visible. No measured deck control points.",
+      "evidence": [
+        "villawood.1",
+        "villawood.2",
+        "villawood.extreme",
+        "villawood.sprint"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Extreme Track 2.0",
+          "scope": "500 m only applies to Extreme. Bridge topology visible. No measured deck control points.",
+          "source": "https://extremegokartingsydney.com.au/tracks/",
+          "direction": null,
+          "length_m": 500
+        },
+        {
+          "layout": "Sprint Track 2.0",
+          "scope": "Separate senior session layout with central loop omitted.",
+          "source": "https://extremegokartingsydney.com.au/tracks/",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "braybrook",
+      "state": "VIC",
+      "locality": "Braybrook",
+      "venue": "Karting Madness Braybrook",
+      "type": "indoor combustion",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Standard",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://kartingmadness.com.au/braybrook/go-karting-track/",
+        "https://kartingmadness.com.au/braybrook/adult-karts/",
+        "https://kartingmadness.com.au/braybrook/wp-content/uploads/2021/06/Braybrook-Track-Transparent-e1623999596692.png"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Match the distinctive upper-right return to a complete lap and measure one straight.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Lower bound only. Schematic has neither arrows nor a stripe.",
+      "evidence": [
+        "braybrook.1",
+        "braybrook.2",
+        "braybrook.plan"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Standard",
+          "scope": "Lower bound only. Schematic has neither arrows nor a stripe.",
+          "source": "https://kartingmadness.com.au/braybrook/go-karting-track/",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "hi-voltage",
+      "state": "WA",
+      "locality": "Belmont",
+      "venue": "Hi Voltage Entertainment",
+      "type": "indoor electric rental",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Indoor circuit",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://hivoltageentertainment.com.au/go-karts/",
+        "https://hivoltageentertainment.com.au/contact-us/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Seek a dated plan and confirm junior routing against adult lap.",
+      "priority": 1,
+      "width_m": 7,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Length lower bound. Width variation unknown.",
+      "evidence": [
+        "hi-voltage.1",
+        "hi-voltage.2"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Indoor circuit",
+          "scope": "Length lower bound. Width variation unknown.",
+          "source": "https://hivoltageentertainment.com.au/go-karts/",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "pitstop-garbutt",
+      "state": "QLD",
+      "locality": "Garbutt",
+      "venue": "Pitstop Karting",
+      "type": "indoor rental",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Indoor circuit",
+          "reference_m": 200,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.pitstopkarting.com.au/",
+        "https://racesimulator.com.au/pitstop-karting-90.html"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Obtain a stripe-to-stripe lap and photo of grid and pit joins.",
+      "priority": 2,
+      "width_m": 6,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Published specification only. Powertrain unresolved.",
+      "evidence": [
+        "pitstop-garbutt.1",
+        "pitstop-garbutt.2"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Indoor circuit",
+          "scope": "Published specification only. Powertrain unresolved.",
+          "source": "https://www.pitstopkarting.com.au/",
+          "direction": null,
+          "length_m": 200
+        }
+      ]
+    },
+    {
+      "id": "bayswater",
+      "state": "VIC",
+      "locality": "Bayswater",
+      "venue": "Karting Madness Bayswater",
+      "type": "indoor combustion",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Standard",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://kartingmadness.com.au/go-karting-track/",
+        "https://kartingmadness.com.au/rookie-kart/"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Inspect the Standard plan and match a dated crossing-to-crossing lap to its direction and barriers. Confirm scale with a known span.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Standard indoor course over 600 m. Lower bound only. Operator links a plan but its pixels were unavailable for inspection.",
+      "evidence": [
+        "bayswater.standard",
+        "bayswater.rookie"
+      ],
+      "last_audit": "2026-12-30",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Standard",
+          "scope": "Standard indoor course over 600 m. Lower bound only. Operator links a plan but its pixels were unavailable for inspection.",
+          "source": "https://kartingmadness.com.au/go-karting-track/",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    }
+  ],
+  "review_scope": "Source listings, not independent opening checks. Reference lengths are not surveyed geometry.",
+  "segment_scope": "Existing simulation paths only. Local segment IDs are scoped by venue. Shared labels identify master curves. Geometry and grid anchors live in KartLayout.swift.",
+  "research": "evidence.json",
+  "assessments": "assessments.json",
+  "request_register": "CIRCUIT_RESEARCH_REQUESTS.md"
+}

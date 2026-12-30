@@ -1,0 +1,17 @@
+Dock player kart 31 to 30, wall 23 to 3
+Dock rivals kart 32 to 32, wall 17 to 6
+Monarto player kart 46 to 37, wall 2 to 0
+Monarto rivals kart 53 to 37, wall 7 to 0
+Nuriootpa player kart 33 to 30, wall 1 to 0
+Nuriootpa rivals kart 37 to 32, wall 8 to 1
+P1 player kart 30 to 31, wall 4 to 4
+P1 rivals kart 33 to 30, wall 17 to 12
+Reserve seeds
+Dock player kart 33 to 23, wall 25 to 3
+Dock rivals kart 35 to 24, wall 16 to 10
+Monarto player kart 44 to 35, wall 1 to 2
+Monarto rivals kart 51 to 42, wall 9 to 0
+Nuriootpa player kart 44 to 34, wall 0 to 0
+Nuriootpa rivals kart 50 to 36, wall 5 to 2
+P1 player kart 24 to 19, wall 6 to 2
+P1 rivals kart 26 to 19, wall 19 to 10

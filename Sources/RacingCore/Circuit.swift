@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 public typealias V = SIMD2<Float>
 public func left(_ v: V) -> V { V(-v.y, v.x) }
@@ -14,16 +16,17 @@ public enum Venue: String, CaseIterable {
     case saltpan = "Saltpan Kart Club", theBend = "The Bend Kartdrome", monarto = "Monarto"
     case wandsworth = "Gravity MAX Wandsworth", stratford = "Gravity MAX Stratford"
     case edmonton = "TeamSport Edmonton", warrington = "TeamSport Warrington"
+    case driftCity = "Drift City · Onboard study"
     public var deckRoutes: [DeckRoute] { DeckRoute.allCases.filter { $0.venue == self } }
     public var kartLayouts: [KartLayout] { KartLayout.allCases.filter { $0.venue == self } }
-    public var isIndoor: Bool { self == .indoor || self == .hindmarsh || self == .auscarts || self == .fortWayne || [.wandsworth,.stratford,.edmonton,.warrington].contains(self) }
+    public var isIndoor: Bool { self == .indoor || self == .hindmarsh || self == .auscarts || self == .fortWayne || [.wandsworth,.stratford,.edmonton,.warrington,.driftCity].contains(self) }
     public var label: String { isIndoor ? "Indoor" : "Outdoor" }
     // Estimated dry-surface grip relative to the tyre model.
-    public var grip: Float { surface.grip }
+    public var grip: Float { self == .driftCity ? KartSurface.concrete.grip : surface.grip }
     // Tangent polygon and fillet radii. P1 is in relative plan units until calibrated below.
     var layout: [(Float, Float, Float, String)] {
         switch self {
-        case .wandsworth,.stratford,.edmonton,.warrington: return deckRoutes[0].plan
+        case .wandsworth,.stratford,.edmonton,.warrington,.driftCity: return deckRoutes[0].plan
         case .theBend,.monarto: preconditionFailure("Use the aerial layout for this venue")
         case .auscarts: preconditionFailure("Use the illustrated Melbourne layout")
         case .fortWayne: return Self.rumblePlan
@@ -84,11 +87,25 @@ public struct Circuit {
     public var kartSetup = KartSetup()
     public var electricPower: ElectricPower = .full
     private var scenario = TrackConditions()
+    /// The mixed route closes in rain. No verified wet bypass is available.
+    public var dryOnly: Bool { venue.isIndoor || worldCircuit == .kartmania }
     public var conditions: TrackConditions {
         get { scenario }
-        set { scenario = venue.isIndoor ? TrackConditions() : newValue }
+        set { scenario = sessionConditions(newValue) }
     }
-    public var grip: Float { venue.grip*scenario.surfaceGrip }
+    public func sessionConditions(_ proposed: TrackConditions) -> TrackConditions {
+        if venue.isIndoor { return TrackConditions() }
+        if dryOnly { return TrackConditions(timeOfDay:proposed.timeOfDay) }
+        return proposed
+    }
+    // The generic indoor venue is shared by different buildings. Use the
+    // published ACT floor material with the existing concrete preset. Its
+    // coefficient is a transfer estimate, not a Canberra measurement.
+    public var surface: KartSurface { worldCircuit == .powerKart || worldCircuit == .ozEkarts ? .concrete : venue.surface }
+    // Use the Hindmarsh rental handling baseline until we have measured
+    // Elizabeth tyre data. Keep the sealed floor material for rendering.
+    var dryGrip: Float { worldCircuit == .powerKart || worldCircuit == .ozEkarts ? surface.grip : venue.grip }
+    public var grip: Float { dryGrip*scenario.surfaceGrip }
     var geographicScale: Float = 1
     public var terrain: TerrainGrid? = nil
     public private(set) var venueTerrain: TerrainGrid? = nil
@@ -116,10 +133,34 @@ public struct Circuit {
     public let width, length, step: Float
     public internal(set) var corners: [Corner]
     public internal(set) var road: [Section]
+    private(set) var mappedKerbs: [UInt8] = []
+    private(set) var monartoCells: [SIMD2<UInt16>] = []
+    mutating func registerMonarto(_ layout: KartLayout, bends: [Corner], scale: Float) {
+        mappedKerbs = monartoEdges(layout,bends:bends,scale:scale)
+        monartoCells = .init(repeating:.zero,count:count)
+        var n = SIMD2<UInt16>.zero
+        for j in road.indices {
+            let i = anticlockwise ? count-1-j : j
+            monartoCells[i] = n
+            for side in 0...1 {
+                n[side] = (mappedKerbs[i] & (1 << side)) == 0 ? 0 : n[side]+1
+            }
+        }
+    }
     public static let rippleSpacing: Float = 0.55
-    public var kerbWidth: Float { worldCircuit?.indoor == true || deckRoute != nil || venue == .hindmarsh || venue == .auscarts || venue == .fortWayne ? 0 : 0.57 }
+    public var kerbWidth: Float { worldCircuit == .mallala || worldCircuit == .kartmania || worldCircuit == .pooraka || worldCircuit?.evanston == true || worldCircuit?.indoor == true || deckRoute != nil || venue == .hindmarsh || venue == .auscarts || venue == .fortWayne ? 0 : 0.57 }
+    /// Estimated tie-ins on the two straights. The 386 m / 404 m
+    /// resurfacing split is published. Its position relative to the
+    /// simulator's timing line is inferred from the six infield turns.
+    public func onMallalaLink(at station: Float) -> Bool {
+        guard worldCircuit == .mallala else { return false }
+        let s = wrap(isReversed ? -station : station,length)
+        return (42..<428).contains(s)
+    }
     public var kerbStart: Float { width/2 }
     public var wallOffset: Float {
+        if worldCircuit == .pooraka { return width/2+0.22 }
+        if worldCircuit == .kartmania || worldCircuit?.evanston == true { return width/2+0.85 }
         if kartLayout != nil { return width/2+8 }
         if venue.isIndoor && kerbWidth == 0 { return width/2 }
         return width/2 + (venue.isIndoor ? 0.65 : 2.45)
@@ -127,6 +168,10 @@ public struct Circuit {
     /// Pull the inside boundary back before its offset curve folds over
     /// at a tight apex. Outside run-off retains the full width.
     public func barrierOffset(index i: Int, side: Float) -> Float {
+        if !holdenLimits.isEmpty {
+            let q = holdenLimits[index(isReversed ? -i : i)]
+            return (side > 0) != isReversed ? q.x : q.y
+        }
         if deckRoute != nil { return deckSamples[index(i)].width/2 }
         guard kartLayout != nil else { return wallOffset }
         let a = road[index(i-2)].forward, b = road[index(i+2)].forward
@@ -139,20 +184,40 @@ public struct Circuit {
     }
     public func barrierOffset(at station: Float, side: Float) -> Float {
         if deckRoute != nil { return width(at:station)/2 }
-        guard kartLayout != nil else { return wallOffset }
+        guard kartLayout != nil || worldCircuit == .ozEkarts else { return wallOffset }
         let u = wrap(station,length)/step, i = Int(u)
         return lerp(barrierOffset(index:i,side:side),barrierOffset(index:i+1,side:side),u-Float(i))
     }
     public func hasKerb(at station: Float) -> Bool {
         guard kerbWidth > 0 else { return false }
+        if !mappedKerbs.isEmpty { return mappedEdge(at:station) != 0 }
         if siteFrame != nil {
             let c = corner(at:station)
             return station >= c.start && station <= c.end
         }
+        if worldCircuit?.southern == true { return southernKerb(station,side:nil) }
         guard grandPrix != nil else { return true }
         return corners.contains { station >= $0.start-9 && station <= $0.end+9 }
     }
+    // Only the opening complex and fast chicane have kerb evidence.
+    // The insides and T3/T5 exit curbs are estimated from the Pro Tour guide.
+    private func southernKerb(_ station: Float,side: Float?) -> Bool {
+        let s = wrap(station,length)
+        for c in (isReversed ? corners.suffix(5) : corners.prefix(5)) {
+            if side == nil || side == c.sign, s >= c.start && s <= c.end { return true }
+            let number = isReversed ? corners.count+1-c.number : c.number
+            if number == 3 || number == 5, side == nil || side == -c.sign {
+                let exit = isReversed ? c.start-s : s-c.end
+                if exit >= 0 && exit <= 9 { return true }
+            }
+        }
+        return false
+    }
+
     public func hasKerb(at station: Float,side: Float) -> Bool {
+        if worldCircuit == .powerKart || worldCircuit == .ozEkarts { return false }
+        if worldCircuit?.southern == true { return southernKerb(station,side:side) }
+        if !mappedKerbs.isEmpty { return mappedEdge(at:station) & (side>0 ? 1 : 2) != 0 }
         guard siteFrame != nil else { return hasKerb(at:station) }
         let c = corner(at:station)
         return c.sign == side && station >= c.start && station <= c.end
@@ -161,11 +226,14 @@ public struct Circuit {
         if vehicle == .two { return vehicle.topSpeed/sprintFinalDriveScale }
         if venue == .edmonton && vehicle == .four { return 45*0.44704 }
         if worldCircuit == .kranji && vehicle == .four { return 50/3.6 }
+        if worldCircuit == .kartmania && vehicle == .four { return min(vehicle.topSpeed,65/3.6) }
         if worldCircuit == .genk && vehicle == .four { return 60/3.6 }
         if venue == .auscarts && vehicle == .four { return 55/3.6 }
         guard vehicle == .electric else { return vehicle.topSpeed }
+        // Junior electric fleet is documented. Governor is a game estimate.
+        if worldCircuit == .xkartsJunior { return 30/3.6*electricPower.speedFraction }
         if worldCircuit == .queenstown { return 40/3.6*electricPower.speedFraction }
-        return (worldCircuit == .volt ? 35/3.6 : venue == .hindmarsh ? 50/3.6 : vehicle.topSpeed)*electricPower.speedFraction
+        return (worldCircuit == .volt || worldCircuit == .ozEkarts ? 35/3.6 : (venue == .hindmarsh || venue == .driftCity) ? 50/3.6 : vehicle.topSpeed)*electricPower.speedFraction
     }
     public var count: Int { road.count }
     public func index(_ i: Int) -> Int { (i % count + count) % count }
@@ -235,10 +303,56 @@ public struct Circuit {
         }
     }
 
+    // Keep the map trace fixed. Width is the guaranteed symmetric corridor
+    // used by the racing line. The actual pavement extends to both faces.
+    private var holdenLimits: [V] = []
+    private func holdenFaces() -> [V] {
+        let target: Float = 4.1 // oz.onboard, scaled to the game bumper
+        let rail: Float = 0.19
+        var limits = road.map { a -> V in
+            var room = V(repeating:target-wallOffset)
+            let normal = left(a.forward)
+            for b in road {
+                let delta = b.point-a.point
+                let projection = dot(delta,normal)
+                guard abs(projection) > 0.0001 else { continue }
+                // Where the normal meets the bisector with the competing
+                // station. Leave rail depth on both sides of the divide.
+                let reach = dot(delta,delta)/(2*abs(projection))-rail
+                let k = projection > 0 ? 0 : 1
+                room[k] = min(room[k],max(wallOffset,reach))
+            }
+            let half = target/2
+            return V(min(room.x,max(half,target-room.y)),min(room.y,max(half,target-room.x)))
+        }
+        // Smooth the transitions on the closed loop without exceeding a cap.
+        for _ in 0..<8 {
+            let prior = limits
+            for i in prior.indices {
+                let avg = (prior[index(i-1)]+2*prior[i]+prior[index(i+1)])*0.25
+                limits[i] = V(min(avg.x,prior[i].x),min(avg.y,prior[i].y))
+            }
+        }
+        return limits
+    }
+
     public init(world: WorldCircuit) {
-        if world == .nuriootpa {
+        if world == .ozEkarts {
+            self.init(mappedVenue:.indoor,turns:HoldenHill.turns,grid:HoldenHill.beam,metres:world.metres,
+                      width:world.width,planNorth:V(0,-1),sampleSpacing:0.35)
+            worldCircuit = world
+            holdenLimits = holdenFaces()
+        } else if world == .powerKart {
+            self.init(mappedVenue:.indoor,turns:PowerKart.turns,grid:PowerKart.beam,metres:world.metres,width:world.width,sampleSpacing:0.6)
+            worldCircuit = world
+        } else if world == .pooraka {
+            self.init(mappedVenue:.outdoor,turns:Pooraka.turns,grid:Pooraka.beam,metres:world.metres,
+                      width:world.width,planNorth:V(1,0))
+            worldCircuit = world
+        } else if world == .nuriootpa {
             self.init(mappedVenue:.outdoor,turns:RobinsonPark.turns,grid:RobinsonPark.beam,metres:world.metres,width:world.width)
             worldCircuit = world
+            if let siteFrame { mappedKerbs = edgeMask(RobinsonPark.kerbs,frame:siteFrame) }
         } else if world == .portElliot {
             self.init(mappedVenue:.outdoor, turns:PortElliot.turns, grid:V(573,1217),
                       metres:world.metres, width:world.width)
@@ -275,7 +389,8 @@ public struct Circuit {
     }
 
     public init(deckRoute route: DeckRoute) {
-        if route == .combined { self.init(joining: Circuit(deckRoute:.nitro), to: Circuit(deckRoute:.space)) }
+        if route == .driftCity { self.init(drift:DriftStudy.guide) }
+        else if route == .combined { self.init(joining: Circuit(deckRoute:.nitro), to: Circuit(deckRoute:.space)) }
         else { self.init(venue:route.venue,grandPrix:nil,route:route) }
     }
 

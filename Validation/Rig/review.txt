@@ -1,0 +1,25 @@
+Verified 56 paired runs with exact per-tick replay, plus 28 display-rate runs
+Verified 72 brake branches and 8640 samples
+Dock player kart 33 to 31, wall 10 to 23
+Dock rivals kart 39 to 32, wall 20 to 17
+Monarto player kart 46 to 46, wall 5 to 2
+Monarto rivals kart 50 to 53, wall 14 to 7
+Nuriootpa player kart 38 to 33, wall 4 to 1
+Nuriootpa rivals kart 38 to 37, wall 7 to 8
+P1 player kart 39 to 30, wall 3 to 4
+P1 rivals kart 46 to 33, wall 14 to 17
+traffic.csv finishers 108 per-kart impacts 4
+holdout.csv finishers 108 per-kart impacts 16
+grid.csv finishers 144 per-kart impacts 176
+sprints.csv finishers 216 per-kart impacts 0
+field.csv finishers 288 per-kart impacts 234
+starts.csv finishers 288 per-kart impacts 374
+Emergency return, peak sideslip rad / settle s 0.8122638 3.3833334
+observation.csv four contacts false three steady on-road laps 64 of 64
+observation.csv four contacts true three steady on-road laps 64 of 64
+metered.csv four contacts false three steady on-road laps 64 of 64
+metered.csv four contacts true three steady on-road laps 64 of 64
+wet.csv four contacts false three steady on-road laps 64 of 64
+wet.csv four contacts true three steady on-road laps 64 of 64
+wet-metered.csv four contacts false three steady on-road laps 64 of 64
+wet-metered.csv four contacts true three steady on-road laps 64 of 64

@@ -93,7 +93,7 @@ final class OnlineRaceTests: XCTestCase {
                     XCTAssertNotNil(s.online.results[id]?.time)
                     XCTAssertEqual(s.racingField.count,6)
                     XCTAssertEqual(s.online.code,code)
-                    XCTAssertEqual(s.eventTrack,round == 1 ? .world(.nuriootpa) : .kart(.outdoor))
+                    XCTAssertEqual(s.eventTrack,round == 1 ? .world(.nuriootpa) : .world(.pooraka))
                 }
                 if round == 2 { break }
                 drivers[1].menuBack()
@@ -102,7 +102,7 @@ final class OnlineRaceTests: XCTestCase {
                 XCTAssertEqual(host.online.seats,connected)
                 XCTAssertEqual(host.online.selection?.circuit,EventTrack.world(.nuriootpa).name)
                 XCTAssertTrue(connected.allSatisfy { drivers[$0].online.results.isEmpty })
-                choose(.kart(.outdoor))
+                choose(.world(.pooraka))
                 host.online.requestStart()
             }
         }
@@ -165,8 +165,21 @@ extension OnlineRaceTests {
             XCTAssertLessThan(gap,2.1,"Aerial centreline at "+String(describing:point))
         }
         let pit = try XCTUnwrap(CircuitPitLane(track))
-        XCTAssertLessThan(distance(pit.path.first!.point,frame.point(V(447,1415))),0.05)
-        XCTAssertLessThan(distance(pit.path.last!.point,frame.point(V(695,1518))),0.05)
+        // The old shared mouth anchors are on the racing surface.
+        // Retain both landmarks independently of the two access links.
+        for pixel in [V(447,1415),V(695,1518)] {
+            let point = frame.point(pixel)
+            let gap = zip(track.road,track.road.dropFirst()).map { a,b -> Float in
+                let d = b.point-a.point
+                return distance(point,a.point+d*clamp(dot(point-a.point,d)/length_squared(d)))
+            }.min()
+            XCTAssertLessThan(try XCTUnwrap(gap),0.08) // one-pixel picks plus resampling
+        }
+        XCTAssertEqual(pit.branches.count,2)
+        XCTAssertLessThan(distance(pit.path.first!.point,frame.point(V(584,904))),0.05)
+        XCTAssertLessThan(distance(pit.path.last!.point,frame.point(V(135,1016))),0.05)
+        XCTAssertLessThan(distance(pit.departure.first!.point,frame.point(V(133,1447))),0.05)
+        XCTAssertLessThan(distance(pit.departure.last!.point,frame.point(V(678,1518))),0.05)
     }
 }
 
@@ -280,12 +293,17 @@ extension OnlineRaceTests {
         }
         layout()
         let again = try XCTUnwrap(s.nav.focusedFrame)
-        press { $0.y = -1 }; let upper = try XCTUnwrap(s.nav.focusedFrame)
-        press { $0.y = -1 }; let lower = try XCTUnwrap(s.nav.focusedFrame)
-        press { $0.y = -1 }; let online = try XCTUnwrap(s.nav.focusedFrame)
-        XCTAssertLessThan(upper.width,again.width); XCTAssertLessThan(lower.width,online.width)
-        XCTAssertGreaterThan(lower.midY,upper.midY); XCTAssertGreaterThan(online.midY,lower.midY)
-        press { $0.y = 1 }; XCTAssertEqual(s.nav.focusedFrame,lower)
+        // Trial, quick race, race event, split screen, practice, online, settings.
+        var rows = [again]
+        for _ in 0..<6 {
+            press { $0.y = -1 }
+            let row = try XCTUnwrap(s.nav.focusedFrame)
+            XCTAssertGreaterThan(row.midY,rows.last!.midY)
+            XCTAssertEqual(row.minX,again.minX,accuracy:0.1)
+            rows.append(row)
+        }
+        press { $0.y = 1 }; XCTAssertEqual(s.nav.focusedFrame,rows[5])
+        press { $0.y = 1 }; XCTAssertEqual(s.nav.focusedFrame,rows[4])
         press { $0.y = -1 }; press { $0.confirm = true }; XCTAssertEqual(s.menu.last,.online)
         press { $0.y = -1 }; press { $0.confirm = true }; XCTAssertEqual(s.online.panel,.join)
         press { $0.x = 1 }; press { $0.confirm = true }

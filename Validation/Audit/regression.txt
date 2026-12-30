@@ -1,0 +1,50 @@
+Results in .build/review.X47zMhQa
+Verified 56 paired runs with exact per-tick replay, plus 28 display-rate runs
+Verified 72 brake branches and 8640 samples
+Dock player kart 31 to 30, wall 23 to 3
+Dock rivals kart 32 to 30, wall 17 to 1
+Monarto player kart 46 to 32, wall 2 to 0
+Monarto rivals kart 53 to 32, wall 7 to 0
+Nuriootpa player kart 33 to 28, wall 1 to 0
+Nuriootpa rivals kart 37 to 28, wall 8 to 0
+P1 player kart 30 to 31, wall 4 to 4
+P1 rivals kart 33 to 30, wall 17 to 12
+Reserve seeds
+Dock player kart 33 to 23, wall 25 to 3
+Dock rivals kart 35 to 24, wall 16 to 4
+Monarto player kart 44 to 29, wall 1 to 0
+Monarto rivals kart 51 to 31, wall 9 to 0
+Nuriootpa player kart 44 to 28, wall 0 to 0
+Nuriootpa rivals kart 50 to 28, wall 5 to 0
+P1 player kart 24 to 19, wall 6 to 2
+P1 rivals kart 26 to 19, wall 19 to 8
+Challenge seeds
+Dock player kart 32 to 30, wall 1 to 1
+Dock rivals kart 32 to 30, wall 12 to 8
+Monarto player kart 28 to 24, wall 1 to 0
+Monarto rivals kart 28 to 26, wall 0 to 1
+Nuriootpa player kart 81 to 70, wall 1 to 0
+Nuriootpa rivals kart 82 to 72, wall 1 to 0
+P1 player kart 39 to 39, wall 1 to 1
+P1 rivals kart 44 to 40, wall 23 to 24
+Dock peak cross-track speed 2.591 m/s
+Nuriootpa peak cross-track speed 6.511 m/s
+incidents peak closing speed 7.118 m/s
+reserve-incidents peak closing speed 6.203 m/s
+unseen-incidents peak closing speed 7.203 m/s
+traffic.csv finishers 108 per-kart impacts 8
+holdout.csv finishers 108 per-kart impacts 5
+grid.csv finishers 144 per-kart impacts 124
+sprints.csv finishers 216 per-kart impacts 0
+field.csv finishers 288 per-kart impacts 180
+starts.csv finishers 288 per-kart impacts 261
+reserve.csv finishers 288 per-kart impacts 218
+Emergency return, peak sideslip rad / settle s 0.8122638 3.3833334
+observation.csv four contacts false three steady on-road laps 64 of 64
+observation.csv four contacts true three steady on-road laps 64 of 64
+metered.csv four contacts false three steady on-road laps 64 of 64
+metered.csv four contacts true three steady on-road laps 64 of 64
+wet.csv four contacts false three steady on-road laps 64 of 64
+wet.csv four contacts true three steady on-road laps 64 of 64
+wet-metered.csv four contacts false three steady on-road laps 64 of 64
+wet-metered.csv four contacts true three steady on-road laps 64 of 64

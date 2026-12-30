@@ -1,7 +1,7 @@
 import Foundation
 
 public enum StickResponse: String, CaseIterable {
-    case veryLow = "Very low", low = "Low", medium = "Medium", high = "High"
+    case veryLow = "Very low", low = "Low", circuit = "Circuit", medium = "Medium", high = "High"
 
     /// Normalised driver demand after taking up the centre dead zone.
     public func demand(_ axis: Float) -> Float {
@@ -10,6 +10,11 @@ public enum StickResponse: String, CaseIterable {
         switch self {
         case .veryLow: curve = 0.96
         case .low: curve = 0.76
+        case .circuit:
+            // Preserve Low's centre tangent. Redistribute demand from the
+            // last part of travel into the middle. The slope at lock falls
+            // from 2.52 to 1.56 without a flat spot or a second input filter.
+            curve = 0.76-0.48*t*t
         case .medium: curve = 0.48
         case .high: curve = 0.18
         }
@@ -22,7 +27,7 @@ public enum StickResponse: String, CaseIterable {
         let rise: Float
         switch self {
         case .veryLow: rise = 3.5
-        case .low: rise = 5
+        case .low, .circuit: rise = 5
         case .medium: rise = 7
         case .high: rise = 10
         }

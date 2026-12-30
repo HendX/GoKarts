@@ -331,8 +331,8 @@ extension TrackRaceTests {
     @MainActor func testThreeDigitHUDAndIndependentSecondViewRenderOffscreen() throws {
         let s = Session.mainMenu(storage:nil)
         s.padCount = 2
-        s.formulaTracksEnabled = true
-        s.chooseMode(.duel); s.pickTrack(.gp(.adelaideMoto)); s.enterGarage(); s.startEvent()
+        s.circuitLab = true
+        s.chooseMode(.duel); s.pickTrack(.layout(.bendGP)); s.enterGarage(); s.startEvent()
         let player = try XCTUnwrap(s.second)
         for compact in [true,false] {
             func render(_ kmh: Float) throws -> CGImage {

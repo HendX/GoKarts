@@ -1,0 +1,23 @@
+Test Case '-[RacingCoreTests.ConsoleTests testLocalUDPDelivery]' skipped (0.001 seconds).
+Test Case '-[RacingCoreTests.RenderTests testMetalDrawsAcrossQualityAndCameraChanges]' skipped (0.000 seconds).
+Test Case '-[RacingCoreTests.TrackRaceTests testPlayerTwoHasADistinctMovableResizableWindow]' skipped (0.027 seconds).
+	 Executed 386 tests, with 3 tests skipped and 0 failures (0 unexpected) in 65.462 (65.490) seconds
+	 Executed 386 tests, with 3 tests skipped and 0 failures (0 unexpected) in 65.462 (65.490) seconds
+✔ eight seats, atomic roster lock, independent rooms and guest departure (10.230833ms)
+✔ movement fans out once to other drivers and directed replies go only to their seat (0.201542ms)
+✔ round changes keep the sockets and exclude updates queued in the old race (0.120375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.346291
+P1 finish 89.78135 laps 3 clean 2
+Pad and wheel lap selection wrapped both ways
+Wheel setup and pad confirmation started a fresh P1 race
+indoor-field.csv driver impacts [all, player] {'P1': [67, 31], 'Dock': [62, 29]} maximum seconds below 1 m/s 1.8666652
+indoor-starts.csv driver impacts [all, player] {'P1': [1327, 610], 'Dock': [1237, 595]} maximum seconds below 1 m/s 2.0749993
+P1 2 driver impacts above 4 m/s
+Dock 16 driver impacts above 4 m/s

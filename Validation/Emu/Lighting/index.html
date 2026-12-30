@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emu Karts · Elizabeth South</title>
+<style>
+body{background:#051f18;color:#fff3da;font:16px system-ui;margin:3vw auto;width:min(94%,1280px)}
+header,nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header,footer{justify-content:space-between}
+h1{font-size:clamp(22px,3vw,38px);font-weight:950;font-style:italic}
+button{font:italic bold 16px system-ui;color:inherit;padding:9px 18px;background:#00130e;cursor:pointer;border:none;transform:skew(-9deg)}
+[aria-pressed=true]{background:#fff3da;color:#042e22;box-shadow:0 4px #ff6018}
+main{position:relative;aspect-ratio:16/9;margin:20px 0;--split:50%;overflow:hidden}
+img{display:block;width:100%;position:absolute;inset:0}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+main:after{content:"";position:absolute;left:var(--split);height:100%;width:2px;background:#fff3da}
+input{flex:1;accent-color:#10dbb7}
+</style>
+<header><h1>EMU KARTS &nbsp; / &nbsp; Elizabeth South</h1><nav>
+<button aria-pressed="true">Standard</button><button aria-pressed="false">Night</button><button aria-pressed="false">Night colour shift</button>
+</nav></header>
+<main><img id="next" src="day.png" alt="Updated lighting"><img id="old" src="day-before.png" alt="Previous lighting"></main>
+<footer><b id="left">Before</b><input aria-label="Comparison divider" type="range" value="50"><b id="right">After</b></footer>
+<p>Move the slider to compare the same grid view. These are offscreen game renders. The colour shift compares two points in the new 19-second lighting cycle.</p>
+<script>
+const buttons=document.querySelectorAll('button');
+buttons.forEach((button,i)=>button.onclick=()=>{
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b===button));
+ document.querySelector('#old').src=['day-before.png','night-before.png','night.png'][i];
+ document.querySelector('#next').src=['day.png','night.png','shift.png'][i];
+ document.querySelector('#left').textContent=i===2?'0 s':'Before';
+ document.querySelector('#right').textContent=i===2?'9.5 s':'After';
+});
+document.querySelector('input').oninput=e=>document.querySelector('main').style.setProperty('--split',e.target.value+'%');
+</script></html>

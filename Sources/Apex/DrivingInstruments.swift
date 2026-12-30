@@ -74,17 +74,18 @@ struct DrivingInstruments: View {
                     .frame(height:5).accessibilityHidden(true)
             }
             HStack(spacing:compact ? 8 : 14) {
-                pedal(pose.input.brake,brake:true)
                 HStack(alignment:.lastTextBaseline,spacing:5) {
-                    Text(String(pose.kmh)).font(.system(size:compact ? 29 : 38,weight:.heavy,design:.rounded))
-                    Text("KM/H").font(.system(size:10,weight:.bold)).foregroundStyle(Color.muted)
+                    SpeedReadout(speed:pose.speed,size:compact ? 32 : 45)
                     if reverse || formula != nil {
                         Text(reverse ? "R" : String(formula?.gear ?? 1)).font(.system(size:19,weight:.heavy))
                             .foregroundStyle(reverse ? Color.orange : Color.ice)
                     }
-                }.frame(minWidth:compact ? 85 : 107)
-                 .accessibilityLabel("Speed, \(pose.kmh) kilometres per hour"+(reverse ? ", reverse" : formula.map { ", gear \($0.gear)" } ?? ""))
-                pedal(pose.input.gas,brake:false)
+                }.frame(minWidth:compact ? 70 : 85)
+                 .accessibilityLabel("Speed, \(SpeedDisplay.current.label(pose.speed))"+(reverse ? ", reverse" : formula.map { ", gear \($0.gear)" } ?? ""))
+                VStack(spacing:5) {
+                    pedal(pose.input.gas,brake:false)
+                    pedal(pose.input.brake,brake:true)
+                }
             }
             if let rpm {
                 HStack(spacing:10) {
@@ -100,13 +101,10 @@ struct DrivingInstruments: View {
 
     private func pedal(_ value: Float,brake: Bool) -> some View {
         let tint: Color = brake ? .stop : .acid
-        return VStack(alignment:brake ? .trailing : .leading,spacing:4) {
-            HStack(spacing:5) {
-                if !brake { Image(systemName:"chevron.forward.2").foregroundStyle(tint) }
-                Text("\(Int((100*clamp(value)).rounded()))%")
-                if brake { Image(systemName:"circle.slash").foregroundStyle(tint) }
-            }.font(.system(size:compact ? 11 : 13,weight:.bold))
-            DashStrip(value:value,tint:tint,reverse:brake).frame(width:compact ? 56 : 81,height:6)
+        return HStack(spacing:5) {
+            Image(systemName:brake ? "circle.slash" : "chevron.forward.2")
+                .foregroundStyle(tint).font(.system(size:compact ? 11 : 13,weight:.bold))
+            DashStrip(value:value,tint:tint,reverse:false).frame(width:compact ? 46 : 65,height:6)
         }.accessibilityElement(children:.ignore).accessibilityLabel(brake ? "Brake" : "Throttle")
          .accessibilityValue("\(Int((100*value).rounded())) percent").help(brake ? "Brake pressure" : "Throttle opening")
     }

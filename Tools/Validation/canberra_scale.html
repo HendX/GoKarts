@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Canberra · Scale review</title>
+<style>
+body{background:#10151c;color:#e2e9ee;font:17px system-ui;margin:4% auto;width:92%;max-width:1300px}
+b{color:#6df1cd;letter-spacing:.14em}h1{font-size:clamp(24px,4vw,44px);margin:.3em 0}
+button,select{font:inherit;background:#243240;border:1px solid #516476;color:white;padding:.55em;border-radius:5px;margin:.2em}
+canvas{display:block;width:100%;max-height:60vh;object-fit:contain;margin-top:1em;background:#060809}
+small{display:block;color:#aebcca;line-height:1.65} a{color:#6df1cd}
+</style>
+<b>GRIFFITH / ACT</b><h1>Power Kart Raceway</h1>
+<button id="prev" aria-label="Previous frame">←</button><select aria-label="View" id="pick"></select><button id="next" aria-label="Next frame">→</button>
+<label><input type="checkbox" id="marks" checked> Show picks</label>
+<canvas id="screen"></canvas><p id="note" aria-live="polite"></p>
+<small>Garran · cyan span, gold bumper, pink hoop, white rail height. Onboard · paired rail bases or check centres.<br>
+Times from local file start. Seeking may differ by one frame. Metric estimates assume Storm dimensions and uncalibrated cameras.
+<a href="../Validation/Canberra/Scale.md">Method and limitations</a></small>
+<script>
+const [frames,files]=/*DATA*/;
+const el=id=>document.getElementById(id), menu=el('pick'), screenCanvas=el('screen'), ctx=screenCanvas.getContext('2d');
+const clips=files.map(path=>{let v=document.createElement('video');v.muted=true;v.preload='metadata';v.src=path;
+v.onerror=()=>el('note').textContent='Keep this page in dist alongside the project with both original MP4s at its root.';return v});
+frames.forEach((p,i)=>menu.add(new Option(p.label+'  /  '+p.time.toFixed(2)+' s',i)));
+function draw(){
+ const p=frames[menu.selectedIndex], [x,y,w,h,W,H]=p.view,v=clips[p.clip];
+ if(v.seeking||v.readyState<2||Math.abs(v.currentTime-p.time)>.03)return;
+ screenCanvas.width=W;screenCanvas.height=H;ctx.drawImage(v,x,y,w,h,0,0,W,H);
+ el('note').textContent=p.detail;
+ if(el('marks').checked)p.lines.forEach(([a,b,c,d],i)=>{
+ ctx.strokeStyle=['#34ffeb','#ffd132','#ff5599','#fff'][i%4];ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();
+ for(const [u,v] of [[a,b],[c,d]]){ctx.beginPath();ctx.arc(u,v,4,0,7);ctx.stroke()}
+ });
+}
+function seek(){const p=frames[menu.selectedIndex],v=clips[p.clip];
+ ctx.clearRect(0,0,screenCanvas.width,screenCanvas.height);el('note').textContent='Loading…';
+ v.onseeked=draw;v.currentTime=p.time;draw()}
+menu.onchange=seek;el('marks').onchange=draw;
+for(const [id,step] of [['prev',-1],['next',1]])el(id).onclick=()=>{menu.selectedIndex=(menu.selectedIndex+step+frames.length)%frames.length;seek()};
+seek()
+</script></html>

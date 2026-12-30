@@ -216,7 +216,7 @@ final class RealConditionsTests: XCTestCase {
         let s = Session.mainMenu(storage:nil)
         s.padCount = 2
         s.chooseMode(.duel)
-        s.pickTrack(.kart(.saltpan))
+        s.pickTrack(.world(.pooraka))
         s.enterGarage()
         s.eventConditions.timeOfDay = .dusk
         s.chooseWeather(.showers)
@@ -259,7 +259,7 @@ final class RealConditionsTests: XCTestCase {
     func testRainIsVisibleInDrivingViewAndLeavesIndoorAndMapViewsClear() throws {
         let s = Session.mainMenu(storage:nil)
         s.chooseMode(.trial)
-        s.pickTrack(.kart(.saltpan))
+        s.pickTrack(.world(.pooraka))
         s.enterGarage()
         s.startEvent()
         s.camera = .driver
@@ -303,7 +303,12 @@ final class RealConditionsTests: XCTestCase {
         XCTAssertEqual(c.surfaceGrip,TrackConditions(.wet,tyres:.rain).surfaceGrip)
         XCTAssertLessThan(OutdoorLighting(.init(timeOfDay:.dusk),seconds:0).sun.x,0)
         XCTAssertGreaterThan(clearSpell.sun.x,0)
-        XCTAssertEqual(MemoryLayout<Frame>.stride,13*MemoryLayout<Q>.stride)
+        // Lighting.h ViewState packs 13 camera/lighting vectors, two rails,
+        // eight underbody vectors and eight brake vectors.
+        XCTAssertEqual(MemoryLayout<Frame>.offset(of:\.railLeft),13*MemoryLayout<Q>.stride)
+        XCTAssertEqual(MemoryLayout<Frame>.offset(of:\.glow),15*MemoryLayout<Q>.stride)
+        XCTAssertEqual(MemoryLayout<Frame>.offset(of:\.brakes),23*MemoryLayout<Q>.stride)
+        XCTAssertEqual(MemoryLayout<Frame>.stride,31*MemoryLayout<Q>.stride)
     }
 }
 

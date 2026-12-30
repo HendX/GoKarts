@@ -7,11 +7,11 @@ struct DriveOptions: View {
     var previewGroup: SetupGroup? = nil
     var previewTest = false
     private var lab: FormulaLab? { s.lab }
+    @AppStorage(RenderQuality.preference) private var quality = RenderQuality.balanced.rawValue
     @State private var page: DrivePanel?
     private var current: DrivePanel { page ?? panel }
     var body: some View {
         ZStack {
-            Color.black.opacity(0.64).contentShape(Rectangle()).onTapGesture { s.panel = nil }
             VStack(alignment:.leading,spacing:13) {
                 HStack {
                     if page != nil {
@@ -45,7 +45,7 @@ struct DriveOptions: View {
     private var title: String {
         switch current {
         case .options: "Options"
-        case .track: s.formulaSelected ? "Formula tracks" : "Track & kart"
+        case .track: s.formulaSelected ? "Formula corners" : "Track & kart"
         case .bend: "Pick a corner"
         case .tools: "Practice tools"
         case .lapTimes: "Lap times"
@@ -67,12 +67,12 @@ struct DriveOptions: View {
     var options: some View {
         Group {
             row("gamecontroller","Controls",s.source.rawValue) { s.panel = nil; s.settings = true }
-            if lab != nil || s.track.grandPrix == nil { row("flag.checkered","Practice tools") { page = .tools } }
+            if s.features.practice && (lab != nil || s.track.grandPrix == nil) { row("flag.checkered","Practice tools") { page = .tools } }
             row("video","Driving preferences") { page = .display }
             if s.formulaSelected, let lab = lab ?? s.retainedLab {
                 row("wrench.and.screwdriver","Car & battery","Setup "+lab.slot) { page = .car }
                 if s.lab == nil { row("stopwatch","Lap times") { page = .lapTimes } }
-                if s.lab != nil { row("antenna.radiowaves.left.and.right","Xbox laps",s.xbox.listening ? "Listening" : "") { s.panel = nil; lab.page = .xbox } }
+                if s.features.network && s.lab != nil { row("antenna.radiowaves.left.and.right","Xbox laps",s.xbox.listening ? "Listening" : "") { s.panel = nil; lab.page = .xbox } }
             } else if s.drill == nil {
                 if s.track.kartLayout != nil || (s.track.venue == .hindmarsh && s.vehicle == .electric) {
                     row("stopwatch","Lap times") { page = .lapTimes }
@@ -83,7 +83,7 @@ struct DriveOptions: View {
     }
     var lapTimes: some View {
         VStack(spacing:12) {
-            Text(s.track.name).font(.headline)
+            Text(EventTrack.model(s.track).consumerTitle).font(.headline)
             LabeledContent("Current lap",value:clockText(s.drive.elapsed))
             LabeledContent("Last lap",value:s.drive.lastTime.map(clockText) ?? "—")
             LabeledContent("Best clean lap",value:s.trial.records.fastest.first.map { clockText($0.time) } ?? "—")
@@ -95,8 +95,8 @@ struct DriveOptions: View {
                 LabeledContent("Simulated guide lap",value:clockText(s.course.lap.duration))
                 Link("Watch lap 19 ↗",destination:Hindmarsh.onboardURL)
                 let length = s.course.lap.lineLength
-                Text(String(format:"Matching %.3f s on this %.0f m line takes a %.1f km/h average. The record kart’s controller setting and driven line are unknown.",
-                            P1Benchmark.adultRecord,length,3.6*length/P1Benchmark.adultRecord)).font(.callout).fixedSize(horizontal:false,vertical:true).foregroundStyle(Color.muted)
+                Text(String(format:"Matching %.3f s on this %.0f m line takes a %.1f \(SpeedDisplay.current.rawValue) average. The record kart’s controller setting and driven line are unknown.",
+                            P1Benchmark.adultRecord,length,SpeedDisplay.current.factor*length/P1Benchmark.adultRecord)).font(.callout).fixedSize(horizontal:false,vertical:true).foregroundStyle(Color.muted)
             }
             if s.trial.previous.count == 3 {
                 Divider()
@@ -108,16 +108,6 @@ struct DriveOptions: View {
     }
     @ViewBuilder var track: some View {
         if s.formulaSelected {
-            if s.formulaTracksEnabled {
-                Caption("Full laps")
-                if s.track.grandPrix != nil && lab == nil { row("arrow.left.arrow.right","Change direction",s.track.name) { s.reversePracticeCircuit() } }
-                ForEach(GrandPrix.allCases,id:\.self) { race in
-                    row(s.track.grandPrix == race && lab == nil ? "checkmark.circle.fill" : "flag.checkered",race.rawValue,race.description) {
-                        if lab != nil || s.track.grandPrix != race { s.chooseRaceCircuit(race) }
-                        s.panel = nil
-                    }
-                }
-            }
             Caption("Single corners")
             ForEach(FormulaSection.allCases,id:\.self) { c in
                 row(c == lab?.setup.shape ? "checkmark.circle.fill" : "flag",c.name,c.description) {
@@ -129,16 +119,16 @@ struct DriveOptions: View {
                 }
             }
         } else {
-            row("arrow.left.arrow.right","Change direction",s.track.name) { s.reversePracticeCircuit() }
+            if s.features.researchAccess && EventTrack.model(s.track).allowsReverse { row("arrow.left.arrow.right","Change direction",EventTrack.model(s.track).consumerTitle) { s.reversePracticeCircuit() } }
             ChoiceMenu {
-                ForEach(WorldCircuit.allCases,id:\.self) { world in
+                ForEach(WorldCircuit.allCases.filter { s.permitsTrack(.world($0)) },id:\.self) { world in
                     Button(world.rawValue) { s.chooseWorldCircuit(world) }
                 }
-            } label: { choice("International circuits",s.track.worldCircuit?.location ?? "") }
-            ForEach(Venue.allCases,id:\.self) { v in
+            } label: { choice("More circuits",s.track.worldCircuit?.location ?? "") }
+            ForEach(Venue.allCases.filter { s.permitsTrack(.venueChoice($0)) },id:\.self) { v in
                 if v.deckRoutes.count > 1 {
                     ChoiceMenu {
-                        ForEach(v.deckRoutes,id:\.self) { route in
+                        ForEach(v.deckRoutes.filter { s.permitsTrack(.deck($0)) },id:\.self) { route in
                             Button(route.rawValue) { s.chooseKartTrack(v,deck:route) }
                         }
                     } label: { choice(v.rawValue,s.track.venue == v ? s.track.deckRoute?.rawValue ?? "" : "3 layouts") }
@@ -149,7 +139,7 @@ struct DriveOptions: View {
                     }
                 } else {
                     ChoiceMenu {
-                        KartLayoutChoices(venue:v,track:s.track) { layout,reverse in
+                        KartLayoutChoices(venue:v,track:s.track,allowReverse:s.features.researchAccess) { layout,reverse in
                             s.chooseKartTrack(v,layout:layout,anticlockwise:reverse)
                         }
                     } label: {
@@ -236,12 +226,22 @@ struct DriveOptions: View {
             }
             toggle("Sound effects",s.soundEnabled) { s.toggleSound() }
             ChoiceMenu {
-                ForEach(lab != nil ? [Camera.driver,.chase] : Camera.allCases,id:\.self) { cam in
+                ForEach(RenderQuality.allCases,id:\.self) { level in
+                    Button(level.rawValue) { quality = level.rawValue }
+                }
+            } label: { choice("Graphics quality",quality) }
+            ChoiceMenu {
+                ForEach(lab != nil ? [Camera.driver,.chase] : s.drivingCameras,id:\.self) { cam in
                     Button(cam.rawValue) { if let lab { lab.camera = cam } else { s.chooseCamera(cam) } }
                 }
             } label: { choice("Camera",(lab?.camera ?? s.camera).rawValue) }
+            ChoiceMenu {
+                ForEach(DriverLens.allCases,id:\.self) { lens in
+                    Button(lens.label) { s.driverLens = lens }
+                }
+            } label: { choice("Driver field of view",s.driverLens.label) }
             HStack(spacing:6) {
-                Text("HUD and minimap size")
+                Text("HUD size")
                 Spacer()
                 ForEach(RaceHUDSize.allCases,id:\.self) { size in
                     Button { s.hudSize = size } label: {
@@ -257,6 +257,10 @@ struct DriveOptions: View {
                         MenuOption(label:height.rawValue,selected:s.hudHeight == height)
                     }.accessibilityAddTraits(s.hudHeight == height ? .isSelected : [])
                 }
+            }
+            if lab == nil {
+                toggle("Minimap",s.showMinimap) { s.showMinimap.toggle() }
+                toggle("Reduce cockpit movement",s.steadyView) { s.steadyView.toggle() }
             }
             if let lab {
                 toggle("Half speed",lab.slow) { lab.slow.toggle(); lab.reset() }
@@ -297,14 +301,16 @@ struct KartLayoutChoices: View {
     let choose: (KartLayout,Bool)->Void
     @State private var reverse: Bool
 
-    init(venue: Venue,track: Circuit,choose: @escaping (KartLayout,Bool)->Void) {
+    let allowReverse: Bool
+    init(venue: Venue,track: Circuit,allowReverse: Bool,choose: @escaping (KartLayout,Bool)->Void) {
         self.venue = venue
         self.track = track
         self.choose = choose
-        _reverse = State(initialValue:venue == .monarto && track.anticlockwise)
+        self.allowReverse = allowReverse
+        _reverse = State(initialValue:allowReverse && venue == .monarto && track.anticlockwise)
     }
     var body: some View {
-        if venue == .monarto {
+        if allowReverse && venue == .monarto {
             HStack(spacing:4) {
                 direction("Clockwise",false)
                 direction("Anticlockwise",true)

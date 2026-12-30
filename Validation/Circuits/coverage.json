@@ -1,0 +1,1729 @@
+{
+  "total": {
+    "identified": 64,
+    "researched": 49,
+    "topology_sites": 6,
+    "playable_sites": 9,
+    "playable_layouts": 14,
+    "provisional": 14,
+    "developing": 0,
+    "verified": 0,
+    "high_fidelity": 0,
+    "blocked_sites": 6
+  },
+  "state": {
+    "ACT": {
+      "identified": 2,
+      "researched": 2,
+      "topology_sites": 1,
+      "playable_sites": 1,
+      "playable_layouts": 1,
+      "provisional": 1,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "NSW": {
+      "identified": 12,
+      "researched": 8,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "NT": {
+      "identified": 2,
+      "researched": 1,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "QLD": {
+      "identified": 10,
+      "researched": 7,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "SA": {
+      "identified": 13,
+      "researched": 13,
+      "topology_sites": 4,
+      "playable_sites": 7,
+      "playable_layouts": 12,
+      "provisional": 12,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 5
+    },
+    "TAS": {
+      "identified": 5,
+      "researched": 1,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "VIC": {
+      "identified": 12,
+      "researched": 11,
+      "topology_sites": 1,
+      "playable_sites": 1,
+      "playable_layouts": 1,
+      "provisional": 1,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 1
+    },
+    "WA": {
+      "identified": 8,
+      "researched": 6,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    }
+  },
+  "category": {
+    "competition": {
+      "identified": 32,
+      "researched": 20,
+      "topology_sites": 2,
+      "playable_sites": 2,
+      "playable_layouts": 5,
+      "provisional": 5,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 2
+    },
+    "dirt competition": {
+      "identified": 1,
+      "researched": 1,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "indoor combustion": {
+      "identified": 3,
+      "researched": 3,
+      "topology_sites": 1,
+      "playable_sites": 1,
+      "playable_layouts": 1,
+      "provisional": 1,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "indoor electric": {
+      "identified": 3,
+      "researched": 3,
+      "topology_sites": 2,
+      "playable_sites": 2,
+      "playable_layouts": 2,
+      "provisional": 2,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "indoor electric rental": {
+      "identified": 7,
+      "researched": 7,
+      "topology_sites": 1,
+      "playable_sites": 1,
+      "playable_layouts": 1,
+      "provisional": 1,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "indoor rental": {
+      "identified": 1,
+      "researched": 1,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "mixed electric rental": {
+      "identified": 1,
+      "researched": 1,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "mixed rental": {
+      "identified": 1,
+      "researched": 1,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 1
+    },
+    "multi-level indoor combustion": {
+      "identified": 1,
+      "researched": 1,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "multi-level indoor electric": {
+      "identified": 5,
+      "researched": 5,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 1
+    },
+    "multi-level mixed rental": {
+      "identified": 2,
+      "researched": 0,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "outdoor rental": {
+      "identified": 5,
+      "researched": 4,
+      "topology_sites": 0,
+      "playable_sites": 3,
+      "playable_layouts": 5,
+      "provisional": 5,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 1
+    },
+    "outdoor rental and club use": {
+      "identified": 1,
+      "researched": 1,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 0
+    },
+    "outdoor rental and competition": {
+      "identified": 1,
+      "researched": 1,
+      "topology_sites": 0,
+      "playable_sites": 0,
+      "playable_layouts": 0,
+      "provisional": 0,
+      "developing": 0,
+      "verified": 0,
+      "high_fidelity": 0,
+      "blocked_sites": 1
+    }
+  },
+  "sites": [
+    {
+      "id": "barossa",
+      "state": "SA",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Club",
+          "game": "Nuriootpa · Robinson Park",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 39.58,
+          "confidence": "low"
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "gkcsa",
+      "state": "SA",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "A",
+          "game": "Monarto · A Track",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 42.08,
+          "confidence": "low"
+        },
+        {
+          "layout": "B",
+          "game": "Monarto · B Track",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 37.08,
+          "confidence": "low"
+        },
+        {
+          "layout": "C",
+          "game": "Monarto · C Track",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 42.08,
+          "confidence": "low"
+        },
+        {
+          "layout": "D",
+          "game": "Monarto · D Track",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 42.08,
+          "confidence": "low"
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "bend",
+      "state": "SA",
+      "category": "outdoor rental",
+      "routes": [
+        {
+          "layout": "Grand Prix",
+          "game": "The Bend Kartdrome · Grand Prix",
+          "maturity": "provisional",
+          "topology_supported": false,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 27.92,
+          "confidence": "low"
+        },
+        {
+          "layout": "Sprint",
+          "game": "The Bend Kartdrome · Sprint",
+          "maturity": "provisional",
+          "topology_supported": false,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 27.92,
+          "confidence": "low"
+        },
+        {
+          "layout": "Challenge",
+          "game": "The Bend Kartdrome · Challenge",
+          "maturity": "provisional",
+          "topology_supported": false,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 27.92,
+          "confidence": "low"
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "elliot",
+      "state": "SA",
+      "category": "outdoor rental",
+      "routes": [
+        {
+          "layout": "Historical",
+          "game": "Port Elliot Pits",
+          "maturity": "provisional",
+          "topology_supported": false,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 23.75,
+          "confidence": "medium"
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "p1",
+      "state": "SA",
+      "category": "indoor electric",
+      "routes": [
+        {
+          "layout": "Indoor",
+          "game": "P1 Hindmarsh",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 33.77,
+          "confidence": "medium"
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "auscarts",
+      "state": "VIC",
+      "category": "indoor combustion",
+      "routes": [
+        {
+          "layout": "Indoor",
+          "game": "Auscarts Port Melbourne",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 29.39,
+          "confidence": "medium"
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "pooraka",
+      "state": "SA",
+      "category": "outdoor rental",
+      "routes": [
+        {
+          "layout": "Outdoor",
+          "game": "Pro Karts Pooraka",
+          "maturity": "provisional",
+          "topology_supported": false,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 25.42,
+          "confidence": "medium"
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "kartmania",
+      "state": "SA",
+      "category": "mixed rental",
+      "routes": [
+        {
+          "layout": "Mixed",
+          "game": "Kartmania · Gepps Cross",
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 5.0,
+          "confidence": "medium"
+        },
+        {
+          "layout": "Indoor wet conversion",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": true
+    },
+    {
+      "id": "drift-city-elizabeth",
+      "state": "SA",
+      "category": "multi-level indoor electric",
+      "routes": [
+        {
+          "layout": "Indoor",
+          "game": "Drift City · Onboard study",
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 37.41,
+          "confidence": "medium"
+        }
+      ],
+      "researched": true,
+      "blocked": true
+    },
+    {
+      "id": "eastern-creek",
+      "state": "NSW",
+      "category": "outdoor rental and club use",
+      "routes": [
+        {
+          "layout": "Long",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        },
+        {
+          "layout": "Short",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        },
+        {
+          "layout": "Combined",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "ipswich",
+      "state": "QLD",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": null,
+          "game": null,
+          "maturity": "registered",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "darwin",
+      "state": "NT",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": null,
+          "game": null,
+          "maturity": "registered",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "canberra",
+      "state": "ACT",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Main",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "wanneroo",
+      "state": "WA",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Main",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "cockburn",
+      "state": "WA",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Main",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "briant",
+      "state": "TAS",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Club",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "archer",
+      "state": "TAS",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Club",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "burnie",
+      "state": "TAS",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Club",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "awc",
+      "state": "TAS",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Club",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "slideways-gc",
+      "state": "QLD",
+      "category": "multi-level mixed rental",
+      "routes": [
+        {
+          "layout": "Three levels",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "slideways-bne",
+      "state": "QLD",
+      "category": "multi-level mixed rental",
+      "routes": [
+        {
+          "layout": "Mixed",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "gameover-gc",
+      "state": "QLD",
+      "category": "indoor electric",
+      "routes": [
+        {
+          "layout": "Indoor",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "lemans",
+      "state": "VIC",
+      "category": "outdoor rental",
+      "routes": [
+        {
+          "layout": "Lakeside",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "todd-road",
+      "state": "VIC",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Club",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        },
+        {
+          "layout": "Full Track",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "lithgow",
+      "state": "NSW",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Track A",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "sandy-creek",
+      "state": "QLD",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Race circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "bolivar",
+      "state": "SA",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Championship",
+          "game": "Southern Go Kart Club · Championship",
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 4.17,
+          "confidence": "high"
+        },
+        {
+          "layout": "Classic",
+          "game": "Southern Go Kart Club · Classic",
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 9.17,
+          "confidence": "medium"
+        }
+      ],
+      "researched": true,
+      "blocked": true
+    },
+    {
+      "id": "glenburnie",
+      "state": "SA",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Race circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "chris-wark",
+      "state": "WA",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Long Track",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "oakleigh",
+      "state": "VIC",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "National Circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        },
+        {
+          "layout": "Long Circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "esperance",
+      "state": "WA",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Race circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "newcastle",
+      "state": "NSW",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Race circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "emerald",
+      "state": "QLD",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Competition",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "cooloola",
+      "state": "QLD",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Competition",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "suncity",
+      "state": "QLD",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Competition",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "oz-ekarts",
+      "state": "SA",
+      "category": "indoor electric rental",
+      "routes": [
+        {
+          "layout": "Indoor",
+          "game": "OZ EKARTS · Holden Hill · Indoor",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 26.75,
+          "confidence": "medium"
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "x-karts",
+      "state": "SA",
+      "category": "outdoor rental",
+      "routes": [
+        {
+          "layout": "Adult",
+          "game": "X Karts · Adult",
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 10.0,
+          "confidence": "medium"
+        },
+        {
+          "layout": "Junior",
+          "game": "X Karts · Junior",
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 10.0,
+          "confidence": "medium"
+        }
+      ],
+      "researched": true,
+      "blocked": true
+    },
+    {
+      "id": "mallala",
+      "state": "SA",
+      "category": "outdoor rental and competition",
+      "routes": [
+        {
+          "layout": "Kartdrome",
+          "game": "Mallala Kartdrome",
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 9.17,
+          "confidence": "medium"
+        }
+      ],
+      "researched": true,
+      "blocked": true
+    },
+    {
+      "id": "mildura",
+      "state": "VIC",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Mildura Kart Raceway",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": true
+    },
+    {
+      "id": "albury-wodonga",
+      "state": "VIC",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Wodonga Karting Complex",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "manning-valley",
+      "state": "NSW",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": null,
+          "game": null,
+          "maturity": "registered",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "grenfell",
+      "state": "NSW",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": null,
+          "game": null,
+          "maturity": "registered",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "orange",
+      "state": "NSW",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": null,
+          "game": null,
+          "maturity": "registered",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "sapphire-coast",
+      "state": "NSW",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": null,
+          "game": null,
+          "maturity": "registered",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": false,
+      "blocked": false
+    },
+    {
+      "id": "eastern-lions",
+      "state": "VIC",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Hume International Raceway",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "albany-city",
+      "state": "WA",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "January 2025 club day",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "bundaberg",
+      "state": "QLD",
+      "category": "competition",
+      "routes": [
+        {
+          "layout": "Dromeside Raceway",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "wise-group",
+      "state": "NT",
+      "category": "dirt competition",
+      "routes": [
+        {
+          "layout": "Wise Group Raceway",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "hyperdrive",
+      "state": "TAS",
+      "category": "mixed electric rental",
+      "routes": [
+        {
+          "layout": "Combined indoor and outdoor",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        },
+        {
+          "layout": "Indoor Sprint",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "power-kart",
+      "state": "ACT",
+      "category": "indoor electric",
+      "routes": [
+        {
+          "layout": "Numbered indoor course",
+          "game": "Power Kart Raceway · Canberra",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 44.3,
+          "confidence": "low"
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "ep-penrith",
+      "state": "NSW",
+      "category": "multi-level indoor electric",
+      "routes": [
+        {
+          "layout": "Multi-level circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "ep-bankstown",
+      "state": "NSW",
+      "category": "indoor electric rental",
+      "routes": [
+        {
+          "layout": "Indoor circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "c1-speed",
+      "state": "NSW",
+      "category": "indoor electric rental",
+      "routes": [
+        {
+          "layout": "Main track",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "hyper-sydney",
+      "state": "NSW",
+      "category": "indoor electric rental",
+      "routes": [
+        {
+          "layout": "Main",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        },
+        {
+          "layout": "Sprint",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "hyper-docklands",
+      "state": "VIC",
+      "category": "indoor electric rental",
+      "routes": [
+        {
+          "layout": "Docklands circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "oz-thomastown",
+      "state": "VIC",
+      "category": "indoor electric rental",
+      "routes": [
+        {
+          "layout": "Indoor circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "pp-bibra-lake",
+      "state": "WA",
+      "category": "multi-level indoor electric",
+      "routes": [
+        {
+          "layout": "Two-level course",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "pp-joondalup",
+      "state": "WA",
+      "category": "multi-level indoor electric",
+      "routes": [
+        {
+          "layout": "Two-level course",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "pp-moorabbin",
+      "state": "VIC",
+      "category": "multi-level indoor electric",
+      "routes": [
+        {
+          "layout": "Two-level course",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "villawood",
+      "state": "NSW",
+      "category": "multi-level indoor combustion",
+      "routes": [
+        {
+          "layout": "Extreme Track 2.0",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        },
+        {
+          "layout": "Sprint Track 2.0",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "braybrook",
+      "state": "VIC",
+      "category": "indoor combustion",
+      "routes": [
+        {
+          "layout": "Standard",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "hi-voltage",
+      "state": "WA",
+      "category": "indoor electric rental",
+      "routes": [
+        {
+          "layout": "Indoor circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "pitstop-garbutt",
+      "state": "QLD",
+      "category": "indoor rental",
+      "routes": [
+        {
+          "layout": "Indoor circuit",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "bayswater",
+      "state": "VIC",
+      "category": "indoor combustion",
+      "routes": [
+        {
+          "layout": "Standard",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    }
+  ]
+}

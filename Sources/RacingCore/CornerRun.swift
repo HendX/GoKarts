@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// A repeatable section of the circuit. Distances are relative to the start
 /// of the drill so a section may straddle the lap timing beam.

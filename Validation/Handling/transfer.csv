@@ -1,0 +1,25 @@
+track,vehicle,contactsModel,previewPilot,laps,clean,flyingTime
+P1 Hindmarsh,Electric,false,false,3,3,27.215864
+P1 Hindmarsh,Electric,false,true,3,3,27.638845
+P1 Hindmarsh,Electric,true,false,3,3,29.60409
+P1 Hindmarsh,Electric,true,true,3,3,27.993233
+Dock 12,Electric,false,false,3,3,25.78759
+Dock 12,Electric,false,true,3,3,26.399162
+Dock 12,Electric,true,false,0,0,
+Dock 12,Electric,true,true,3,0,27.965815
+Auscarts Port Melbourne,Electric,false,false,3,0,37.77738
+Auscarts Port Melbourne,Electric,false,true,3,0,38.5524
+Auscarts Port Melbourne,Electric,true,false,3,0,41.899586
+Auscarts Port Melbourne,Electric,true,true,3,0,48.091816
+Monarto · A Track · CW,2-stroke,false,false,3,3,61.23019
+Monarto · A Track · CW,2-stroke,false,true,3,3,60.04811
+Monarto · A Track · CW,2-stroke,true,false,3,3,61.04462
+Monarto · A Track · CW,2-stroke,true,true,3,2,72.40493
+Nuriootpa · Robinson Park,2-stroke,false,false,3,3,35.694363
+Nuriootpa · Robinson Park,2-stroke,false,true,3,3,35.024143
+Nuriootpa · Robinson Park,2-stroke,true,false,3,3,35.77769
+Nuriootpa · Robinson Park,2-stroke,true,true,3,3,40.604404
+Port Elliot Pits,4-stroke,false,false,3,3,40.24091
+Port Elliot Pits,4-stroke,false,true,3,3,41.011097
+Port Elliot Pits,4-stroke,true,false,3,3,40.268143
+Port Elliot Pits,4-stroke,true,true,3,3,40.973736

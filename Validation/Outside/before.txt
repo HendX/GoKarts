@@ -1,0 +1,11 @@
+Software rasteriser with shared material and lighting code
+Monarto 242144 static triangles, submitted to camera / near / far [73568, 36864, 142688]
+Apex 242144 static triangles, submitted to camera / near / far [89856, 31104, 100064]
+Paddock 242144 static triangles, submitted to camera / near / far [31872, 36864, 164352]
+Nuriootpa 550031 static triangles, submitted to camera / near / far [303744, 36096, 452736]
+Rain 550031 static triangles, submitted to camera / near / far [303744, 36096, 452736]
+Trackside 550031 static triangles, submitted to camera / near / far [162575, 56448, 458255]
+Morning 830649 static triangles, submitted to camera / near / far [429369, 165561, 824121]
+Dusk 242144 static triangles, submitted to camera / near / far [73568, 37248, 156128]
+AfterRain 830649 static triangles, submitted to camera / near / far [429369, 89529, 728121]
+Indoor 488244 static triangles, submitted to camera / near / far [91776, 66816, 258996]

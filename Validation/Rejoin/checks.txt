@@ -1,0 +1,31 @@
+Dock player kart 31 to 30, wall 23 to 3
+Dock rivals kart 32 to 30, wall 17 to 1
+Monarto player kart 46 to 35, wall 2 to 0
+Monarto rivals kart 53 to 36, wall 7 to 0
+Nuriootpa player kart 33 to 24, wall 1 to 0
+Nuriootpa rivals kart 37 to 24, wall 8 to 0
+P1 player kart 30 to 31, wall 4 to 4
+P1 rivals kart 33 to 30, wall 17 to 12
+Reserve seeds
+Dock player kart 33 to 23, wall 25 to 3
+Dock rivals kart 35 to 24, wall 16 to 4
+Monarto player kart 44 to 33, wall 1 to 2
+Monarto rivals kart 51 to 35, wall 9 to 0
+Nuriootpa player kart 44 to 28, wall 0 to 0
+Nuriootpa rivals kart 50 to 28, wall 5 to 0
+P1 player kart 24 to 19, wall 6 to 2
+P1 rivals kart 26 to 19, wall 19 to 8
+Challenge seeds
+Dock player kart 32 to 30, wall 1 to 1
+Dock rivals kart 32 to 30, wall 12 to 8
+Monarto player kart 28 to 24, wall 1 to 1
+Monarto rivals kart 28 to 28, wall 0 to 1
+Nuriootpa player kart 81 to 78, wall 1 to 1
+Nuriootpa rivals kart 82 to 79, wall 1 to 0
+P1 player kart 39 to 39, wall 1 to 1
+P1 rivals kart 44 to 40, wall 23 to 24
+Dock peak cross-track speed 2.591 m/s
+Nuriootpa peak cross-track speed 6.506 m/s
+incidents peak closing speed 7.118 m/s
+reserve-incidents peak closing speed 6.885 m/s
+unseen-incidents peak closing speed 7.317 m/s

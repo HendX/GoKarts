@@ -1,0 +1,59 @@
+# Outstanding reference requests
+
+30 December 2026 · Requests cover karting only. Research blocked where indicated. A dated image or clip for the named configuration is enough to reopen investigation. No need to research other venues. Preserve the source clock and tell us if a clip is mirrored, edited or from a different season.
+
+1. **Drift City, Elizabeth South · ONBOARD FULFILLED, OFFLINE STUDY ONLY** · [Local video inspected](Validation/Rentals/DriftCity.md) on 29 December 2026. The [seven-pass study](Validation/Rentals/drift-map.svg) now estimates camera travel on both levels. The lower arc moves substantially when the motion assumption changes. The filmed order is playable offline. An authentic reconstruction remains blocked. No other lap requested. The [operator](https://driftcity.com.au/karting/) and [FAQ](https://driftcity.com.au/go-karting-faqs/) give general features and approximate dimensions. The missing evidence is a two-level plan, or a clear elevated view connecting the shutter wall, common columns and both ramp ends with one known span. The opening before the stripe also needs operational confirmation. Keep the request parked.
+
+2. **OZ EKARTS, Holden Hill** · Diagram obtained and inspected. The new forward route follows the numbered map. The old conflicting model is retired. Onboard E1diHx1qdrQ inspected. Seek a current inside-to-outside rail dimension at T8, bumper width and timing beam position. No repeat map needed.
+3. **Kartmania, Gepps Cross** · For the mixed dry course, an overview of the operator map showing both portals, direction and grid would resolve the split. The interactive plan was unavailable. Keep a wet conversion separate.
+4. **X Karts, Evanston South** · Adult and junior specifications do not locate either route. Separate overhead plans with timing line and arrows, or one dated lap per course, would establish their relationship.
+5. **Bolivar and Mallala** · Current annotated plans for both Bolivar connectors and the Mallala kart link would resolve the extension and shared-road joins left by event documents and older descriptions.
+6. **Pooraka** · The overhead image is already on file. A dated direction or grid confirmation and one measured distance between visible fixed points would help. Do not resend the aerial.
+7. **Port Elliot, Nuriootpa and Monarto** · Keep supplied aerials and onboards. Seek the Port Elliot era and a fixed scale tie, the unseen Robinson Park return, and dated Monarto pit gate and connector positions. For B, a dated plan showing the 2025 clockwise join would help distinguish a changed layout from a nominal length discrepancy. The September 2024 anticlockwise event specifies 840 m and August 2025 clockwise specifies 860 m. A specific site plan or pit traversal is more useful than another lap time.
+
+8. **Mildura Kart Raceway · research only** · Karting Victoria and the 2026 event confirm 801 m ACW. The track image link failed. A dated overhead circuit board with the stripe and grid gates would establish turn and access order. No playable reconstruction pending a route trace.
+
+30 December 2026 · The Holden Hill and Kartmania diagram leads remain inaccessible. Keep requests 2 and 3 open. Wodonga remains an autonomous research lead. Both event documents identify length and direction but leave connections unknown. Seek a dated plan and a continuous competition lap before requesting help.
+
+9. **Power Kart Raceway, Griffith ACT · MAP FULFILLED 30 DECEMBER 2026** · The [visitor listing](https://canberraexcursions.org.au/power-kart-raceway) establishes an indoor electric venue. The [operator track page](https://powerkarts.com.au/track) indexed text suggests fifteen turns, but its interactive drawing was unavailable. The supplied numbered diagram and driving notes support the [provisional loop](Validation/Canberra/README.md). Do not request another copy. The [two clips](Validation/Canberra/Video.md) establish the filmed lap and staging side. Still useful are a measured clear barrier span at the stripe and continuous footage from queue to merge and raceway back to queue. No further flying lap needed.
+
+Autonomous queue · Hume, Dromeside and Drome need scaled plans and corresponding laps. Hyperdrive needs bridge and portal order. Seek association and club material first. Individual site requirements remain in the national register.
+
+Canberra timing · FULFILLED. Adult 27.739 lap and results reviewed. Scale remains independent.
+
+Canberra follow-up · The [two-video estimate](Validation/Canberra/Scale.md) gives about 5.2 m at the stripe using candidate Storm dimensions. The exact variant is unknown. Most useful is an inside-to-inside measurement at the chequers or the width of several consecutive painted cells with count. Next check the clear width between T9 and T10. A known distance along the T5–6 wall or clear stripe width and a real adult speed trace would distinguish map scale from motor and grip differences. Keep the existing pit join request. No repeat lap needed.
+
+## 30 December 2026 · 0.42.0 (96)
+
+[Consumer subset](Validation/Release/README.md) excludes incomplete topology. Keep Drift City parked. Canberra scale remains open without further requests to the user. No new evidence required from the user for this release pass.
+
+## 30 December 2026 · 0.43.1 (100)
+
+First seek a dated plan with arrows and a stripe width for [Thomastown](https://ozekartsvic.com.au/locations/thomastown), then a continuous Main lap and matching plan for [Moore Park](https://hyperkarting.com.au/). Operator text does not establish turn sequence. For [PowerPlay](https://www.powerplay.com.au/race-and-play) obtain separate floor plans and ramp identifiers per site. Remaining site-specific needs are recorded in the registry. The [Holden Hill map](https://ozekarts.com.au/track/) image remained unavailable. No repeat request for Drift City or Canberra.
+
+## 30 December 2026 · 0.44.1 (103)
+
+[Villawood](https://extremegokartingsydney.com.au/tracks/) needs separate dated Extreme and Sprint traversals through bridge approaches. [Braybrook](https://kartingmadness.com.au/braybrook/go-karting-track/) needs stripe and direction. Belmont and Garbutt need complete overhead plans. See the updated national registry. No request for another Canberra or Drift City lap.
+
+## Indoor preview · Port Melbourne
+
+The operator guide and retained trace agree on forward order. A dated front-straight-to-front-straight onboard showing the bridge, pit mouth and T6–7 would independently check that order and locate the missing infrastructure. A width measurement between T6 and T7 would constrain the largest span discrepancy. Elizabeth South remains parked as above.
+
+Elizabeth South remains parked. The shared indoor handling preset gives no evidence for route dimensions, operating speed or surface friction. No additional onboard requested.
+
+### Bayswater, Victoria · Standard
+The [operator](https://kartingmadness.com.au/go-karting-track/) lists over 600 m and links a plan. The image was unavailable for inspection and the [rookie page](https://kartingmadness.com.au/rookie-kart/) shares the same operator. First retrieve a legible dated plan. If direction or registration remains unclear, seek a stripe-to-stripe lap and the clear width between the barriers at the stripe. Keep Braybrook evidence separate.
+
+### Indoor release follow-up · 30 December 2026
+Rechecked [Holden Hill](https://ozekarts.com.au/track/) and [Kartmania](https://www.kartmania.com.au/gokarts). The former still describes ten turns and a gradient. This pass retrieved the operator's map link but no inspectable pixels, so the prior documented switchback conflict remains. Highest priority is the dated Holden Hill lap described above. Kartmania's dry route uses both indoor and outdoor sections, outside the current indoor-only scope. No new geometric observation or promotion.
+
+Update to request 2 · The official Holden Hill diagram is now inspected and traced. Earlier access failures are historical. The video lead yielded no inspectable lap. If available, a dated lap crossing the left stripe twice and a clear rail-to-rail measurement at T8 would test direction, currentness and width. Keep gradient and pit joins unresolved until located.
+
+## Indoor state coverage · 30 December 2026
+
+SA and Victoria have playable indoor options, plus ACT. For the four remaining states keep separate identities for each operating configuration. No new playable admissions.
+
+* TAS · Kingston Indoor Sprint. [Operator](https://hyperdrive.racing/) distinguishes the 250 m indoor loop. [Guide](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf) text mentions the line and esses. Obtain diagram pixels and a matching lap, excluding the drawbridge.
+* NSW · Moore Park. [Sprint map link](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200) from [operator](https://hyperkarting.com.au/). Need inspectable artwork and a matching dated traversal. Main length does not apply.
+* QLD · [Game Over](https://www.gameovergc.com.au/go-karts) confirms the electric fleet and 200 m length. Need a current adult plan, stripe location and traversal.
+* WA · [Belmont](https://hivoltageentertainment.com.au/go-karts/). The venue dimensions do not establish the route. Seek adult plan, lap direction and confirmation of junior bypasses.

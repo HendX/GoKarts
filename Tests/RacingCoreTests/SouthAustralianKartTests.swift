@@ -4,6 +4,35 @@ import simd
 @testable import Apex
 
 final class SouthAustralianKartTests: XCTestCase {
+    func testControlSupportsClearTheLaneAndPitStraightFence() throws {
+        for route in KartLayout.allCases where route.venue == .monarto {
+            for reverse in [false,true] {
+                let t = Circuit(kartLayout:route,anticlockwise:reverse)
+                let frame = try XCTUnwrap(t.siteFrame)
+                let mesh = Mesh()
+                MonartoControl.build(mesh,in:frame)
+                let pit = route.pitRoad.map(frame.point)
+                let low = Set(mesh.vertices.compactMap { vertex -> V? in
+                    let p = vertex.position
+                    return p.z < 2.2 ? V(p.x,p.y) : nil
+                })
+                XCTAssertFalse(low.isEmpty)
+                var lane: Float = .infinity, wall: Float = .infinity
+                for p in low {
+                    for (a,b) in zip(pit,pit.dropFirst()) {
+                        let u = clamp(dot(p-a,b-a)/length_squared(b-a))
+                        lane = min(lane,distance(p,a+(b-a)*u)-route.pitHalfWidth)
+                    }
+                    // The fence posts are 0.57 m beyond the outside wall.
+                    for r in t.road { wall = min(wall,distance(p,r.point)-t.wallOffset-0.61) }
+                }
+                print("Cabin",route,reverse,lane,wall)
+                XCTAssertGreaterThan(lane,0.15)
+                XCTAssertGreaterThan(wall,0.15)
+            }
+        }
+    }
+
     func testEveryRouteClosesAndCompletesAPlayableLap() {
         for layout in KartLayout.allCases {
             for reverse in (layout.venue == .monarto ? [false,true] : [false]) {
@@ -64,8 +93,7 @@ final class SouthAustralianKartTests: XCTestCase {
         s.startLesson(.line,turn:s.track.corners.last!)
         XCTAssertEqual(s.study?.turn.number,s.track.corners.count)
         s.setMode(true)
-        s.formulaTracksEnabled = true
-        s.chooseRaceCircuit(.adelaide)
+        s.changeDiscipline(formula:true)
         s.changeDiscipline(formula:false)
         XCTAssertEqual(s.track.kartLayout,.monartoD)
         XCTAssertTrue(s.track.anticlockwise)

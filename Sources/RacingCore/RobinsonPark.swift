@@ -1,4 +1,7 @@
+import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Traced in the supplied 2738 × 2112 aerial. Coordinates are image pixels,
 /// scaled by the mapped circuit builder to the club's published 502 metres.
@@ -22,16 +25,19 @@ public enum RobinsonPark {
                                    V(418,1402),V(457,1527),V(678,1518)])
     ]
 
-    // Entry and exit share the break in the tyre wall at the final bend.
-    // The turnaround beyond the visible out-grid is reconstructed.
-    static let pitRoad = MappedTurn("Out-grid",[
-        V(447,1415),V(455,1470),V(452,1535),V(410,1587),
-        V(375,1629),V(301,1622),V(247,1554),
-        V(203,1499),V(161,1440),V(124,1402),
-        V(67,1342),V(5,1340),V(-12,1401),
-        V(-30,1460),V(55,1545),V(120,1614),
-        V(186,1682),V(286,1726),V(378,1668),
-        V(453,1621),V(536,1522),V(695,1518)
+    // The grey spur through the western break and the marked out-grid
+    // are distinct in the supplied image. The in-grid stop and transfer
+    // are game assumptions. Do not pave a loop behind the building.
+    static let pitRoad = MappedTurn("Return",[
+        V(584,904),V(512,913),V(454,947),V(392,965),
+        V(343,979),V(312,971),V(269,979),
+        V(226,987),V(190,1009),V(135,1016)
+    ]).sampled(maxStep:8)
+
+    static let departure = MappedTurn("Out-grid",[
+        V(133,1447),V(160,1480),V(188,1519),V(226,1556),
+        V(273,1602),V(324,1616),V(380,1597),
+        V(460,1570),V(503,1521),V(678,1518)
     ]).sampled(maxStep:8)
 
     public static let poles = [V(884,1299),V(1947,1338),V(2189,1248),V(1560,957),V(1668,539)]

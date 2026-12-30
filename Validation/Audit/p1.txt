@@ -1,0 +1,13 @@
+P1 electric · physical centreline 300.0 m · T7–8 tangent gap 0.16 m · apex spacing 8.50 m
+Driven lap 27.216 s. Signed differences below are simulated minus observed.
+Lap 19 · fit T6→T8  observed 1.00–2.00 s  driven 1.62 s  residual +0.12 s  in bracket
+Lap 19 · fit T8→T9  observed 3.10–4.15 s  driven 3.19 s  residual -0.43 s  in bracket
+Second onboard · validation T6→T8  observed 0.80–1.80 s  driven 1.62 s  residual +0.32 s  in bracket
+Second onboard · validation T8→T9  observed 3.25–4.25 s  driven 3.19 s  residual -0.56 s  outside bracket
+Illustrated plan · error as % of each drawn cross-section (schematic check)
+  T4–5  centre +1.62  span -30.47
+  T5–6  centre -31.03  span -20.98
+  T7 island  centre +17.53  span -46.72
+  T7–8 link  centre +18.36  span -7.22
+  T11–12  centre +4.09  span -30.53
+  5/5 gates. Centre RMS 18.04, max 31.03. Span RMS 30.12.

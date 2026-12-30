@@ -11,3 +11,11 @@ xcuserdata/
 /*.mkv
 /*.mp4
 /*.webm
+
+# Generated review media and local validation archives
+/Validation/**/*.png
+/Validation/**/*.jpg
+/Validation/**/*.wav
+/Validation/**/*.tgz
+/Validation/**/*.log
+/*.mov

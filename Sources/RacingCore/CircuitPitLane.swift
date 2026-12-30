@@ -1,4 +1,7 @@
+import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Simulated marshal zones. The Monarto access road has a slower section
 /// alongside the grid and timing cabin, in both directions of travel.
@@ -16,6 +19,11 @@ public enum PitSpeedZone: Equatable {
 /// Service road shared by the renderer, tyre contact, barriers and timing.
 public struct CircuitPitLane {
     public let path: [Section], halfWidth: Float, rails: [[V]]
+    /// Most sites have a connected route. A distinct out-grid must never
+    /// acquire a render, collision or minimap edge across the paddock.
+    public let departure: [Section]
+    public var branches: [[Section]] { departure.isEmpty ? [path] : [path,departure] }
+    private let samples: [Section]
     private let original: HindmarshPitLane?
     private let stations: [Float], mainRoad: [Section], low: V, high: V
     private let roadHalf: Float
@@ -37,6 +45,7 @@ public struct CircuitPitLane {
             let pit = HindmarshPitLane(track)
             original = pit
             path = HindmarshPitLane.path
+            samples = path; departure = []
             halfWidth = HindmarshPitLane.halfWidth
             rails = pit.rails
             stations = []; mainRoad = []; low = .zero; high = .zero; roadHalf = track.width/2
@@ -44,7 +53,7 @@ public struct CircuitPitLane {
         }
         original = nil
         let forward = track.isReversed ? track.reversed() : track
-        var points: [V]
+        var points: [V], launch: [V] = []
         var generatedStart: Float?, generatedSpan: Float = 0
         let w = track.worldCircuit == .portElliot ? PortElliot.pitHalfWidth : track.kartLayout?.pitHalfWidth ?? 1.85
         halfWidth = w
@@ -52,8 +61,14 @@ public struct CircuitPitLane {
         func nearest(_ point: V) -> Int {
             forward.road.indices.min { distance_squared(forward.road[$0].point,point) < distance_squared(forward.road[$1].point,point) }!
         }
-        if forward.worldCircuit == .nuriootpa, let site = forward.siteFrame {
+        if forward.worldCircuit == .pooraka, let site = forward.siteFrame {
+            // In the custom reverse, swap mouths AND reverse their tangents.
+            let a = Pooraka.arrival.map(site.point), b = Pooraka.departure.map(site.point)
+            points = track.isReversed ? Array(b.reversed()) : a
+            launch = track.isReversed ? Array(a.reversed()) : b
+        } else if forward.worldCircuit == .nuriootpa, let site = forward.siteFrame {
             points = RobinsonPark.pitRoad.map(site.point)
+            launch = RobinsonPark.departure.map(site.point)
         } else if forward.worldCircuit == .portElliot, let site = forward.siteFrame {
             points = PortElliot.pitRoad.map(site.point)
         } else if let site = forward.siteFrame, let layout = forward.kartLayout, layout != .bendChallenge {
@@ -66,11 +81,12 @@ public struct CircuitPitLane {
             }
             let a = forward.station(nearest(points[0])), b = forward.station(nearest(points.last!))
             if forward.delta(a,b) < 0 { points.reverse() }
-            let join: Float = layout.venue == .monarto ? 2 : 10
-            let entry = forward.station(nearest(points[0]))-join
-            let exit = forward.station(nearest(points.last!))+join
-            points.insert(forward.section(entry).point,at:0)
-            points.append(forward.section(exit).point)
+            if layout.venue != .monarto {
+                let entry = forward.station(nearest(points[0]))-10
+                let exit = forward.station(nearest(points.last!))+10
+                points.insert(forward.section(entry).point,at:0)
+                points.append(forward.section(exit).point)
+            }
         } else {
             // Choose a straight with space on its service side. Prefer the grid straight
             // and a level floor when the layout crosses itself on multiple decks.
@@ -117,9 +133,15 @@ public struct CircuitPitLane {
                 fractions.append((Float(j-1)+t)/Float(points.count-1))
             }
         }
-        path = route.indices.map { i in
-            Section(point:route[i],forward:normalize(route[min(route.count-1,i+1)]-route[max(0,i-1)]))
+        func sections(_ points:[V]) -> [Section] {
+            points.indices.map { i in
+                Section(point:points[i], forward:normalize(points[min(points.count-1,i+1)]-points[max(0,i-1)]))
+            }
         }
+        path = sections(route)
+        departure = sections(launch)
+        samples = launch.isEmpty ? path : path+departure
+        route += launch
         let indices: [Int]
         if let generatedStart {
             indices = fractions.map { forward.index(Int(((generatedStart+generatedSpan*$0)/forward.step).rounded())) }
@@ -128,14 +150,24 @@ public struct CircuitPitLane {
         mainRoad = indices.map { forward.road[$0] }
         low = route.reduce(V(repeating:.infinity),simd_min)-w-2
         high = route.reduce(V(repeating:-.infinity),simd_max)+w+2
-        // Robinson Park has an open staging apron bounded by the mapped tyre walls.
-        if forward.worldCircuit == .nuriootpa { rails = []; return }
+        // Separate staging aprons have a hard stop at the return bay.
+        if !departure.isEmpty {
+            let end = path.last!
+            let stop = end.point+end.forward*1.45
+            rails = [[stop-left(end.forward)*w,stop+left(end.forward)*w]]
+            return
+        }
         var walls = [[V]]()
         for side: Float in [-1,1] {
             var wall = [V]()
             for (section,index) in zip(path,indices) {
                 let p = section.across(side*w), road = forward.road[index]
-                if abs(dot(p-road.point,left(road.forward))) > forward.width(at:forward.station(index))/2+0.85 {
+                // A generated rail must never end in the runoff inside
+                // the main barrier. A glancing kart there would encounter
+                // the exposed end head-on (Classic reverse, 25 m to go).
+                let verge = forward.width(at:forward.station(index))/2+0.85
+                let limit = generatedStart == nil ? verge : max(verge,forward.wallOffset)
+                if abs(dot(p-road.point,left(road.forward))) > limit {
                     wall.append(p)
                 } else if !wall.isEmpty {
                     if wall.count > 1 { walls.append(wall) }
@@ -151,8 +183,8 @@ public struct CircuitPitLane {
         guard p.x >= low.x, p.y >= low.y, p.x <= high.x, p.y <= high.y else { return nil }
         var best = (halfWidth+margin)*(halfWidth+margin)
         var found: (Int,Float)?
-        for i in 1..<path.count {
-            let a = path[i-1].point, d = path[i].point-a
+        for i in 1..<samples.count where i != path.count {
+            let a = samples[i-1].point, d = samples[i].point-a
             let t = clamp(dot(p-a,d)/max(length_squared(d),0.00001))
             let gap = distance_squared(p,a+t*d)
             if gap <= best { best = gap; found = (i-1,t) }

@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Venue lengths and Gravity widths are published. The tangent plans, ramp
 /// positions, deck clearances and camber are engineering reconstructions.
@@ -7,8 +9,11 @@ public enum DeckRoute: String, CaseIterable {
     case wandsworth = "Wandsworth", nitro = "Nitro", space = "SpaceKart", combined = "Super Track"
     case edmonton = "Edmonton", warrington = "Warrington"
 
+    case driftCity = "Elizabeth South"
+
     public var venue: Venue {
         switch self {
+        case .driftCity: .driftCity
         case .wandsworth: .wandsworth
         case .nitro, .space, .combined: .stratford
         case .edmonton: .edmonton
@@ -18,6 +23,7 @@ public enum DeckRoute: String, CaseIterable {
     public var name: String { venue == .stratford ? venue.rawValue + " · " + rawValue : venue.rawValue }
     public var metres: Float {
         switch self {
+        case .driftCity: DriftStudy.guide.distance.last!
         case .wandsworth: 181
         case .nitro: 191
         case .space: 194
@@ -28,6 +34,7 @@ public enum DeckRoute: String, CaseIterable {
     }
     public var width: Float {
         switch self {
+        case .driftCity: 5.75
         case .wandsworth: 5
         case .nitro, .combined: 4.5
         case .space: 5.5
@@ -39,6 +46,8 @@ public enum DeckRoute: String, CaseIterable {
     // Stratford's end hairpins open to connect the two modules.
     var plan: [(Float,Float,Float,String)] {
         switch self {
+        case .driftCity:
+            preconditionFailure("Use the filmed guide via Circuit(deckRoute:)")
         case .wandsworth:
             [(19,0,5.6,"Semi-oval"),(19,23,7,"Gallery"),(-6,23,4.5,"Chicane"),
              (-15,31,7.8,"Spiral ramp"),(-26,23,8.2,"Spiral ramp"),(-24,10,8.6,"Spiral ramp"),
@@ -77,6 +86,7 @@ public enum DeckRoute: String, CaseIterable {
             return rise*t*t*(3-2*t)
         }
         switch self {
+        case .driftCity: preconditionFailure("Filmed study has its own sampled profile")
         case .wandsworth: return deck(start:62,span:82,ramp:24,rise:3.2)
         case .nitro: return deck(start:48,span:102,ramp:25,rise:3.2)
         case .space: return deck(start:27,span:116,ramp:25,rise:3.2)
@@ -101,6 +111,9 @@ extension Circuit {
         return DeckSample(z:lerp(a.z,b.z,f),bank:lerp(a.bank,b.bank,f),width:lerp(a.width,b.width,f))
     }
     public func width(at station: Float) -> Float {
+        if worldCircuit == .ozEkarts {
+            return barrierOffset(at:station,side:1)+barrierOffset(at:station,side:-1)
+        }
         if worldCircuit == .nuriootpa {
             let s = wrap(station,length)
             let fromEnds = max(corners[0].start-s,s-corners.last!.end)

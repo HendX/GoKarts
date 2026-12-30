@@ -8,30 +8,34 @@ extension Vehicle {
 }
 
 extension Mesh {
-    func buildVehicle(_ pose: Pose,_ vehicle: Vehicle,_ camera: Camera, _ motion: Motion, _ posture: Posture, _ rider: Driver, lean: LeanReading? = nil, kartPaint: P = lime, livery: P? = nil, rentalNumber: Int? = nil, raceNumber: Int = 27, shells: KartShellCache? = nil) {
+    func buildVehicle(_ pose: Pose,_ vehicle: Vehicle,_ camera: Camera, _ motion: Motion, _ posture: Posture, _ rider: Driver, lean: LeanReading? = nil, kartPaint: P = lime, livery: P? = nil, rentalNumber: Int? = nil, raceNumber: Int = 27, shells: KartShellCache? = nil, appearance: DriverLook? = nil) {
         vertices.reserveCapacity(63000)
         place(pose.point,pose.forward)
         let car = vehicle == .formula
+        let fleet = rentalNumber != nil && vehicle == .electric
         let hireKart = shells?.usesHireKartAsset(for:vehicle) == true
         let driverView = camera == .driver
         let paint = livery ?? (car ? rgb(0x129eaa) : vehicle == .rt8 ? rgb(0x2784b7) : kartPaint)
-        let black = rgb(0x11131c), suit = rgb(0x27314a)
-        // The handwheel shows applied driver input. The front tyres below
-        // use the actual rack angle after speed-sensitive steering.
-        let handwheel = vehicle.handwheelAngle(input:pose.input.steering)
+        let black = rgb(0x11131c), suit = appearance?.suit.paint ?? rgb(0x27314a)
+        let handwheel = rider.handwheel
         let rear = motion.rightRearShare(vehicle,posture)
         func lift(_ side: Float) -> Float {
+            if let gap = motion.rearClearance { return side > 0 ? gap.y : gap.x }
             let load = side > 0 ? rear : 1-rear
             return car ? 0 : KartRear.lift(load)
         }
         let body: Float = car ? 0.12 : 0
         translation = up*motion.vibration
         for s: Float in [-1,1] {
-            let radius: Float = car ? 0.36 : KartRear.radius
             for f: Float in [-1,1] {
+                let radius: Float = car ? 0.36 : (fleet && f > 0 ? FleetTyre.frontRadius : KartRear.radius)
                 let y = f*(car ? 1.58 : -KartRear.longitudinal)
                 let x = s*(car ? 0.82 : KartRear.halfTrack)
-                let hub = P(x,y,radius+(f < 0 ? lift(s) : 0)), half: Float = car ? (f < 0 ? 0.197 : 0.154) : (f < 0 ? 0.115 : 0.092)
+                let hub = P(x,y,radius+(f < 0 ? lift(s) : 0))
+                let half: Float
+                if car { half = f < 0 ? 0.197 : 0.154 }
+                else if fleet { half = f < 0 ? FleetTyre.rearHalfWidth : FleetTyre.frontHalfWidth }
+                else { half = f < 0 ? 0.115 : 0.092 }
                 let heading = f > 0 ? vehicle.frontWheelAngle(rack:motion.roadAngle,offset:x) : 0
                 let axle = P(s*cos(heading),-s*sin(heading),0)
                 if car {
@@ -59,13 +63,16 @@ extension Mesh {
                         tube(arm+up*0.011,arm+up*0.018,0.009,graphite,6)
                     }
                 }
+                let share = f < 0 ? rear : motion.rightFrontShare(vehicle)
+                let pressure = s > 0 ? share : 1-share
+                let squash: Float = car ? 0 : 0.009*clamp(pressure*1.35)
                 slick(hub,axle,P(sin(heading),cos(heading),0),half,radius,paint,motion.wheelTravel,
-                      highlight:f < 0 && !car ? lean?.tyre(left:s < 0) : nil,hireRim:hireKart)
+                      highlight:f < 0 && !car ? lean?.tyre(left:s < 0) : nil,hireRim:hireKart,squash:squash,speed:pose.speed)
             }
             if car {
                 formulaSidepod(s,paint:paint)
             } else if !hireKart {
-                tube(P(0.31*s,-0.68,0.13),P(0.31*s,0.8,0.13),0.032,red)
+                tube(P(0.31*s,-0.68,0.13),P(0.31*s,0.8,0.13),0.032,red,16,material:18)
                 tube(P(0.31*s,-0.25,0.15),P(0.44*s,-0.255,0.2),0.017,alloy)
                 tube(P(0.31*s,0.22,0.15),P(0.44*s,0.22,0.2),0.017,alloy)
             }
@@ -95,19 +102,20 @@ extension Mesh {
             }
             formulaAero(paint,number:raceNumber)
         } else {
+            let bodyStart = vertices.count
             if let shells {
-                let parts = shells.body(vehicle,paint:paint,braking:pose.input.brake>0.04,number:raceNumber)
+                let parts = shells.body(vehicle,paint:paint,braking:pose.reverseGear || pose.input.brake>0.04,number:rentalNumber ?? raceNumber,fleet:fleet,wrap:appearance?.wrap ?? .classic,decal:appearance?.decal)
                 appendRigidBody(parts.vertices)
             } else {
-                fixedKartBody(vehicle,paint:paint,braking:pose.input.brake>0.04,raceNumber:raceNumber)
+                fixedKartBody(vehicle,paint:paint,braking:pose.reverseGear || pose.input.brake>0.04,raceNumber:rentalNumber ?? raceNumber,fleet:fleet,wrap:appearance?.wrap ?? .classic,decal:appearance?.decal)
             }
-            tube(P(-0.54,-0.53,0.15+lift(-1)),P(0.54,-0.53,0.15+lift(1)),0.024,steel)
-            if let rentalNumber, !driverView {
-                pipe([P(-0.23,-0.45,0.25),P(-0.22,-0.5,0.99),P(-0.16,-0.51,1.12),
-                      P(0.16,-0.51,1.12),P(0.22,-0.5,0.99),P(0.23,-0.45,0.25)],0.021,steel)
-                mould(P(0,-0.53,0.92),P(0.37,0.04,0.32),rgb(0xeebb4e))
-                word(String(rentalNumber),P(0,-0.553,0.92),0.19,ink)
+            // Recolour only this instance, never the cached brake-on shell.
+            if pose.reverseGear {
+                for i in bodyStart..<vertices.count where vertices[i].color.w == 24 {
+                    vertices[i].color = Q(0.86,0.94,1,24)
+                }
             }
+            tube(P(-0.54,-0.53,0.15+lift(-1)),P(0.54,-0.53,0.15+lift(1)),0.024,steel,14,material:12)
             if !driverView {
                 translation.y += rider.seatOffset
                 seat()
@@ -116,8 +124,16 @@ extension Mesh {
         }
 
         rotation = simd_float3x3(simd_quatf(angle:motion.roll,axis:P(0,1,0)))
-        let hub = P(0,car ? 0.313 : 0.255,(car ? 0.49 : 0.462)+body)
-        tube(P(0,0.52,0.2),hub,0.026,steel)
+        let hub = car ? P(0,0.313,0.49+body) : KartSteeringPose.hub
+        if car {
+            tube(KartSteeringPose.base,hub,0.026,steel)
+        } else {
+            // An angled boss joins the inclined column to the grip axis.
+            let joint = KartSteeringPose.joint
+            tube(KartSteeringPose.base,joint,0.018,steel)
+            oval(joint,P(repeating:0.028),graphite,12,rings:6)
+            tube(joint,hub,0.024,alloy)
+        }
         if car {
             func rim(_ i: Int) -> P {
                 let spoke = unit(Float(i)*Float.pi/10)
@@ -144,8 +160,8 @@ extension Mesh {
             }
         } else {
             kartPedals(pose.input,rider,suit,paint,detailed:driverView)
-            if driverView { kartFootwell(hub) }
-            kartWheel(hub,handwheel,rider,suit,paint,detailed:driverView)
+            if driverView { kartFootwell() }
+            kartWheel(handwheel,rider,suit,paint,detailed:driverView,gloves:appearance?.gloves.paint)
         }
         if car {
             for side: Float in [-1,1] {
@@ -189,13 +205,29 @@ extension Mesh {
                 return i==20 || i==27 ? white : suit
             }
         } else {
-            let torso = [Ring(P(0,0.012,0.01),0.140,0.106),Ring(up*0.057,0.160,0.121),
-                         Ring(up*0.094,0.151,0.119),Ring(up*0.106,0.157,0.125),
-                         Ring(P(0,-0.006,0.126),0.156,0.121),Ring(P(0,-0.006,0.193),0.172,0.136),
-                         Ring(P(0,-0.009,0.273),0.197,0.143),Ring(up*0.316,0.207,0.137),
-                         Ring(up*0.339,0.197,0.126),Ring(up*0.363,0.152,0.108),
-                         Ring(up*0.382,0.104,0.086),Ring(up*0.396,0.099,0.085)]
-            shell(torso,across,along,suit,0.1,32,garment:.cloth,creases:[3:0.012,4:0.014]) { j,i in
+            // Lumbar support against the bucket, upper back into the
+            // shoulder yoke and neck pitched slightly forwards under the chin.
+            let torso = [Ring(P(0,0.012,-0.075),0.142,0.107),Ring(up*0.023,0.160,0.122),
+                         Ring(up*0.092,0.150,0.119),Ring(up*0.110,0.157,0.125),
+                         Ring(P(0,-0.010,0.144),0.156,0.121),Ring(P(0,-0.028,0.215),0.172,0.136),
+                         Ring(P(0,-0.034,0.304),0.194,0.141),Ring(P(0,-0.028,0.354),0.202,0.135),
+                         Ring(P(0,-0.023,0.383),0.196,0.125),Ring(P(0,-0.019,0.408),0.152,0.107),
+                         Ring(P(0,-0.014,0.426),0.104,0.086),Ring(P(0,-0.012,0.438),0.099,0.085)]
+            let collar = [Ring(P(0,-0.015,0.420),0.104,0.102),
+                          Ring(P(0,-0.014,0.432),0.112,0.100),
+                          Ring(P(0,-0.012,0.453),0.104,0.095),
+                          Ring(P(0,-0.012,0.457),0.100,0.093)]
+            shell(collar,across,along,graphite,0.1,24,garment:.cloth) { j,_ in
+                j == 2 ? paint*0.65 : graphite
+            }
+            // Blend each sleeve root into the upper chest while keeping
+            // the collar, harness centre and lumbar seam on the spine.
+            let rim = KartSteeringPose(angle:handwheel)
+            let lhs = rider.shoulderShift(-1,grip:rim.grip(-1))
+            let rhs = rider.shoulderShift(1,grip:rim.grip(1))
+            let yoke: [Float] = [0,0,0,0,0,0.22,0.65,1,1,0.48,0,0]
+            shell(torso,across,along,suit,0.1,32,garment:.cloth,creases:[3:0.012,4:0.014],
+                  skin:{ j,d in (d.x < 0 ? lhs : rhs)*(yoke[j]*d.x*d.x) }) { j,i in
                 let side = min(i%16,15-i%16)
                 if j == 10 { return graphite }
                 if j >= 7 && side < (j == 7 ? 3 : 5) { return paint*0.85 }
@@ -205,14 +237,14 @@ extension Mesh {
                 return suit
             }
         }
-        word("APEX",P(0,-0.159,0.29),0.047,white)
+        word("EMU KARTS",car ? P(0,-0.159,0.29) : P(0,-0.176,0.301),0.026,white)
         if vehicle == .rt8 { rt8Harness() }
         for side: Float in [-1,1] {
             tube(P(0.11*side,-0.136,0.28),P(0.165*side,-0.096,0.19),0.015,paint)
         }
         translation = base+frame*rider.head
         rotation = frame*rider.helmet
-        helmet(paint)
+        helmet(appearance?.stripe.paint ?? paint,scale:car ? 1 : 0.80,primary:appearance?.helmet.paint ?? rgb(0xf4f6fc))
     }
 }
 
@@ -220,7 +252,7 @@ extension Mesh {
 /// Share rigid bodywork between frames. Wheels, pedals, steering and the
 /// driver's pose are still articulated afresh on every frame.
 final class KartShellCache {
-    struct Key: Hashable { let vehicle: Vehicle, paint: P, braking: Bool, number: Int }
+    struct Key: Hashable { let vehicle: Vehicle, paint: P, braking: Bool, number: Int, fleet: Bool, wrap: KartWrap, decal: KartDecal? }
     private var bodies = [Key:Mesh]()
     private let portElliot: Bool
     init(portElliot: Bool = false) { self.portElliot = portElliot }
@@ -232,29 +264,63 @@ final class KartShellCache {
         mesh.portElliotRentalBody()
         return mesh
     }()
-    func body(_ vehicle: Vehicle,paint: P,braking: Bool,number: Int) -> Mesh {
+    func body(_ vehicle: Vehicle,paint: P,braking: Bool,number: Int,fleet: Bool = false,wrap: KartWrap = .classic,decal: KartDecal? = nil) -> Mesh {
         if portElliot && vehicle == .four { return historicBody }
-        let key = Key(vehicle:vehicle,paint:paint,braking:braking,number:number)
+        let key = Key(vehicle:vehicle,paint:paint,braking:braking,number:number,fleet:fleet,wrap:wrap,decal:decal)
         if let body = bodies[key] { return body }
         let body = Mesh()
-        body.fixedKartBody(vehicle,paint:paint,braking:braking,raceNumber:number)
+        body.fixedKartBody(vehicle,paint:paint,braking:braking,raceNumber:number,fleet:fleet,wrap:wrap,decal:decal)
+        if bodies.count >= 32 { bodies.removeAll(keepingCapacity:true) }
         bodies[key] = body
         return body
     }
 }
 
 extension Mesh {
-    fileprivate func fixedKartBody(_ vehicle: Vehicle,paint: P,braking: Bool,raceNumber: Int) {
-        for side: Float in [-1,1] { sidePod(side,paint) }
+    fileprivate func fixedKartBody(_ vehicle: Vehicle,paint: P,braking: Bool,raceNumber: Int,fleet: Bool,wrap: KartWrap,decal: KartDecal?) {
+        if vehicle == .electric {
+            // Fixed team artwork, independent of grid order and braking.
+            let design: Int
+            if let decal { design = decal.index } else { switch paint {
+            case rgb(0xf28a39): design = 5 // Blake
+            case rgb(0x31baf0): design = 7 // Morgan
+            case rgb(0xd05da1): design = 1 // Ellis
+            default: design = KartDecal.standard(raceNumber).index
+            } }
+            for side: Float in [-1,1] {
+                let center = fleet ? P(side*0.52,-0.088,0.336) : P(side*0.542,-0.067,0.292)
+                let slope = fleet ? Float(-0.033) : -0.022
+                emuPrint(center:center,horizontal:normalize(P(0,side,slope*side)),
+                         vertical:-across*side,height:0.084,design:design)
+            }
+            if fleet {
+                emuPrint(center:P(0,-0.921,0.266),horizontal:across,
+                         vertical:normalize(P(0,1,0.34)),height:0.148,design:design)
+                emuPrint(center:P(0,0.87,0.284),horizontal:-across,
+                         vertical:normalize(P(0,-1,0.17)),height:0.128,design:design)
+            } else {
+                emuPrint(center:P(0,0.832,0.293),horizontal:-across,
+                         vertical:normalize(P(0,-1,0.02)),height:0.114,design:design)
+                for side: Float in [-1,1] {
+                    emuPrint(center:P(side*0.30,-0.884,0.14),horizontal:across,vertical:up,height:0.06,design:design)
+                }
+            }
+        }
+        if fleet && vehicle == .electric {
+            chassisHardware(vehicle)
+            hindmarshBody(paint,braking:braking,number:raceNumber,wrap:wrap)
+            return
+        }
+        for side: Float in [-1,1] { sidePod(side,paint,wrap:wrap) }
         mould(P(0,0,0.095),P(0.68,1.41,0.045),rubber)
-        bumpers(paint,braking,number:raceNumber)
+        bumpers(paint,braking,number:raceNumber,wrap:wrap)
         let fairing = [Ring(P(0,0.426,0.410),0.099,0.029,0.64),
                        Ring(P(0,0.448,0.414),0.118,0.037,0.61),
                        Ring(P(0,0.519,0.384),0.133,0.050,0.56),
                        Ring(P(0,0.637,0.317),0.151,0.061,0.54),
                        Ring(P(0,0.785,0.245),0.164,0.058,0.56),
                        Ring(P(0,0.822,0.235),0.147,0.051,0.61)]
-        paintedPanel(fairing,across,up,paint,mirror:true)
+        paintedPanel(fairing,across,up,paint,mirror:true,wrap:wrap)
         let facing = normalize(P(0,0.43,0.90))
         for s: Float in [-1,1] {
             panelFastener(P(s*0.077,0.518,0.433),normal:facing)
@@ -269,12 +335,24 @@ extension Mesh {
             let bolt = cylinder+P(0,dy,0.060)
             tube(bolt,bolt+up*0.003,0.005,alloy,6,material:12)
         }
+        chassisHardware(vehicle)
+        if vehicle == .rt8 { rt8Bodywork() }
+    }
+
+    func chassisHardware(_ vehicle: Vehicle) {
+        kartHardware(vehicle)
         if let unit = PaddockMeshes.drive(for:vehicle) {
+            let first = vertices.count
             appendRigidBody(unit)
+            for j in first..<vertices.count {
+                let c = vertices[j].color
+                if c.x>0.31 && abs(c.z-c.x)<0.16 || (vehicle == .two && vertices[j].position.z>0.24 && c.x>c.z*1.18) {
+                    vertices[j].color.w = 17
+                }
+            }
             if vehicle != .electric { rearBrakeDisc() }
         } else {
             powerUnit(vehicle)
         }
-        if vehicle == .rt8 { rt8Bodywork() }
     }
 }

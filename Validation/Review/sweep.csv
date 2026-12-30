@@ -1,0 +1,169 @@
+track,vehicle,contactsModel,previewPilot,laps,clean,flyingTime,targetScale
+P1 Hindmarsh,Electric,false,false,3,3,34.70537,0.75
+P1 Hindmarsh,Electric,false,false,3,3,32.57511,0.8
+P1 Hindmarsh,Electric,false,false,3,3,31.056608,0.84
+P1 Hindmarsh,Electric,false,false,3,3,29.679817,0.88
+P1 Hindmarsh,Electric,false,false,3,3,28.435663,0.92
+P1 Hindmarsh,Electric,false,false,3,3,27.883303,0.94
+P1 Hindmarsh,Electric,false,false,3,3,27.215864,0.97
+P1 Hindmarsh,Electric,false,true,3,3,34.53522,0.75
+P1 Hindmarsh,Electric,false,true,3,3,32.398426,0.8
+P1 Hindmarsh,Electric,false,true,3,3,30.87245,0.84
+P1 Hindmarsh,Electric,false,true,3,3,29.486032,0.88
+P1 Hindmarsh,Electric,false,true,3,3,28.223402,0.92
+P1 Hindmarsh,Electric,false,true,3,3,27.638845,0.94
+P1 Hindmarsh,Electric,false,true,3,3,26.933008,0.97
+P1 Hindmarsh,Electric,true,false,3,3,34.613644,0.75
+P1 Hindmarsh,Electric,true,false,3,3,32.492615,0.8
+P1 Hindmarsh,Electric,true,false,3,3,31.014133,0.84
+P1 Hindmarsh,Electric,true,false,3,3,29.791067,0.88
+P1 Hindmarsh,Electric,true,false,3,0,29.328783,0.92
+P1 Hindmarsh,Electric,true,false,3,3,29.087221,0.94
+P1 Hindmarsh,Electric,true,false,3,3,29.663418,0.97
+P1 Hindmarsh,Electric,true,true,3,3,34.43835,0.75
+P1 Hindmarsh,Electric,true,true,3,3,32.306377,0.8
+P1 Hindmarsh,Electric,true,true,3,3,30.78825,0.84
+P1 Hindmarsh,Electric,true,true,3,3,29.41907,0.88
+P1 Hindmarsh,Electric,true,true,3,3,28.197147,0.92
+P1 Hindmarsh,Electric,true,true,3,3,27.988888,0.94
+P1 Hindmarsh,Electric,true,true,3,0,27.695654,0.97
+Dock 12,Electric,false,false,3,3,33.006912,0.75
+Dock 12,Electric,false,false,3,3,30.976128,0.8
+Dock 12,Electric,false,false,3,3,29.531586,0.84
+Dock 12,Electric,false,false,3,3,28.223907,0.88
+Dock 12,Electric,false,false,3,3,27.036875,0.92
+Dock 12,Electric,false,false,3,3,26.491728,0.94
+Dock 12,Electric,false,false,3,3,25.78759,0.97
+Dock 12,Electric,false,true,3,3,32.934635,0.75
+Dock 12,Electric,false,true,3,3,30.900103,0.8
+Dock 12,Electric,false,true,3,3,29.452639,0.84
+Dock 12,Electric,false,true,3,3,28.141785,0.88
+Dock 12,Electric,false,true,3,3,26.951548,0.92
+Dock 12,Electric,false,true,3,3,26.399162,0.94
+Dock 12,Electric,false,true,3,3,25.661852,0.97
+Dock 12,Electric,true,false,3,3,32.898846,0.75
+Dock 12,Electric,true,false,3,3,30.875162,0.8
+Dock 12,Electric,true,false,3,3,29.437939,0.84
+Dock 12,Electric,true,false,3,3,28.166845,0.88
+Dock 12,Electric,true,false,3,3,27.121675,0.92
+Dock 12,Electric,true,false,3,3,26.906128,0.94
+Dock 12,Electric,true,false,3,0,28.186058,0.97
+Dock 12,Electric,true,true,3,3,32.828156,0.75
+Dock 12,Electric,true,true,3,3,30.801786,0.8
+Dock 12,Electric,true,true,3,3,29.361141,0.84
+Dock 12,Electric,true,true,3,3,28.06548,0.88
+Dock 12,Electric,true,true,3,3,26.91537,0.92
+Dock 12,Electric,true,true,3,0,28.759188,0.94
+Dock 12,Electric,true,true,3,0,27.091782,0.97
+Auscarts Port Melbourne,Electric,false,false,3,3,47.99197,0.75
+Auscarts Port Melbourne,Electric,false,false,3,3,45.066357,0.8
+Auscarts Port Melbourne,Electric,false,false,3,3,42.99139,0.84
+Auscarts Port Melbourne,Electric,false,false,3,3,41.123756,0.88
+Auscarts Port Melbourne,Electric,false,false,3,3,39.448296,0.92
+Auscarts Port Melbourne,Electric,false,false,3,3,38.683468,0.94
+Auscarts Port Melbourne,Electric,false,false,3,0,37.77738,0.97
+Auscarts Port Melbourne,Electric,false,true,3,3,47.788086,0.75
+Auscarts Port Melbourne,Electric,false,true,3,3,44.863247,0.8
+Auscarts Port Melbourne,Electric,false,true,3,3,42.790306,0.84
+Auscarts Port Melbourne,Electric,false,true,3,3,40.933933,0.88
+Auscarts Port Melbourne,Electric,false,true,3,3,39.28677,0.92
+Auscarts Port Melbourne,Electric,false,true,3,0,38.5524,0.94
+Auscarts Port Melbourne,Electric,false,true,3,0,37.739662,0.97
+Auscarts Port Melbourne,Electric,true,false,3,3,47.825527,0.75
+Auscarts Port Melbourne,Electric,true,false,3,3,44.91407,0.8
+Auscarts Port Melbourne,Electric,true,false,3,0,43.026127,0.84
+Auscarts Port Melbourne,Electric,true,false,3,0,41.95208,0.88
+Auscarts Port Melbourne,Electric,true,false,3,0,40.60498,0.92
+Auscarts Port Melbourne,Electric,true,false,3,0,40.95812,0.94
+Auscarts Port Melbourne,Electric,true,false,0,0,,0.97
+Auscarts Port Melbourne,Electric,true,true,3,3,47.625202,0.75
+Auscarts Port Melbourne,Electric,true,true,3,3,44.714214,0.8
+Auscarts Port Melbourne,Electric,true,true,3,0,43.436066,0.84
+Auscarts Port Melbourne,Electric,true,true,0,0,,0.88
+Auscarts Port Melbourne,Electric,true,true,3,0,42.409157,0.92
+Auscarts Port Melbourne,Electric,true,true,0,0,,0.94
+Auscarts Port Melbourne,Electric,true,true,0,0,,0.97
+Monarto · A Track · CW,2-stroke,false,false,3,3,74.29301,0.75
+Monarto · A Track · CW,2-stroke,false,false,3,3,69.69802,0.8
+Monarto · A Track · CW,2-stroke,false,false,3,3,66.462166,0.84
+Monarto · A Track · CW,2-stroke,false,false,3,3,63.63789,0.88
+Monarto · A Track · CW,2-stroke,false,false,3,3,61.23019,0.92
+Monarto · A Track · CW,2-stroke,false,false,3,3,60.147377,0.94
+Monarto · A Track · CW,2-stroke,false,false,3,3,58.647167,0.97
+Monarto · A Track · CW,2-stroke,false,true,3,3,74.16664,0.75
+Monarto · A Track · CW,2-stroke,false,true,3,3,69.56473,0.8
+Monarto · A Track · CW,2-stroke,false,true,3,3,66.32682,0.84
+Monarto · A Track · CW,2-stroke,false,true,3,3,63.50543,0.88
+Monarto · A Track · CW,2-stroke,false,true,3,3,61.1078,0.92
+Monarto · A Track · CW,2-stroke,false,true,3,3,60.04811,0.94
+Monarto · A Track · CW,2-stroke,false,true,3,3,58.583355,0.97
+Monarto · A Track · CW,2-stroke,true,false,3,3,74.001396,0.75
+Monarto · A Track · CW,2-stroke,true,false,3,3,69.42915,0.8
+Monarto · A Track · CW,2-stroke,true,false,3,3,66.17095,0.84
+Monarto · A Track · CW,2-stroke,true,false,3,3,63.231934,0.88
+Monarto · A Track · CW,2-stroke,true,false,3,3,61.010944,0.92
+Monarto · A Track · CW,2-stroke,true,false,3,3,67.28157,0.94
+Monarto · A Track · CW,2-stroke,true,false,3,3,69.33013,0.97
+Monarto · A Track · CW,2-stroke,true,true,3,3,73.875084,0.75
+Monarto · A Track · CW,2-stroke,true,true,3,3,69.29405,0.8
+Monarto · A Track · CW,2-stroke,true,true,3,3,66.02605,0.84
+Monarto · A Track · CW,2-stroke,true,true,3,3,63.065594,0.88
+Monarto · A Track · CW,2-stroke,true,true,3,3,60.496994,0.92
+Monarto · A Track · CW,2-stroke,true,true,3,3,65.435585,0.94
+Monarto · A Track · CW,2-stroke,true,true,1,1,,0.97
+Nuriootpa · Robinson Park,2-stroke,false,false,3,3,43.362286,0.75
+Nuriootpa · Robinson Park,2-stroke,false,false,3,3,40.70336,0.8
+Nuriootpa · Robinson Park,2-stroke,false,false,3,3,38.822495,0.84
+Nuriootpa · Robinson Park,2-stroke,false,false,3,3,37.1457,0.88
+Nuriootpa · Robinson Park,2-stroke,false,false,3,3,35.694363,0.92
+Nuriootpa · Robinson Park,2-stroke,false,false,3,3,35.09392,0.94
+Nuriootpa · Robinson Park,2-stroke,false,false,3,3,34.27818,0.97
+Nuriootpa · Robinson Park,2-stroke,false,true,3,3,43.258472,0.75
+Nuriootpa · Robinson Park,2-stroke,false,true,3,3,40.593727,0.8
+Nuriootpa · Robinson Park,2-stroke,false,true,3,3,38.708633,0.84
+Nuriootpa · Robinson Park,2-stroke,false,true,3,3,37.02508,0.88
+Nuriootpa · Robinson Park,2-stroke,false,true,3,3,35.596684,0.92
+Nuriootpa · Robinson Park,2-stroke,false,true,3,3,35.024143,0.94
+Nuriootpa · Robinson Park,2-stroke,false,true,3,3,34.216534,0.97
+Nuriootpa · Robinson Park,2-stroke,true,false,3,3,43.161114,0.75
+Nuriootpa · Robinson Park,2-stroke,true,false,3,3,40.512306,0.8
+Nuriootpa · Robinson Park,2-stroke,true,false,3,3,38.62756,0.84
+Nuriootpa · Robinson Park,2-stroke,true,false,3,3,36.953636,0.88
+Nuriootpa · Robinson Park,2-stroke,true,false,3,3,35.717163,0.92
+Nuriootpa · Robinson Park,2-stroke,true,false,3,3,37.647552,0.94
+Nuriootpa · Robinson Park,2-stroke,true,false,3,3,39.25055,0.97
+Nuriootpa · Robinson Park,2-stroke,true,true,3,3,43.065907,0.75
+Nuriootpa · Robinson Park,2-stroke,true,true,3,3,40.410835,0.8
+Nuriootpa · Robinson Park,2-stroke,true,true,3,3,38.515995,0.84
+Nuriootpa · Robinson Park,2-stroke,true,true,3,3,36.803635,0.88
+Nuriootpa · Robinson Park,2-stroke,true,true,3,3,42.438816,0.92
+Nuriootpa · Robinson Park,2-stroke,true,true,3,3,38.936035,0.94
+Nuriootpa · Robinson Park,2-stroke,true,true,3,3,41.978153,0.97
+Port Elliot Pits,4-stroke,false,false,3,3,51.224777,0.75
+Port Elliot Pits,4-stroke,false,false,3,3,48.0672,0.8
+Port Elliot Pits,4-stroke,false,false,3,3,45.826187,0.84
+Port Elliot Pits,4-stroke,false,false,3,3,43.806602,0.88
+Port Elliot Pits,4-stroke,false,false,3,3,42.000137,0.92
+Port Elliot Pits,4-stroke,false,false,3,3,41.20605,0.94
+Port Elliot Pits,4-stroke,false,false,3,3,40.24091,0.97
+Port Elliot Pits,4-stroke,false,true,3,3,51.110123,0.75
+Port Elliot Pits,4-stroke,false,true,3,3,47.942013,0.8
+Port Elliot Pits,4-stroke,false,true,3,3,45.687443,0.84
+Port Elliot Pits,4-stroke,false,true,3,3,43.64942,0.88
+Port Elliot Pits,4-stroke,false,true,3,3,41.820286,0.92
+Port Elliot Pits,4-stroke,false,true,3,3,41.011097,0.94
+Port Elliot Pits,4-stroke,false,true,3,3,40.010357,0.97
+Port Elliot Pits,4-stroke,true,false,3,3,50.97562,0.75
+Port Elliot Pits,4-stroke,true,false,3,3,47.885456,0.8
+Port Elliot Pits,4-stroke,true,false,3,3,45.71549,0.84
+Port Elliot Pits,4-stroke,true,false,3,3,43.781834,0.88
+Port Elliot Pits,4-stroke,true,false,3,3,42.002895,0.92
+Port Elliot Pits,4-stroke,true,false,3,3,41.204216,0.94
+Port Elliot Pits,4-stroke,true,false,3,3,40.253826,0.97
+Port Elliot Pits,4-stroke,true,true,3,3,50.8172,0.75
+Port Elliot Pits,4-stroke,true,true,3,3,47.69184,0.8
+Port Elliot Pits,4-stroke,true,true,3,3,45.48009,0.84
+Port Elliot Pits,4-stroke,true,true,3,3,43.496105,0.88
+Port Elliot Pits,4-stroke,true,true,3,3,41.73607,0.92
+Port Elliot Pits,4-stroke,true,true,3,3,40.94559,0.94
+Port Elliot Pits,4-stroke,true,true,3,3,39.922024,0.97

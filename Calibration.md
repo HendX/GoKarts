@@ -1,5 +1,7 @@
 # Driving model and calibration
 
+Availability follows the [circuit audit](CIRCUIT_AUDIT.md). Prior estimates and archived measurements below cannot verify geographic accuracy.
+
 ## P1 Hindmarsh
 
 P1 lists a 300 m circuit, 5.5 m width, 13 corners and an N35 senior electric fleet with a 45–50 km/h advertised top speed. The simulation uses a 50 km/h governor. Birel ART specifies a 1.070 m wheelbase, a 2.036 × 1.410 m envelope, 172 kg kart mass, rear hydraulic braking, energy recovery and an accelerator/brake interlock. The electric kart uses that wheelbase in steering and load transfer, the plan dimensions in barrier contact, and cuts drive torque when braking. Bumper rounding, driver mass and centre-of-gravity heights are estimates. [P1 venue specifications](https://p1entertainment.com.au/go-karting/) · [Birel ART N35 specifications](https://www.birelartrental.com/n-35-yr-e-kart/nggallery/thumbnails)
@@ -89,7 +91,7 @@ After building, run `"dist/Apex Kart Lab.app/Contents/MacOS/Apex" --p1-benchmark
 
 ## UK multi-level kart circuits
 
-These are training reconstructions. The published lengths constrain the distance along the road, including each climb and descent. The builder also gives average widths and lengths on the raised structure for the Gravity venues. TeamSport supplies the length and corner count for its circuits. The corner sequence, bend radii, ramp locations, crossfall, physical deck heights, surface grip and tunnel dimensions are estimates. The simulator’s corner labels describe its own landmarks. There are no surveyed track edges, laser scans or synchronised UK onboard traces in this calibration.
+These are blocked development studies. The published lengths constrain the distance along the road, including each climb and descent. The builder also gives average widths and lengths on the raised structure for the Gravity venues. TeamSport supplies the length and corner count for its circuits. The corner sequence, bend radii, ramp locations, crossfall, physical deck heights, surface grip and tunnel dimensions are estimates. The simulator’s corner labels describe its own landmarks. There are no surveyed track edges, laser scans or synchronised UK onboard traces in this calibration.
 
 | Circuit | Published constraint | Vehicle in the simulator |
 | --- | --- | --- |
@@ -108,7 +110,7 @@ The release benchmark completes two clean flying laps after a standing lap on ea
 
 ## International kart circuits
 
-These are venue-inspired practice layouts. Lap length is a scale constraint. Corner positions, radii, local widths, scenery and the timing beam are estimates. The new circuits use level surfaces. Without independent survey points or GPS lap traces, the error at an individual apex is unknown.
+These are blocked development studies. Lap length is a scale constraint. Corner positions, radii, local widths, scenery and the timing beam are estimates. The new circuits use level surfaces. Without independent survey points or GPS lap traces, the error at an individual apex is unknown.
 
 | Layout | Dimensions used | Kart represented | Reference |
 | --- | --- | --- | --- |
@@ -175,3 +177,7 @@ Monarto’s pit route is hand-traced from the supplied overhead image. The timin
 Robinson Park Raceway at Nuriootpa uses the club’s published 502 m anticlockwise lap and 7 m track width, increasing to 8 m on the straight. The seven-corner plan, pit gates, barrier locations and geographic alignment are provisional. The lights and blue-and-white tyre barriers take their appearance from club photos. The terrain loader samples a 24 m grid from the regional elevation tile when available. Surveyed heights and cambers are unavailable. Other venues without mapped pits have a generated service lane. [Barossa Go Kart Club specifications](https://barossagokartclub.asn.au/general-information/) · [Club track photos](https://barossagokartclub.asn.au/)
 
 Monarto uses a simulated 30 km/h limiter along the access road and 12 km/h for the 40 m beside the timing cabin. Older club rules specify 10 km/h for registered vehicles in the pit area. A posted kart speed for the full access road remains unverified. [Club rules](https://gokartclubofsa.weebly.com/membership.html)
+
+## Power Kart Canberra · build 93
+
+The [controlled replay](Validation/Canberra/Comparison.md) uses the indoor concrete profile already in the simulator. It inherits the P1 calibration uncertainty. No Canberra time-to-grip fit. Keep historical timings separate when comparing laps across these builds.

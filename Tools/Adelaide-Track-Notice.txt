@@ -34,6 +34,6 @@ Department for Infrastructure and Transport, Adelaide Circuit Redevelopment Proj
 https://dit.sa.gov.au/infrastructure/projects/circuit-redevelopment/design/during-events
 https://dit.sa.gov.au/__data/assets/pdf_file/0009/1643985/circuit-maps.pdf
 
-Terrain elevations for Adelaide, Monarto and The Bend use Mapzen Terrain Tiles.
+Terrain elevations for Adelaide, Monarto, Nuriootpa and The Bend use Mapzen Terrain Tiles.
 Australian terrain data © Commonwealth of Australia (Geoscience Australia) 2017.
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md

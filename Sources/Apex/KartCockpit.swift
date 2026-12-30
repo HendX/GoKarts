@@ -7,13 +7,13 @@ struct KartPedalPose {
     let pivot, face, tangent, normal, heel, toe, ankle: P
 
     init(side: Float, pressure: Float) {
-        let angle = -0.52 + clamp(pressure)*(side < 0 ? 0.41 : 0.54)
+        let angle = -0.28 + clamp(pressure)*(side < 0 ? 0.18 : 0.25)
         tangent = P(0,sin(angle),cos(angle))
         normal = P(0,-cos(angle),sin(angle))
-        pivot = P(side*0.356,0.717,0.143)
+        pivot = P(side*0.245,0.748,0.143)
         face = pivot+tangent*0.166
         toe = face+normal*0.014
-        let heelX = side*0.317, heelZ: Float = 0.125, bootLength: Float = 0.272
+        let heelX = side*0.215, heelZ: Float = 0.125, bootLength: Float = 0.272
         let dy = sqrt(bootLength*bootLength-pow(toe.x-heelX,2)-pow(toe.z-heelZ,2))
         heel = P(heelX,toe.y-dy,heelZ)
         let sole = normalize(toe-heel)
@@ -21,23 +21,148 @@ struct KartPedalPose {
     }
 }
 
+struct KartSteeringPose {
+    static let base = P(0,0.52,0.2)
+    static let hub = P(0,0.321,0.554)
+    static let joint = hub+KartSteeringPose(angle:0).axes.columns.1*0.048
+    let angle: Float
+    let axes: simd_float3x3
+
+    func grip(_ side: Float) -> P { Self.hub+axes*P(side*0.162,0,0.022) }
+
+    init(angle: Float) {
+        self.angle = angle
+        let top = normalize(P(0,0.43,0.90)), depth = normalize(P(0,0.90,-0.43))
+        let x = across*cos(angle)-top*sin(angle), z = top*cos(angle)+across*sin(angle)
+        axes = simd_float3x3(columns:(x,depth,z))
+    }
+
+}
+
+struct KartArm {
+    let shoulder, elbow, wrist, grip: P
+
+    // Transport the rim frame onto the forearm without a pole at radial
+    // alignment. Choose the continuous angle branch nearest wheel rotation.
+    func cuffRoll(_ side: Float, wheel: KartSteeringPose) -> Float {
+        let fore = normalize(wrist-elbow)
+        let seam = normalize(cross(elbow-shoulder,fore))*side
+        let palm = simd_quatf(from:wheel.axes.columns.1,to:fore).act(wheel.axes.columns.0*side)
+        let angle = atan2(dot(palm,cross(seam,fore)),dot(palm,seam))
+        let delta = angle+wheel.angle
+        let travel = atan2(sin(delta),cos(delta))-wheel.angle
+        // The glove rolls on the rim. Only part of that rotation pulls
+        // the cuff, and the sleeve absorbs less as the fabric tightens.
+        return 1.32*tanh(0.64*travel)
+    }
+}
+
+extension Driver {
+    func kartLeg(_ side: Float, ankle: P) -> (hip: P, knee: P) {
+        // The hips sit down in the bucket, below the torso pivot. Spread the
+        // knees towards the pedals to leave space for the wheel between them.
+        let hip = pivot + P(side*0.112,-0.008,-0.085)
+        let leg = ankle-hip, span = length(leg), hipAxis = leg/span
+        let pole = P(side*0.99,0,1)
+        let bend = normalize(pole-hipAxis*dot(pole,hipAxis))
+        let thigh: Float = 0.380, shin: Float = 0.384
+        let reach = (span*span+thigh*thigh-shin*shin)/(2*span)
+        return (hip, hip+hipAxis*reach+bend*sqrt(max(0,thigh*thigh-reach*reach)))
+    }
+
+    // Chest coordinates. Use the same collarbone for the suit and IK.
+    func shoulderShift(_ side: Float, grip: P) -> P {
+        // Protraction rotates a fixed-length collarbone from a thoracic
+        // anchor. Resolve in chest coordinates, then return to the kart.
+        let root = pivot+spine*P(side*0.023,0.015,0.363)
+        let rest = P(0.159*side,-0.042,0.008)
+        let reserve = distance(root+spine*rest,grip)-0.591
+        let slide = 0.5*(reserve+sqrt(reserve*reserve+0.000256))
+        // Let the unloaded scapula retract instead of holding the
+        // shoulder forward while the elbow runs out of room over the thigh.
+        let room = clamp((-reserve-0.012)/0.072)
+        let retreat = 0.026*room*room*(3-2*room)
+        let clavicle = normalize(rest + P(0,min(0.052,slide)-retreat,0))*length(rest)
+        return clavicle-rest
+    }
+
+    func kartArm(_ side: Float, wheel: KartSteeringPose) -> KartArm {
+        let grip = wheel.grip(side)
+        let rest = P(side*0.182,-0.027,0.371)
+        let shoulder = pivot+spine*(rest+shoulderShift(side,grip:grip))
+        let axis = normalize(grip-shoulder)
+        let upper: Float = 0.277, lower: Float = 0.262, hand: Float = 0.077
+        let span = length(grip-shoulder)
+        let extensionLength = lower+hand
+        let advance = (upper*upper-extensionLength*extensionLength+span*span)/(2*span)
+        let centre = shoulder+axis*advance
+        let radius = sqrt(max(0,upper*upper-advance*advance))
+        let outward = normalize(cross(axis,up))*side
+        let down = normalize(axis*axis.z-up)
+        let normal = normalize(wheel.axes*P(0,1,0.45))
+        // Solve to the rim first. The palm can roll towards the incoming
+        // forearm, but the fingers never slide along the grip. Re-solve the
+        // two actual bones to the resulting wrist, preserving the swivel.
+        func pose(_ swivel: Float) -> KartArm {
+            let bend = down*cos(swivel)+outward*sin(swivel)
+            let e = centre+bend*radius
+            // Resolve swing along the short arc. The grip axis stays
+            // fixed as the palm rolls on the rim at large deflections.
+            let approach = normalize(grip-e)
+            let tangent = normal-approach*dot(approach,normal)
+            let sine = length(tangent)
+            let swing = 0.22*tanh(atan2(sine,dot(approach,normal))*1.20)
+            let palm = approach*cos(swing)+tangent*(sin(swing)/max(0.00001,sine))
+            let wrist = grip-palm*hand
+            let dir = normalize(wrist-shoulder)
+            let distance = length(wrist-shoulder)
+            let run = (upper*upper-lower*lower+distance*distance)/(2*distance)
+            let elbow = shoulder+dir*run+normalize(bend-dir*dot(dir,bend))*sqrt(max(0,upper*upper-run*run))
+            return KartArm(shoulder:shoulder,elbow:elbow,wrist:wrist,grip:grip)
+        }
+        // The released pedal is the upper envelope. Reserve that space even
+        // on full throttle so ankle motion can never kick the driver's arm.
+        let ankle = KartPedalPose(side:side,pressure:0).ankle
+        let (hip,knee) = kartLeg(side,ankle:ankle)
+        let plane = normalize(P(-0.10*side,-0.25,1))
+        let stop = max(dot(plane,knee),dot(plane,hip))+0.152
+        // A second support plane over the knee guards the proximal
+        // forearm as the lower hand crosses in front of the inside leg.
+        let inner = normalize(P(-0.15*side,0,1))
+        func clear(_ p: KartArm) -> Bool {
+            let mid = p.elbow*0.67+p.wrist*0.33
+            return dot(p.elbow,plane) > stop && dot(mid-knee,inner)>0.15
+        }
+        var low: Float = 0.40, high: Float = 2.1
+        let resting = pose(low)
+        if clear(resting) { return resting }
+        for _ in 0..<13 {
+            let mid = (low+high)*0.5
+            if clear(pose(mid)) { high = mid } else { low = mid }
+        }
+        return pose(high)
+    }
+}
+
 extension Mesh {
-    func kartFootwell(_ hub: P) {
+    func kartFootwell() {
         let tray = rgb(0x41474b)
+        let hub = KartSteeringPose.joint, column = hub-KartSteeringPose.base
+        let support = KartSteeringPose.base + column*0.4
         for s: Float in [-1,1] {
             quad(P(0,0.03,0.12),P(s*0.28,0.07,0.12),P(s*0.39,0.67,0.12),P(0,0.72,0.12),tray,12)
             for i in 0..<3 {
                 let x = s*(0.088+Float(i)*0.065)
                 tube(P(x,0.19,0.122),P(x*1.20,0.59,0.122),0.0032,rgb(0x596063),6)
             }
-            tube(P(s*0.086,0.34,0.125),P(0,0.404,0.277),0.011,graphite)
+            tube(P(s*0.086,0.34,0.125),support,0.011,graphite)
             for y: Float in [0.18,0.61] {
                 let screw = P(s*0.27,y,0.122)
                 tube(screw,screw+up*0.004,0.006,alloy,6)
             }
         }
         // The brake line runs around the left heel, held to the tray by two clips.
-        let line = [P(-0.374,0.66,0.155),P(-0.402,0.595,0.148),P(-0.402,0.52,0.145),
+        let line = [P(-0.287,0.748,0.155),P(-0.332,0.595,0.148),P(-0.342,0.52,0.145),
                     P(-0.352,0.27,0.144),P(-0.324,0.15,0.14),P(-0.31,0.08,0.15)]
         for (a,b) in zip(line,line.dropFirst()) { tube(a,b,0.006,graphite,8) }
         for i in [1,3] {
@@ -46,7 +171,7 @@ extension Mesh {
         }
         let fitting = line[0], axis = normalize(line[1]-fitting)
         tube(fitting,fitting+axis*0.026,0.010,rgb(0xa7a592),6,material:12)
-        let shaft = normalize(hub-P(0,0.52,0.2)), collar = hub-shaft*0.125
+        let shaft = normalize(column), collar = hub-shaft*0.125
         tube(collar-shaft*0.010,collar+shaft*0.011,0.032,graphite,18)
         tube(collar+shaft*0.011,collar+shaft*0.014,0.029,alloy,18)
     }
@@ -54,13 +179,7 @@ extension Mesh {
     func kartPedals(_ controls: Controls,_ rider: Driver,_ suit: P,_ trim: P, detailed: Bool) {
         for side: Float in [-1,1] {
             let p = KartPedalPose(side:side,pressure:side < 0 ? controls.brake : controls.gas)
-            let hip = rider.pivot+P(side*0.112,-0.008,-0.018)
-            let leg = p.ankle-hip, span = length(leg), hipAxis = leg/span
-            let pole = P(side*0.47,0,0.90)
-            let bend = normalize(pole-hipAxis*dot(pole,hipAxis))
-            let thigh: Float = 0.407, shin: Float = 0.411
-            let reach = (span*span+thigh*thigh-shin*shin)/(2*span)
-            let knee = hip+hipAxis*reach+bend*sqrt(max(0,thigh*thigh-reach*reach))
+            let (hip,knee) = rider.kartLeg(side,ankle:p.ankle)
             let leather = rgb(0xaba99f)
             let upper = normalize(knee-hip), lower = normalize(p.ankle-knee)
             let legSections = [
@@ -119,6 +238,8 @@ extension Mesh {
                     tube(plate+p.tangent*h-across*0.042,plate+p.tangent*h+across*0.042,0.0025,graphite,6)
                 }
                 tube(p.pivot,p.face,0.009,steel)
+                let stay = P(0.31*side,0.748,0.13)
+                tube(stay,p.pivot,0.016,steel,10,material:12)
                 tube(p.pivot-across*0.063,p.pivot+across*0.063,0.013,graphite)
                 tube(p.pivot+p.tangent*0.065,p.pivot+P(side*0.027,0.13,0.011),0.0045,alloy,8)
                 for x: Float in [-0.044,0.044] {
@@ -128,21 +249,19 @@ extension Mesh {
         }
     }
 
-    func kartWheel(_ hub: P,_ angle: Float,_ rider: Driver,_ suit: P,_ trim: P, detailed: Bool) {
+    func kartWheel(_ angle: Float,_ rider: Driver,_ suit: P,_ trim: P, detailed: Bool, gloves: P? = nil) {
         let chassis = rotation, base = translation
-        let top = normalize(P(0,0.43,0.90)), depth = normalize(P(0,0.90,-0.43))
-        let x = across*cos(angle)-top*sin(angle), z = top*cos(angle)+across*sin(angle)
-        let axes = simd_float3x3(columns:(x,depth,z))
+        let wheel = KartSteeringPose(angle:angle)
         // Build arms in chassis space. Wrists and fingers use the same rotating
         // wheel frame as the grip, including on full opposite lock.
-        for side: Float in [-1,1] {
-            let wrist = hub+axes*P(side*0.160,-0.079,-0.030)
-            let shoulder = rider.pivot+rider.spine*P(side*0.174,0.036,0.313)
-            let elbow = rider.elbow(shoulder,wrist,side)
-            kartSleeve(shoulder,elbow,wrist,side:side,suit:suit,trim:trim,detailed:detailed)
+        let left = rider.kartArm(-1,wheel:wheel), rightArm = rider.kartArm(1,wheel:wheel)
+        func dress(_ arm: KartArm,_ side: Float) {
+            kartSleeve(arm.shoulder,arm.elbow,arm.wrist,side:side,roll:arm.cuffRoll(side,wheel:wheel),suit:suit,trim:trim,detailed:detailed)
         }
-        translation = base+chassis*hub
-        rotation = chassis*axes
+        dress(left,-1)
+        dress(rightArm,1)
+        translation = base+chassis*KartSteeringPose.hub
+        rotation = chassis*wheel.axes
         defer { rotation = chassis; translation = base }
 
         let grip = rgb(0x292a2b), plate = rgb(0x353b3e)
@@ -207,13 +326,18 @@ extension Mesh {
                 quad(p-width,p+width,q+width,q-width,rgb(0x76736a))
             }
         }
-        for side: Float in [-1,1] { kartGlove(side,trim:trim,detailed:detailed) }
+        for side: Float in [-1,1] {
+            let arm = side < 0 ? left : rightArm
+            let wrist = wheel.axes.transpose*(arm.wrist-KartSteeringPose.hub)
+            kartGlove(side,wrist:wrist,trim:gloves ?? trim,detailed:detailed)
+        }
     }
 
-    private func kartSleeve(_ shoulder: P,_ elbow: P,_ wrist: P,side: Float,suit: P,trim: P,detailed: Bool) {
+    private func kartSleeve(_ shoulder: P,_ elbow: P,_ wrist: P,side: Float,roll: Float,suit: P,trim: P,detailed: Bool) {
         let upper = normalize(elbow-shoulder), lower = normalize(wrist-elbow)
         let sections = [
-            Ring(shoulder-upper*0.025,0.060,0.066), Ring(shoulder+upper*0.021,0.078,0.080),
+            Ring(shoulder-upper*0.069,0.018,0.019), Ring(shoulder-upper*0.047,0.059,0.060),
+            Ring(shoulder-upper*0.017,0.076,0.075), Ring(shoulder+upper*0.021,0.078,0.080),
             Ring(shoulder+upper*0.078,0.075,0.074), Ring(shoulder+upper*0.15,0.064,0.066),
             Ring(elbow-upper*0.051,0.061,0.062), Ring(elbow-upper*0.029,0.065,0.064),
             Ring(elbow-upper*0.013,0.056,0.058), Ring(elbow+lower*0.002,0.062,0.061),
@@ -222,39 +346,69 @@ extension Mesh {
             Ring(wrist-lower*0.092,0.048,0.048), Ring(wrist-lower*0.068,0.050,0.047),
             Ring(wrist-lower*0.051,0.043,0.043), Ring(wrist-lower*0.030,0.046,0.042),
             Ring(wrist,0.038,0.036)]
-        let sides = detailed ? 28 : 14
-        shell(sections,across*side,along,suit,0.10,sides,garment:.cloth,followPath:true,
-              creases:[4:0.012,5:0.016,6:0.014,7:-0.008,8:-0.009,13:0.012,14:0.014,15:0.008]) { j,i in
+        let sides = detailed ? 32 : 14
+        // Keep the stripe and cuff together when the forearm swings across
+        // the kart. The bend normal stays perpendicular to both sleeve halves.
+        let seam = normalize(cross(upper,lower))*side
+        // Distribute the cuff rotation from the elbow to the gauntlet.
+        let dorsal = normalize(cross(seam,lower))
+        let twist = sections.enumerated().map { index,section -> Float in
+            if index < 9 { return 0 }
+            let t = clamp(dot(section.center-elbow,lower)/0.19)
+            return t*t*(3-2*t)*roll
+        }
+        shell(sections,seam,along,suit,0.10,sides,garment:.cloth,followPath:true,
+              twist:twist,creases:[6:0.012,7:0.016,8:0.014,9:-0.008,10:-0.009,15:0.012,16:0.014,17:0.008],
+              relief:{ j,d in
+                  let bulge = (6...11).contains(j) ? Float(0.004) : 0.002
+                  return bulge*(d.x*d.y*3*d.x-d.y*d.y*d.y)*(j.isMultiple(of:2) ? 1 : -0.53)
+              }) { j,i in
             let outer = min(i,sides-1-i)
-            let panel = j < 3 ? sides/4 : (j < 9 ? sides/6 : sides/4)
-            if j < 2 { return outer < panel ? trim*0.84 : suit }
+            let panel = j < 5 ? sides/4 : (j < 11 ? sides/6 : sides/4)
+            if j < 4 { return outer < panel ? trim*0.84 : suit }
             if outer == panel { return rgb(0x8996a0) }
-            if outer < panel { return j < 10 ? rgb(0x536375) : rgb(0x526477) }
+            if outer < panel { return j < 12 ? rgb(0x536375) : rgb(0x526477) }
             return suit
         }
         // The gauntlet overlaps the sleeve and meets the palm in all wheel poses.
-        let cuff = [Ring(wrist-lower*0.070,0.049,0.048),Ring(wrist-lower*0.065,0.050,0.049),
-                    Ring(wrist-lower*0.056,0.049,0.048),Ring(wrist-lower*0.027,0.044,0.043),
-                    Ring(wrist-lower*0.021,0.043,0.042),Ring(wrist+lower*0.010,0.040,0.038)]
-        shell(cuff,across*side,along,graphite,0.18,sides,garment:.leather,followPath:true) { j,i in
-            if j == 0 { return rgb(0x949e9f) }
+        let cuff = [Ring(wrist-lower*0.074,0.048,0.046),Ring(wrist-lower*0.071,0.052,0.051),
+                    Ring(wrist-lower*0.068,0.052,0.051),Ring(wrist-lower*0.065,0.050,0.049),
+                    Ring(wrist-lower*0.056,0.049,0.048),Ring(wrist-lower*0.035,0.046,0.045),
+                    Ring(wrist-lower*0.030,0.043,0.042),Ring(wrist-lower*0.027,0.045,0.044),
+                    Ring(wrist-lower*0.023,0.045,0.044),Ring(wrist-lower*0.019,0.041,0.040),
+                    Ring(wrist-lower*0.012,0.042,0.041),Ring(wrist+lower*0.010,0.040,0.038)]
+        shell(cuff,seam*cos(roll)+dorsal*sin(roll),along,graphite,0.18,sides,garment:.leather,followPath:true,
+              creases:[3:0.002,4:0.006,5:0.005,6:0.003,7:0.003,8:0.003]) { j,i in
+            if j == 1 || j == 7 { return rgb(0x949e9f) }
             let outside = min(i,sides-1-i) < sides/3
-            return outside && (1...2).contains(j) ? trim*0.72 : graphite
+            return outside && (3...4).contains(j) ? trim*0.72 : graphite
         }
     }
 
-    private func kartGlove(_ side: Float,trim: P,detailed: Bool) {
-        func pt(_ x: Float,_ y: Float,_ z: Float) -> P { P(side*x,y,z) }
+    private func kartGlove(_ side: Float,wrist: P,trim: P,detailed: Bool) {
+        // Skin the proximal palm and backhand to the solved cuff. The
+        // knuckles, curled digits and thumb stay in the rotating grip frame.
+        let grip = P(side*0.162,0,0.022)
+        let towards = normalize(grip-wrist)
+        let swing = simd_quatf(from:along,to:towards)
+        func pt(_ x: Float,_ y: Float,_ z: Float) -> P {
+            let t = clamp((-y-0.044)/0.039)
+            let point = P(side*x,y,z)
+            let delta = point-P(side*0.160,-0.083,-0.031)
+            return point+(wrist+swing.act(delta)-point)*(t*t*(3-2*t))
+        }
         let palm = rgb(0x34383c), suede = rgb(0x24292e), bone = rgb(0xdcd9cd)
         let radial = across*side
-        let sections = [Ring(pt(0.160,-0.083,-0.031),0.034,0.031),
-                        Ring(pt(0.163,-0.072,-0.020),0.036,0.035),
-                        Ring(pt(0.165,-0.061,-0.002),0.040,0.039),
-                        Ring(pt(0.164,-0.045,0.015),0.041,0.043),
-                        Ring(pt(0.164,-0.032,0.023),0.038,0.044),
-                        Ring(pt(0.166,-0.022,0.025),0.031,0.041)]
+        // Loft along the solved hand axis. A fixed wheel-plane loft
+        // folded back through the cuff at the lower grip on full lock.
+        let sections = [Ring(wrist-towards*0.006,0.034,0.031),
+                        Ring(wrist+towards*0.008,0.036,0.035),
+                        Ring(wrist+towards*0.021,0.040,0.039),
+                        Ring(wrist+towards*0.035,0.041,0.043),
+                        Ring(wrist+towards*0.048,0.038,0.044),
+                        Ring(wrist+towards*0.060,0.031,0.041)]
         let sides = detailed ? 24 : 12
-        shell(sections,radial,up,palm,0.19,sides,garment:.leather) { j,i in
+        shell(sections,swing.act(radial),swing.act(up),palm,0.19,sides,garment:.leather) { j,i in
             if i >= sides/2 { return suede }
             if i < sides/6 { return palm }
             if i > sides*3/8 { return trim*0.8 }
@@ -263,17 +417,19 @@ extension Mesh {
         if detailed {
             // The floating backhand insert is stitched to the gauntlet below
             // the knuckles. Its thin margins settle into the leather underneath.
-            let back = [Ring(pt(0.158,-0.085,-0.026),0.017,0.005),
-                        Ring(pt(0.159,-0.081,-0.014),0.026,0.006),
-                        Ring(pt(0.162,-0.075,0.000),0.032,0.007),
-                        Ring(pt(0.165,-0.066,0.018),0.035,0.008),
-                        Ring(pt(0.167,-0.057,0.033),0.030,0.007),
-                        Ring(pt(0.171,-0.050,0.044),0.022,0.005),
-                        Ring(pt(0.173,-0.046,0.049),0.012,0.003)]
-            shell(back,radial,along,bone,0.12,20,garment:.leather) { j,i in
-                if j == 0 || (i >= 12 && i <= 13) { return suede }
-                if (14...16).contains(i) { return bone }
-                return trim*0.86
+            let backAxis = swing.act(radial)
+            let widthAxis = swing.act(up)
+            func pad(_ run: Float, _ rise: Float, _ width: Float) -> Ring {
+                Ring(wrist+towards*run+backAxis*rise,width,0.004)
+            }
+            // Follow the metacarpals from the wrist instead of blending
+            // between two unrelated lock poses in wheel coordinates.
+            let back = [pad(0.006,0.034,0.012),pad(0.012,0.036,0.019),
+                        pad(0.025,0.040,0.023),pad(0.033,0.041,0.024),
+                        pad(0.042,0.039,0.021),pad(0.052,0.035,0.014)]
+            shell(back,widthAxis,backAxis,bone,0.12,20,garment:.leather) { j,i in
+                if j == 0 || i == 2 || i == 8 { return suede }
+                return j == 3 ? bone : trim*0.86
             }
             // Articulated knuckle pads, set into the back of each finger
             // with a short expansion gap between pads.

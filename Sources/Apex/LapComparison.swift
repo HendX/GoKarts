@@ -31,21 +31,21 @@ struct InvalidationBanner: View {
 struct LapComparison: View {
     let drive: Drive
     let trial: TimeTrial
-    var driver = "You"
+    var driver = ""
     var body: some View {
         Grid(alignment:.leading,horizontalSpacing:12,verticalSpacing:3) {
             GridRow {
                 HStack(spacing:6) {
-                    Text(driver).bold()
+                    if !driver.isEmpty { Text(driver).font(.system(size:23,weight:.black).width(.condensed).italic()).foregroundStyle(Color.acid) }
                     if !trial.race && !drive.contactSectors.isEmpty { InvalidLapFlag() }
                 }
-                Text(clockText(drive.elapsed)).foregroundStyle(.white)
+
             }
             GridRow {
-                Text("Best lap")
+                Text("BEST")
                 Text(trial.records.fastest.first.map { clockText($0.time) } ?? "—")
             }.foregroundStyle(SplitColour.purple.tint)
-            if !trial.race {
+            if !trial.race && trial.pace != .solo {
                 GridRow {
                     Text(trial.pace == .solo ? "Ghost" : "Ghost · "+trial.pace.rawValue)
                     Text(trial.opponent.map { clockText($0.duration) } ?? (trial.pace == .solo ? "Off" : "Awaiting lap"))
@@ -70,9 +70,9 @@ struct CurrentLapTiming: View {
                 }
                 .accessibilityElement(children:.combine)
                 .help("Time gained or lost against your fastest clean lap at this point on track.")
-                if !trial.race { Caption("Lap \(drive.laps+1)") }
+                if !trial.race && trial.pace != .solo { Caption("Lap \(drive.laps+1)") }
                 Text(clockText(finished ? drive.lastTime ?? drive.elapsed : drive.elapsed))
-                    .font(.system(size:20,weight:.bold,design:.rounded).monospacedDigit())
+                    .font(.system(size:24,weight:.heavy).width(.condensed).italic().monospacedDigit())
             }
             if !finished, let split = trial.recentCorner(drive) {
                 HStack(spacing:6) {
@@ -85,36 +85,44 @@ struct CurrentLapTiming: View {
     }
 }
 
-struct CleanLapTable: View {
+struct LapHighlights: View {
     let records: LapRecords
-    private func split(_ seconds: Float) -> String { String(format:"%.3f",seconds) }
-    private func matches(_ a: Float,_ b: Float) -> Bool { (a*1000).rounded() == (b*1000).rounded() }
+    let last: Float?
+    let valid: Bool
+
+    private func time(_ label:String,_ value:Float?,_ colour:Color) -> some View {
+        VStack(alignment:.leading,spacing:3) {
+            Text(label).font(.subheadline.bold().italic()).foregroundStyle(Color.racingCream)
+            Text(value.map(clockText) ?? "—")
+                .font(.system(size:27,weight:.black,design:.rounded)).foregroundStyle(colour)
+                .lineLimit(1).minimumScaleFactor(0.72)
+        }.frame(maxWidth:.infinity,alignment:.leading).accessibilityElement(children:.combine)
+    }
+
     var body: some View {
-        if let ideal = records.theoreticalCleanLap {
-            Grid(alignment:.trailing,horizontalSpacing:10,verticalSpacing:5) {
-                GridRow {
-                    Text("Rank").gridColumnAlignment(.leading)
-                    ForEach(1...3,id:\.self) { Text("S\($0)").frame(maxWidth:.infinity,alignment:.trailing) }
-                    Text("Lap").frame(maxWidth:.infinity,alignment:.trailing)
-                }.foregroundStyle(Color.muted)
-                ForEach(Array(records.fastest.enumerated()),id:\.offset) { rank,lap in
-                    GridRow {
-                        Text(String(rank+1)).foregroundStyle(Color.muted)
-                        ForEach(0..<3,id:\.self) { i in
-                            Text(split(lap.sectors[i])).foregroundStyle(matches(lap.sectors[i],ideal.sectors[i]) ? SplitColour.purple.tint : Color.white)
-                        }
-                        Text(clockText(lap.time)).bold()
-                            .foregroundStyle(matches(lap.time,records.fastest[0].time) ? SplitColour.purple.tint : Color.white)
+        let invalid = last != nil && !valid
+        VStack(alignment:.leading,spacing:12) {
+            HStack(spacing:14) {
+                time("Personal best",records.fastest.first?.time,.mint)
+                time(invalid ? "Last lap · Invalid" : "Last lap",last,invalid ? .racingOrange : .white)
+            }
+            if records.sectorBests.contains(where:{ $0 != nil }) {
+                Divider()
+                Text("Best sectors").font(.subheadline.bold().italic()).foregroundStyle(Color.racingCream)
+                HStack(spacing:10) {
+                    ForEach(0..<3,id:\.self) { i in
+                        HStack(spacing:6) {
+                            Text("S"+String(i+1)).font(.caption.bold()).foregroundStyle(Color.muted)
+                            Text(records.sectorBests[i].map { String(format:"%.3f",$0) } ?? "—")
+                                .font(.headline.bold())
+                        }.frame(maxWidth:.infinity,alignment:.leading).accessibilityElement(children:.combine)
                     }
                 }
-                Divider().gridCellUnsizedAxes(.horizontal)
-                GridRow {
-                    Text("Theoretical best").font(.caption.bold()).fixedSize()
-                    ForEach(0..<3,id:\.self) { i in Text(split(ideal.sectors[i])) }
-                    Text(clockText(ideal.time)).bold()
-                }.foregroundStyle(SplitColour.purple.tint)
-            }.font(.system(size:14,weight:.medium).monospacedDigit())
-        }
+            } else {
+                Text("Finish a clean lap to set a personal best.").foregroundStyle(Color.muted)
+            }
+        }.monospacedDigit().padding(16).frame(minWidth:330,maxWidth:460,alignment:.leading)
+            .background(Color.glass,in:RoundedRectangle(cornerRadius:12))
     }
 }
 

@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Normalised steering torque, positive to the driver's right. This is a
 /// steering feel model, not a measurement of torque at the steering column.
@@ -15,11 +17,31 @@ public struct SteeringFeedback {
 
     public init() {}
 
+    // Trail and scrub act in each steered hub frame. Positive output turns
+    // the rim right. The steering ratio cancels in the normalisation.
+    static func contactTorque(_ d: Drive) -> Float {
+        let v = d.lap.vehicle
+        let casterTrail = Float(0.13)*tan(v.caster)
+        let pneumatic: Float = 0.026
+        func moment(_ patch: KartContacts.Patch, _ offset: Float) -> Float {
+            let tyre = patch.tyre
+            // Pneumatic trail falls as more of the footprint starts sliding.
+            let t = clamp((abs(patch.normalisedSide)-0.33)/1.15)
+            let trail = casterTrail+pneumatic*(1-t*t*(3-2*t))
+            return tyre.lateral*trail+tyre.longitudinal*offset
+        }
+        let torque = moment(d.kartState.fl,v.scrubRadius)+moment(d.kartState.fr,-v.scrubRadius)
+        let reference = (casterTrail+pneumatic)*v.lateral(d.pose.speed)*v.frontShare
+        return clamp(torque/reference,-1,1)
+    }
+
     public mutating func update(drive: Drive, wheel: Float, strength: Float, centreWeight: Float = 0.65,
                                 allSpeedBoost: Float = Self.defaultAllSpeedBoost,
-                                lowSpeedBoost: Float = Self.defaultLowSpeedBoost, dt: Float) -> Float {
+                                lowSpeedBoost: Float = Self.defaultLowSpeedBoost, dt: Float,
+                                surfaceStep: Float? = nil) -> Float {
         let p = drive.pose, tyre = drive.frontTyres
-        guard dt > 0, dt <= 0.075, strength.isFinite, strength > 0,
+        let roadStep = surfaceStep ?? dt
+        guard dt > 0, dt <= 0.075, roadStep > 0, roadStep <= 0.075, strength.isFinite, strength > 0,
               wheel.isFinite, p.speed.isFinite, p.speed > 0.6 else {
             self = SteeringFeedback()
             return 0
@@ -43,15 +65,16 @@ public struct SteeringFeedback {
         let weight = clamp(centreWeight)*nearCentre*atSpeed*(0.4+0.6*trail)
         let centring = -0.15*clamp(steer*4,-1,1)*atSpeed - 0.45*weight*tanh(16*steer)
         let weightedLateral = lateral*(1+0.28*(1-abs(lateral)))
-        let aligning = 0.85*weightedLateral*trail+centring
+        let contactTorque = drive.fourContact ? Self.contactTorque(drive) : weightedLateral*trail
+        let aligning = 0.85*contactTorque+centring
         // Resist a fast-moving rim as it crosses centre. Stationary steering
         // still gets its weight from the front tyres and the centring term.
         let rapidSteering = clamp((abs(wheelRate)-0.35)/1.65)
         let dampingLimit: Float = 0.26+0.24*rapidSteering
         let damping = -clamp(wheelRate*(0.06+0.07*atSpeed+0.06*weight+0.12*rapidSteering),-dampingLimit,dampingLimit)
         // Keep a discernible pulse even at the lower display refresh rates.
-        let frequency = min(p.speed/Circuit.rippleSpacing,10,0.25/dt)
-        phase = wrap(phase+dt*frequency,1)
+        let frequency = min(p.speed/Circuit.rippleSpacing,10,0.25/roadStep)
+        phase = wrap(phase+roadStep*frequency,1)
         let contact = drive.kerb
         let kerb = 0.30*contact*sin(phase*2 * .pi)
         let travel = drive.motion.wheelTravel

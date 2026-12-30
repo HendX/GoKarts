@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Dry baseline for each tyre compound. Grip, wear and groove contrasts
 /// are estimates. The track guide and class data live in Calibration.md.
@@ -34,12 +36,13 @@ extension Venue {
         case .fortWayne: .prepared
         case .auscarts: .indoorAsphalt
         case .hindmarsh: .concrete
-        case .wandsworth,.stratford,.warrington,.edmonton,.indoor: .sealed
+        case .wandsworth,.stratford,.warrington,.edmonton,.indoor,.driftCity: .sealed
         default: .asphalt
         }
     }
     public var reconstruction: String? {
         switch self {
+        case .driftCity: "Onboard study · Scale and ramps estimated"
         case .stratford,.wandsworth: "Builder length and width · Layout and ramps estimated"
         case .edmonton,.warrington: "Venue length and turn count · Layout, width and ramps estimated"
         case .auscarts: "450 m · Traced venue illustration · Camber and width estimated"

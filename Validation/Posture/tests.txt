@@ -1,0 +1,10 @@
+Test Case '-[RacingCoreTests.ConsoleTests testLocalUDPDelivery]' skipped (0.001 seconds).
+Test Case '-[RacingCoreTests.DriverRigTests testRelaxedReachAndGripThroughLock]' passed (0.017 seconds).
+Test Case '-[RacingCoreTests.FeedbackTests testAllocationStartsWithNewestSameSideLoad]' passed (0.007 seconds).
+Test Case '-[RacingCoreTests.KartPresentationTests testLayoutBrowsingKeepsDirectionAndStartsSelectedTimedRoute]' passed (0.288 seconds).
+Test Case '-[RacingCoreTests.RenderTests testMetalDrawsAcrossQualityAndCameraChanges]' skipped (0.000 seconds).
+Test Case '-[RacingCoreTests.RigJourneyTests testHostedR3RaceRematchAndSettingsAt4K]' passed (14.631 seconds).
+Test Case '-[RacingCoreTests.TrackRaceTests testPlayerTwoHasADistinctMovableResizableWindow]' skipped (0.018 seconds).
+Rig sweep · max step m 0.0030755468 elbow degrees 93.76156 147.92667 wrist 24.585014 shoulder travel m 0.08422121 length error m 1.1920929e-07
+Robinson · strip runs 19 largest endpoint residual m 1.8609976
+	 Executed 362 tests, with 3 tests skipped and 0 failures (0 unexpected) in 50.060 (50.079) seconds

@@ -15,7 +15,7 @@ struct SoundState {
     var rainfall: Float = 0
     var indoor = false
     var reflections = WallReflections()
-    var rival = RivalSound()
+    var traffic = TrafficSound()
 }
 
 private struct RubberResonance {
@@ -128,8 +128,13 @@ protocol GameAudioOutput: AnyObject {
     func update(_ state: SoundState)
     func setVolume(_ volume: Float)
     func play(_ cue: SoundCue, strength: Float)
+    func hit(_ sound: ImpactSound)
+}
+extension GameAudioOutput {
+    func hit(_ sound: ImpactSound) { play(.impact,strength:sound.strength) }
 }
 
+#if os(macOS)
 final class GameSound: GameAudioOutput {
     let meter: AudioPlaybackMeter
     private let output: AudioOutputRecovery
@@ -138,7 +143,7 @@ final class GameSound: GameAudioOutput {
         var state = SoundState()
         var volume: Float = 0.8
         var pending: UInt32 = 0
-        var impact: Float = 0
+        var impact: ImpactSound?
     }
     private let mailbox: OSAllocatedUnfairLock<Mailbox>
     private final class Render {
@@ -163,14 +168,15 @@ final class GameSound: GameAudioOutput {
         return { [mailbox, render] samples,frames in
             if let next = mailbox.withLockIfAvailable({ box in
                 let snapshot = box
-                box.pending = 0; box.impact = 0
+                box.pending = 0; box.impact = nil
                 return snapshot
             }) {
                 render.current = next
+                if let hit = next.impact { render.mixer.hit(hit) }
                 if next.pending != 0 {
                     for index in 0...SoundCue.finish.rawValue where next.pending & (1 << index) != 0 {
                         if let cue = SoundCue(rawValue:index) {
-                            render.mixer.trigger(cue,strength:cue == .impact ? next.impact : 1)
+                            render.mixer.trigger(cue)
                         }
                     }
                 }
@@ -193,11 +199,14 @@ final class GameSound: GameAudioOutput {
         }
     }
     func setVolume(_ volume: Float) { mailbox.withLock { $0.volume = clamp(volume) } }
-    func play(_ cue: SoundCue, strength: Float = 1) {
-        mailbox.withLock {
-            $0.pending |= 1 << cue.rawValue
-            if cue == .impact { $0.impact = max($0.impact,strength) }
+    func hit(_ sound: ImpactSound) {
+        mailbox.withLock { box in
+            if sound.strength > (box.impact?.strength ?? 0) { box.impact = sound }
         }
+    }
+    func play(_ cue: SoundCue, strength: Float = 1) {
+        if cue == .impact { hit(ImpactSound(strength:strength)); return }
+        mailbox.withLock { $0.pending |= 1 << cue.rawValue }
     }
 
     func start() {
@@ -213,3 +222,5 @@ final class GameSound: GameAudioOutput {
         output.stop()
     }
 }
+
+#endif

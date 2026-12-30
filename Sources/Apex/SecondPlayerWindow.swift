@@ -17,7 +17,7 @@ import RacingCore
         let width = min(1080,available.width*0.94), height = min(720,available.height*0.9)
         let rect = NSRect(x:available.midX-width/2,y:available.midY-height/2,width:width,height:height)
         let w = NSWindow(contentRect:rect,styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        w.title = "Apex Kart Lab — Player 2"
+        w.title = "Emu Karts — Player 2"
         w.titleVisibility = .visible
         w.isReleasedWhenClosed = false
         w.minSize = NSSize(width:640,height:440)
@@ -58,6 +58,11 @@ struct SecondPlayerView: View {
                         .padding(.horizontal).padding(.vertical,6).scaledRaceHUD(scale)
                 }
                 CameraView(scene:scene,preview:preview).frame(maxWidth:.infinity,maxHeight:.infinity).clipped()
+                    .overlay {
+                        if s.running && s.menu.isEmpty && !s.settings {
+                            SideWarnings(scene:scene,velocity:car.velocity,scale:scale)
+                        }
+                    }
                     .overlay {
                         if s.hudHeight != .low { instruments(player).scaledRaceHUD(scale).positionedRaceInstruments(s.hudHeight) }
                     }

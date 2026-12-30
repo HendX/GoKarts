@@ -6,7 +6,9 @@ let package = Package(
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "RacingCore"),
-        .executableTarget(name: "Apex", dependencies: ["RacingCore"], resources: [.copy("Scene.metal"), .copy("Surfaces.rgba"), .copy("HireKart.mesh"), .copy("Paddock"), .copy("Terrain")]),
+        .target(name: "Optics"),
+        .executableTarget(name: "PhysicsLab", dependencies:["RacingCore"]),
+        .executableTarget(name: "Apex", dependencies: ["RacingCore","Optics"], resources: [.copy("Brand"), .copy("Lighting.h"), .copy("Scene.metal"), .copy("Surfaces.rgba"), .copy("HireKart.mesh"), .copy("Paddock"), .copy("Terrain")]),
         .testTarget(name: "RacingCoreTests", dependencies: ["RacingCore", "Apex"])
     ]
 )

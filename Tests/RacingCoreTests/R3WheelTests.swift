@@ -295,3 +295,50 @@ final class R3WheelTests: XCTestCase {
         XCTAssertNil(WheelAxisProfile(storage).resolve(in:new)[.gas])
     }
 }
+
+extension R3WheelTests {
+    func testSubframeTapsKeepTheirEdgesAndExpireAcrossStalls() {
+        let input = WheelMenuInput()
+        input.use(vendor:0x346e,product:5,storage:nil)
+        func send(_ value: Int, _ time: Double) {
+            input.receive(page:9,usage:1,value:value,minimum:0,maximum:1,now:time)
+        }
+        send(1,0); send(1,0.001); send(0,0.003)
+        send(1,0.013); send(0,0.014)
+        XCTAssertFalse(input.state.confirm)
+        for (frame, expected) in [true,false,true,false,false].enumerated() {
+            XCTAssertEqual(input.nextFrame(now:Double(frame+1)/60).confirm,expected)
+        }
+        send(1,1); send(0,1.022)
+        XCTAssertFalse(input.nextFrame(now:1.3).confirm)
+        send(1,2)
+        XCTAssertTrue(input.nextFrame(now:2.01).confirm)
+        XCTAssertTrue(input.nextFrame(now:2.2).confirm)
+        input.discardPending()
+        XCTAssertFalse(input.nextFrame(now:2.21).confirm)
+        send(0,2.22); send(1,2.23); send(0,2.24)
+        input.startMapping()
+        XCTAssertFalse(input.nextFrame(now:2.25).confirm)
+        input.cancelMapping()
+        send(1,3)
+        input.use(vendor:0x346e,product:5,storage:nil)
+        XCTAssertFalse(input.nextFrame(now:3.04).confirm)
+    }
+
+    @MainActor func testQuickWheelHatChangesCameraOnceBetweenTicks() {
+        let s = Session.mainMenu(storage:nil)
+        s.source = .usb
+        s.chooseMode(.race)
+        s.enterGarage()
+        s.startEvent()
+        let input = s.usb.menuButtons
+        input.use(vendor:0x346e,product:5,storage:nil)
+        let old = s.camera
+        for value in [0,8] { input.receive(page:1,usage:0x39,value:value,minimum:0,maximum:7,now:1) }
+        s.handlePad(input.nextFrame(now:1.025),time:1.025,dt:0.025)
+        let new = s.camera
+        XCTAssertNotEqual(old,new)
+        s.handlePad(input.nextFrame(now:1.05),time:1.05,dt:0.025)
+        XCTAssertEqual(s.camera,new)
+    }
+}

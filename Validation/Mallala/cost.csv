@@ -1,0 +1,2 @@
+venue,batches,steps,median_batch_us_per_step,p95_batch_us_per_step,station_checksum
+Mallala,300,60,1.6861166666666667,2.0757,138573.89

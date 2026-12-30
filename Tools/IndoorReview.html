@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex Kart Lab • Indoor circuit review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101418;color:#edf0ee;font:15px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{margin:auto;max-width:min(1488px,145vh);padding:22px 24px}
+header,nav,footer,.group{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:12px}
+.kicker,.tag,output{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.kicker{color:#c8f449}
+h1{font-size:clamp(20px,3vw,29px);line-height:1.18;letter-spacing:-.025em;margin:5px 0}
+p,footer{font-size:14px;color:#b1bbbe;margin:0}
+button,select{color:inherit;background:#232b30;padding:9px 14px;font:inherit;border:1px solid #424c53;border-radius:7px;cursor:pointer}
+button:hover,select:hover{border-color:#bcc8cc}
+button,output{font-variant-numeric:tabular-nums}
+button[aria-pressed=true]{background:#c8f449;border-color:#c8f449;color:#111b1e}
+a{color:#c8f449;text-underline-offset:3px}
+figure{background:#232b30;margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;--cut:43%}
+img,#slider{display:block;position:absolute;width:100%;height:100%;inset:0;margin:0}
+#before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#slider{cursor:ew-resize;opacity:0;touch-action:pan-y}
+figure:focus-within{outline:2px solid #c8f449;outline-offset:3px}
+#split{position:absolute;top:0;left:var(--cut);height:100%;border-left:2px solid #fff;box-shadow:0 0 3px #222}
+#split::after{content:'‹  ›';position:absolute;top:50%;left:0;transform:translate(-52%,-50%);border-radius:50%;background:white;color:#151e22;font:bold 20px/36px system-ui;width:36px;text-align:center}
+.tag{position:absolute;top:12px;background:#101418de;padding:4px 11px;border-radius:4px}
+#old{left:12px}#new{right:12px}
+nav{padding:14px 0}
+footer{padding-top:12px;border-top:1px solid #343e45}
+@media(max-width:720px){main{padding:14px}.group{gap:6px}button,select{padding:7px 9px}nav{gap:8px} .tag{font-size:10px}}
+</style>
+<main>
+<header>
+<div>
+<div class="kicker">Apex Kart Lab &nbsp; / &nbsp; Indoor venues &nbsp; / &nbsp; Driver view</div>
+<h1 id="title"></h1><p id="caption"></p>
+</div>
+<div class="group">
+<button id="prev" aria-label="Previous view">←</button>
+<select aria-label="View" id="scene"></select>
+<button id="next" aria-label="Next view">→</button>
+</div>
+</header>
+<figure id="compare">
+<img id="after" alt="Updated rendering">
+<img id="before" alt="Original rendering">
+<div class="tag" id="old">Before · 0.37</div><div class="tag" id="new">After · 0.38.1</div>
+<div id="split"></div>
+<input id="slider" aria-label="Share of the original image visible" type="range" min="0" max="100" value="43">
+</figure>
+<nav>
+<div class="group">
+<button id="left">Before</button><button id="both">Compare</button><button id="right">After</button>
+</div>
+<p>Drag the divider or use the arrow keys.</p>
+<div class="group"><a id="linkB" target="_blank">Original PNG</a> &nbsp; <a id="linkA" target="_blank">Updated PNG</a></div>
+</nav>
+<footer>
+<span>21 matched views · 12 venues · 1440 × 810 · Software renders</span>
+<span class="group"><a href="Before/frames.txt">Before settings</a><a href="After/frames.txt">After settings</a></span>
+</footer>
+<p>Both versions use the same electric kart, camera transform and session settings. These stills use the game’s offline rasteriser. Live Metal effects and GPU performance require a separate run.</p>
+</main>
+<script>
+const views=[
+ ['P112','P1 Hindmarsh · First left','12 m into the lap. Compare the mural, shutter bays, barrier hardware and marks on the sealed concrete.'],
+ ['P1-10','P1 Hindmarsh · Grid','10 m before the line. Look along the modules on the right and up to the starting gantry.'],
+ ['P1Pit','P1 Hindmarsh · Pit lane','From the stopped kart, look through the pit frontage to the check-in desk, helmet shelves and viewing gallery.'],
+ ['P155','P1 Hindmarsh · Double left','55 m. Check the number boards, wall bracing and changes in surface wear through the bend.'],
+ ['P1112','P1 Hindmarsh · Infield','112 m. Compare the sight line across the track, roof services and tyre retaining rails.'],
+ ['P1167','P1 Hindmarsh · Back straight','167 m. The workshop faces the approach to the shutter and maintenance lift.'],
+ ['P1215','P1 Hindmarsh · Return','215 m. Check the visual separation of nearby corners and the far wall.'],
+ ['Melbourne0','Auscarts · Grid','Look towards the check-in gallery and along the pit side of the straight.'],
+ ['Melbourne100','Auscarts · Infield','100 m. Look across to the staircase, service bay and high-level ductwork.'],
+ ['Warrington425','Warrington · Upper deck','425 m. Compare the driver-height cladding, mesh and floor finish seven metres above the ground floor.'],
+ ['Warrington0','Warrington · Ground floor','Look through the space below the ramps and across the building.'],
+ ['Wandsworth35','Wandsworth · Ramp approach','35 m. The workshop and violet baffles frame the next change of level.'],
+ ['Stratford40','Stratford · Nitro','40 m. Look across the orange rails at the blue fins and main roof structure.'],
+ ['Edmonton90','Edmonton · Main straight','90 m. Check the long sight line towards the gallery at the far end.'],
+ ['FortWayne0','Fort Wayne · Home straight','The spectator stand now sits behind the service lane.'],
+ ['Dock0','Dock 12 · Grid','Look along the charging side of the pit lane to the viewing area at the end of the straight.'],
+ ['Dock85','Dock 12 · Gantry bend','85 m. Compare the barrier joints, corner reference and layout of the loading bays.'],
+ ['volt','Volt Raceway · Thrill Track','20 m. Look for the blue structural bays and the two-storey gallery.'],
+ ['dubai','Dubai Kartdrome · Indoor','20 m. Compare the pit markings and rail colours from the straight.'],
+ ['canary','Canary Wharf · Grid exit','20 m. Compare the wall graphics, pit opening and concrete finish.'],
+ ['queenstown','Queenstown · Approach','20 m. Look down the rail towards the check-in and spectator areas.']
+];
+const el=id=>document.getElementById(id), select=el('scene'), slider=el('slider');
+views.forEach(([key,title],i)=>select.add(new Option(String(i+1).padStart(2,'0')+'   '+title,key)));
+function show(i) {
+  select.selectedIndex=(i+views.length)%views.length;
+  const [id,title,caption]=views[select.selectedIndex];
+  location.hash=id;
+  el('title').textContent=title;
+  el('caption').textContent=caption;
+  el('linkA').href=el('after').src='After/'+id+'.png';
+  el('linkB').href=el('before').src='Before/'+id+'.png';
+}
+function divide(x){
+  slider.value=x;
+  el('compare').style.setProperty('--cut',x+'%');
+  el('split').hidden=x===100||x===0;
+  el('old').hidden=x<16;
+  el('new').hidden=x>84;
+  for (const [key,active] of [['left',x===100],['both',x>0&&x<100],['right',x===0]])
+    el(key).setAttribute('aria-pressed',String(active));
+}
+slider.oninput=()=>divide(+slider.value);
+el('left').onclick=()=>divide(100);
+el('right').onclick=()=>divide(0);
+el('both').onclick=()=>{divide(50);slider.focus()};
+el('prev').onclick=()=>show(select.selectedIndex-1);
+el('next').onclick=()=>show(select.selectedIndex+1);
+select.onchange=()=>show(select.selectedIndex);
+function fromHash(){
+  const i=views.findIndex(v=>v[0]===location.hash.slice(1));
+  if(i<0 || select.selectedIndex!==i || !el('title').textContent) show(Math.max(0,i));
+}
+window.onhashchange=fromHash;
+fromHash();divide(43);
+</script>
+</html>

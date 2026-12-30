@@ -100,8 +100,12 @@ extension BrakeSteeringTests {
         let lap = Lap(Circuit(.outdoor),.electric)
         var drive = Drive(lap,start:lap.pose(at:5),speed:14)
         drive.advance(0.08,Controls(brake:1),digital:true)
-        XCTAssertEqual(drive.pose.input.brake,0.4,accuracy:0.01)
-        drive.advance(0.16,Controls(brake:1),digital:true)
+        // 80 ms contains 9 whole 120 Hz ticks. The remaining 5 ms
+        // must be retained so another 4 ms advances exactly one tick.
+        XCTAssertEqual(drive.pose.input.brake,9*5.0/120,accuracy:0.00001)
+        drive.advance(0.004,Controls(brake:1),digital:true)
+        XCTAssertEqual(drive.pose.input.brake,10*5.0/120,accuracy:0.00001)
+        drive.advance(0.156,Controls(brake:1),digital:true)
         XCTAssertEqual(drive.pose.input.brake,1)
         var coasting = drive
         var previous = drive.pose.input.brake

@@ -37,21 +37,22 @@ extension Mesh {
         // Short tiles keep the foreground and distant paddocks lit at their
         // own depth in the offscreen renderer as well as in Metal.
         let siteCenter = track.mapCenter
-        for iy in -25..<25 {
-            for ix in -25..<25 {
-                let x = siteCenter.x+Float(ix)*34, y = siteCenter.y+Float(iy)*34
-                let dry = 0.98+0.026*cosf(x*0.024+y*0.018)+0.019*sinf(y*0.046)
-                let cells = track.terrain != nil && abs(x-siteCenter.x) < track.mapSpan.x/2+45 && abs(y-siteCenter.y) < track.mapSpan.y/2+45 ? 8 : 1
-                let step = 34/Float(cells)
-                for j in 0..<cells {
-                    for k in 0..<cells {
-                        let a = P(x+Float(j)*step,y+Float(k)*step,earth)
-                        quad(a,a+P(step,0,0),a+P(step,step,0),a+P(0,step,0),soil*dry,2)
+        if !districtGround(track,tint:soil,recess:earth) {
+            for iy in -25..<25 {
+                for ix in -25..<25 {
+                    let x = siteCenter.x+Float(ix)*34, y = siteCenter.y+Float(iy)*34
+                    let dry = 0.98+0.026*cosf(x*0.024+y*0.018)+0.019*sinf(y*0.046)
+                    let cells = track.terrain != nil && abs(x-siteCenter.x) < track.mapSpan.x/2+45 && abs(y-siteCenter.y) < track.mapSpan.y/2+45 ? 8 : 1
+                    let step = 34/Float(cells)
+                    for j in 0..<cells {
+                        for k in 0..<cells {
+                            let a = P(x+Float(j)*step,y+Float(k)*step,earth)
+                            quad(a,a+P(step,0,0),a+P(step,step,0),a+P(0,step,0),soil*dry,2)
+                        }
                     }
                 }
             }
         }
-
         func paved(_ points: [V], halfWidth: Float, color: P) {
             let path = points.map(site.point)
             for i in 1..<path.count {
@@ -66,7 +67,7 @@ extension Mesh {
             }
         }
         for road in layout.siteRoads { paved(road,halfWidth:track.width*0.49,color:rgb(0x777574)) }
-        paved(layout.pitRoad,halfWidth:layout.pitHalfWidth,color:bend ? rgb(0x626164) : rgb(0x68665f))
+        if bend { paved(layout.pitRoad,halfWidth:layout.pitHalfWidth,color:rgb(0x626164)) }
 
         func pad(_ x: Float,_ y: Float,_ w: Float,_ h: Float) {
             // Follow the surveyed terrain between the sheds and the lane.
@@ -110,21 +111,17 @@ extension Mesh {
         } else {
             pad(222,558,157,89)
             pad(480,568,22,36)
-            // Elevated timing cabin and walkway on the paddock side of the grid.
-            place(site.point(V(283,545)),normalize(site.point(V(284,545))-site.point(V(283,545))))
-            for x: Float in [-2.2,2.2] {
-                for y: Float in [-4,0,4] { box(P(x,y,1.1),P(0.17,0.17,2.2),steel) }
-            }
-            box(P(0,0,2.2),P(5.8,9.3,0.18),steel)
-            box(P(0,0,3.45),P(3.8,6.7,2.45),rgb(0xc2af88))
-            for x: Float in [-1.92,1.92] { box(P(x,0,3.72),P(0.05,4.8,0.85),rgb(0x48575b)) }
-            box(P(0,0,4.74),P(4.55,7.45,0.15),rgb(0x8b8b80))
-            for y: Float in [-4.4,-2,0,2,4.4] { box(P(2.7,y,2.76),P(0.06,0.06,1.0),steel) }
-            box(P(2.7,0,3.26),P(0.06,8.85,0.07),steel)
-            place()
+            MonartoControl.build(self,in:site)
             shed(V(221,594),length:10,width:17,height:3.5,open:false)
             shed(V(488,589),length:13,width:12,height:3.1,open:false)
             shed(V(391,637),length:19,width:8,height:3.5,open:true)
+        }
+        let serviceRow = bend ? [V(299,612),V(311,612),V(359,612),V(402,612)] :
+                                [V(244,569),V(257,569),V(278,569),V(314,569),V(328,569),V(346,569)]
+        for (i,p) in serviceRow.enumerated() {
+            let axis = normalize(site.point(p+V(0,1))-site.point(p))
+            let shade = [rgb(0xebebe4),rgb(0x345378),rgb(0xb23724),rgb(0xe1e2d5)][i%4]
+            serviceBay(at:site.point(p),forward:axis,shade:shade,rack:i%2==0)
         }
         // Give the driver a visible route choice where alternate sections
         // join. Keep the whole cone row outside the active paved width.
@@ -171,15 +168,18 @@ extension Mesh {
 
     func kartSiteEdge(_ track: Circuit,_ i: Int,_ side: Float) {
         let j = track.index(i+1), a = track.road[i], b = track.road[j]
-        let half = track.width/2, edge = side*half
         if track.hasKerb(at:track.station(i),side:side) {
-            let outer = edge+side*track.kerbWidth
-            let ridge = edge+side*track.kerbWidth*0.72
-            let tint = i/2%2==0 ? white : (track.venue == .monarto ? rgb(0x4695be) : rgb(0xa94035))
-            quad(ground(a.across(edge),0.005),ground(a.across(ridge),0.032),
-                 ground(b.across(ridge),0.032),ground(b.across(edge),0.005),tint,16)
-            quad(ground(a.across(ridge),0.032),ground(a.across(outer),0.005),
-                 ground(b.across(outer),0.005),ground(b.across(ridge),0.032),tint*0.86,16)
+            let tint: P
+            if track.venue == .monarto {
+                // Long painted bays in the onboard, scuffed towards the apex.
+                let cell = track.monartoPaintCell(i,side:side)
+                let paint = cell/6%2 == 0 ? rgb(0xe3dfd4) : rgb(0x368abb)
+                tint = paint*(0.955+0.045*cos(Float(cell)*0.73))
+            } else {
+                tint = i/2%2==0 ? white : rgb(0xa94035)
+            }
+            ripple(track,i,side,tint)
+            kerbShoulder(track,i,side)
         }
         let u = side*track.barrierOffset(index:i,side:side), v = side*track.barrierOffset(index:j,side:side)
         let p = track.barrierPoint(index:i,side:side), q = track.barrierPoint(index:j,side:side)
@@ -191,6 +191,15 @@ extension Mesh {
         let belt = painted ? (Int(a.point.x/3.2).isMultiple(of:2) ? rgb(0xe4e1d6) : rgb(0x478caf)) :
             (track.venue == .theBend ? rgb(0x384657) : rgb(0x383b38))
         if painted {
+            let out = left(a.forward)*side, end = left(b.forward)*side
+            let start = p+out*0.57, finish = q+end*0.57
+            if i%5 == 0 { tube(ground(start),ground(start,1.69),0.037,steel,8,material:12) }
+            for h: Float in [0.90,1.65] {
+                quad(ground(start,h),ground(finish,h),ground(finish,h+0.045),ground(start,h+0.045),steel,12)
+            }
+            let first = vertices.count
+            quad(ground(start,0.85),ground(finish,0.85),ground(finish,1.65),ground(start,1.65),steel,3)
+            for j in 0..<6 { vertices[first+j].normal.x = track.station(i+((1...3).contains(j) ? 1:0)) }
             for z: Float in [0.31,0.49,0.67] {
                 quad(ground(p,z),ground(q,z),ground(q,z+0.165),ground(p,z+0.165),belt)
                 quad(ground(p,z+0.165),ground(q,z+0.165),ground(s,z+0.165),ground(r,z+0.165),belt*1.06)

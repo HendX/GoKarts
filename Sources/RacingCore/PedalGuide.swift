@@ -133,7 +133,7 @@ public struct PedalGuide {
         // During an overspeed entry trade a little lateral grip for slowing.
         // Keep the indicated pressure consistent with the projected deceleration.
         let brakeRoom = brake*max(0.18,vehicle.brakeBudget(turning:turning))
-        let fullPedal = limits?.fullPedalBraking ?? ((vehicle.braking(speed)*track.venue.grip-coast)*track.pedalScale(vehicle))
+        let fullPedal = limits?.fullPedalBraking ?? ((vehicle.braking(speed)*track.dryGrip-coast)*track.pedalScale(vehicle))
         let pressure = clamp(min(-requested-coast,brakeRoom)/max(fullPedal,0.01))
         let throttle = clamp((min(available,requested)+coast)/max(power+coast,0.01))
         let pedals = Controls(gas:throttle > 0.08 ? throttle : 0,brake:pressure > 0.03 ? pressure : 0)

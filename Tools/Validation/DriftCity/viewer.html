@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Drift City · Onboard route study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1420;color:#f2f7ff;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1640px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,29%);align-items:center;min-height:100svh}
+svg{display:block;width:100%;height:auto}aside{margin:1.2em 1.2em 1.2em 0;padding:1.35em;background:#111f30;border:1px solid #283b50;border-radius:10px}
+p{margin:.75em 0;color:#b2c3d5;font-size:.89em}h1{font-size:1.35em;letter-spacing:-.02em;margin:0 0 .7em}
+button,select,.attach{background:#253952;color:white;font:inherit;border:none;border-radius:5px;padding:.55em .8em;cursor:pointer}
+button,.attach{font-weight:620}button{width:5.3em;background:#45e3d5;color:#081c24}button:hover,.attach:hover{filter:brightness(1.17)}
+select,input[type=range],video{width:100%}input{accent-color:#45e3d5;cursor:pointer}input[type=range]{margin:1em 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.55em}output{font-variant-numeric:tabular-nums;font-size:1.31em;font-weight:650}
+label{display:block;margin:.6em 0}small{color:#9badc1}#phase{color:#45e3d5;font-weight:640;font-size:1.05em}
+hr{border:0;border-top:1px solid #344457;margin:1.2em 0}video{display:block;margin-top:.9em;border-radius:5px}video[hidden]{display:none}
+.attach{text-align:center;font-size:.93em}.attach:focus-within{outline:2px solid white}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+@media(max-width:950px){main{display:block;max-width:800px}aside{margin:0 1em 1em}}
+</style>
+<main><section aria-label="Reconstructed route"><!--MAP--></section>
+<aside>
+<h1>Follow a filmed lap</h1>
+<select id="lap" aria-label="Select filmed lap"></select>
+<select id="landmark" aria-label="Jump to matched video view" style="margin-top:.55em">
+<option>Lap start · stripe view</option><option>Shutters</option><option>Wall-side climb</option>
+<option>High straight</option><option>Chevrons</option><option>Under the deck</option><option>Kart bay opening</option><option disabled>Jump to a landmark</option>
+</select>
+<p id="phase"></p>
+<div class="row"><button id="play">Play</button><output id="clock"></output><small>source time</small></div>
+<input id="scrub" aria-label="Time within lap" type="range" min="0" step="0.01" value="0">
+<p>The marker follows the selected camera. The bold line averages the three fit laps.</p>
+<label><input id="traces" type="checkbox"> Compare all seven paths</label>
+<label><input id="cloud" type="checkbox"> Show possible barrier points</label>
+<p id="metric"></p><hr>
+<video id="film" muted playsinline preload="metadata" hidden></video>
+<label class="attach">Attach the local MP4<input type="file" accept="video/mp4" id="video"></label>
+<p id="note" role="status">Optional. Select the supplied 1080p recording to check each bend. Nothing is uploaded.</p>
+</aside></main>
+<script>
+"use strict";
+const data=/*DATA*/null;
+const el=id=>document.getElementById(id);
+const landmark=el("landmark"),lap=el("lap"), film=el("film"), play=el("play"), scrub=el("scrub");
+const [ox,oy,k]=data.frame;
+const xy=p=>[ox+k*p[0],oy+k*p[1]];
+function time(t){
+  const cs=Math.round(t*100);
+  return String(Math.floor(cs/6000)).padStart(2,"0")+":"+((cs%6000)/100).toFixed(2).padStart(5,"0");
+}
+const start=p=>p.start_s+p.stripe_frames[0]/60;
+const duration=p=>(p.stripe_frames[1]-p.stripe_frames[0])/60;
+const passes=[...data.passes].sort((a,b)=>start(a)-start(b));
+let p=passes[0], playing=false, attached=false, elapsed=0, last=0, ticket, url;
+passes.forEach((q,i)=>lap.add(new Option(time(start(q))+"   ·   "+(q.role==="fit"?"Fit":"Check")+" lap",i)));
+function draw(t){
+  elapsed=t;
+  const view=p.views.findIndex(v=>Math.abs(v-(start(p)+t))<.006);
+  landmark.selectedIndex=t===0?0:view<0?7:view+1;
+  const u=Math.min(t/data.period,p.station.length-1), i=Math.min(Math.floor(u),p.station.length-2);
+  const mix=(a,b)=>a+(b-a)*(u-i);
+  const s=mix(p.station[i],p.station[i+1]);
+  const [x,y]=xy(p.aligned[i].map((a,j)=>mix(a,p.aligned[i+1][j])));
+  el("cursor").innerHTML='<circle cx="'+x+'" cy="'+y+'" r="13" fill="#ff664f" stroke="white" stroke-width="4"/>';
+  el("phase").textContent=view>=0?landmark.options[view+1].text:s<7?"Stripe approach to shutters":s<16?"Right around the divider":s<26?"Wall-side climb":s<38?"Right at the glazing":s<53?"Upper straight":s<70?"Upper right arc":s<80?"Descent":s<92?"Left beneath the deck":"Right back to the stripe";
+  el("clock").value=time(start(p)+t);
+  scrub.value=t;
+}
+function layers(){
+  let html="";
+  if(el("traces").checked)for(const q of passes){
+    const d=q.aligned.map(pt=>xy(pt).join(",")).join(" ");
+    html+='<polyline fill="none" points="'+d+'" stroke="'+(q===p?"#ff664f":q.role==="check"?"#ab9dff":"#ffffff")+'" stroke-width="'+(q===p?3:1.6)+'"/>';
+  }
+  if(el("cloud").checked)for(const pt of p.candidates){
+    const [x,y]=xy(pt);
+    if(x<35||x>829||y<125||y>740)continue;
+    html+='<circle cx="'+x+'" cy="'+y+'" r="2.4" opacity=".65" fill="'+(pt[2]>25&&pt[2]<71?"#f7de5d":"#45e3d5")+'"/>';
+  }
+  el("paths").innerHTML=html;
+  el("metric").textContent=p.rms.toFixed(2)+" units RMS from the average in plan. Each lap spans 100 units. This measures repeatability only."+
+    (el("traces").checked?" Fit laps in white, checks in violet, selection in coral.":"")+
+    (el("cloud").checked?" Dots are colour matches and may include other objects.":"");
+}
+function pause(){
+  playing=false; play.textContent="Play"; cancelAnimationFrame(ticket); film.pause();
+}
+function seek(t){
+  if(attached)film.currentTime=start(p)+t;
+  draw(t);
+}
+function tick(now){
+  if(!playing)return;
+  const t=attached?Math.max(0,film.currentTime-start(p)):elapsed+(now-last)/1000;
+  last=now;
+  draw(Math.min(duration(p),t));
+  if(t>=duration(p))pause();else ticket=requestAnimationFrame(tick);
+}
+play.onclick=()=>{
+  if(playing){pause();return}
+  if(elapsed>=duration(p)-.001)seek(0);
+  playing=true;play.textContent="Pause";
+  if(attached)film.play().catch(()=>{pause();el("note").textContent="Video playback unavailable. Select the original MP4."});
+  last=performance.now(); ticket=requestAnimationFrame(tick);
+};
+landmark.onchange=()=>{
+  pause();
+  seek(landmark.selectedIndex>0&&landmark.selectedIndex<7?p.views[landmark.selectedIndex-1]-start(p):0);
+};
+lap.onchange=()=>{
+  p=passes[lap.selectedIndex];scrub.max=duration(p).toFixed(2);
+  landmark.onchange();layers();
+};
+scrub.oninput=()=>{pause();seek(+scrub.value)};
+el("traces").onchange=el("cloud").onchange=layers;
+function detach(){
+  pause();attached=false;film.hidden=true;
+  if(url){URL.revokeObjectURL(url);url=null}
+}
+el("video").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  detach();
+  if(file.size!==371686043){el("note").textContent="Different file size. Use the original 1080p MP4 for matching times.";return}
+  film.onloadedmetadata=()=>{
+    if(film.videoWidth!==1920||film.videoHeight!==1080||Math.abs(film.duration-485.45)>.15){
+      detach();el("note").textContent="Duration or resolution mismatch.";return;
+    }
+    pause();attached=true;film.hidden=false;seek(+scrub.value);
+    el("note").textContent="Local playback · Check the selected camera position against the footage.";
+  };
+  film.onerror=()=>{detach();el("note").textContent="Cannot decode that video."};
+  url=URL.createObjectURL(file);film.src=url;
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+lap.onchange();
+</script>
+</html>

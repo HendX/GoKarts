@@ -104,9 +104,9 @@ struct Coach: View {
                 let a = s.course.lap.pose(at:c.apex), b = s.course.reference.pose(at:c.apex)
                 HStack(spacing:7) {
                     Caption("Mid-corner")
-                    Text("\(a.kmh)").foregroundStyle(Color.acid)
+                    Text("\(SpeedDisplay.current.reading(a.speed))").foregroundStyle(Color.acid)
                     Text("vs").foregroundStyle(Color.muted)
-                    Text("\(b.kmh) km/h").foregroundStyle(Color.ice)
+                    Text("\(SpeedDisplay.current.label(b.speed))").foregroundStyle(Color.ice)
                     Spacer()
                     Button { s.pause(); s.studying = true } label: {
                         Label("Study",systemImage:"book").font(.callout.bold()).foregroundStyle(Color.acid)
@@ -150,7 +150,7 @@ struct Telemetry: View {
             }
             Canvas { ctx, size in
                 let w = size.width, h = size.height-21
-                let maximum: Float = ch == .speed ? (compare && ref.vehicle == .formula || lap.vehicle == .formula ? 190 : 120) : 100
+                let maximum: Float = ch == .speed ? (compare && ref.vehicle == .formula || lap.vehicle == .formula ? 190 : 120)*SpeedDisplay.current.factor/3.6 : 100
                 func y(_ v: Float) -> CGFloat { 2+(h-4)*CGFloat(1-v/maximum) }
                 for row in 0...4 {
                     let y = CGFloat(row)*h/4

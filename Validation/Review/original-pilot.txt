@@ -1,0 +1,13 @@
+P1 adult record 20.226 s. Next two 20.531 and 20.583 s (supplied leaderboard).
+Centreline 300.0 m; guide 274.0 m; planned flying lap 25.878 s; record on this line requires 48.8 km/h average.
+Onboard best 26.300 s (lap 19 of 21). Guide gap -0.422 s. Simulated electric governor 50 km/h. Session setting unknown.
+Grid to inside column in T12: guide 20.5 s, onboard about 20 s. Column to grid: guide 5.4 s, onboard about 6 s. Landmark placement estimated.
+Fixed guide, unrestricted acceleration/braking, 1.20 g lateral, 50 km/h cap: 23.42 s.
+Fixed guide, unrestricted acceleration/braking, 1.50 g lateral, 50 km/h cap: 22.16 s.
+Fixed guide, unrestricted acceleration/braking, 1.20 g lateral, 60 km/h cap: 21.75 s.
+Fixed guide, unrestricted acceleration/braking, 1.50 g lateral, 60 km/h cap: 20.33 s.
+Experimental contacts, original pilot.
+Standing lap 1: 31.137 s, 296.1 m, 0.0–48.1 km/h, 0.00 s above 49 km/h, clean.
+Flying lap 2: 29.663 s, 296.0 m, 26.1–48.1 km/h, 0.00 s above 49 km/h, clean.
+Flying lap 3: 29.663 s, 295.9 m, 26.1–48.1 km/h, 0.00 s above 49 km/h, clean.
+Driven flying lap vs first onboard median 27.396 s: +2.267 s. Versus independent second onboard best 25.777 s: +3.886 s.

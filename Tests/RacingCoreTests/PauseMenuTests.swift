@@ -38,11 +38,11 @@ final class PauseMenuTests: XCTestCase {
             for y in 0..<image.height {
                 // The filled red brake bar is the only extended red line in the dash.
                 var red = 0
-                for x in stride(from:220,to:370,by:4) {
+                for x in stride(from:image.width/2,to:image.width,by:2) {
                     if let c = pixels.colorAt(x:x,y:y)?.usingColorSpace(.sRGB),
                        c.redComponent > 0.8 && c.greenComponent < 0.5 && c.blueComponent < 0.5 { red += 1 }
                 }
-                if red >= 10 { rows.append(y) }
+                if red >= 20 { rows.append(y) }
             }
             return try XCTUnwrap(rows.last)
         }
@@ -73,10 +73,10 @@ final class PauseMenuTests: XCTestCase {
         XCTAssertEqual(toggles,2)
     }
 
-    @MainActor func testSaltpanMapGrowsWithThePickerViewport() throws {
+    @MainActor func testPoorakaMapGrowsWithThePickerViewport() throws {
         let s = Session.mainMenu(storage:nil)
         s.chooseMode(.trial)
-        s.pickTrack(.kart(.saltpan))
+        s.pickTrack(.world(.pooraka))
         func sectorBounds(width: CGFloat,height: CGFloat) throws -> CGRect {
             let picker = GameMenu(s:s,page:.tracks,preview:true).trackPicker
                 .frame(width:width,height:height).background(.black)
@@ -181,7 +181,8 @@ final class PauseMenuTests: XCTestCase {
             layout()
             XCTAssertEqual(s.eventTrack.siteName,site.siteName)
         }
-        XCTAssertGreaterThan(scroll.documentVisibleRect.minY,500)
+        XCTAssertGreaterThan(scroll.documentVisibleRect.minY,0)
+        let bottom = scroll.documentVisibleRect.minY
         XCTAssertLessThan(try XCTUnwrap(s.nav.focusedFrame).maxY,host.bounds.height)
         s.activateMenuItem()
         layout()
@@ -190,7 +191,7 @@ final class PauseMenuTests: XCTestCase {
         layout()
         XCTAssertEqual(s.eventTrack,s.trackSites.last)
         let returning = try XCTUnwrap(scrollView(host))
-        XCTAssertGreaterThan(returning.documentVisibleRect.minY,500)
+        XCTAssertEqual(returning.documentVisibleRect.minY,bottom,accuracy:2)
         for site in s.trackSites.reversed().dropFirst() {
             s.moveMenuFocus(SIMD2(0,-1))
             layout()
@@ -240,18 +241,20 @@ final class PauseMenuTests: XCTestCase {
     }
 
     @MainActor func testHighlightIsPaintedOnTheSelectedPauseRow() throws {
-        let s = Session.onGrid()
-        s.eventMode = .trial
+        let s = Session.mainMenu(storage:nil,features:.shipping)
+        s.chooseMode(.trial)
+        s.enterGarage()
+        s.startEvent()
         s.pauseMenu()
         func filledRowCenterY() throws -> Double {
-            let rows = GameMenu(s:s,page:.pause,preview:true).eventMenu
-                .frame(width:900,height:530,alignment:.topLeading).background(Color.base)
+            let rows = GameMenu(s:s,page:.pause,preview:true)
+                .frame(width:1000,height:700).preferredColorScheme(.dark)
             let image = try XCTUnwrap(ImageRenderer(content:rows).cgImage)
             let pixels = NSBitmapImageRep(cgImage:image)
             // Scan the blank portion of the action column, clear of text and icons.
-            let fill = (0..<image.height).filter { y in
-                guard let c = pixels.colorAt(x:240,y:y)?.usingColorSpace(.deviceRGB) else { return false }
-                return c.greenComponent > 0.8 && c.redComponent > 0.5 && c.blueComponent < 0.5
+            let fill = (240..<550).filter { y in
+                guard let c = pixels.colorAt(x:245,y:y)?.usingColorSpace(.sRGB) else { return false }
+                return c.greenComponent > 0.8 && c.redComponent > 0.9 && c.blueComponent > 0.65 && c.blueComponent < 0.96
             }
             XCTAssertGreaterThanOrEqual(fill.count,50)
             return Double(fill.reduce(0,+))/Double(max(1,fill.count))
@@ -262,7 +265,29 @@ final class PauseMenuTests: XCTestCase {
         s.handlePad(pad,time:1,dt:1/60)
         XCTAssertEqual(s.selectedEventAction,.settings)
         let settings = try filledRowCenterY()
-        XCTAssertEqual(abs(settings-resume),72,accuracy:2)
+        XCTAssertEqual(abs(settings-resume),78,accuracy:2)
+    }
+
+    @MainActor func testConsumerPauseSettingsReturnAndExit() {
+        let s = Session.mainMenu(storage:nil,features:.shipping)
+        s.chooseMode(.trial)
+        s.enterGarage()
+        s.startEvent()
+        s.pauseMenu()
+        XCTAssertEqual(s.eventMenuActions,[.resume,.settings,.exit])
+        s.moveMenuFocus(SIMD2(0,1))
+        s.activateMenuItem()
+        for action in [EventMenuAction.assists,.ghosts] {
+            s.performEventAction(action)
+            XCTAssertEqual(s.menu.last,action == .assists ? .assists : .ghosts)
+            s.menuBack()
+            XCTAssertEqual(s.menu,[.pause,.settings])
+        }
+        s.menuBack()
+        XCTAssertEqual(s.selectedEventAction,.settings)
+        s.moveMenuFocus(SIMD2(0,1))
+        s.activateMenuItem()
+        XCTAssertEqual(s.menu,[.home])
     }
 
     func testHeldInputRestartsAndExitsUsingTheVisibleRows() {
@@ -295,6 +320,12 @@ final class PauseMenuTests: XCTestCase {
         s.selectGhost(.pro)
         s.menuBack()
         input(y:-1)
+        XCTAssertEqual(s.selectedEventAction,.sessionInfo)
+        input(a:true)
+        XCTAssertEqual(s.menu,[.pause,.sessionInfo])
+        s.menuBack()
+        XCTAssertEqual(s.selectedEventAction,.sessionInfo)
+        input(y:-1)
         XCTAssertEqual(s.selectedEventAction,.restart)
         input(a:true)
         XCTAssertEqual(s.trial.pace,.pro)
@@ -303,7 +334,7 @@ final class PauseMenuTests: XCTestCase {
         XCTAssertEqual(s.drive.elapsed,0)
         input(menu:true)
         XCTAssertEqual(s.selectedEventAction,.resume)
-        for _ in 0..<5 { input(y:-1) }
+        for _ in s.eventMenuActions.dropFirst() { input(y:-1) }
         XCTAssertEqual(s.selectedEventAction,.exit)
         input(a:true)
         XCTAssertEqual(s.menu,[.home])
@@ -365,9 +396,12 @@ final class PauseMenuTests: XCTestCase {
         s.enterGarage()
         s.startEvent()
         s.menu = [.finish]
-        XCTAssertEqual(s.eventMenuActions,[.restart,.exit])
+        XCTAssertEqual(s.eventMenuActions,[.restart,.garage,.exit])
         XCTAssertEqual(s.selectedEventAction,.restart)
         s.moveMenuFocus(SIMD2(0,1))
+        XCTAssertEqual(s.selectedEventAction,.garage)
+        s.moveMenuFocus(SIMD2(0,1))
+        XCTAssertEqual(s.selectedEventAction,.exit)
         s.activateMenuItem()
         XCTAssertEqual(s.menu,[.home])
     }

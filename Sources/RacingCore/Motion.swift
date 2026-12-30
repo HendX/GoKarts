@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 public enum Posture: String, CaseIterable {
     case neutral = "Neutral", outside = "Outside", inside = "Inside"
@@ -20,6 +22,10 @@ public struct Motion {
     public var roll: Float = 0
     public var wheelTravel: Float = 0
     public var engineRPM: Float = 0
+    // Front and rear right-hand fractions from the last contact solve.
+    // Planned laps and the standard solver have only aggregate axle data.
+    var contactShares: V?
+    public internal(set) var rearClearance: V?
     public internal(set) var chaseDirection: V?
     private var chaseYawRate: Float = 0
     public init() {}
@@ -49,13 +55,14 @@ public struct Motion {
     }
 
     public func rightFrontShare(_ vehicle: Vehicle) -> Float {
-        clamp(0.5+lateral*(vehicle == .formula ? 0.011 : 0.026))
+        contactShares?.x ?? clamp(0.5+lateral*(vehicle == .formula ? 0.011 : 0.026))
     }
 
-    /// Illustrative load split across the rear axle. Lateral transfer depends
+    /// Fallback load split across the rear axle. Lateral transfer depends
     /// on effective height / track width. A steering term represents jacking.
     /// Driver displacement moves only the mobile fraction of the total mass.
     public func rightRearShare(_ vehicle: Vehicle,_ posture: Posture) -> Float {
+        if let measured = contactShares { return measured.y }
         let kart = vehicle != .formula
         let g = lateral/9.81
         let rental = vehicle == .electric || vehicle == .rt8

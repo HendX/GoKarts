@@ -1,3 +1,4 @@
+import AppKit
 import IOKit
 import IOKit.hid
 import Observation
@@ -33,6 +34,7 @@ import Foundation
     private(set) var reportDetails = ""
     private(set) var atRest = false
     private(set) var inputsValid = false
+    @ObservationIgnored private(set) var lastPoll: FeedbackTiming.Poll?
     let menuButtons = WheelMenuInput()
     private let storage: UserDefaults?
     private var profile: WheelAxisProfile
@@ -62,6 +64,7 @@ import Foundation
               let device = menuDevice, knownDevice(IOHIDElementGetDevice(e)) === device else { return }
         menuButtons.receive(page:page,usage:usage,value:IOHIDValueGetIntegerValue(value),
                             minimum:IOHIDElementGetLogicalMin(e),maximum:IOHIDElementGetLogicalMax(e))
+        if NSApp?.isActive != true { menuButtons.discardPending() }
     }
 
     private func inspectSteering() {
@@ -109,13 +112,18 @@ import Foundation
         }.joined(separator:"\n")
     }
 
-    func scan() {
+    // A keyboard or gamepad user may pick up the R3 to navigate to
+    // Controls. Only match R3s here and never bind a drive effect.
+    private var menusOnly = false
+    func scan(menusOnly: Bool = false) {
         close()
+        self.menusOnly = menusOnly
         let m = IOHIDManagerCreate(kCFAllocatorDefault,0)
         manager = m
         var match = [(1,4),(1,5),(1,8),(2,2)].map { page,usage in
             [kIOHIDDeviceUsagePageKey:page,kIOHIDDeviceUsageKey:usage]
         }
+        if menusOnly { match.removeAll() }
         // Some firmware places the wheel collection behind a vendor interface.
         for product in [0x0005,0x0015] {
             match.append([kIOHIDVendorIDKey:0x346e,kIOHIDProductIDKey:product])
@@ -188,6 +196,10 @@ import Foundation
             let product = IOHIDDeviceGetProperty(device,kIOHIDProductIDKey as CFString) as? NSNumber
             return WheelPID.isR3(vendor:vendor?.intValue ?? -1,product:product?.intValue ?? -1)
         }
+        if menusOnly {
+            selectMenuDevice(bases.count == 1 ? bases.first : nil)
+            return
+        }
         bindings = profile.resolve(in:axes.map(\.id))
         let steeringDevice = bindings[.turn].map { axes[$0.index].device }
         selectMenuDevice(steeringDevice ?? (bases.count == 1 ? bases.first : nil))
@@ -215,6 +227,10 @@ import Foundation
         axes = []
         bindings = [:]
         learning = nil
+    }
+    func cancelLearning() {
+        learning = nil
+        baseline.removeAll()
     }
     func learn(_ axis: Axis) {
         feedback.suspend("mapping controls")
@@ -248,8 +264,10 @@ import Foundation
             }
             return map.read(v,steering:axis == .turn,gain:1)
         }
+        let start = ProcessInfo.processInfo.systemUptime
         let result = Controls(steering:value(.turn),gas:value(.gas),brake:value(.brake))
         inputsValid = valid && learning == nil
+        lastPoll = inputsValid ? .init(start:start,end:ProcessInfo.processInfo.systemUptime) : nil
         if !inputsValid { feedback.suspend("USB input unavailable") }
         atRest = valid && learning == nil && abs(result.steering) < 0.04 && result.gas < 0.03 && result.brake < 0.03
         return result

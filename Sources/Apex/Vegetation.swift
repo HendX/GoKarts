@@ -2,38 +2,36 @@ import Foundation
 import simd
 
 extension Mesh {
-    /// Lateral limbs reach out into the light. Overlapping, irregular crowns
-    /// leave gaps around their edges and reveal the darker inner branches.
+    // Crossed, tilted branch sprays. The canopy is perforated in all
+    // passes, so the shadow includes the same gaps as the silhouette.
+    func leafSpray(_ center: P,_ size: P,_ tint: P,_ seed: Int) {
+        let angle = Float(seed)*2.39996
+        let u = P(cos(angle),sin(angle),0.19*sin(3*angle))*size
+        let v = P(-sin(angle)*0.58,cos(angle)*0.58,0.93)*size
+        let points = [center-u-v,center+u-v,center+u+v,center-u+v]
+        let jitter = Float(seed%187)
+        let first = vertices.count
+        quad(points[0],points[1],points[2],points[3],tint,10)
+        for j in 0..<6 {
+            vertices[first+j].normal = Q((j==0 || j>=4) ? -1:1,(2...4).contains(j) ? 1:-1,jitter,-3)
+        }
+    }
+
     func leafyBough(_ root: P,_ size: P,_ tint: P,seed: Int) {
-        for spray in 0..<11 {
+        for spray in 0..<22 {
             let t = Float(spray)
             let angle = Float(seed)*1.72+t*2.39996
-            let radius = spray == 0 ? 0 : sqrtf(t/10)*0.70
-            let d = P(cos(angle)*radius,sin(angle)*radius,0.45-t*0.075)
+            let radius = sqrtf(t/21)*0.83
+            let d = P(cos(angle)*radius,sin(angle)*radius,0.56-t*0.045+0.15*cos(angle*7))
             let mid = root+d*size
-            let span = size*(0.69-t*0.018)
-            let branch = root-up*(size.z*0.68)
-            if spray>2 && spray%3==0 {
-                tube(branch,mid,0.033*size.z,rgb(0x5e5142),5,end:0.009*size.z)
+            let span = size*(0.75-t*0.014)
+            if spray%4==0 {
+                let fork = root-up*(size.z*0.68)
+                tube(fork,mid,0.023*size.z,rgb(0x675949),5,end:0.005*size.z)
             }
-            let tint = tint*(0.86+0.05*Float((seed+spray)%6))
-            let crown = mid+up*(span.z*0.56)
-            let low = mid-up*(span.z*0.67)
-            var rim = [P](), upper = [P]()
-            for i in 0..<12 {
-                let a = Float(i)*(.pi/6)+angle
-                let wav = sinf(Float(i*7+spray)*1.83+Float(seed))
-                let r: Float = i.isMultiple(of:2) ? 0.92+0.16*wav : 0.74+0.14*wav
-                rim.append(mid+P(cos(a)*r,sin(a)*r,wav*0.16)*span)
-                upper.append(mid+P(cos(a)*r*0.64,sin(a)*r*0.64,0.40+0.13*wav)*span)
-            }
-            for i in rim.indices {
-                let k = (i+1)%rim.count
-                let light = 0.93+0.09*cosf(Float(i)*(.pi/6)+angle)
-                tri(low,rim[k],rim[i],tint*(0.69*light),10)
-                quad(rim[i],rim[k],upper[k],upper[i],tint*light,10)
-                tri(upper[i],upper[k],crown,tint*(1.1*light),10)
-            }
+            let light = 1.18-t*0.019+0.10*sinf(17*angle)
+            leafSpray(mid,span,tint*light,seed*53+spray)
+            leafSpray(mid,span,tint*light*0.9,seed*53+spray+53)
         }
     }
 

@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Venue scale and the represented kart class are independent of the kart a
 /// player takes out. The plans are estimated training layouts in local metres.
@@ -24,8 +26,33 @@ public enum WorldCircuit: String, CaseIterable {
     case granja = "Granja Viana · Traçado 110"
     case killarney = "Killarney Kart Circuit"
 
+    case pooraka = "Pro Karts Pooraka"
+    case kartmania = "Kartmania · Gepps Cross"
+
+    case ozEkarts = "OZ EKARTS · Holden Hill · Indoor"
+    case bolivar = "Southern Go Kart Club · Championship"
+    case bolivarClassic = "Southern Go Kart Club · Classic"
+    case xkarts = "X Karts · Adult"
+    case xkartsJunior = "X Karts · Junior"
+
+    case mallala = "Mallala Kartdrome"
+
+    case powerKart = "Power Kart Raceway · Canberra"
+
+    public var southern: Bool { self == .bolivar || self == .bolivarClassic }
+    public var evanston: Bool { self == .xkarts || self == .xkartsJunior }
+
     private var venue: (sign: String, location: String, metres: Float, width: Float, kart: Vehicle, indoor: Bool) {
         switch self {
+        case .powerKart: ("POWER KART", "Griffith, ACT", 320, 5.0, .electric, true)
+        case .mallala: ("MALLALA", "Mallala, South Australia", 790, 8, .rt8, false)
+        case .ozEkarts: ("OZ EKARTS", "Holden Hill, South Australia", 188, 2.85, .electric, true)
+        case .bolivar: ("BOLIVAR", "Waterloo Corner, South Australia", 982, 8, .two, false)
+        case .bolivarClassic: ("BOLIVAR", "Waterloo Corner, South Australia", 760, 8, .two, false)
+        case .xkarts: ("X KARTS", "Evanston South, South Australia", 350, 6, .four, false)
+        case .xkartsJunior: ("X JUNIOR", "Evanston South, South Australia", 220, 6, .electric, false)
+        case .pooraka: ("PRO KARTS", "Pooraka, South Australia", 393, 6, .four, false)
+        case .kartmania: ("KARTMANIA", "Gepps Cross, South Australia", 600, 6.5, .four, false)
         case .nuriootpa: ("BAROSSA", "Nuriootpa, South Australia", 502, 7, .two, false)
         case .portElliot: ("PORT ELLIOT PITS", "Port Elliot, South Australia", 430, 5, .four, false)
         case .volt: ("VOLT", "Bowmanville, Canada", 352, 10, .electric, true)
@@ -53,10 +80,71 @@ public enum WorldCircuit: String, CaseIterable {
     public var indoor: Bool { venue.indoor }
     public var kart: Vehicle { venue.kart }
 
+    private typealias Node = (Float,Float,Float)
+
+    private static func bend(_ nodes: [Node], _ i: Int) -> (radius: Float, distance: Float) {
+        let node = nodes[i], p = V(node.0,node.1)
+        let a = nodes[(i+nodes.count-1)%nodes.count], b = nodes[(i+1)%nodes.count]
+        let incoming = p-V(a.0,a.1), outgoing = V(b.0,b.1)-p
+        let angle = acos(clamp(dot(normalize(incoming),normalize(outgoing)),-1,1))
+        let cut = tan(angle/2)
+        let r = min(node.2,0.48*min(length(incoming),length(outgoing))/cut)
+        return (r,length(incoming)+r*(angle-2*cut))
+    }
+
+    // Training reconstruction. The Classic opening left/right, T3 onto the
+    // back straight, quick 4/5, tighter 6/7 and compound finish follow the
+    // 2016 Pro Tour guide. The extension location and shape remain estimates.
+    private static func southernPlan(extended: Bool) -> [Node] {
+        let short: [Node] = [(62,0,21),(80,27,21),(136,27,14),(43,121,32),(-5,100,33),
+                             (-183,100,8),(-12,42,11),(-156,36,19),(-122,0,32)]
+        guard extended else { return short }
+        func distance(_ path: [Node]) -> Float {
+            path.indices.reduce(0) { $0 + bend(path,$1).distance }
+        }
+        // Fit only the two parallel leads. Both routes must retain exactly
+        // the same scale, turn radii and start line on the common pavement.
+        let goal = distance(short)*WorldCircuit.bolivar.metres/WorldCircuit.bolivarClassic.metres
+        func loop(_ rise: Float) -> [Node] {
+            let top = 100+rise
+            let spur: [Node] = [(-32,100,12),(-32,top-49,20),(16,top-24,18),
+                                (16,top,10),(-74,top,21),(-74,100,16)]
+            return Array(short[..<5])+spur+Array(short[5...])
+        }
+        let seed: Float = 120
+        return loop(seed+(goal-distance(loop(seed)))/2)
+    }
+
     var plan: [(Float, Float, Float, String)] {
         // Tangent intersections and preferred radii in the plan's own frame.
         let nodes: [(Float,Float,Float)]
         switch self {
+        case .mallala:
+            // Fitted tangent intersections, NOT points on the asphalt. The
+            // hairpins borrow more than half of the adjoining tangent.
+            // Local clockwise study, no surveyed radii. See CIRCUIT_ACCURACY.
+            return [(50.632,0,16,"Turn 1"),(117.634,-82.741,12,"Turn 2"),
+                    (34.847,112.292,12,"Turn 3"),(110.355,48.934,45,"Turn 4"),
+                    (201.561,-76.600,14,"Link hairpin"),(137.554,-49.431,17,"Back straight"),
+                    (-102.600,-122.854,19,"Hairpin"),(-47.964,-55.384,24,"Esses"),
+                    (-67.035,0,19,"Clubhouse")]
+        // Local design studies. Length constraints do not establish the
+        // sequence or direction of these turns. See CIRCUIT_ACCURACY.md.
+        case .ozEkarts: preconditionFailure("Use the numbered Holden Hill map")
+        case .xkarts:
+            nodes = [(45,0,15),(56,24,12),(36,48,14),(16,21,8),(-6,21,9),
+                     (6,54,10),(-44,54,13),(-58,33,12),(-25,21,9),(-25,0,10)]
+        case .xkartsJunior:
+            nodes = [(29,0,11),(29,32,11),(9,32,8),(5,16,7),(-10,16,7),
+                     (-16,34,9),(-35,34,8),(-35,0,11)]
+        case .bolivar, .bolivarClassic:
+            nodes = Self.southernPlan(extended:self == .bolivar)
+        case .powerKart: preconditionFailure("Use the Canberra map")
+        case .pooraka: preconditionFailure("Use the mapped Pooraka centreline")
+        case .kartmania:
+            nodes = [(80,0,23),(80,49,16),(46,49,11),(41,23,9),(18,23,9),
+                     (18,74,13),(-24,74,10),(-35,54,9),(-57,54,10),(-57,34,9),
+                     (-26,34,8),(-26,17,8),(-83,17,8),(-83,0,8)]
         case .portElliot: preconditionFailure("Use the mapped Port Elliot centreline")
         case .nuriootpa: preconditionFailure("Use the mapped Robinson Park centreline")
         case .volt:
@@ -144,13 +232,31 @@ public enum WorldCircuit: String, CaseIterable {
         return nodes.enumerated().map { i, node in
             // Leave a straight between neighbouring tangent cuts, including
             // compound corners whose incoming and outgoing lengths differ.
-            let p = V(node.0,node.1)
-            let a = nodes[(i+nodes.count-1)%nodes.count], b = nodes[(i+1)%nodes.count]
-            let incoming = p-V(a.0,a.1), outgoing = V(b.0,b.1)-p
-            let angle = acos(clamp(dot(normalize(incoming),normalize(outgoing)),-1,1))
-            let maximum = 0.48*min(length(incoming),length(outgoing))/tan(angle/2)
+            let radius = Self.bend(nodes,i).radius
             let name = self == .algarve && i == nodes.count-1 ? "" : "Turn "+String(i+1)
-            return (node.0,node.1,min(node.2,maximum),name)
+            return (node.0,node.1,radius,name)
         }
     }
+}
+
+// oz.diagram in the circuit register. Screen coordinates, y down.
+// Cubic handles approximate the centre of the ribbon. The graphic's
+// stroke thickness does not establish physical lane width.
+enum HoldenHill {
+    static let beam = V(422,350)
+    static let turns: [MappedTurn] = {
+        let bends: [[V]] = [
+            [V(422,230),V(422,171),V(442,115),V(489,75),V(505,61),V(523,54),V(549,54)],
+            [V(787,54),V(824,54),V(846,76),V(846,106),V(846,137),V(825,159),V(787,159)],
+            [V(624,159),V(580,159),V(553,187),V(553,231)],
+            [V(553,361),V(553,386),V(567,400),V(588,400),V(608,400),V(622,385),V(622,361)],
+            [V(622,301),V(622,264),V(645,241),V(684,241)],
+            [V(741,241),V(797,241),V(829,270),V(829,330)],
+            [V(829,477),V(829,505),V(816,520),V(794,520),V(772,520),V(759,505),V(759,477)],
+            [V(759,382),V(759,362),V(749,350),V(734,350),V(719,350),V(710,362),V(710,382)],
+            [V(710,468),V(710,504),V(694,527),V(664,527)],
+            [V(477,527),V(442,527),V(422,505),V(422,471)]
+        ]
+        return bends.enumerated().map { MappedTurn("Turn "+String($0.offset+1),$0.element) }
+    }()
 }

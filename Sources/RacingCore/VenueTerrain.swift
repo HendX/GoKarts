@@ -1,4 +1,7 @@
+import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 extension WorldCircuit {
     // Heights are relative design estimates at selected corners. Only the
@@ -7,6 +10,8 @@ extension WorldCircuit {
         let anchors: [(turn: Int, metres: Float)]
         let relief: Float
         switch self {
+        case .ozEkarts: return nil // Gradient confirmed, station and rise unknown.
+        case .kartmania: return banking(for:track)
         case .bahrain:
             relief = 4.8
             anchors = [(0,1.5),(1,2.1),(3,3.0),(5,4.8),(6,2.2),(7,0.1),(8,0),(9,2.6),(10,4.4),(11,2),(12,0.4),(13,0.5),(14,1.4)]
@@ -44,5 +49,32 @@ extension WorldCircuit {
         let range = (profile.max() ?? 0)-(profile.min() ?? 0)
         guard range > 0 else { return nil }
         return TerrainGrid(side:side,spacing:spacing,heights:heights.map { $0*relief/range })
+    }
+}
+
+extension WorldCircuit {
+    /// Single positive-camber bend. Location and 8% design crossfall are
+    /// estimates. Store it in the same field used by tyres, walls and camera.
+    private func banking(for track: Circuit) -> TerrainGrid? {
+        guard let turn = track.corners.first else { return nil }
+        let mid = track.section(turn.apex)
+        let centre = mid.across(turn.sign*turn.radius)
+        let axis = normalize(mid.point-centre)
+        let halfAngle = (turn.end-turn.start)/(2*turn.radius)
+        let count = 100, pitch = (max(track.mapSpan.x,track.mapSpan.y)+36)/Float(count)
+        let half = track.width/2
+        var field = [Float]()
+        func ease(_ u:Float) -> Float { let t = clamp(u); return t*t*(3-2*t) }
+        for j in -50...50 {
+            for i in -50...50 {
+                let d = track.mapCenter+pitch*V(Float(i),Float(j))-centre
+                let cross = length(d)-turn.radius
+                let angle = abs(atan2(dot(d,left(axis)),dot(d,axis)))
+                let apron = ease((half+11-abs(cross))/8)
+                let transition = ease(1+(halfAngle-angle)*turn.radius/14)
+                field.append((cross+half)*0.08*apron*transition)
+            }
+        }
+        return TerrainGrid(side:count+1,spacing:pitch,heights:field)
     }
 }

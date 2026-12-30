@@ -1,4 +1,7 @@
+import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Coordinates in the approved 1238 × 2006 Brickyard Road plan, north up.
 /// The historical scale is unknown. The timing beam is on the shed straight.

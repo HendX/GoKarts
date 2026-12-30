@@ -1,0 +1,3 @@
+# Circuit changes
+
+[Circuit research protocol](CIRCUIT_RESEARCH_PROTOCOL.md) applies to every real venue, configuration, direction and supporting feature. Research and record sources before editing geometry. Unknowns stay unknown. Never ship an invented layout under a venue name. Treat old implementation notes, generated previews, driving tests and distance matches as model information only. Update the evidence register, requests, geometry export and audit together. Run the protocol checks before release. Keep fictional circuits explicit and prototypes isolated. Preserve unrelated working changes.

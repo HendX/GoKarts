@@ -14,7 +14,9 @@ extension Mesh {
         let size = track.mapSpan+V(repeating:1500)
         place(center)
         let x = size.x*0.5, y = size.y*0.5
-        if let grid = track.venueTerrain {
+        if track.worldCircuit == .nuriootpa, districtGround(track,tint:turf,recess:-0.18) {
+            // The district covers the whole site, including the racing surface.
+        } else if let grid = track.venueTerrain {
             // Match the native grid spacing near the track and extend its
             // clamped edges to the horizon without covering the road.
             let near = (-grid.side/2...grid.side/2).map { Float($0)*grid.spacing }
@@ -38,6 +40,12 @@ extension Mesh {
         } else { quad(P(-x,-y,-0.09),P(x,-y,-0.09),P(x,y,-0.09),P(-x,y,-0.09),turf,2) }
         place()
         if track.worldCircuit == .nuriootpa, let frame = track.siteFrame { robinsonPark(frame); return }
+        if let world = track.worldCircuit, world.southern || world.evanston {
+            northernGrounds(track,world)
+            return
+        }
+        if track.worldCircuit == .mallala { mallalaGrounds(track); return }
+        if track.worldCircuit == .pooraka || track.worldCircuit == .kartmania { rentalDistrict(track); return }
         if let venue {
             internationalSite(track,venue)
             return

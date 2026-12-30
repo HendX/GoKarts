@@ -42,11 +42,16 @@ struct P1Benchmark {
         print(String(format:"Grid to inside column in T12: guide %.1f s, onboard about 20 s. Column to grid: guide %.1f s, onboard about 6 s. Landmark placement estimated.",
                      split,lap.duration-split))
         for cap: Float in [50,60] {
-            for g: Float in [lap.vehicle.lateral(0)*lap.track.venue.grip/9.81,1.5] {
+            for g: Float in [lap.vehicle.lateral(0)*lap.track.surface.grip/9.81,1.5] {
                 print(String(format:"Fixed guide, unrestricted acceleration/braking, %.2f g lateral, %.0f km/h cap: %.2f s.",g,cap,corneringTime(capKmh:cap,lateralG:g)))
             }
         }
-        let runs = drivenLaps()
+        let evaluating = CommandLine.arguments.contains("--four-contact")
+        let preview = evaluating && CommandLine.arguments.contains("--preview-pilot")
+        if evaluating {
+            print(preview ? "Experimental contacts, longer preview pilot." : "Experimental contacts, original pilot.")
+        }
+        let runs = drivenLaps(fourContact:evaluating,previewPilot:preview)
         for (i,run) in runs.enumerated() {
             let start = i == 0 ? "Standing" : "Flying"
             print(String(format:"%@ lap %d: %.3f s, %.1f m, %.1f–%.1f km/h, %.2f s above 49 km/h, %@.",
@@ -65,11 +70,15 @@ struct P1Benchmark {
         let apexTimes: [Float]
         let launchTo30: Float?
     }
-    func drivenLaps(on reference: Lap? = nil, count: Int = 3, fullThrottle: ClosedRange<Float>? = nil) -> [DrivenLap] {
+    func drivenLaps(on reference: Lap? = nil, count: Int = 3, fullThrottle: ClosedRange<Float>? = nil,
+                    fourContact: Bool = false, previewPilot: Bool = false,
+                    targetScale: Float? = nil, meterThrottle: Bool = false,
+                    observe: ((Drive) -> Void)? = nil) -> [DrivenLap] {
         var runs = [DrivenLap]()
         // Keep the rubbered groove fixed to the event when steering along
         // alternative lines, especially on wet or prepared pavement.
         var car = Drive(reference ?? lap)
+        if fourContact { car.useExperimentalContacts() }
         var stayedOnRoad = true
         var distanceDriven: Float = 0, minimum: Float = .infinity, maximum: Float = 0
         var launchTo30: Float?
@@ -79,21 +88,39 @@ struct P1Benchmark {
         // The sprint kart covers much more ground between corrections.
         // One fixed driver profile is used on every layout in its class.
         let sprint = lap.vehicle == .two
+        // Alternative controller for measuring path tracking independently
+        // of the original pilot. Keep the standard benchmark unchanged.
+        let lookTime: Float = previewPilot ? 0.37 : sprint ? 0.32 : 0.29
+        let slipLimit: Float = previewPilot ? 0.10 : 0.05
+        let speedScale: Float = targetScale ?? (previewPilot ? 0.94 : sprint ? 0.92 : 0.97)
         let limit = max(18000,Int(lap.duration*5/dt))
         for _ in 0..<limit {
             let pose = car.pose, speed = pose.speed, station = pose.station
-            let look = clamp(speed*(sprint ? 0.32 : 0.29),2.3,sprint ? 7 : 5)
+            let look = clamp(speed*lookTime,2.3,sprint ? 7 : 5)
             let diff = lap.pose(at:station+look).point-pose.point
             let travel = unit(atan2(pose.forward.y,pose.forward.x)+car.sideslip)
             let angle = atan(2*lap.vehicle.wheelbase*dot(diff,left(travel))/max(1,length_squared(diff)))
             let front = atan2(speed*sin(car.sideslip)+0.59*car.yawRate,max(2,speed*cos(car.sideslip)))
-            let steer = -clamp(angle,front-0.05,front+0.05)/0.46
+            let steer = -clamp(angle*(previewPilot ? 1.3 : 1),front-slipLimit,front+slipLimit)/0.46
             let target = lap.pose(at:station+speed*(sprint ? 0.28 : 0.10)).speed
-            let error = target*(sprint ? 0.92 : 0.97)-speed
+            let error = target*speedScale-speed
             let before = car.laps, clock = car.elapsed
             let flat = fullThrottle?.contains(station) == true
-            let controls = Controls(steering:steer,gas:flat ? 1 : clamp(0.23+error*1.2),brake:flat ? 0 : clamp((-error-0.25)*0.75))
+            var controls = Controls(steering:steer,gas:flat ? 1 : clamp(0.23+error*1.2),brake:flat ? 0 : clamp((-error-0.25)*0.75))
+            // Diagnostic counterfactual. Leave target speed, steering,
+            // braking and vehicle physics alone. A speed controller alone
+            // demands MORE torque when the rear starts sliding at exit.
+            if meterThrottle && sprint && !flat {
+                let curvature = abs(tan(angle)/lap.vehicle.wheelbase)
+                let limit = lap.vehicle.lateral(speed)*lap.track.grip*car.tyreGrip
+                let predicted = curvature*speed*speed/max(0.1,limit)
+                let demand = clamp(max(car.rearCorneringDemand,predicted))
+                // Leave full pedal available until about 75% lateral use.
+                let available = sqrt(1-demand*demand)
+                controls.gas = min(controls.gas,1.5*available)
+            }
             car.advance(dt,controls,digital:false)
+            observe?(car)
             let threshold: Float = 30/3.6
             if before == 0 && speed < threshold && car.pose.speed >= threshold && launchTo30 == nil {
                 launchTo30 = clock+dt*(threshold-speed)/(car.pose.speed-speed)

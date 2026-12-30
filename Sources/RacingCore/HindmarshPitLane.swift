@@ -1,4 +1,7 @@
+import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// The service loop joins the same straight at two gates. It has physical
 /// edges of its own, but no extra timing gates or lap distance.

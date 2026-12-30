@@ -131,7 +131,7 @@ struct XboxPanel: View {
                     Text(preview ? "Your local IP appears here" : feed.addresses).font(.headline.monospacedDigit()).textSelection(.enabled)
                     Caption("Port   /   20777")
                 }.padding(14).frame(maxWidth:.infinity,alignment:.leading).background(Color.dim,in:RoundedRectangle(cornerRadius:10))
-                Button { if feed.listening { feed.stop() } else { feed.start() } } label: {
+                Button { if feed.listening { feed.stop() } else if s.features.network { feed.start() } } label: {
                     Label(feed.listening ? "Stop listening" : "Start listening",systemImage:feed.listening ? "stop.fill" : "play.fill").labButton()
                 }
                 Text(feed.message).foregroundStyle(Color.ice)

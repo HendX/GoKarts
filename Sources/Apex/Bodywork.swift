@@ -20,19 +20,28 @@ enum GarmentMaterial: Float { case cloth = 5, leather = 6 }
 let across = P(1,0,0), along = P(0,1,0)
 let graphite = rgb(0x212731), alloy = rgb(0xb5c2cc), carbon = rgb(0x11141a)
 
+// Precompute the common sections once. The signed power below still cuts
+// exact zeros on axes, important for adjacent panel and sleeve seams.
+private enum SectionSamples {
+    static let circles: [[V]] = (0...64).map { n in
+        (0..<n).map { unit(2*Float.pi*Float($0)/Float(n)) }
+    }
+}
+
 extension Mesh {
     func shell(_ rings: [Ring],_ x: P,_ y: P,_ base: P,_ shine: Float = 0.4,
-               _ count: Int = 24, garment: GarmentMaterial? = nil, tread: Bool = false, followPath: Bool = false,
-               creases: [Int:Float] = [:], relief: ((Int,V)->Float)? = nil, pattern: ((Int,Int)->P)? = nil) {
+               _ count: Int = 24, garment: GarmentMaterial? = nil, tread: Bool = false, squash: Float = 0, followPath: Bool = false,
+               twist: [Float]? = nil, creases: [Int:Float] = [:], relief: ((Int,V)->Float)? = nil,
+               skin: ((Int,V)->P)? = nil, pattern: ((Int,Int)->P)? = nil) {
         var grid = [P](), normals = [P]()
         grid.reserveCapacity(rings.count*count)
         normals.reserveCapacity(rings.count*count)
         let axes = simd_float3x3(columns:(right,forward,up))*rotation
         func component(_ a: Float,_ power: Float) -> Float {
             if abs(a)<0.00001 { return 0 }
-            return copysignf(powf(abs(a),power),a)
+            return power == 1 ? a : copysignf(powf(abs(a),power),a)
         }
-        let circle = (0..<count).map { unit(2*Float.pi*Float($0)/Float(count)) }
+        let circle = count <= 64 ? SectionSamples.circles[count] : (0..<count).map { unit(2*Float.pi*Float($0)/Float(count)) }
         var arcs = [Float]()
         var sectionLength: Float = 0
         for j in rings.indices {
@@ -50,6 +59,10 @@ extension Mesh {
                 let reference = abs(dot(tangent,x)) > 0.96 ? y : x
                 u = normalize(reference-tangent*dot(reference,tangent))
                 v = normalize(cross(u,tangent))
+                if let twist {
+                    let a = twist[j]
+                    (u,v) = (u*cos(a)+v*sin(a),v*cos(a)-u*sin(a))
+                }
             }
             let fold = creases[j] ?? 0
             for d in circle {
@@ -59,6 +72,16 @@ extension Mesh {
                 let offset = fold*(d.x*0.8+d.x*d.y*0.6)
                 var point = ring.center+u*a+v*b+tangent*offset
                 if let relief { point += (u*d.x+v*d.y)*relief(j,d) }
+                if let skin { point += skin(j,d) }
+                if tread && squash > 0 {
+                    // Flatten the loaded contact patch and displace the lower
+                    // sidewall outwards. Compute normals after deformation.
+                    let side = Float(j)/Float(rings.count-1)*2-1
+                    let deflection = clamp((-d.y-0.58)/0.42)
+                    let axle = normalize(rings.last!.center-rings[0].center)
+                    point += axle*(squash*0.48*side*deflection)
+                    point.z = max(0,point.z-squash*deflection)
+                }
                 grid.append(point)
             }
         }
@@ -90,20 +113,23 @@ extension Mesh {
         func vert(_ n: Int,_ c: P) -> Vertex {
             Vertex(position:points[n],color:Q(c,garment?.rawValue ?? (tread ? 11 : 0)),normal:Q(normals[n],shine))
         }
-        for j in 0..<(rings.count-1) {
-            for i in 0..<count {
-                let k = j*count+i, l = j*count+(i+1)%count
-                let color = pattern?(j,i) ?? base
-                let a = vert(k,color), d = vert(k+count,color)
-                var b = vert(l,color), c = vert(l+count,color)
-                if (garment != nil || tread) && i == count-1 {
-                    b.position.w = seamUV[j]
-                    c.position.w = seamUV[j+1]
+        func emit(into output: inout [Vertex]) {
+            for j in 0..<(rings.count-1) {
+                for i in 0..<count {
+                    let k = j*count+i, l = j*count+(i+1)%count
+                    let color = pattern?(j,i) ?? base
+                    let a = vert(k,color), d = vert(k+count,color)
+                    var b = vert(l,color), c = vert(l+count,color)
+                    if (garment != nil || tread) && i == count-1 {
+                        b.position.w = seamUV[j]
+                        c.position.w = seamUV[j+1]
+                    }
+                    output.append(a); output.append(b); output.append(c)
+                    output.append(c); output.append(d); output.append(a)
                 }
-                vertices.append(a); vertices.append(b); vertices.append(c)
-                vertices.append(c); vertices.append(d); vertices.append(a)
             }
         }
+        emit(into:&vertices)
         for j in [0,rings.count-1] {
             for i in 0..<count {
                 tri(rings[j].center,grid[j*count+i],grid[j*count+(i+1)%count],base*0.82)
@@ -129,12 +155,12 @@ extension Mesh {
     }
 
     func slick(_ hub: P,_ axle: P,_ tangent: P,_ half: Float,_ radius: Float,_ paint: P,_ travel: Float,
-               highlight: TyreHighlight? = nil, hireRim: Bool = false) {
+               highlight: TyreHighlight? = nil, hireRim: Bool = false, squash: Float = 0, speed: Float = 0) {
         let profile: [(Float,Float)] = [(-1,0.51),(-1.025,0.75),(-0.985,0.9),(-0.89,0.969),
             (-0.74,0.993),(0,1),(0.74,0.993),(0.89,0.969),(0.985,0.90),(1.025,0.75),
             (1.01,0.675),(0.99,0.64),(0.99,0.54),(0.93,0.52)]
         let rings = profile.map { t,r in Ring(hub+axle*half*t,r*radius,r*radius) }
-        shell(rings,tangent,up,carbon,0.135,32,tread:true) { j,_ in
+        shell(rings,tangent,up,carbon,0.135,40,tread:true,squash:squash,pattern: { j,_ in
             let rubber = (4...5).contains(j) ? rgb(0x272932) : rgb(0x16191d)
             if let highlight {
                 let light = highlight.pigment
@@ -145,7 +171,7 @@ extension Mesh {
             }
             if j == 10 && !hireRim { return paint*0.85 }
             return rubber
-        }
+        })
         let face = hub+axle*half
         if hireRim {
             // The period photos show a shallow dished silver wheel around a dark axle nut.
@@ -157,21 +183,43 @@ extension Mesh {
             tube(face,face+axle*0.011,radius*0.12,graphite,6)
             return
         }
-        tube(face-axle*0.012,face,radius*0.52,alloy,28)
+        tube(face-axle*0.012,face,radius*0.52,alloy,32,material:12)
+        let hubFirst = vertices.count
         tube(face,face+axle*0.003,radius*0.47,carbon,28)
+        let blur = clamp(abs(speed)/(radius*105))
+        if blur > 0.01 {
+            let phase = travel/radius
+            let u = normalize(world(hub+tangent)-world(hub))
+            let v = normalize(world(hub+up)-world(hub))
+            let center = world(face)
+            for index in hubFirst..<vertices.count {
+                let p = vertices[index].position
+                let d = (P(p.x,p.y,p.z)-center)/radius
+                let t = V(dot(d,v),dot(d,u))
+                let q = V(dot(t,unit(phase)),dot(t,unit(phase+Float.pi/2)))
+                vertices[index].position.w = Float(bitPattern:UInt32(Float16(q.x).bitPattern) | UInt32(Float16(q.y).bitPattern)<<16)
+                vertices[index].normal = Q(blur,0,0,0)
+                vertices[index].color.w = 21
+            }
+        }
         for spoke in 0..<6 {
             let phi = travel/radius + Float(spoke)*Float.pi/3
             let arm = (tangent*sin(phi)+up*cos(phi))*radius
             let root = face+axle*0.009
-            tube(root+arm*0.13,root+arm*0.46,radius*0.04,steel,6)
+            let spokeColor = steel+(graphite-steel)*(0.60*blur)
+            tube(root+arm*0.13,root+arm*0.46,radius*0.04,spokeColor,6,material:17)
+            if spoke.isMultiple(of:2) {
+                let nut = root+arm*0.24
+                tube(nut,nut+axle*0.012,0.0068,alloy,6,material:12)
+            }
         }
-        tube(face,face+axle*0.022,radius*0.18,steel,12)
+        tube(face,face+axle*0.022,radius*0.18,steel,12,material:12)
         tube(face+axle*0.022,face+axle*0.026,radius*0.11,graphite,6)
     }
 
     /// Sweep the vinyl boundaries as part of the skin. The creases and
     /// graphics share vertices, including where the pod tapers into its nose.
-    func paintedPanel(_ rings: [Ring],_ u: P,_ v: P,_ paint: P,mirror: Bool = false) {
+    func paintedPanel(_ rings: [Ring],_ u: P,_ v: P,_ paint: P,mirror: Bool = false,wrap: KartWrap = .classic) {
         let axes = simd_float3x3(columns:(right,forward,up))*rotation
         var rows = [[Vertex]]()
         var bandColors = [P]()
@@ -211,7 +259,7 @@ extension Mesh {
         for j in 1..<rows.count {
             for i in bandColors.indices {
                 let k = (i+1)%bandColors.count
-                let tint = Q(bandColors[i],0)
+                let tint = Q(wrap.panel(paint,bandColors[i],band:i/3,row:j),0)
                 for var vert in [rows[j-1][i],rows[j-1][k],rows[j][k],rows[j][k],rows[j][i],rows[j-1][i]] {
                     vert.color = tint
                     vertices.append(vert)
@@ -236,14 +284,14 @@ extension Mesh {
         tube(tip+normal*0.002,tip+normal*0.0023,0.0028,carbon,6)
     }
 
-    func sidePod(_ side: Float,_ paint: P) {
+    func sidePod(_ side: Float,_ paint: P,wrap: KartWrap = .classic) {
         let sections: [(Float,Float,Float,Float,Float)] =
             [(-0.351,0.543,0.164,0.109,0.063),(-0.33,0.545,0.17,0.141,0.089),
              (-0.245,0.55,0.179,0.16,0.111),(-0.15,0.55,0.18,0.16,0.114),
              (0.13,0.535,0.176,0.164,0.109),(0.267,0.525,0.168,0.152,0.093),
              (0.322,0.51,0.152,0.127,0.071),(0.34,0.506,0.15,0.093,0.052)]
         let rings = sections.map { Ring(P(side*$0.1,$0.0,$0.2),$0.3,$0.4,0.48) }
-        paintedPanel(rings,across*side,up,paint)
+        paintedPanel(rings,across*side,up,paint,wrap:wrap)
         for y: Float in [-0.20,0.075] {
             panelFastener(P(side*(y<0 ? 0.708 : 0.700),y,0.193),normal:across*side)
         }
@@ -256,7 +304,7 @@ extension Mesh {
         }
     }
 
-    func bumpers(_ paint: P,_ braking: Bool,number: Int) {
+    func bumpers(_ paint: P,_ braking: Bool,number: Int,wrap: KartWrap = .classic) {
         // Wrap the bumper around the rear tyres, with separate inserts,
         // brackets, reflectors and an inset central number board.
         for s: Float in [-1,1] {
@@ -269,13 +317,13 @@ extension Mesh {
                 (0.704,-0.67,0.17,0.02,0.04)]
             let rear = path.map { Ring(P($0.0*s,$0.1,$0.2),$0.3,$0.4,0.52) }
             shell(rear,along,up,graphite,0.28,24) { j,i in
-                if (11...13).contains(i) && j>0 && j<7 { return paint }
+                if (11...13).contains(i) && j>0 && j<7 { return wrap.panel(paint,paint,band:i,row:j) }
                 return i>15 ? carbon : graphite
             }
             mould(P(0.522*s,-0.87,0.191),P(0.129,0.025,0.045),carbon)
             for j in -3...3 {
                 let x = (0.518+Float(j)*0.015)*s
-                tube(P(x,-0.88,0.192),P(x,-0.885,0.192),0.008,braking ? rgb(0xff4631) : rgb(0x8b1c21),8)
+                tube(P(x,-0.88,0.192),P(x,-0.885,0.192),0.008,braking ? rgb(0xff4631) : rgb(0x8b1c21),8,material:braking ? 24 : 0)
             }
             let nose = [Ring(P(0,0.829,0.172),0.146,0.116,0.68),
                         Ring(P(s*0.238,0.822,0.173),0.147,0.114,0.68),
@@ -283,7 +331,7 @@ extension Mesh {
                         Ring(P(s*0.595,0.767,0.163),0.112,0.09,0.7),
                         Ring(P(s*0.659,0.736,0.161),0.065,0.066,0.75),
                         Ring(P(s*0.671,0.727,0.159),0.03,0.04)]
-            paintedPanel(nose,along,up,paint)
+            paintedPanel(nose,along,up,paint,wrap:wrap)
 
         }
         mould(P(0,-0.877,0.211),P(0.315,0.057,0.232),carbon,0.4)
@@ -362,12 +410,10 @@ extension Mesh {
     }
 
     func rearBrakeDisc() {
-        let rotor = P(-0.311,-0.53,0.15)
-        tube(rotor,rotor+across*0.014,0.107,alloy,26)
-        mould(rotor+P(0,-0.042,0.077),P(0.066,0.079,0.057),red)
+        ventilatedBrake()
     }
 
-    func helmet(_ paint: P) {
+    func helmet(_ paint: P, scale: Float,primary: P = rgb(0xf4f6fc)) {
         let profile: [(Float,Float,Float,Float)] = [
             (-0.168,0.113,0.149,0.046),(-0.157,0.136,0.182,0.039),
             (-0.147,0.141,0.193,0.032),(-0.132,0.147,0.199,0.027),
@@ -379,8 +425,9 @@ extension Mesh {
             (0.119,0.143,0.161,0),(0.14,0.123,0.139,0),
             (0.157,0.10,0.11,0),(0.171,0.071,0.082,0),
             (0.18,0.041,0.048,0),(0.183,0.011,0.011,0)]
-        let rings = profile.map { Ring(P(0,$0.3,$0.0),$0.1,$0.2) }
+        let rings = profile.map { Ring(P(0,$0.3,$0.0)*scale,$0.1*scale,$0.2*scale) }
         let visor = rgb(0x0d2534)
+        let shellStart = vertices.count
         shell(rings,across,along,white,0.8,64) { j,i in
             let distance = min(abs(Float(i)-47.5),abs(Float(i)-15.5))
             if j<2 { return carbon }
@@ -390,16 +437,20 @@ extension Mesh {
             if j==5 || j==9 { return graphite }
             if (6...8).contains(j) { return paint }
             if j<4 { return graphite }
-            return rgb(0xf4f6fc)
+            return primary
+        }
+        for i in shellStart..<vertices.count {
+            let c = vertices[i].color
+            if P(c.x,c.y,c.z) == visor { vertices[i].color.w = 20 }
         }
         for side: Float in [-1,1] {
-            let pin = P(side*0.178,0,0.012)
-            tube(pin,pin+across*side*0.008,0.029,carbon,18)
-            tube(pin+across*side*0.008,pin+across*side*0.01,0.016,alloy,12)
+            let pin = P(side*0.178,0,0.012)*scale
+            tube(pin,pin+across*side*0.008,0.029*scale,carbon,18)
+            tube(pin+across*side*0.008,pin+across*side*0.01,0.016*scale,alloy,12)
             for i in 0..<3 {
                 let z = 0.069+Float(i)*0.012
                 let y = -0.187+Float(i)*0.006
-                tube(P(0.042*side,y,z),P(0.081*side,y+0.018,z+0.006),0.004,carbon,7)
+                tube(P(0.042*side,y,z)*scale,P(0.081*side,y+0.018,z+0.006)*scale,0.004*scale,carbon,7)
             }
         }
     }
@@ -410,7 +461,7 @@ extension Mesh {
             (0.295,-0.127,0.237,0.23),(0.39,-0.167,0.235,0.19),
             (0.478,-0.224,0.21,0.13),(0.497,-0.243,0.196,0.104)]
         let rings = sections.map { Ring(P(0,$0.1,$0.0),$0.2,$0.3,0.72) }
-        shell(rings,across,along,carbon,0.31,32) { j,i in
+        shell(rings,across,along,carbon,0.31,32,garment:.cloth) { j,i in
             j==4 ? graphite : (i==19 || i==28 ? rgb(0x363c48) : carbon)
         }
         for s: Float in [-1,1] {

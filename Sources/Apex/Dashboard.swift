@@ -3,6 +3,9 @@ import simd
 import RacingCore
 
 extension Color {
+    static let paddockGreen = Color(red:0.012,green:0.19,blue:0.132)
+    static let racingCream = Color(red:1,green:0.946,blue:0.846)
+    static let racingOrange = Color(red:1,green:0.365,blue:0.065)
     static let coast = Color(red:Double(coastTint.x),green:Double(coastTint.y),blue:Double(coastTint.z))
     static let acid = Color(red:0.77,green:1,blue:0.24)
     static let ice = Color(red:0.34,green:0.87,blue:1)
@@ -14,6 +17,7 @@ extension Color {
     static let stop = Color(red:1,green:0.31,blue:0.26)
 }
 
+#if os(macOS)
 struct Caption: View {
     let title: String
     init(_ title: String) { self.title = title }
@@ -98,13 +102,49 @@ struct Dashboard: View {
                 }
             }
         }
+        .overlay(alignment:.bottom) {
+            if session.menu.isEmpty && session.prototypeOnDisplay {
+                GeometryReader { proxy in
+                    CircuitLabBadge()
+                        .scaleEffect(MenuLayout(proxy.size).scale,anchor:.bottom)
+                        .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.bottom)
+                }.allowsHitTesting(false)
+            }
+        }
         .overlay {
-            if let panel = session.panel { DriveOptions(s:session,panel:panel,previewGroup:previewGroup,previewTest:previewTest) }
+            if let panel = session.panel {
+                Color.black.opacity(0.64).contentShape(Rectangle()).onTapGesture { session.panel = nil }
+                ConsoleLayer { _ in DriveOptions(s:session,panel:panel,previewGroup:previewGroup,previewTest:previewTest) }
+            }
         }
         .font(.system(size:13,weight:.medium))
         .foregroundStyle(.white).background(Color.base)
         .buttonStyle(.plain).tint(.acid).menuStyle(.borderlessButton).menuIndicator(.hidden)
-        .sheet(isPresented:$session.settings) { Settings(s:session) }
+        .overlay(alignment:.topLeading) {
+            if CommandLine.arguments.contains("--ffb-lab"), session.menu.isEmpty, session.source == .usb {
+                TimelineView(.periodic(from:.now,by:0.12)) { _ in
+                    let f = session.usb.feedback
+                    Text(f.diagnosticSummary+"\n"+f.transportSummary)
+                        .font(.system(size:14,design:.monospaced)).foregroundStyle(.white)
+                        .padding(12).background(Color.black.opacity(0.8)).padding(20)
+                        .allowsHitTesting(false)
+                }
+            }
+        }
+        .allowsHitTesting(!session.settings)
+        .accessibilityHidden(session.settings)
+        .overlay {
+            if session.settings {
+                Color.black.opacity(0.78)
+                ConsoleLayer { _ in
+                    Settings(s:session)
+                        .background(Color.panel,in:RoundedRectangle(cornerRadius:8))
+                        .overlay(alignment:.top) { Rectangle().fill(Color.acid).frame(height:3) }
+                        .foregroundStyle(Color.white).tint(Color.acid)
+                        .font(.system(size:13,weight:.medium))
+                }
+            }
+        }
     }
 }
 
@@ -131,7 +171,7 @@ struct Header: View {
                     }
                 }.transformEffect(.init(a:1,b:0,c:-0.4,d:1,tx:5,ty:0))
                 ViewThatFits(in:.horizontal) {
-                    Text("APEX").font(.system(size:25,weight:.black).italic()).tracking(-1).fixedSize()
+                    Text("EMU KARTS").font(.system(size:25,weight:.black).italic()).tracking(-1).fixedSize()
                     Color.clear.frame(width:0,height:1)
                 }
             }.padding(.trailing,4)
@@ -139,7 +179,7 @@ struct Header: View {
             ChoiceMenu {
                 KartVenueChoices(s:s)
             } label: {
-                selector("flag.checkered",s.track.name,
+                selector("flag.checkered",EventTrack.model(s.track).consumerTitle,
                          s.track.kartLayout == nil ? s.track.venue.label : s.track.venue.rawValue)
             }.fixedSize()
             ChoiceMenu {
@@ -252,7 +292,7 @@ struct HUD: View {
                     Rectangle().fill(Color.dim).frame(width:1,height:18)
                 }
                 ChoiceMenu {
-                    ForEach(Camera.allCases,id:\.self) { cam in Button(cam.rawValue) { s.camera = cam } }
+                    ForEach(s.drivingCameras,id:\.self) { cam in Button(cam.rawValue) { s.chooseCamera(cam) } }
                 } label: {
                     HStack {
                         Image(systemName:"video.fill")
@@ -270,8 +310,8 @@ struct HUD: View {
         HStack(alignment:.bottom) {
             HStack(spacing:15) {
                 VStack(alignment:.trailing,spacing:-2) {
-                    Text("\(s.pose.kmh)").lineLimit(1).fixedSize().font(.system(size:43,weight:.heavy,design:.rounded).italic()).monospacedDigit()
-                    Caption("km/h").fixedSize()
+                    Text("\(SpeedDisplay.current.reading(s.pose.speed))").lineLimit(1).fixedSize().font(.system(size:43,weight:.heavy,design:.rounded).italic()).monospacedDigit()
+                    Caption(SpeedDisplay.current.rawValue).fixedSize()
                 }.frame(minWidth:62)
                 Rectangle().fill(Color.dim).frame(width:1,height:46)
                 VStack(spacing:9) {
@@ -330,6 +370,8 @@ struct Meter: View {
     }
 }
 
+
+#endif
 /// The silhouette and bounds stay fixed while the markers move in world coordinates.
 struct CircuitMapPlan {
     let north, center, span: V
@@ -351,7 +393,7 @@ struct CircuitMapPlan {
         }
         timingGates = gates
         let points = track.road.map { orient($0.point) }
-        let service = track.venue == .hindmarsh ? Hindmarsh.pitMap : pit?.path.map(\.point) ?? []
+        let service = track.venue == .hindmarsh ? Hindmarsh.pitMap : pit?.branches.flatMap { $0.map(\.point) } ?? []
         let visible = points+service.map(orient)
         let low = visible.reduce(V(repeating:.infinity),simd_min)
         let high = visible.reduce(V(repeating:-.infinity),simd_max)
@@ -392,6 +434,100 @@ struct CircuitMapPlan {
     }
 }
 
+struct RacePlate: Shape {
+    func path(in rect: CGRect) -> Path {
+        let cut = min(rect.height*0.24,rect.width*0.1)
+        var p = Path()
+        p.addLines([CGPoint(x:rect.minX+cut,y:rect.minY),CGPoint(x:rect.maxX,y:rect.minY),
+                    CGPoint(x:rect.maxX-cut,y:rect.maxY),CGPoint(x:rect.minX,y:rect.maxY)])
+        p.closeSubpath()
+        return p
+    }
+}
+
+struct Chequer: View {
+    var body: some View {
+        Canvas { ctx,size in
+            let unit = size.height/4
+            guard unit > 0 else { return }
+            for j in 0..<4 {
+                for i in 0..<Int(ceil(size.width/unit))+2 where (i+j)%2 == 0 {
+                    let x = CGFloat(i)*unit, y = CGFloat(j)*unit
+                    let rect = CGRect(x:x,y:y,width:unit,height:unit)
+                    ctx.fill(Path(rect).applying(CGAffineTransform(a:1,b:0,c:-0.24,d:1,tx:0,ty:0)),with:.foreground)
+                }
+            }
+        }.accessibilityHidden(true).allowsHitTesting(false)
+    }
+}
+
+enum CircuitViewport {
+    // Leave enough of the following map and name showing to invite a scroll.
+    static func height(_ available: CGFloat, stride: CGFloat, count: Int) -> CGFloat {
+        guard CGFloat(count)*stride > available else { return CGFloat(count)*stride }
+        let whole = max(0,floor(available/stride-0.48))
+        return whole < 1 ? available : (whole+0.48)*stride
+    }
+}
+
+/// Compact previews share the same projection as the full circuit diagram.
+struct CircuitTile: View {
+    let site: EventTrack
+    let kart: Vehicle
+    let focused: Bool
+    var compact = false
+    private static let maps = Dictionary(uniqueKeysWithValues:EventTrack.all
+        .filter { GameFeatures.shipping.admitsOffline($0) }
+        .map { ($0,CircuitMapPlan($0.circuit(reverse:false,terrain:nil))) })
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private func badge(_ text: String,_ icon: String,_ tint: Color) -> some View {
+        Label(text,systemImage:icon)
+            .font(.system(size:compact ? 11 : 13,weight:.bold))
+            .foregroundStyle(focused ? Color.paddockGreen : tint).padding(.trailing,4)
+    }
+    var body: some View {
+        let indoor = site.environment == "Indoor"
+        let electric = kart == .electric
+        let shape = RacePlate()
+        HStack(spacing:compact ? 5 : 14) {
+            Canvas { context,size in
+                guard let plan = Self.maps[site] else { return }
+                context.stroke(plan.outline.applying(plan.transform(size)),with:.color(focused ? .paddockGreen : .racingCream),
+                               style:StrokeStyle(lineWidth:compact ? 2.4 : 3.5,lineJoin:.round))
+            }.frame(width:compact ? 66 : 108,height:compact ? 62 : 86)
+                .accessibilityHidden(true)
+            VStack(alignment:.leading,spacing:compact ? 4 : 8) {
+                if let region = site.australianState {
+                    Text(region).tracking(2).font(.caption.bold()).opacity(0.78)
+                }
+                Text(site.consumerTitle).font(.system(size:compact ? 16 : 23,weight:.black).italic())
+                HStack(spacing:6) {
+                    badge(site.environment,indoor ? "building.2.fill" : "sun.max.fill",indoor ? .cyan : .yellow)
+                    badge(electric ? "Electric" : "Petrol",electric ? "bolt.fill" : "fuelpump.fill",electric ? .mint : .orange)
+                }
+            }.lineLimit(1).minimumScaleFactor(0.78)
+        }.padding(.horizontal,compact ? 14 : 24).frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.leading)
+            .foregroundStyle(focused ? Color.paddockGreen : .racingCream)
+            .background {
+                ZStack(alignment:.trailing) {
+                    focused ? Color.racingCream : Color.black.opacity(0.52)
+                    Chequer().frame(width:compact ? 30 : 72)
+                        .foregroundStyle(focused ? Color.paddockGreen : .racingCream)
+                        .opacity(focused ? 0.16 : 0.045)
+                    if focused && !compact {
+                        Image(systemName:"chevron.right.2").font(.title2.bold())
+                            .foregroundStyle(Color.paddockGreen).padding(.trailing,30)
+                    }
+                }.clipShape(shape)
+                .background(shape.fill(focused ? Color.racingOrange : .clear).offset(y:4))
+            }.contentShape(shape)
+            .padding(.trailing,focused || compact ? 0 : 20)
+            .animation(reduceMotion ? nil : .easeOut(duration:0.14),value:focused)
+    }
+}
+
+#if os(macOS)
 struct TrackMap: View {
     let s: Session
     var playerTwo = false
@@ -403,7 +539,13 @@ struct TrackMap: View {
             func xy(_ p: V) -> CGPoint { plan.project(p).applying(transform) }
             if let lane = s.course.lap.pitLane {
                 var pit = Path()
-                pit.addLines((track.venue == .hindmarsh ? Hindmarsh.pitMap : lane.path.map(\.point)).map(xy))
+                if track.venue == .hindmarsh { pit.addLines(Hindmarsh.pitMap.map(xy)) }
+                else {
+                    for branch in lane.branches {
+                        pit.move(to:xy(branch[0].point))
+                        for section in branch.dropFirst() { pit.addLine(to:xy(section.point)) }
+                    }
+                }
                 let active = playerTwo ? s.second?.drive.inPitLane == true : s.drive.inPitLane
                 ctx.stroke(pit,with:.color(.black.opacity(0.75)),lineWidth:4)
                 ctx.stroke(pit,with:.color(active ? .ice : .muted),lineWidth:2)
@@ -473,7 +615,7 @@ private struct KartVenueChoices: View {
         if international {
             Button("Back to venues") { international = false }
             Divider()
-            ForEach(WorldCircuit.allCases,id:\.self) { world in
+            ForEach(WorldCircuit.allCases.filter { s.permitsTrack(.world($0)) },id:\.self) { world in
                 Button(world.rawValue) { s.chooseWorldCircuit(world) }
             }
         } else if let venue {
@@ -481,17 +623,17 @@ private struct KartVenueChoices: View {
                 Label(venue.rawValue,systemImage:"chevron.left").padding(7)
             }.buttonStyle(.plain)
             Divider()
-            ForEach(venue.deckRoutes,id:\.self) { route in
+            ForEach(venue.deckRoutes.filter { s.permitsTrack(.deck($0)) },id:\.self) { route in
                 Button(route.rawValue) { s.select(deck:route) }
             }
-            KartLayoutChoices(venue:venue,track:s.track) { layout,reverse in
+            KartLayoutChoices(venue:venue,track:s.track,allowReverse:s.features.researchAccess) { layout,reverse in
                 s.select(layout:layout,anticlockwise:reverse)
             }
         } else {
-            Button("Change driving direction") { s.reversePracticeCircuit() }
-            Button("International circuits") { international = true }
+            if s.features.researchAccess && EventTrack.model(s.track).allowsReverse { Button("Change driving direction") { s.reversePracticeCircuit() } }
+            Button("More circuits") { international = true }
             Divider()
-            ForEach(Venue.allCases,id:\.self) { v in
+            ForEach(Venue.allCases.filter { s.permitsTrack(.venueChoice($0)) },id:\.self) { v in
                 if v.kartLayouts.isEmpty && v.deckRoutes.count <= 1 {
                     Button(v.rawValue+"  ·  "+v.label+(v == .hindmarsh ? "  ·  300 m × 5.5 m  ·  13 turns" : "")) { s.select(v) }
                 } else {
@@ -541,5 +683,51 @@ struct ChoiceRow: PrimitiveButtonStyle {
                     .contentShape(Rectangle())
             }.buttonStyle(.plain).onHover { hover = $0 }
         }
+    }
+}
+
+#endif
+
+/// Put the painted team livery behind the live venue and the course graphic.
+struct CircuitLivery: View {
+    private var mascot: Image {
+#if os(macOS)
+        Image(nsImage:GridMark.emu)
+#else
+        Image("Emu")
+#endif
+    }
+    var body: some View {
+        GeometryReader { proxy in
+            let w = proxy.size.width, h = proxy.size.height
+            ZStack {
+                LinearGradient(stops:[.init(color:.paddockGreen,location:0),
+                    .init(color:.paddockGreen.opacity(0.95),location:0.27),
+                    .init(color:.paddockGreen.opacity(0.1),location:0.68),
+                    .init(color:.paddockGreen.opacity(0.3),location:1)],
+                    startPoint:.topLeading,endPoint:.bottomTrailing)
+                mascot.resizable().scaledToFit()
+                    .frame(width:h*0.82,height:h*0.82)
+                    .mask(RadialGradient(colors:[.black,.black,.clear],center:.center,startRadius:0,endRadius:h*0.42))
+                    .blendMode(.screen).opacity(0.26)
+                    .position(x:w*0.40,y:h*0.27)
+                LinearGradient(colors:[.clear,.black.opacity(0.84)],startPoint:.center,endPoint:.bottom)
+                Chequer().frame(width:w,height:h*0.19)
+                    .foregroundStyle(Color.racingCream.opacity(0.12))
+                    .mask(LinearGradient(colors:[.black,.clear],startPoint:.leading,endPoint:.trailing))
+                    .rotationEffect(.degrees(-6)).position(x:w*0.48,y:h*0.94)
+                Canvas { ctx,size in
+                    for (i,tint) in [Color.racingOrange,.racingCream,.mint].enumerated() {
+                        let offset = CGFloat(i)*size.height*0.014
+                        var p = Path()
+                        p.move(to:CGPoint(x:0,y:size.height*1.04+offset))
+                        p.addCurve(to:CGPoint(x:size.width,y:size.height*0.94+offset),
+                            control1:CGPoint(x:size.width*0.42,y:size.height*0.72+offset),
+                            control2:CGPoint(x:size.width*0.64,y:size.height*1.12+offset))
+                        ctx.stroke(p,with:.color(tint),lineWidth:size.height*(i == 0 ? 0.018 : 0.008))
+                    }
+                }
+            }.frame(width:w,height:h).clipped()
+        }.allowsHitTesting(false).accessibilityHidden(true)
     }
 }

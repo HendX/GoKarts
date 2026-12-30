@@ -1,0 +1,38 @@
+# Consumer release decision · 0.44.1 (103)
+
+30 December 2026 · **Hold distribution on all platforms.** [Plan](RELEASE_ROADMAP.md) · [Device evidence](PLATFORM_COMPATIBILITY.md) · [Outstanding issues](KNOWN_ISSUES.md)
+
+## Local changes after 103
+
+Holden Hill adds a fourth provisional indoor candidate alongside the existing offline Elizabeth South option. [Current checks](VALIDATION_RESULTS.md) cover the new map, menu focus and night rendering. Test passing in the narrow return, review source rights, and check GPU cost and legibility on physical devices. Earlier full-suite totals below apply to 103.
+
+## Passed locally
+
+- [x] Shipping mode, catalogue, restore and reverse guards. Developer and internal-test policies remain separate. Venue edition is reserved with consumer restrictions.
+- [x] Mac release package and local signature, device and Simulator SDK links, Metal compilation and [unpacked bundle checks](Tools/Validation/release.py).
+- [x] 427 passing XCTest cases, three environment skips, zero failures. Twelve circuit protocol tests passed. [Seven route diagnostics, 14 session journeys and Mac previews](Validation/Presentation/README.md).
+- [x] Required-reason manifest files packaged for app-owned preferences and, on Mac, elapsed-time measurements. Review against the final archive before relying on them.
+
+## Still required
+
+- [ ] Xcode scheme build, signed archive, installs, real GPU and input testing and all [platform steps](PLATFORM_COMPATIBILITY.md). Test upgrade, settings and PB persistence with the final identifier.
+- [ ] Confirm every shipped route and kart combination, include pit and recovery testing. Clear rights for distributed code, references, names, models, terrain, textures and data including dormant assets. Hidden menus do not remove bundled resources.
+- [ ] Select Apple team, permanent bundle identifier and platform records. The local identifier is a placeholder. Decide [universal purchase](https://developer.apple.com/help/glossary/universal-purchase) before creating records. Decide price, storefronts and agreements. Test the optional Coast product through the [transaction matrix](Validation/Consumer/README.md) on all targets before enabling sales. Confirm refund handling, offline access and cross-device restoration. No store submission.
+- [ ] Enable and exercise [App Sandbox](https://developer.apple.com/documentation/security/app-sandbox) for Mac App Store distribution. Check storage migration, controller and USB behaviour under minimum entitlements. The current local Mac app is ad hoc signed. Separate direct distribution would need its own signing and notarisation workflow.
+- [ ] Review [required API reasons](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons) and Xcode privacy report, logs, dependencies and network activity. Complete [privacy answers](https://developer.apple.com/app-store/app-privacy-details/) and policy URL after audit. No data-collection declaration inferred from offline scope.
+- [ ] Confirm icons, orientation and launch screen on devices. Supply genuine screenshots, accessibility claims with tests, support URL, age questionnaire, encryption questions, content rights, metadata and review notes. Archive validation, [TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/) and store actions require separate authorisation. Nothing uploaded.
+
+## Draft review path
+
+Launch without an account. Select Race, Hindmarsh and one lap. On Mac open Garage and start. On mobile use Start Race, drag to steer and hold Gas. Pause to restart or return. Select Time Trial to cross the timing line and set a local record. Reconstructions are provisional. Do not advertise verified scans, named device compatibility or a frame rate before acceptance.
+
+## [Indoor preview](Validation/IndoorPreview/README.md) · 30 December 2026
+
+Previous package evidence applies to the earlier roster. Hold the new build for physical device, live Metal, collision, licensing and distribution review.
+
+## Event Preview · hold
+[Evidence and limitations](Validation/ProductionEvent/README.md). Time Trial and Quick Race remain available. Mac and mobile now include Race Event preview. The Mac build passes scripted series but recovery, qualifying, finish policy and live device journeys remain open. iPhone and iPad have device and simulator link evidence only. Windows has portable logic only. No Steam release build. 5 candidate venues / 8 layouts towards 20 plus Elizabeth offline. The regular browser shows 6 / 9. No new playable venues. No StoreKit, legal, licensing or live store approval implied.
+
+## Emu Karts preview · 30 December 2026
+
+Hold distribution. Indoor-only scope supersedes previous consumer counts. Local preview only. Recheck name availability, package identity, device performance and store assets before signing for distribution. [Preview evidence](Validation/Emu/README.md)

@@ -7,16 +7,25 @@ final class HandlingTests: XCTestCase {
         for venue in Venue.allCases {
             let track = Circuit(venue), lap = Lap(track,.four)
             for side: Float in [-1,1] {
-                var p = lap.pose(at:3)
-                let offset = side*(track.hasKerb(at:3) ? track.kerbStart+min(track.kerbWidth*0.64,0.33)-0.68 : track.kerbStart-0.81)
-                p.point = track.section(3).across(offset)
-                p.forward = V(1,0)
+                // The filmed stripe is already curving. Run the unsteered
+                // test along the upper straight in its own local frame.
+                let s: Float = venue == .driftCity ? 75 : 3
+                let road = track.section(s)
+                var p = lap.pose(at:s)
+                let offset = side*(track.hasKerb(at:s) ? track.kerbStart+min(track.kerbWidth*0.64,0.33)-0.68 : track.kerbStart-0.81)
+                p.point = road.across(offset)
+                p.forward = venue == .driftCity ? normalize(track.section(s+7.2).point-road.point) : V(1,0)
                 var d = Drive(lap,start:p,speed:12)
                 d.advance(0.6,Controls(),digital:true)
                 XCTAssertEqual(d.contact,0)
-                if !track.hasKerb(at:3) { XCTAssertEqual(d.kerb,0) }
+                if !track.hasKerb(at:s) { XCTAssertEqual(d.kerb,0) }
                 else { XCTAssertGreaterThan(d.kerb,0.9) }
-                XCTAssertEqual(d.pose.point.y,offset,accuracy:0.001)
+                if venue == .driftCity {
+                    XCTAssertEqual(dot(d.pose.point-p.point,left(p.forward)),0,accuracy:0.001)
+                    XCTAssertGreaterThan(dot(d.pose.point-p.point,p.forward),6.6)
+                } else {
+                    XCTAssertEqual(d.pose.point.y,offset,accuracy:0.001)
+                }
                 XCTAssertGreaterThan(d.pose.speed,11)
                 XCTAssertLessThan(abs(d.motion.vibration),0.017)
             }

@@ -1,0 +1,4 @@
+Test Case '-[RacingCoreTests.ConsoleTests testLocalUDPDelivery]' skipped (0.001 seconds).
+Test Case '-[RacingCoreTests.RenderTests testMetalDrawsAcrossQualityAndCameraChanges]' skipped (0.000 seconds).
+Test Case '-[RacingCoreTests.TrackRaceTests testPlayerTwoHasADistinctMovableResizableWindow]' skipped (0.017 seconds).
+	 Executed 357 tests, with 3 tests skipped and 0 failures (0 unexpected) in 49.256 (49.274) seconds

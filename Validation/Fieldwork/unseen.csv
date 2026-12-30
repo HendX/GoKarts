@@ -1,0 +1,5 @@
+build,venue,seeds,races,all_hits,player_hits,player_kart,player_wall,rival_kart,rival_wall,above4_player,above4_rival,player_median_s,winner_median_s,max_slow_s
+77,P1,320-379,180,947,402,387,15,394,151,8,14,31.666,31.308,3.425
+77,Dock,320-379,180,923,473,385,88,395,55,59,15,31.291,31.133,12.7
+78,P1,320-379,180,629,289,287,2,288,52,0,5,31.641,31.291,1.933
+78,Dock,320-379,180,627,302,292,10,298,27,7,0,31.183,31.141,0.625

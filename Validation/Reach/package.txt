@@ -1,0 +1,24 @@
+Build complete! (41.92s)
+warning: '--build-system native' has been deprecated and will be removed in a future release; please report an issue at https://github.com/swiftlang/swift-package-manager/issues if you are unable to adopt the default build system.
+dist/Apex Kart Lab.app: replacing existing signature
+Built dist/Apex Kart Lab.app
+No errors detected in compressed data of dist/Apex Kart Lab 0.39.8.zip.
+dist/Apex Kart Lab.app: valid on disk
+dist/Apex Kart Lab.app: satisfies its Designated Requirement
+dist/Apex Kart Lab.app/Contents/MacOS/Apex: Mach-O 64-bit executable arm64
+.build/reach/unwrapped.AUH8zKPB/Apex Kart Lab.app: valid on disk
+.build/reach/unwrapped.AUH8zKPB/Apex Kart Lab.app: satisfies its Designated Requirement
+.build/reach/unwrapped.AUH8zKPB/Apex Kart Lab.app/Contents/MacOS/Apex: Mach-O 64-bit executable arm64
+App and unpacked P1 checks match.
+Review .build/reach/metal-low (2)
+Metal unavailable. No GPU measurements or Metal images were produced.
+
+Review .build/reach/indoor-low (2)
+Metal unavailable. No GPU measurements or Metal images were produced.
+
+Review .build/reach/metal-4k (2)
+Metal unavailable. No GPU measurements or Metal images were produced.
+
+Review .build/reach/indoor-4k (2)
+Metal unavailable. No GPU measurements or Metal images were produced.
+

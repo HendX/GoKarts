@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="780" viewBox="0 0 1100 780">
+<title>Indoor schematic residuals</title>
+<rect width="1100" height="780" fill="#101923"/>
+<g font-family="Helvetica,Arial,sans-serif" fill="#f1f5f7">
+<text x="36" y="42" font-size="28" font-weight="700" text-anchor="start" fill="#e9f1f7">Indoor circuit cross-sections</text>
+<text x="36" y="73" font-size="17" font-weight="400" text-anchor="start" fill="#e9f1f7">Signed discrepancy as a percentage of the illustrated road span. These drawings also informed the fits.</text>
+<text x="36" y="120" font-size="22" font-weight="700" text-anchor="start" fill="#e9f1f7">P1 Hindmarsh</text>
+<text x="414" y="120" font-size="16" font-weight="600" text-anchor="middle" fill="#59d6d2">Centre offset   /   RMS 18.0%</text>
+<path d="M239.0 156 v180" stroke="#91a0ad" opacity="0.22"/>
+<text x="239.0" y="147" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">-50</text>
+<path d="M326.5 156 v180" stroke="#91a0ad" opacity="0.22"/>
+<text x="326.5" y="147" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">-25</text>
+<path d="M414.0 156 v180" stroke="#91a0ad" opacity="0.8"/>
+<text x="414.0" y="147" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">0</text>
+<path d="M501.5 156 v180" stroke="#91a0ad" opacity="0.22"/>
+<text x="501.5" y="147" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">25</text>
+<path d="M589.0 156 v180" stroke="#91a0ad" opacity="0.22"/>
+<text x="589.0" y="147" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">50</text>
+<text x="36" y="179" font-size="16" font-weight="400" text-anchor="start" fill="#e9f1f7">T4–5</text>
+<rect x="414.0" y="167" width="5.67" height="14" fill="#59d6d2"/>
+<text x="426.67" y="179" font-size="14" font-weight="500" text-anchor="start" fill="#59d6d2">+1.6</text>
+<text x="36" y="215" font-size="16" font-weight="400" text-anchor="start" fill="#e9f1f7">T5–6</text>
+<rect x="305.395" y="203" width="108.605" height="14" fill="#59d6d2"/>
+<text x="298.395" y="215" font-size="14" font-weight="500" text-anchor="end" fill="#59d6d2">-31.0</text>
+<text x="36" y="251" font-size="16" font-weight="400" text-anchor="start" fill="#e9f1f7">T7 island</text>
+<rect x="414.0" y="239" width="61.355000000000004" height="14" fill="#59d6d2"/>
+<text x="482.355" y="251" font-size="14" font-weight="500" text-anchor="start" fill="#59d6d2">+17.5</text>
+<text x="36" y="287" font-size="16" font-weight="400" text-anchor="start" fill="#e9f1f7">T7–8 link</text>
+<rect x="414.0" y="275" width="64.25999999999999" height="14" fill="#59d6d2"/>
+<text x="485.26" y="287" font-size="14" font-weight="500" text-anchor="start" fill="#59d6d2">+18.4</text>
+<text x="36" y="323" font-size="16" font-weight="400" text-anchor="start" fill="#e9f1f7">T11–12</text>
+<rect x="414.0" y="311" width="14.315" height="14" fill="#59d6d2"/>
+<text x="435.315" y="323" font-size="14" font-weight="500" text-anchor="start" fill="#59d6d2">+4.1</text>
+<text x="836" y="120" font-size="16" font-weight="600" text-anchor="middle" fill="#f6b460">Span difference   /   RMS 30.1%</text>
+<path d="M661.0 156 v180" stroke="#91a0ad" opacity="0.22"/>
+<text x="661.0" y="147" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">-50</text>
+<path d="M748.5 156 v180" stroke="#91a0ad" opacity="0.22"/>
+<text x="748.5" y="147" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">-25</text>
+<path d="M836.0 156 v180" stroke="#91a0ad" opacity="0.8"/>
+<text x="836.0" y="147" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">0</text>
+<path d="M923.5 156 v180" stroke="#91a0ad" opacity="0.22"/>
+<text x="923.5" y="147" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">25</text>
+<path d="M1011.0 156 v180" stroke="#91a0ad" opacity="0.22"/>
+<text x="1011.0" y="147" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">50</text>
+<rect x="729.355" y="167" width="106.645" height="14" fill="#f6b460"/>
+<text x="722.355" y="179" font-size="14" font-weight="500" text-anchor="end" fill="#f6b460">-30.5</text>
+<rect x="762.5699999999999" y="203" width="73.43" height="14" fill="#f6b460"/>
+<text x="755.5699999999999" y="215" font-size="14" font-weight="500" text-anchor="end" fill="#f6b460">-21.0</text>
+<rect x="672.48" y="239" width="163.51999999999998" height="14" fill="#f6b460"/>
+<text x="665.48" y="251" font-size="14" font-weight="500" text-anchor="end" fill="#f6b460">-46.7</text>
+<rect x="810.73" y="275" width="25.27" height="14" fill="#f6b460"/>
+<text x="803.73" y="287" font-size="14" font-weight="500" text-anchor="end" fill="#f6b460">-7.2</text>
+<rect x="729.145" y="311" width="106.855" height="14" fill="#f6b460"/>
+<text x="722.145" y="323" font-size="14" font-weight="500" text-anchor="end" fill="#f6b460">-30.5</text>
+<text x="36" y="417" font-size="22" font-weight="700" text-anchor="start" fill="#e9f1f7">Auscarts Port Melbourne</text>
+<text x="414" y="417" font-size="16" font-weight="600" text-anchor="middle" fill="#59d6d2">Centre offset   /   RMS 8.9%</text>
+<path d="M239.0 453 v216" stroke="#91a0ad" opacity="0.22"/>
+<text x="239.0" y="444" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">-50</text>
+<path d="M326.5 453 v216" stroke="#91a0ad" opacity="0.22"/>
+<text x="326.5" y="444" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">-25</text>
+<path d="M414.0 453 v216" stroke="#91a0ad" opacity="0.8"/>
+<text x="414.0" y="444" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">0</text>
+<path d="M501.5 453 v216" stroke="#91a0ad" opacity="0.22"/>
+<text x="501.5" y="444" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">25</text>
+<path d="M589.0 453 v216" stroke="#91a0ad" opacity="0.22"/>
+<text x="589.0" y="444" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">50</text>
+<text x="36" y="476" font-size="16" font-weight="400" text-anchor="start" fill="#e9f1f7">Front straight</text>
+<rect x="368.57" y="464" width="45.43" height="14" fill="#59d6d2"/>
+<text x="361.57" y="476" font-size="14" font-weight="500" text-anchor="end" fill="#59d6d2">-13.0</text>
+<text x="36" y="512" font-size="16" font-weight="400" text-anchor="start" fill="#e9f1f7">T3–4</text>
+<rect x="414.0" y="500" width="9.275" height="14" fill="#59d6d2"/>
+<text x="430.275" y="512" font-size="14" font-weight="500" text-anchor="start" fill="#59d6d2">+2.6</text>
+<text x="36" y="548" font-size="16" font-weight="400" text-anchor="start" fill="#e9f1f7">T4–5</text>
+<rect x="414.0" y="536" width="47.495000000000005" height="14" fill="#59d6d2"/>
+<text x="468.495" y="548" font-size="14" font-weight="500" text-anchor="start" fill="#59d6d2">+13.6</text>
+<text x="36" y="584" font-size="16" font-weight="400" text-anchor="start" fill="#e9f1f7">T6–7</text>
+<rect x="399.125" y="572" width="14.875" height="14" fill="#59d6d2"/>
+<text x="392.125" y="584" font-size="14" font-weight="500" text-anchor="end" fill="#59d6d2">-4.2</text>
+<text x="36" y="620" font-size="16" font-weight="400" text-anchor="start" fill="#e9f1f7">T10–11</text>
+<rect x="414.0" y="608" width="34.02" height="14" fill="#59d6d2"/>
+<text x="455.02" y="620" font-size="14" font-weight="500" text-anchor="start" fill="#59d6d2">+9.7</text>
+<text x="36" y="656" font-size="16" font-weight="400" text-anchor="start" fill="#e9f1f7">T11–12</text>
+<rect x="414.0" y="644" width="8.085" height="14" fill="#59d6d2"/>
+<text x="429.085" y="656" font-size="14" font-weight="500" text-anchor="start" fill="#59d6d2">+2.3</text>
+<text x="836" y="417" font-size="16" font-weight="600" text-anchor="middle" fill="#f6b460">Span difference   /   RMS 18.2%</text>
+<path d="M661.0 453 v216" stroke="#91a0ad" opacity="0.22"/>
+<text x="661.0" y="444" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">-50</text>
+<path d="M748.5 453 v216" stroke="#91a0ad" opacity="0.22"/>
+<text x="748.5" y="444" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">-25</text>
+<path d="M836.0 453 v216" stroke="#91a0ad" opacity="0.8"/>
+<text x="836.0" y="444" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">0</text>
+<path d="M923.5 453 v216" stroke="#91a0ad" opacity="0.22"/>
+<text x="923.5" y="444" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">25</text>
+<path d="M1011.0 453 v216" stroke="#91a0ad" opacity="0.22"/>
+<text x="1011.0" y="444" font-size="13" font-weight="400" text-anchor="middle" fill="#afbeca">50</text>
+<rect x="802.05" y="464" width="33.949999999999996" height="14" fill="#f6b460"/>
+<text x="795.05" y="476" font-size="14" font-weight="500" text-anchor="end" fill="#f6b460">-9.7</text>
+<rect x="836.0" y="500" width="38.185" height="14" fill="#f6b460"/>
+<text x="881.185" y="512" font-size="14" font-weight="500" text-anchor="start" fill="#f6b460">+10.9</text>
+<rect x="831.38" y="536" width="4.62" height="14" fill="#f6b460"/>
+<text x="824.38" y="548" font-size="14" font-weight="500" text-anchor="end" fill="#f6b460">-1.3</text>
+<rect x="836.0" y="572" width="144.06" height="14" fill="#f6b460"/>
+<text x="987.06" y="584" font-size="14" font-weight="500" text-anchor="start" fill="#f6b460">+41.2</text>
+<rect x="836.0" y="608" width="17.675" height="14" fill="#f6b460"/>
+<text x="860.675" y="620" font-size="14" font-weight="500" text-anchor="start" fill="#f6b460">+5.0</text>
+<rect x="808.595" y="644" width="27.405" height="14" fill="#f6b460"/>
+<text x="801.595" y="656" font-size="14" font-weight="500" text-anchor="end" fill="#f6b460">-7.8</text>
+<text x="36" y="715" font-size="17" font-weight="600" text-anchor="start" fill="#e9f1f7">Negative span means the simulated road appears narrower than the illustration at that gate.</text>
+<text x="36" y="745" font-size="16" font-weight="400" text-anchor="start" fill="#afbeca">Perspective and barrier picks affect both measures. No independent survey or geographic accuracy score.</text>
+</g></svg>

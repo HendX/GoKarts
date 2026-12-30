@@ -3,13 +3,10 @@ import simd
 
 extension Mesh {
     func multilevelTrack(_ track: Circuit, route: DeckRoute,groove: Lap) {
-        indoorHall(track,roof:false)
-        deckHall(track,route)
+        indoorSlab(groove)
         let dark = rgb(0x23272e), panel = rgb(0x454951)
         let gravity = route.venue == .wandsworth || route.venue == .stratford
-        let warm = gravity ? rgb(0xff782b) : rgb(0xe13943)
-        let span = track.mapSpan+V(repeating:16)
-        box(ground(track.mapCenter,-0.32),P(span.x,span.y,0.16),rgb(0x45464d))
+        let warm = route == .driftCity ? rgb(0xd5eb38) : gravity ? rgb(0xff782b) : rgb(0xe13943)
         let bridges = track.overpasses.map { s in
             (track.section(s),track.width(at:s)/2,track.height(at:track.section(s).point,station:s))
         }
@@ -45,7 +42,13 @@ extension Mesh {
             for k in 0..<6 {
                 let vertex = vertices[first+k].position
                 let roof = cover(P(vertex.x,vertex.y,vertex.z))
-                vertices[first+k].normal = Q(lanes[k],0,roof,-1)
+                let next = (2...4).contains(k), idx = next ? j : i
+                let half = next ? v : w
+                let across: Float = k == 0 || k >= 4 ? -half : half
+                let station = Float(i+(next ? 1 : 0))*track.step
+                let input = groove.samples[groove.track.isReversed ? track.index(-idx) : idx].input
+                vertices[first+k].position.w = Float(bitPattern:UInt32(Float16(station).bitPattern) | UInt32(Float16(half).bitPattern)<<16)
+                vertices[first+k].normal = Q(lanes[k],across,input.brake,-1)
                 vertices[first+k].color *= Q(repeating:1)-Q(0.24,0.22,0.16,0)*roof
             }
             let elevated = track.height(at:a.point,station:s)>0.22
@@ -70,12 +73,22 @@ extension Mesh {
                 quad(edge-up*0.24,next-up*0.24,next,edge,dark,7)
                 quad(back-up*0.24,nextBack-up*0.24,nextBack,back,panel,7)
                 barrierRail(a.across(aa),b.across(bb),left(a.forward)*side,left(b.forward)*side,
-                            height:0.52,depth:0.28,face:i/6%2 == 0 ? panel : dark,foot:dark,
-                            baseA:edge.z,baseB:next.z)
+                            height:0.52,depth:0.28,face:route == .driftCity ? dark : (i/6%2 == 0 ? panel : dark),foot:dark,
+                            baseA:edge.z,baseB:next.z,lightSide:side)
                 let rail = end(a,s,aa-0.012*side,0.34), nextRail = end(b,t,bb-0.012*side,0.34)
-                quad(rail,nextRail,nextRail+up*0.07,rail+up*0.07,accent)
+                if route == .driftCity {
+                    let band = i/4%2 == 0 ? rgb(0x42d1bd) : warm
+                    quad(rail-up*0.15,nextRail-up*0.15,nextRail+up*0.10,rail+up*0.10,band)
+                    railProfile(side,0.19/0.52,0.44/0.52)
+                } else {
+                    quad(rail,nextRail,nextRail+up*0.07,rail+up*0.07,accent)
+                    railProfile(side,0.34/0.52,0.41/0.52)
+                }
                 strip(aa-0.19*side,aa-0.12*side,bb-0.19*side,bb-0.12*side,0.009,white)
                 if elevated {
+                    let wire = vertices.count
+                    quad(back+up*0.52,nextBack+up*0.52,nextBack+up*0.91,back+up*0.91,graphite,3)
+                    for (k,d) in [s,t,t,t,s,s].enumerated() { vertices[wire+k].normal.x = d }
                     quad(back+up*0.91,nextBack+up*0.91,nextBack+up*0.96,back+up*0.96,steel,12)
                     if i.isMultiple(of:5) {
                         box(back+up*0.72,P(0.07,0.07,0.46),steel,12)
@@ -110,47 +123,6 @@ extension Mesh {
         for col in 0..<14 {
             for row in 0..<2 {
                 box(P((Float(col)-6.5)*tile,Float(row)*tile,0.012),P(tile,tile,0.008),(col+row).isMultiple(of:2) ? white : ink)
-            }
-        }
-        place()
-    }
-}
-
-extension Mesh {
-    func deckHall(_ track: Circuit,_ route: DeckRoute) {
-        let c = track.mapCenter, span = track.mapSpan+V(repeating:15)
-        let height: Float = route == .warrington ? 12 : 8
-        let gravity = route.venue == .wandsworth || route.venue == .stratford
-        let frame = rgb(0x41434d), wall = gravity ? rgb(0x292838) : rgb(0x41434a)
-        let accent = gravity ? rgb(0x9269d9) : rgb(0xdb4945)
-        let title: String
-        switch route {
-        case .wandsworth: title = "WANDSWORTH"
-        case .edmonton: title = "EDMONTON"
-        case .warrington: title = "WARRINGTON"
-        default: title = "STRATFORD"
-        }
-        for dir in [V(0,1),V(0,-1),V(1,0),V(-1,0)] {
-            let length = dir.x == 0 ? span.x : span.y, depth = dir.x == 0 ? span.y : span.x
-            place(c+dir*(depth/2-0.20),dir)
-            let bays = max(3,Int(ceil(length/7.5))), width = length/Float(bays)
-            for i in 0..<bays {
-                let x = (Float(i)+0.5)*width-length/2
-                box(P(x,0,height/2-0.2),P(width-0.07,0.18,height+0.2),wall,9)
-                box(P(x-width/2,-0.13,height/2),P(0.17,0.29,height),frame,13)
-                box(P(x,-0.14,1.30),P(width-0.20,0.06,0.28),accent*0.70)
-                box(P(x,-0.16,height-1.13),P(width-0.21,0.07,0.07),accent)
-                if i%7 == 3 { serviceDoor(x) }
-                if i%4 == 1 {
-                    let z = height*0.56
-                    box(P(x,-0.17,z),P(width*0.90,0.12,1.5),ink)
-                    word(title,P(x,-0.25,z),min(0.68,width/10),white)
-                } else if i%4 == 2 {
-                    for stripe in -2...2 {
-                        let a = P(x+Float(stripe)*0.72,-0.14,height*0.50)
-                        quad(a,a+P(0.29,0,0),a+P(1.35,0,1.65),a+P(1.06,0,1.65),accent*0.64)
-                    }
-                }
             }
         }
         place()

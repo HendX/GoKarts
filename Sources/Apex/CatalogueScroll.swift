@@ -23,6 +23,7 @@ struct NativeList<Document: View>: NSViewRepresentable {
 
     final class Coordinator {
         var observation: NSObjectProtocol?
+        var previousSize = CGSize.zero
         deinit { if let observation { NotificationCenter.default.removeObserver(observation) } }
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -43,15 +44,25 @@ struct NativeList<Document: View>: NSViewRepresentable {
             forName:NSView.boundsDidChangeNotification,object:clip,queue:.main
         ) { [weak clip, weak position] _ in
             DispatchQueue.main.async {
-                if let clip, let position { position.offset = clip.bounds.minY }
+                guard let clip, let position, position.scroll?.contentView === clip else { return }
+                position.offset = clip.bounds.minY
             }
         }
-        DispatchQueue.main.async { position.reveal(initialRow,height:rowHeight) }
+        DispatchQueue.main.async { [weak scroll] in
+            if let scroll, position.scroll === scroll { position.reveal(initialRow,height:rowHeight) }
+        }
         return scroll
     }
     func updateNSView(_ scroll: NSScrollView,context: Context) {
         guard let host = scroll.documentView as? NSHostingView<Document> else { return }
         host.rootView = document
         if host.frame.size != size { host.setFrameSize(size) }
+        let clipSize = scroll.contentView.bounds.size
+        if clipSize != context.coordinator.previousSize {
+            context.coordinator.previousSize = clipSize
+            DispatchQueue.main.async { [weak scroll] in
+                if let scroll, position.scroll === scroll { position.reveal(initialRow,height:rowHeight) }
+            }
+        }
     }
 }

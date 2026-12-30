@@ -162,6 +162,7 @@ struct LeanReading {
     }
 }
 
+#if os(macOS)
 struct LeanHUD: View {
     let s: Session
     let practice: LeanPractice
@@ -287,3 +288,5 @@ struct LeanControls: View {
         }.padding(.horizontal,18).frame(height:70).background(Color.panel)
     }
 }
+
+#endif

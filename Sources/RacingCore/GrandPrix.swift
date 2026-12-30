@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 public enum GrandPrix: String, CaseIterable {
     case adelaide = "Adelaide GP"

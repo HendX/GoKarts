@@ -8,20 +8,26 @@ enum Channel: String, CaseIterable {
     case speed = "Speed", brake = "Brake", throttle = "Throttle"
     func value(_ pose: Pose) -> Float {
         switch self {
-        case .speed: pose.speed*3.6
+        case .speed: pose.speed*SpeedDisplay.current.factor
         case .brake: pose.input.brake*100
         case .throttle: pose.input.gas*100
         }
     }
-    var unit: String { self == .speed ? "km/h" : "%" }
+    var unit: String { self == .speed ? SpeedDisplay.current.rawValue : "%" }
 }
 
-func clockText(_ t: Float) -> String {
-    let ms = Int((t*1000).rounded())
-    return String(format:"%d:%02d.%03d",ms/60000,ms/1000%60,ms%1000)
-}
+
 
 @Observable final class Session {
+    @ObservationIgnored var studioCommand: ((StudioCommand) -> Void)?
+    var identity: DriverLook?
+    var reviewedLap = 0
+    func changeReviewLap(_ step: Int) {
+        let count = trial.raceLaps.count
+        guard menu.last == .finish, count > 1 else { return }
+        reviewedLap = (reviewedLap+step+count)%count
+        playSound(.browse)
+    }
     var selectedEventAction = EventMenuAction.resume {
         didSet { if oldValue != selectedEventAction { playSound(.browse) } }
     }
@@ -29,22 +35,28 @@ func clockText(_ t: Float) -> String {
         didSet {
             guard oldValue.last != menu.last else { return }
             history.record("Menu · "+(menu.last.map { String(describing:$0) } ?? "returned to game"))
-            nav.install([])
+            nav.changePage(from:oldValue,to:menu)
             nav.waitForNewDirection(previousPad)
             if menu.last == .pause && !oldValue.contains(.pause) { selectedEventAction = .resume }
-            if menu.last == .finish { selectedEventAction = .restart }
+            if menu.last == .finish {
+                selectedEventAction = eventMode == .online ? .lobby : eventMenuActions.first ?? .restart
+                reviewedLap = max(0,trial.raceLaps.count-1)
+            }
             if menu.last == .finish { playSound(.finish) }
             else if menu.last == .pause { playSound(.pause) }
             else if !menu.isEmpty && (menu.count < oldValue.count || menu.last == .home) { playSound(.back) }
             else { playSound(.confirm) }
         }
     }
-    var formulaTracksEnabled = false
+    var circuitLab = CommandLine.arguments.contains("--circuit-lab")
     var lastKartEvent: SavedKartEvent?
     var circuitFilter = CircuitFilter.all
+    var national = NationalSelection()
+    @ObservationIgnored var browsedRoutes: [String:(track: EventTrack, reversed: Bool)] = [:]
     var trackSites: [EventTrack] {
-        EventTrack.sites.filter { ((formulaTracksEnabled && eventMode != .online) || !$0.isGP) && (circuitFilter == .all || $0.environment == circuitFilter.rawValue) }
+        EventTrack.sites.filter { permitsTrack($0) && circuitFilter.includes($0) && national.includes($0) }
     }
+    var features = GameFeatures.development
     var eventMode: GameMode?
     var eventTrack: EventTrack = .kart(.hindmarsh)
     var eventConditions = TrackConditions()
@@ -76,6 +88,8 @@ func clockText(_ t: Float) -> String {
     var raceDifficulty = RaceDifficulty.sport {
         didSet { trial.storage?.set(raceDifficulty.rawValue,forKey:"apex.raceDifficulty") }
     }
+    var meeting: RaceMeeting?
+    var flagTime: Float?
     var fieldSeed: UInt64 = 1
     var raceEvent: SprintRace?
     var online = OnlineRace()
@@ -192,6 +206,13 @@ func clockText(_ t: Float) -> String {
     }
     var channel = Channel.brake
     var seatOffset: Float = 0
+    var nightLighting = false
+    var steadyView = false {
+        didSet { trial.storage?.set(steadyView,forKey:"apex.steadyView") }
+    }
+    var showMinimap = true {
+        didSet { trial.storage?.set(showMinimap,forKey:"apex.minimap") }
+    }
     var preferredCamera: Camera?
     var camera = Camera.chase
     var guide = true {
@@ -219,8 +240,26 @@ func clockText(_ t: Float) -> String {
     var rate: Float = 1
     var clock: Float
     var studying = false
+    var tuningWheel = false {
+        didSet {
+            if tuningWheel != oldValue {
+                nav.endAdjustment()
+                usb.cancelLearning()
+            }
+        }
+    }
+    func backFromControls() {
+        if nav.endAdjustment() { return }
+        if usb.learning != nil { usb.cancelLearning() }
+        else if usb.menuButtons.prompt != nil { usb.menuButtons.cancelMapping() }
+        else if tuningWheel { tuningWheel = false }
+        else { settings = false }
+    }
     var settings = false {
         didSet {
+            nav.endAdjustment()
+            usb.cancelLearning()
+            tuningWheel = false
             if settings { pause() }
             else {
                 usb.menuButtons.cancelMapping()
@@ -248,8 +287,20 @@ func clockText(_ t: Float) -> String {
             trial.storage?.set(newValue.rawValue,forKey:"apex.hudHeight")
         }
     }
+    var driverLens = DriverLens.original {
+        didSet { trial.storage?.set(driverLens.rawValue,forKey:"apex.driverLens") }
+    }
     var hudSize = RaceHUDSize.auto {
         didSet { trial.storage?.set(hudSize.rawValue,forKey:"apex.hudSize") }
+    }
+    // Full hardware travel configured on the wheel base. It only converts
+    // normalised travel to degrees and never changes the device's end stops.
+    var wheelRange: Float = 900 {
+        didSet { trial.storage?.set(wheelRange,forKey:"apex.wheelRange") }
+    }
+    var wheelResponse: WheelResponse {
+        WheelResponse(gain:gain,deadZone:wheelDeadZone,curve:wheelCurve,
+                      brakeTravel:fullBrakeTravel,progressiveBrake:progressiveWheelBrake)
     }
     var gain: Float = 1 {
         didSet { trial.storage?.set(gain,forKey:"apex.wheelSteeringGain") }
@@ -319,15 +370,20 @@ func clockText(_ t: Float) -> String {
                                wetness:circuit.conditions.weather.water,verge:vehicleDrive?.verge ?? 0,
                                scraping:vehicleDrive?.scraping ?? 0,
                                rainfall:circuit.conditions.weather.rainfall(at:weatherElapsed),indoor:circuit.venue.isIndoor)
-        if circuit.venue == .hindmarsh { state.reflections = WallReflections(p1:p) }
+        if let hall = course.acoustics {
+            state.reflections = hall.returns(at:p)
+        }
         if let d = vehicleDrive {
             if active, let gear = d.formula?.gear, let audibleGear, gear != audibleGear { playSound(.shift) }
-            if active, d.impactCount > audibleImpacts { playSound(.impact,strength:clamp(d.impactSpeed/6,0.12,1)) }
+            if active, d.impactCount > audibleImpacts { audio.hit(ImpactSound(d)) }
             audibleGear = d.formula?.gear
             audibleImpacts = d.impactCount
         }
-        if let nearest = racingField.min(by:{ distance_squared($0.pose.point,p.point) < distance_squared($1.pose.point,p.point) }) {
-            state.rival = RivalSound(listener:p,rival:nearest.pose,vehicle:vehicle,circuit:circuit)
+        for rival in racingField where active {
+            let sound = RivalSound(listener:p,rival:rival.pose,vehicle:vehicle,circuit:circuit,
+                                   screen:course.acoustics?.screen,rpm:rival.motion?.engineRPM ?? 0,
+                                   listenerVelocity:vehicleDrive?.velocity,rivalVelocity:rival.dynamics?.velocity)
+            state.traffic.set(sound,number:rival.number)
         }
         audio.update(state)
     }
@@ -340,7 +396,7 @@ func clockText(_ t: Float) -> String {
         let history = DiagnosticHistory()
         self.history = history
         usb = USB(storage:storage,history:history)
-        let course = learn ? Course(.hindmarsh,.electric,versus:.formula) : Course(.outdoor,.four,versus:.formula)
+        let course = learn ? Course(.hindmarsh,.electric,versus:.formula) : Course(.auscarts,.four,versus:.formula)
         self.course = course
         book = DrillBook(storage)
         xbox = XboxCapture(storage)
@@ -353,7 +409,11 @@ func clockText(_ t: Float) -> String {
         }
         progressiveWheelBrake = storage?.object(forKey:"apex.progressiveWheelBrake") as? Bool ?? true
         chosenHUDHeight = storage?.string(forKey:"apex.hudHeight").flatMap(RaceHUDHeight.init(rawValue:))
+        driverLens = DriverLens(rawValue:storage?.integer(forKey:"apex.driverLens") ?? 0) ?? .original
         hudSize = storage?.string(forKey:"apex.hudSize").flatMap(RaceHUDSize.init(rawValue:)) ?? .auto
+        if let value = storage?.object(forKey:"apex.wheelRange") as? NSNumber, value.floatValue.isFinite {
+            wheelRange = clamp(value.floatValue,180,2160)
+        }
         if let value = storage?.object(forKey:"apex.wheelSteeringGain") as? NSNumber, value.floatValue.isFinite {
             gain = clamp(value.floatValue,0.5,6)
         }
@@ -365,7 +425,6 @@ func clockText(_ t: Float) -> String {
         } else if let previous = storage?.object(forKey:"apex.softWheelCentre") as? Bool {
             wheelCurve = previous ? 0.28 : 0
         }
-        formulaTracksEnabled = storage?.bool(forKey:"ApexFormulaTracks") ?? false
         guide = storage?.object(forKey:"apex.guide") as? Bool ?? true
         automaticLean = storage?.bool(forKey:"apex.autoLean") ?? false
         electricPower = storage?.string(forKey:"apex.electricPower").flatMap(ElectricPower.init) ?? .full
@@ -400,6 +459,12 @@ func clockText(_ t: Float) -> String {
         if learn { startLesson(.line,turn:track.corners[0]) }
     }
     func select(_ venue: Venue? = nil, vehicle new: Vehicle? = nil, versus: Vehicle? = nil, layout: KartLayout? = nil, deck: DeckRoute? = nil, anticlockwise: Bool = false, circuit picked: Circuit? = nil) {
+        guard features.researchAccess || (!anticlockwise && picked?.isReversed != true && picked?.anticlockwise != true) else { return }
+        if let picked {
+            guard permitsTrack(.model(picked)) else { return }
+        } else if let choice = deck.map(EventTrack.deck) ?? layout.map(EventTrack.layout) ?? venue.map(EventTrack.venueChoice) {
+            guard permitsTrack(choice) else { return }
+        }
         if practice != nil && new == .formula { setMode(false) }
         practice?.reset()
         let destination = picked?.venue ?? deck?.venue ?? layout?.venue ?? venue
@@ -415,7 +480,7 @@ func clockText(_ t: Float) -> String {
         switch destination {
         case .theBend where self.track.venue != .theBend: recommended = .rt8
         case .monarto where self.track.venue != .monarto: recommended = .two
-        case .hindmarsh,.wandsworth,.stratford,.warrington: recommended = .electric
+        case .hindmarsh,.wandsworth,.stratford,.warrington,.driftCity: recommended = .electric
         case .edmonton: recommended = .four
         default: recommended = nil
         }
@@ -441,6 +506,9 @@ func clockText(_ t: Float) -> String {
         audibleImpacts = 0
         usb.feedback.suspend()
         drive = Drive(course.lap,setup:retainedLab?.setup ?? FormulaSetup())
+        if eventMode == .practice, drill == nil, CommandLine.arguments.contains("--four-contact") {
+            drive.useExperimentalContacts()
+        }
         if let gridPosition {
             let box = track.gridBox(gridPosition)
             drive.gridLane(box.lane,station:box.station)
@@ -457,6 +525,7 @@ func clockText(_ t: Float) -> String {
         keys.removeAll()
     }
     func startPractice() {
+        guard features.practice else { return }
         guard practice == nil else { return }
         let turn = corner
         setMode(false)
@@ -528,16 +597,19 @@ func clockText(_ t: Float) -> String {
     }
     func changeCamera() {
         if let practice { practice.nextCamera(); return }
-        let all = Camera.allCases
-        chooseCamera(all[(all.firstIndex(of:camera)!+1)%all.count])
+        let all = drivingCameras
+        chooseCamera(all[((all.firstIndex(of:camera) ?? -1)+1)%all.count])
     }
+    var drivingCameras: [Camera] { features.researchAccess ? Camera.allCases : Camera.driving }
     func chooseCamera(_ view: Camera) {
+        guard drivingCameras.contains(view) else { return }
         camera = view
         preferredCamera = view
         trial.storage?.set(view.rawValue,forKey:"apex.camera")
     }
     func begin() {
         guard events == nil else { return }
+        if source != .usb { usb.scan(menusOnly:true) }
         if (trial.storage?.object(forKey:"apex.soundOn") as? Bool) != false && audio == nil { startAudio() }
         events = NSEvent.addLocalMonitorForEvents(matching:[.keyDown,.keyUp]) { [weak self] event in
             guard let self else { return event }
@@ -545,17 +617,49 @@ func clockText(_ t: Float) -> String {
                Self.handleFullScreenShortcut(event, toggle:{ window.toggleFullScreen(nil) }) {
                 return nil
             }
-            guard !settings, !event.modifierFlags.contains(.command) else { return event }
-            let key = event.keyCode
-            if event.type == .keyUp { keys.remove(key); return event }
-            if panel != nil {
-                if key == 53 { panel = nil }
+            if let studioCommand {
+                guard event.type == .keyDown else { keys.remove(event.keyCode); return event }
+                if event.keyCode == 53 { studioCommand(.cancel); return nil }
+                if event.window?.firstResponder is NSTextView || event.modifierFlags.contains(.command) { return event }
+                switch event.keyCode {
+                case 123: studioCommand(.colour(-1))
+                case 124: studioCommand(.colour(1))
+                case 125: studioCommand(.part(1))
+                case 126: studioCommand(.part(-1))
+                case 36: if !event.isARepeat { studioCommand(.equip) }
+                case 49: if !event.isARepeat { studioCommand(.rotate) }
+                default: return event
+                }
                 return nil
             }
-            if !menu.isEmpty {
-                if menu.last == .online, key != 53, event.window?.firstResponder is NSTextView { return event }
+            if menu.last == .online, !settings, panel == nil, online.phase == .idle,
+               online.panel == .join || online.panel == .main, event.type == .keyDown {
+                if event.modifierFlags.contains(.command), event.keyCode == 9 {
+                    if !event.isARepeat { pasteRoom() }
+                    return nil
+                }
+                if online.panel == .join, !event.modifierFlags.contains(.command) {
+                    if event.keyCode == 51 || event.keyCode == 117 { online.erase(); return nil }
+                    if let letters = event.charactersIgnoringModifiers?.uppercased(),
+                       letters.count == 1, let c = letters.first, c.isLetter || c.isNumber || c == "-" {
+                        if !event.isARepeat && c != "-" { online.enter(c) }
+                        return nil
+                    }
+                }
+            }
+            guard !event.modifierFlags.contains(.command) else { return event }
+            let key = event.keyCode
+            if event.type == .keyUp { keys.remove(key); return event }
+            if settings || panel != nil || !menu.isEmpty {
+                if !settings, panel == nil, menu.last == .online, key != 53, event.window?.firstResponder is NSTextView { return event }
+                nav.showPadHints = false
                 switch key {
-                case 53: if !event.isARepeat { menuBack() }
+                case 53:
+                    if !event.isARepeat {
+                        if settings { backFromControls() }
+                        else if panel != nil { panel = nil }
+                        else { menuBack() }
+                    }
                 case 36,76,49: if !event.isARepeat { activateMenuItem() }
                 case 123: moveMenuFocus(SIMD2(-1,0))
                 case 124: moveMenuFocus(SIMD2(1,0))
@@ -639,6 +743,11 @@ func clockText(_ t: Float) -> String {
         wheel = nil
         usb.close()
         if selected == .usb { usb.scan() }
+        else if events != nil { usb.scan(menusOnly:true) }
+        nav.endAdjustment()
+        rawWheelBrake = 0
+        rawWheelSteering = 0
+        reading = Controls()
         bumperLean = 0
         lookingBack = false
         history.record("Input selected · "+selected.rawValue)
@@ -662,20 +771,23 @@ func clockText(_ t: Float) -> String {
         fullBrakeTravel = clamp(travel,0.1,1)
         trial.storage?.set(fullBrakeTravel,forKey:"apex.fullWheelBrakeTravel")
     }
+    var canCaptureKartLock: Bool {
+        settings && tuningWheel && (source == .wheel || source == .usb) &&
+            abs(rawWheelSteering) >= wheelResponse.minimumFraction && abs(rawWheelSteering) <= 1
+    }
+    func captureKartLock() {
+        guard canCaptureKartLock else { return }
+        gain = wheelResponse.gainForLock(fraction:abs(rawWheelSteering))
+    }
+
     func calibratedWheelControls(_ input: Controls) -> Controls {
-        wheelBeforeCurve = input
+        let valid = input.steering.isFinite && input.brake.isFinite && input.gas.isFinite
+        wheelBeforeCurve = valid ? input : Controls()
         if settings {
-            rawWheelBrake = input.brake
-            rawWheelSteering = input.steering
+            rawWheelBrake = wheelBeforeCurve.brake
+            rawWheelSteering = wheelBeforeCurve.steering
         }
-        var calibrated = input
-        let travel = clamp((abs(input.steering)-wheelDeadZone)/(1-wheelDeadZone))
-        let axis = clamp(travel*gain)
-        let shaped = axis * (1-wheelCurve+wheelCurve*axis)
-        calibrated.steering = input.steering < 0 ? -shaped : shaped
-        let pressure = clamp(input.brake/fullBrakeTravel)
-        calibrated.brake = progressiveWheelBrake ? pressure*(0.45+0.55*pressure) : pressure
-        return calibrated
+        return wheelResponse.apply(wheelBeforeCurve)
     }
     private func controls() -> Controls {
         switch source {
@@ -706,9 +818,10 @@ func clockText(_ t: Float) -> String {
                 driveDiagnostics.frame(at:ProcessInfo.processInfo.systemUptime-history.origin,interval:Double(elapsed)) {
                     let d = lab?.run.drive ?? drive, p = d.pose, f = usb.feedback
                     let raw = source == .usb || source == .wheel ? String(format:" (pre-curve S/G/B %+.0f/%.0f/%.0f)",100*wheelBeforeCurve.steering,100*wheelBeforeCurve.gas,100*wheelBeforeCurve.brake) : ""
-                    return String(format:"%@ · %+.0f km/h · steer %+.0f gas %.0f brake %.0f%@ · motor %.0f · reverse %@ · kerb %.0f loose %.0f · FFB %+.1f/%+.1f",
-                                  d.lap.track.name,3.6*dot(d.velocity,p.forward),100*p.input.steering,100*p.input.gas,100*p.input.brake,raw,
+                    return String(format:"%@ · %+.0f \(SpeedDisplay.current.rawValue) · steer %+.0f gas %.0f brake %.0f%@ · motor %.0f · reverse %@ · kerb %.0f loose %.0f · FFB %+.1f/%+.1f",
+                                  EventTrack.model(d.lap.track).consumerTitle,SpeedDisplay.current.factor*dot(d.velocity,p.forward),100*p.input.steering,100*p.input.gas,100*p.input.brake,raw,
                                   100*p.input.driveThrottle(for:d.lap.vehicle),String(d.inReverse),100*d.kerb,100*d.verge,100*f.requested,100*f.lastSent)
+                        + DriveDiagnostics.contactLine(d)
                 }
             }
             if pollPad {
@@ -725,8 +838,10 @@ func clockText(_ t: Float) -> String {
         }
         if settings { return }
         if menu.last == .finish, raceEvent != nil {
+            if meeting != nil && classifiedMeeting != nil { return }
             weatherElapsed += dt
-            stepRace(dt,input:Controls(),digital:false)
+            let simulationTime = raceTime(for:dt)
+            if simulationTime > 0 { stepRace(simulationTime,input:Controls(),digital:false) }
             return
         }
         if !menu.isEmpty { return }
@@ -738,7 +853,7 @@ func clockText(_ t: Float) -> String {
             lab.advance(min(elapsed,0.25),input:input,keyboard:source == .keyboard,aero:keys.contains(3),boost:keys.contains(11),sensitivity:sensitivity,
                         stick:source == .gamepad ? stickResponse : nil,wheel:source == .wheel || source == .usb)
             if lab.active && lab.run.ownsSteering && source == .usb && usb.inputsValid && NSApp?.isActive == true {
-                usb.feedback.update(lab.run.drive,steering:wheelBeforeCurve.steering,dt:dt)
+                usb.feedback.update(lab.run.drive,steering:wheelBeforeCurve.steering,dt:dt,range:wheelRange,lock:wheelRange*wheelResponse.lockFraction,poll:usb.lastPoll)
             } else { usb.feedback.suspend() }
             let d = lab.run.drive
             if wasActive && lab.page == .review { playSound(.finish) }
@@ -801,11 +916,19 @@ func clockText(_ t: Float) -> String {
         return clamp(motion.lateral/9.81,-0.55,0.55)
     }
 
+    var fixedRaceClock: Bool { eventMode != .online && vehicle != .formula }
+
+    private func raceTime(for frameTime: Float) -> Float {
+        if fixedRaceClock { return raceEvent?.localGreenTime(frameTime) ?? frameTime }
+        return raceEvent?.greenTime(frameTime) ?? frameTime
+    }
+
     func advanceDrive(_ frameTime: Float, _ input: Controls, digital: Bool) {
         guard driving, playing, !settings, (menu.isEmpty || (eventMode == .online && menu == [.pause])), frameTime > 0 else { return }
+        let wasOutside = drive.outsideVenue
         weatherElapsed += frameTime
         let lights = raceEvent?.countdown ?? 0
-        var dt = raceEvent?.greenTime(frameTime) ?? frameTime
+        var dt = raceTime(for:frameTime)
         if var approach = trialRunIn, drive.awaitingTimingLine || approach.remaining == 0 {
             let previous = approach.lights
             dt = approach.advance(dt,drive:&drive)
@@ -828,6 +951,7 @@ func clockText(_ t: Float) -> String {
         let manualLean = menu.isEmpty ? liveLean : 0
         drive.posture = vehicle != .formula && (automaticLean || manualLean != 0) ? .neutral : posture
         drive.thumbstickSteering = source == .gamepad && drill?.mode != .pedals
+        drive.directPedals = source == .wheel || source == .usb
         drive.directWheel = (source == .wheel || source == .usb) && drill?.mode != .pedals
         drive.leanInput = leanCommand(for:drive,manual:manualLean)
         drive.sensitivity = sensitivity
@@ -848,8 +972,12 @@ func clockText(_ t: Float) -> String {
             }
         } else if raceEvent != nil { stepRace(dt,input:input,digital:digital) }
         else { drive.advance(dt,input,digital:digital) }
+        if !wasOutside && drive.outsideVenue && (eventMode == .trial || eventMode == .race) {
+            pauseMenu()
+            return
+        }
         if raceEvent?.playerFinish == nil && source == .usb && usb.inputsValid && menu.isEmpty && drill?.mode != .pedals && !settings && NSApp?.isActive == true {
-            usb.feedback.update(drive,steering:wheelBeforeCurve.steering,dt:dt)
+            usb.feedback.update(drive,steering:wheelBeforeCurve.steering,dt:dt,range:wheelRange,lock:wheelRange*wheelResponse.lockFraction,poll:usb.lastPoll)
         } else { usb.feedback.suspend() }
         if drill != nil { return }
         let oldSplits = trial.splits.count
@@ -858,6 +986,7 @@ func clockText(_ t: Float) -> String {
         let otherDone = second.map { $0.drive.retired || $0.finish != nil } ?? true
         if eventMode != .online && primaryDone && otherDone {
             pause()
+            flagTime = raceEvent?.time
             menu = [.finish]
             return
         }

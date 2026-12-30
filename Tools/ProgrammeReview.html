@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex Kart Lab • Circuit review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131619;color:#f0f3f2;font:16px system-ui}
+main{max-width:1472px;margin:4vh auto;padding:0 16px}header,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header{margin-bottom:18px}h1{font-weight:650;font-size:clamp(20px,2vw,30px);margin:0 auto 0 0}
+em,small{font:600 12px ui-monospace,monospace;letter-spacing:.08em;color:#c1ed69}
+a{color:#c1ed69;text-underline-offset:4px}select,button{font:inherit;border:1px solid #556163;background:#22282c;color:inherit;padding:9px 14px;border-radius:6px}
+figure{margin:0;position:relative;aspect-ratio:16/9;background:black;--cut:50%}
+img{width:100%;display:block;position:absolute;inset:0}#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+figure:after{content:"";position:absolute;left:var(--cut);height:100%;width:2px;background:#c1ed69;pointer-events:none}
+figure span{position:absolute;top:12px;padding:5px 11px;background:#0b1014db;border-radius:3px;pointer-events:none}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0}figure:focus-within{outline:2px solid #c1ed69}
+footer{padding:14px 0;color:#b9c1c5;font-size:14px}footer span{margin-right:auto}button{cursor:pointer}
+</style>
+<main><header><div><em>APEX KART LAB</em><h1>Circuit review</h1></div><div style="flex:1"></div>
+<a href="P1-Comparison.mp4">Watch the matched lap</a><select aria-label="Camera" id="view"></select></header>
+<figure><img id="fresh" alt="Revised"><img id="old" alt="Original">
+<span style="left:12px">Before</span><span style="right:12px">After</span>
+<input type="range" id="slider" aria-label="Comparison divider" value="50"></figure>
+<footer><span>Drag the divider or use the arrow keys. Matched software renders at 1440 × 810.</span>
+<button data-v="100">Before</button><button data-v="50">Split</button><button data-v="0">After</button></footer>
+<small id="note"></small>
+<footer><span>Compare a lift and impact in P1, then Dock 12. Each recording lasts six seconds.</span>
+<a href="Sound/Before.wav">Original audio</a><a href="Sound/After.wav">Revised audio</a></footer></main>
+<script>
+const view=document.querySelector('select'), slider=document.querySelector('input')
+const cameras={Inside:{Charging:'P1 · Charging lane','P1-10':'P1 · Main straight',P112:'P1 · Turn one',P1Pit:'P1 · Reception',P155:'P1 · First sector',P1112:'P1 · Mid lap',P1167:'P1 · Back section',P1215:'P1 · Last sector',Wandsworth35:'Wandsworth · Gallery',Melbourne0:'Melbourne · Grid',Dock0:'Dock 12 · Grid',Dock85:'Dock 12 · Mid lap',Melbourne100:'Melbourne · 100 m',FortWayne0:'Fort Wayne',Stratford40:'Stratford',Edmonton90:'Edmonton',Warrington0:'Warrington · Grid',Warrington425:'Warrington · Upper deck',canary:'Canary Wharf',dubai:'Dubai',queenstown:'Queenstown',volt:'Volt Raceway'},Outside:{Trackside:'Nuriootpa · Trackside',Nuriootpa:'Nuriootpa · Chase',Apex:'Monarto · Apex',Monarto:'Monarto · Straight',Dusk:'Dusk',AfterRain:'After rain',Rain:'Rain',Morning:'Port Elliot · Morning',Paddock:'Monarto · Paddock',Indoor:'P1 · Driver reference'}}
+for(const [group,items] of Object.entries(cameras)) {
+ const opt=document.createElement('optgroup')
+ opt.label=group
+ for(const [id,title] of Object.entries(items))opt.append(new Option(title,group+'/'+id))
+ view.append(opt)
+}
+function load(){
+ const [folder,id]=view.value.split('/')
+ document.querySelector('#old').src=folder+'/Before/'+id+'.png'
+ document.querySelector('#fresh').src=folder+'/After/'+id+'.png'
+ document.querySelector('#note').textContent=folder.toUpperCase()+'   /   '+id+'   •   SAME CAMERA AND LIGHTING   /   METAL REVIEW PENDING'
+}
+function split(){
+ document.querySelector('figure').style.setProperty('--cut',slider.value+'%')
+ document.querySelectorAll('figure span').forEach((v,i)=>v.hidden=i?slider.value>94:slider.value<6)
+}
+view.onchange=load
+slider.oninput=split
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{slider.value=b.dataset.v;split()})
+load();split()
+</script></html>

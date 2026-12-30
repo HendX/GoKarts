@@ -54,7 +54,7 @@ struct CircuitFraming {
                 high = simd_max(high,local)
             }
         }
-        let lane = pit?.path ?? (track.venue == .hindmarsh ? Hindmarsh.pits : [])
+        let lane = pit?.branches.flatMap { $0 } ?? (track.venue == .hindmarsh ? Hindmarsh.pits : [])
         for section in lane {
             let station = track.deckRoute == nil ? 0 : pit?.gridStation(section.point,track:track) ?? 0
             for side: Float in [-1,1] {
@@ -75,11 +75,24 @@ struct CircuitFraming {
     }
 }
 
+enum DriverLens: Int, CaseIterable {
+    case original = 0, narrow = 45, medium = 55, open = 65, wide = 75, panoramic = 85
+    var label: String { self == .original ? "Original" : "\(rawValue)° vertical" }
+    func zoom(_ original: Float) -> Float {
+        self == .original ? original : 1/tan(Float(rawValue)*Float.pi/360)
+    }
+}
+
 struct Frame {
     var eye, right, above, ahead, contact, wheels, surface: Q
     var hall: HallLighting
     var lighting: OutdoorLighting
-    init(_ camera: Camera, _ pose: Pose, _ vehicle: Vehicle, _ track: Circuit, _ aspect: Float, _ motion: Motion, _ rider: Driver, framing: @autoclosure () -> CircuitFraming, conditions: TrackConditions? = nil, weatherTime: Float = 0) {
+    var railLeft = Q.zero, railRight = Q.zero
+    // Four chassis footprints. Centre/heading, then floor height and RGB.
+    var glow: (Q,Q,Q,Q,Q,Q,Q,Q) = (.zero,.zero,.zero,.zero,.zero,.zero,.zero,.zero)
+    // Four nearby braking karts. Tail centre and lens half-spacing, then axis, height and state.
+    var brakes: (Q,Q,Q,Q,Q,Q,Q,Q) = (.zero,.zero,.zero,.zero,.zero,.zero,.zero,.zero)
+    init(_ camera: Camera, _ pose: Pose, _ vehicle: Vehicle, _ track: Circuit, _ aspect: Float, _ motion: Motion, _ rider: Driver, framing: @autoclosure () -> CircuitFraming, conditions: TrackConditions? = nil, weatherTime: Float = 0, lens: DriverLens = .original) {
         let skyConditions = track.venue.isIndoor ? TrackConditions() : conditions ?? track.conditions
         hall = HallLighting(track)
         lighting = OutdoorLighting(skyConditions,seconds:weatherTime)
@@ -110,8 +123,11 @@ struct Frame {
             // translates the viewpoint slightly while the horizon stays level.
             let lean = car ? 0 : clamp(motion.torsoShift,-1,1)*0.035
             pos = p+rightward*lean+f*(rider.pivot.y+(car ? 0.045 : -0.092))+up*(rider.pivot.z+(car ? 0.631 : 0.647))
-            target = pos+f*8-up*(car ? 0.74 : 3.05)
-            zoom = car ? 1.49 : 1.21
+            // Keep the flat-road horizon at the same screen height when
+            // changing the vertical field. The projection uses cot(FOV / 2).
+            let original: Float = car ? 1.49 : 1.21
+            zoom = lens.zoom(original)
+            target = pos+f*8-up*((car ? 0.74 : 3.05)*(original/zoom))
         case .high:
             pos = p - trailing*6 + up*15
             target = p + bend*4
@@ -144,6 +160,9 @@ enum Camera: String, CaseIterable {
 }
 
 final class Mesh {
+    var instances: HallInstances?
+    var mappedHorizon = false
+    var hallCaster = false
     var vertices = [Vertex]()
     var origin = P.zero
     var forward = P(0,1,0)
@@ -151,6 +170,11 @@ final class Mesh {
     func place(_ pt: V = .zero, _ dir: V = V(0,1)) {
         origin = ground(pt)
         forward = ground(dir)
+    }
+    func resetTransform() {
+        place()
+        rotation = matrix_identity_float3x3
+        translation = .zero
     }
     var rotation = matrix_identity_float3x3
     var translation = P.zero
@@ -198,20 +222,53 @@ final class Mesh {
         quad(c-z,c+z,d+z,d-z,color*0.67,material)
         quad(d-z,d+z,a+z,a-z,color*0.93,material)
     }
+    // Include the final sample at 2π. Reusing sample 0 changes the seam
+    // by a few ulps and can change a projected trim-sheet face.
+    private static let tubeSamples: [[V]] = (0...64).map { n in
+        n == 0 ? [] : (0...n).map { unit(2 * .pi * Float($0)/Float(n)) }
+    }
     func tube(_ a: P,_ b: P,_ radius: Float,_ color: P,_ sides: Int = 10, end: Float? = nil, material: Float = 0) {
+        guard sides > 0 else { return }
         let axis = normalize(b-a), x = normalize(cross(axis,abs(axis.z)>0.95 ? P(0,1,0) : up))
         let y = cross(axis,x)
-        func spoke(_ i: Int) -> P {
-            let n = unit(2 * .pi * Float(i)/Float(sides))
-            return x*n.x + y*n.y
+        let samples = sides <= 64 ? Mesh.tubeSamples[sides] : (0...sides).map { unit(2 * .pi * Float($0)/Float(sides)) }
+        let r = end ?? radius
+        // Projected metal needs the original triangle-local UV projection.
+        if material == 12 {
+            var u = x*samples[0].x+y*samples[0].y
+            for n in samples.dropFirst() {
+                let v = x*n.x+y*n.y
+                let brightness = 0.78 + 0.31*dot((u+v)*0.5,P(-0.5,-0.45,0.74))
+                quad(a+u*radius,a+v*radius,b+v*r,b+u*r,color*brightness,material)
+                tri(a,a+u*radius,a+v*radius,color*0.82,material)
+                if r > 0 { tri(b,b+u*r,b+v*r,color,material) }
+                u = v
+            }
+            return
         }
-        for i in 0..<sides {
-            let u = spoke(i), v = spoke(i+1), r = end ?? radius
-            let brightness = 0.78 + 0.31*dot((u+v)*0.5,P(-0.5,-0.45,0.74))
-            quad(a+u*radius,a+v*radius,b+v*r,b+u*r,color*brightness,material)
-            tri(a,a+u*radius,a+v*radius,color*0.82,material)
-            if r > 0 { tri(b,b+u*r,b+v*r,color,material) }
+        // Roll two transformed rim points around the tube. The caps, wall
+        // triangles and neighbouring segments all use the same positions.
+        let bottom = Vertex(position:Q(world(a),1),color:Q(color*0.82,material))
+        let top = Vertex(position:Q(world(b),1),color:Q(color,material))
+        func emit(into output: inout [Vertex]) {
+            var u = x*samples[0].x+y*samples[0].y
+            var lo = Q(world(a+u*radius),1), hi = Q(world(b+u*r),1)
+            for n in samples.dropFirst() {
+                let v = x*n.x+y*n.y
+                let brightness = 0.78 + 0.31*dot((u+v)*0.5,P(-0.5,-0.45,0.74))
+                let tint = Q(color*brightness,material)
+                let nextLo = Q(world(a+v*radius),1), nextHi = Q(world(b+v*r),1)
+                let p = Vertex(position:lo,color:tint), q = Vertex(position:nextHi,color:tint)
+                output.append(p); output.append(Vertex(position:nextLo,color:tint)); output.append(q)
+                output.append(q); output.append(Vertex(position:hi,color:tint)); output.append(p)
+                output.append(bottom); output.append(Vertex(position:lo,color:bottom.color)); output.append(Vertex(position:nextLo,color:bottom.color))
+                if r > 0 {
+                    output.append(top); output.append(Vertex(position:hi,color:top.color)); output.append(Vertex(position:nextHi,color:top.color))
+                }
+                u = v; lo = nextLo; hi = nextHi
+            }
         }
+        emit(into:&vertices)
     }
     func oval(_ center: P, _ size: P, _ color: P, _ sides: Int = 16, rings: Int = 10) {
         func at(_ i: Int, _ j: Int) -> P {
@@ -234,7 +291,7 @@ final class Mesh {
         }
     }
     func word(_ text: String, _ center: P,_ h: Float, _ color: P) {
-        let font: [Character:[Int]] = ["W":[17,17,17,21,21,21,10],"A":[14,17,17,31,17,17,17],"P":[30,17,17,30,16,16,16],
+        let font: [Character:[Int]] = ["Z":[31,1,2,4,8,16,31],"W":[17,17,17,21,21,21,10],"A":[14,17,17,31,17,17,17],"P":[30,17,17,30,16,16,16],
             "L":[16,16,16,16,16,16,31],"G":[14,17,16,23,17,17,14],"U":[17,17,17,17,17,17,14],
             "F":[31,16,16,30,16,16,16],"B":[30,17,17,30,17,17,30],"Y":[17,17,10,4,4,4,4],
             "C":[14,17,16,16,16,17,14],"O":[14,17,17,17,17,17,14],"K":[17,18,20,24,20,18,17],
@@ -270,12 +327,31 @@ extension Mesh {
             vertices[i].position.z += track.height(at:V(p.x,p.y))
         }
     }
-    func followSlope(_ track: Circuit, at center: V, station: Float) {
+    func followSlope(_ track: Circuit, at center: V, station: Float, from first: Int = 0) {
         guard track.hasElevation else { return }
         let h = track.height(at:center,station:station), slope = track.gradient(at:center,station:station)
-        for i in vertices.indices {
+        for i in first..<vertices.count {
             let p = vertices[i].position
             vertices[i].position.z += h+dot(slope,V(p.x,p.y)-center)
+        }
+    }
+}
+
+extension Mesh {
+    /// Four padded texture slices form a single 4:1 print. The flat tint
+    /// provides a cheap approximation in the secondary reflection pass.
+    func emuPrint(center: P,horizontal: P,vertical: P,height: Float,design: Int) {
+        let schemes = [0x064736,0x601448,0x994530,0xb88825,0x671b51,0xb89969,0x657521,0x369790]
+        let dx = horizontal*height, dy = vertical*height
+        let lo = UInt32(Float16(0.0625).bitPattern), hi = UInt32(Float16(0.9375).bitPattern)
+        let corners = [lo|hi<<16,hi|hi<<16,hi|lo<<16,hi|lo<<16,lo|lo<<16,lo|hi<<16]
+        for i in 0..<4 {
+            let a = center+dx*Float(i-2)-dy*0.5
+            let first = vertices.count
+            quad(a,a+dx,a+dx+dy,a+dy,rgb(schemes[design]),Float((height < 1 ? 64 : 32)+4*design+i))
+            for (j,bits) in corners.enumerated() {
+                vertices[first+j].position.w = Float(bitPattern:bits)
+            }
         }
     }
 }

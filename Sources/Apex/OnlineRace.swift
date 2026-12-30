@@ -79,6 +79,31 @@ enum RaceMessage: Codable {
     enum Panel: Equatable { case main, join, server, codeServer, invite(RaceInvite) }
     var phase = Phase.idle
     var panel = Panel.main
+    private(set) var entry = ""
+
+    func beginEntry() {
+        status = ""
+        entry = ""
+        panel = .join
+    }
+    func enter(_ value: Character) {
+        guard entry.count < 12 else { return }
+        guard RoomCode.alphabet.contains(value) else {
+            status = "Use the letters and numbers on the keypad."
+            return
+        }
+        entry.append(value)
+        status = ""
+    }
+    func erase() {
+        if !entry.isEmpty { entry.removeLast() }
+        status = ""
+    }
+    func acceptCode(_ code: RoomCode) {
+        entry = code.raw
+        status = ""
+        panel = .join
+    }
     var host = false
     var status = ""
     var code: RoomCode?
@@ -119,14 +144,17 @@ enum RaceMessage: Codable {
 
 extension Session {
     func openOnlineMenu(_ message: String = "") {
+        guard features.network else { return }
         online.close()
         online = OnlineRace()
         online.status = message
         eventMode = .online
+        if !permitsTrack(eventTrack) { pickTrack(.kart(.hindmarsh)) }
         menu = [.home,.online]
     }
 
     func offerRaceInvite(_ invite: RaceInvite) {
+        guard features.network else { return }
         if online.phase != .idle && online.invite == invite { return }
         if menu.first == .home && (eventMode == nil || eventMode == .online && online.phase == .idle) {
             openOnlineMenu()
@@ -137,6 +165,7 @@ extension Session {
     }
 
     @MainActor func joinRaceInvite(_ invite: RaceInvite) {
+        guard features.network else { return }
         leaveEvent()
         openOnlineMenu()
         connectOnline(host:false,token:invite.code.raw,server:invite.server)
@@ -148,6 +177,7 @@ extension Session {
     }
 
     @MainActor func connectOnline(host: Bool, token: String = "", server: String) {
+        guard features.network else { return }
         let m = online
         guard m.phase == .idle else { return }
         menu = [.home,.online]
@@ -175,7 +205,7 @@ extension Session {
 
     func saveOnlineGrid() {
         let m = online
-        guard m.host, m.phase == .lobby, !eventTrack.isGP, selectedVehicle != .formula else { return }
+        guard m.host, m.phase == .lobby, EventTrack.onlineChoice(eventTrack.name,reverse:reverseGrid) != nil, selectedVehicle != .formula else { return }
         prepareVehicle(selectedVehicle)
         let grid = OnlineGrid(circuit:eventTrack.name,reverse:reverseGrid,kart:selectedVehicle,format:raceFormat,
                               setup:track.kartSetup,conditions:track.conditions,power:track.electricPower,elevation:track.terrain.map(OnlineElevation.init))
@@ -240,6 +270,12 @@ extension Session {
         case .control(let id,let value):
             guard let message = try? JSONDecoder().decode(RaceMessage.self,from:Data(value.utf8)) else { return }
             if m.phase == .lobby, id == 0, case .selection(let selection) = message {
+                guard EventTrack.onlineChoice(selection.circuit,reverse:selection.reverse) != nil else {
+                    m.selection = nil
+                    m.status = "Track unavailable in this build. Ask the host to choose another."
+                    return
+                }
+                m.status = ""
                 m.selection = selection; return
             }
             guard let peer = m.peers[id], !peer.disconnected else { return }
@@ -318,9 +354,8 @@ extension Session {
     }
 
     private func stageOnline(_ g: OnlineGrid) -> Bool {
-        guard let choice = EventTrack.all.first(where:{ !$0.isGP && $0.name == g.circuit }), g.kart != .formula,
-              (1...99).contains(g.format.amount), g.setup.validated(for:g.kart) == g.setup,
-              choice != .world(.nuriootpa) || !g.reverse else { return false }
+        guard let choice = EventTrack.onlineChoice(g.circuit,reverse:g.reverse), g.kart != .formula,
+              (1...99).contains(g.format.amount), g.setup.validated(for:g.kart) == g.setup else { return false }
         eventMode = .online; eventTrack = choice; reverseGrid = g.reverse
         let elevation = g.elevation?.grid
         guard g.elevation == nil || (elevation != nil && choice.hasTerrain) else { return false }

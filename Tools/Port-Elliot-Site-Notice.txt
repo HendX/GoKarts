@@ -14,3 +14,17 @@ The separate elevation source is the local one-arcsecond S36E138.hgt tile.
 The baked grid is sampled every 24 m. The circuit profile estimates the
 regional ground shape. Building heights, road widths, surface finishes, the
 historical southern shed extension, and the racing and pit lanes are reconstructed.
+
+Terrain/PortDistrict.json is the wider derived horizontal database, also
+© OpenStreetMap contributors and available under ODbL 1.0 via the links above.
+It uses the same origin as the near export and contains the selected street
+segments, footprints, approximate planting within mapped land cover and coast
+references. The wider data are modern context for a former venue. Roof shapes,
+heights where absent, tree placement and species are inferred. Neither the map
+nor present-day land cover establishes what was visible when racing took place.
+
+Terrain/PortHeight.json is separate from the OSM-derived database. The northern
+strip uses 48 m samples of the same HGT source, joined at 2,304 m north.
+The local HGT source has no verified vertical datum or bare-earth guarantee.
+Tools/BakeDistrict.py reproduces the two district files from the larger local
+OSM export and the same HGT tile. No remote map access occurs while driving.

@@ -13,7 +13,7 @@ struct RoadReflection {
         let n = normalize(P(-frame.surface.x,-frame.surface.y,1))
         plane = Q(n,-dot(n,P(frame.contact.x,frame.contact.y,frame.surface.z)))
         let dry: Float
-        switch track.venue.surface {
+        switch track.surface {
         case .concrete: dry = 0.22
         case .sealed: dry = 0.32
         case .prepared: dry = 0.19
@@ -29,7 +29,7 @@ struct RoadReflection {
 final class RoadReflectionTarget {
     let color, depth: MTLTexture
     init?(device: MTLDevice,width: Int,height: Int) {
-        let colorSpec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.bgra8Unorm,width:width,height:height,mipmapped:true)
+        let colorSpec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba16Float,width:width,height:height,mipmapped:true)
         colorSpec.storageMode = .private
         colorSpec.usage = [.renderTarget,.shaderRead]
         let depthSpec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.depth32Float,width:width,height:height,mipmapped:false)

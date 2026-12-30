@@ -1,0 +1,11 @@
+# Elizabeth South and the pause screen · 30 December 2026
+
+[Window](trial-pause-small.jpg) · [4K preview downscaled](trial-pause-tv.jpg) · [Trial details](trial-details-small.jpg) · [Race details](race-details-small.jpg)
+
+Run Tools/Validation/run.sh via bash after native release tests. Use IndoorSteering to recreate the [after](after.csv) sample matrix. [Before](before.csv) used the Indoor Preview. MenuReview .build/controls --shipping --paused small tv captures the two views. These are SwiftUI and CPU previews with empty trial records. The supplied populated screenshot motivated the new layout. Five populated rows were not recreated here.
+
+At the timing line the lab starts the electric rental at 6, 10, 13 or 16 m/s, then holds a constant stick and throttle for 350 ms on Low. The 16 m/s Hindmarsh start exceeds its governor, so use 13 m/s for the matched comparison. At 80% stick under power rack angle increased from 2.0302 to 2.5866 degrees and yaw magnitude from 0.4131 to 0.5172 rad/s at Elizabeth. Full lock reached 0.6768 from 0.6398 with 98% model front usage. Hindmarsh produced 0.5732 and 0.9072 respectively and all 24 Hindmarsh rows matched. A larger turning radius remains likely near saturation.
+
+The estimated sealed surface has 0.83 grip vs 1.18 concrete. Lower grip also reduced the gamepad steering envelope while electric speed governors differ. These are model assumptions. The [venue FAQ](https://driftcity.com.au/go-karting-faqs/) describes adjustable speeds without supplying a fixed limit. No change to geometry, tyre coefficients, power or speed caps. The new rack mapping uses the surface ratio only for sealed electric stick driving, eases in over 6–11 m/s, tapers under braking and near lock, and retains the front slip clamp. Virtual mobile inputs opt out. No steering assistance added to direct wheel input.
+
+MobileReview 0.55 --stick and 0.75 --stick completed all nine host runs each. [Slower](lap55.csv) results matched the prior preview. [Faster](lap75.csv) Elizabeth finished at 26.75 vs 26.81 seconds with one impact each. This is an automated pilot, not player feel or a real lap comparison. On a physical pad check mid-stick corrections into the deck and the covered left, especially at full throttle versus a lift. Confirm the pause focus returns to Session details on Back.

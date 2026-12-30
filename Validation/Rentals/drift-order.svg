@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="846" viewBox="0 0 1200 846">
+  <title>Drift City, Elizabeth South — filmed lap order</title>
+  <desc>Three passes from the chequered stripe back to the same stripe. Right into the climb, right bends high, left under the deck and right onto the line. The fictional prototype disagrees.</desc>
+  <defs>
+    <pattern id="chequer" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 0h6v6H0z M6 6h6v6H6z" fill="#fafcfb"/>
+    </pattern>
+    <path id="right" d="M-11 9v-6q0-9 9-9h13m-7-7 7 7-7 7" stroke-width="3.5" fill="none"/>
+    <style>
+      text{font-family:Helvetica,Arial,sans-serif;fill:#f1f6fa}
+      .small{font-size:15px;letter-spacing:1.65px;font-weight:bold;fill:#9bafc3}
+      .mint{fill:#52e0c8}
+      .yellow{fill:#ffe07c}
+      .place{fill:#baccd9;font-size:19px}
+      .action{font-weight:bold;font-size:20px}
+      .time{font-family:Menlo,monospace;fill:#d5e1e9;font-size:19px;text-anchor:end}
+    </style>
+  </defs>
+  <rect width="1200" height="846" fill="#0e1823"/>
+  <rect x="45" y="39" width="34" height="22" fill="url(#chequer)"/>
+  <text x="93" y="56" class="small mint">APEX KART LAB   /   CIRCUIT RESEARCH    ·    SA</text>
+  <text x="1155" y="56" text-anchor="end" class="small yellow">ONBOARD   /   qA35SE1ghsw</text>
+  <text x="43" y="121" font-size="53" font-weight="bold">Drift City</text>
+  <text x="294" y="120" font-size="29" class="mint">Elizabeth South</text>
+  <text x="45" y="160" font-size="21" fill="#c8d6df">Follow the same lap in three parts of the recording. Times locate views in the video.</text>
+  <path d="M45 189H1155" stroke="#415263"/>
+  <g class="small">
+    <text x="45" y="222">LEVEL</text><text x="199" y="222">DRIVER’S PATH</text><text x="430" y="222">LANDMARK</text>
+    <text x="915" y="222" text-anchor="end">EARLY</text><text x="1031" y="222" text-anchor="end">MIDDLE</text>
+    <text x="1147" y="222" text-anchor="end">LATE</text>
+  </g>
+  <path fill="#172635" d="M45 240H1155v45H45z M45 330H1155v45H45z M45 420H1155v45H45z M45 510H1155v45H45z M45 600H1155v45H45z"/>
+  <path fill="#152f36" d="M45 375H1155v135H45z"/>
+  <path stroke-width="4" stroke="#52e0c8" d="M46 375v135"/>
+  <g class="small">
+    <text x="58" y="268">FLOOR</text><text x="58" y="358" class="yellow">UP</text>
+    <text x="58" y="403" class="mint">DECK</text><text x="58" y="538" class="yellow">DOWN</text>
+    <text x="58" y="583">FLOOR</text>
+  </g>
+  <g stroke="#52e0c8" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5" fill="none">
+    <use href="#right" x="169" y="308"/>
+    <use href="#right" x="169" y="398"/>
+    <use href="#right" x="169" y="488"/>
+    <use href="#right" transform="translate(169 578)scale(-1 1)"/>
+    <use href="#right" x="169" y="623"/>
+    <path d="M169 454v-21m-7 7 7-7 7 7"/>
+    <path stroke="#ffe07c" d="M158 362l21-19m-12 0h12v12m-21 169 21 18m-12 0h12v-12"/>
+  </g>
+  <path fill="url(#chequer)" d="M156 252h24v20h-24z M156 657h24v20h-24z"/>
+  <g class="action">
+    <text x="199" y="270">Approach stripe</text><text x="199" y="315">Turn right</text>
+    <text x="199" y="360">Climb</text><text x="199" y="405">Bend right</text>
+    <text x="199" y="450">Run straight</text><text x="199" y="495">Wrap right</text>
+    <text x="199" y="540">Descend</text><text x="199" y="585">Sweep left</text>
+    <text x="199" y="630">Turn right</text><text x="199" y="675">Return to stripe</text>
+  </g>
+  <g class="place">
+    <text x="430" y="270">Orange viewing area on left</text><text x="430" y="315">Divider at twin roller doors</text>
+    <text x="430" y="360">Dark wall on left, rails both sides</text><text x="430" y="405">High windows at crest</text>
+    <text x="430" y="450">Ribbed wall on left, open rail on right</text><text x="430" y="495">Chevrons and tall black column</text>
+    <text x="430" y="540">Towards lime edge of deck</text><text x="430" y="585">Under beams, windows on right</text>
+    <text x="430" y="630">Opening by karts on left</text><text x="430" y="675">Same shutters ahead</text>
+  </g>
+  <g class="time">
+    <text x="915" y="270">00:18.8</text><text x="1031" y="270">03:23.5</text><text x="1147" y="270">06:20.8</text>
+    <text x="915" y="315">00:20.4</text><text x="1031" y="315">03:24.9</text><text x="1147" y="315">06:22.1</text>
+    <text x="915" y="360">00:22.8</text><text x="1031" y="360">03:27.6</text><text x="1147" y="360">06:24.6</text>
+    <text x="915" y="405">00:25.5</text><text x="1031" y="405">03:29.8</text><text x="1147" y="405">06:26.5</text>
+    <text x="915" y="450">00:27.0</text><text x="1031" y="450">03:31.2</text><text x="1147" y="450">06:27.9</text>
+    <text x="915" y="495">00:30.5</text><text x="1031" y="495">03:34.1</text><text x="1147" y="495">06:30.6</text>
+    <text x="915" y="540">00:33.8</text><text x="1031" y="540">03:36.5</text><text x="1147" y="540">06:33.1</text>
+    <text x="915" y="585">00:36.3</text><text x="1031" y="585">03:38.7</text><text x="1147" y="585">06:35.2</text>
+    <text x="915" y="630">00:38.4</text><text x="1031" y="630">03:40.7</text><text x="1147" y="630">06:37.2</text>
+    <text x="915" y="675">00:39.4</text><text x="1031" y="675">03:41.7</text><text x="1147" y="675">06:38.1</text>
+  </g>
+  <path d="M45 708H1155" stroke="#415263"/>
+  <text x="45" y="746" font-size="22" font-weight="bold" class="yellow">The old model turns left first and runs straight beneath the bridge.</text>
+  <text x="45" y="780" class="place">25 stripe-to-stripe intervals share the landmark order. All come from one session.</text>
+  <text x="45" y="809" class="place">The footage leaves scale, exact deck overlap and pit access unresolved. Arrows show bend direction only.</text>
+</svg>

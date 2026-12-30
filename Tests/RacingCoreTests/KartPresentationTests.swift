@@ -38,9 +38,9 @@ final class KartPresentationTests: XCTestCase {
         XCTAssertNil(first.lastKartEvent)
         first.chooseMode(.race)
         first.filterCircuits(.indoor)
-        XCTAssertTrue(first.trackSites.allSatisfy { $0.environment == "Indoor" })
+        XCTAssertTrue(first.trackSites.allSatisfy { $0.environment == "Indoor" || $0 == .world(.kartmania) })
         first.filterCircuits(.outdoor)
-        XCTAssertTrue(first.trackSites.allSatisfy { $0.environment == "Outdoor" })
+        XCTAssertTrue(first.trackSites.allSatisfy { $0.environment == "Outdoor" || $0 == .world(.kartmania) })
         XCTAssertEqual(first.eventTrack.environment,"Outdoor")
         first.pickTrack(.layout(.monartoB))
         first.reverseGrid = true
@@ -123,5 +123,31 @@ final class KartPresentationTests: XCTestCase {
         XCTAssertEqual(RoadReflection(frame:frame,track:outdoor,camera:.driver).finish.x,0)
         XCTAssertGreaterThan(RoadReflection(frame:frame,track:Circuit(.hindmarsh),camera:.driver).finish.x,0)
         XCTAssertEqual(RoadReflection(frame:frame,track:Circuit(.hindmarsh),camera:.map).finish.x,0)
+    }
+}
+
+extension KartPresentationTests {
+    @MainActor func testLayoutBrowsingKeepsDirectionAndStartsSelectedTimedRoute() {
+        for route in KartLayout.allCases {
+            let session = Session.mainMenu(storage:nil)
+            session.chooseMode(.trial)
+            session.pickTrack(.layout(route.venue == .monarto ? .monartoA : .bendGP))
+            session.reverseGrid = true
+            session.pickTrack(.layout(route))
+            XCTAssertTrue(session.reverseGrid)
+            let preview = session.previewCircuit
+            XCTAssertEqual(preview.kartLayout,route)
+            XCTAssertEqual(preview.anticlockwise,route.venue == .monarto)
+            XCTAssertEqual(preview.isReversed,route.venue == .theBend)
+            session.enterGarage()
+            session.startEvent()
+            XCTAssertEqual(session.track.name,preview.name)
+            XCTAssertEqual(session.track.section(0).forward,preview.section(0).forward)
+            XCTAssertEqual(session.track.length,Float(route.metres))
+            session.leaveEvent()
+            session.pickTrack(.world(.nuriootpa))
+            XCTAssertFalse(session.reverseGrid)
+            XCTAssertFalse(session.previewCircuit.isReversed)
+        }
     }
 }

@@ -31,7 +31,7 @@ final class WorldRaceTests: XCTestCase {
     func testCatalogueReversesTheSameSurfaceAtTheSameBeam() {
         for item in EventTrack.all {
             let a = item.circuit(reverse:false,terrain:nil), b = item.circuit(reverse:true,terrain:nil)
-            if item == .world(.nuriootpa) {
+            if !item.allowsReverse {
                 XCTAssertFalse(b.isReversed)
                 XCTAssertEqual(a.timingLayout,b.timingLayout)
                 continue
@@ -58,7 +58,9 @@ final class WorldRaceTests: XCTestCase {
     func testInternationalLayoutsCanBeDrivenCleanInBothDirections() throws {
         let weights = [WorldCircuit.volt:Float(352),.genk:550,.dubai:620,.algarve:1531,.suzuka:1264.58,.kranji:960,
                        .lonato:1200,.leMans:1384,.wackersdorf:1190,.asum:1234,.bahrain:1414,.trackhouse:1126.54,
-                       .canary:600,.queenstown:293,.granja:1015,.killarney:1000,.nuriootpa:502,.portElliot:430]
+                       .canary:600,.queenstown:293,.granja:1015,.killarney:1000,.nuriootpa:502,.portElliot:430,
+                       .pooraka:393,.kartmania:600,.ozEkarts:188,.bolivar:982,.bolivarClassic:760,
+                       .xkarts:350,.xkartsJunior:220,.mallala:790,.powerKart:320]
         XCTAssertEqual(Set(weights.keys),Set(WorldCircuit.allCases))
         for (site,expected) in weights {
             for reverse in [false,true] {
@@ -70,8 +72,8 @@ final class WorldRaceTests: XCTestCase {
                 XCTAssertEqual(laps.count,3,track.name)
                 XCTAssertTrue(try XCTUnwrap(laps.last).clean,track.name)
                 XCTAssertEqual(laps.last?.apexTimes.count,track.corners.count,track.name)
-                XCTAssertEqual(item.environment,track.venue.label)
-                XCTAssertEqual(item.fleet,[.volt,.canary,.queenstown].contains(site) ? "Electric" : "Petrol")
+                XCTAssertEqual(item.environment,site == .kartmania ? "Hybrid" : track.venue.label)
+                XCTAssertEqual(item.fleet,[.volt,.canary,.queenstown,.ozEkarts,.xkartsJunior,.powerKart].contains(site) ? "Electric" : "Petrol")
             }
         }
     }
@@ -118,12 +120,11 @@ final class WorldRaceTests: XCTestCase {
             }
         }
         let s = Session.mainMenu(storage:nil)
-        s.formulaTracksEnabled = true
-        s.chooseMode(.race); s.pickTrack(.gp(.gulf)); s.reverseGrid = true
+        s.chooseMode(.race); s.pickTrack(.layout(.bendGP)); s.reverseGrid = true
         s.enterGarage(); s.startEvent()
-        XCTAssertEqual(s.track.grandPrix,.gulf)
+        XCTAssertEqual(s.track.kartLayout,.bendGP)
         XCTAssertTrue(s.track.isReversed)
-        XCTAssertEqual(s.drive.pose.forward,s.track.section(-21).forward)
+        XCTAssertEqual(s.drive.pose.forward,s.track.section(s.drive.pose.station).forward)
     }
 
     func testPublishedGeometryBeyondTotalLength() {
@@ -213,12 +214,14 @@ final class WorldRaceTests: XCTestCase {
         XCTAssertEqual(s.drive.laps,lapsAtExpiry+1)
         let finish = try XCTUnwrap(s.raceEvent?.playerFinish)
         XCTAssertGreaterThanOrEqual(finish,60)
+        let cooldownStart = try XCTUnwrap(s.raceEvent?.time)
         let pose = s.pose, distance = s.playerDistance, records = s.trial.records.fastest.count
         var now = ProcessInfo.processInfo.systemUptime
         for _ in 0..<600 {
             now += 1/60
             s.tick(now,pollPad:false)
         }
+        XCTAssertGreaterThan(try XCTUnwrap(s.raceEvent?.time)-cooldownStart,9.9)
         XCTAssertGreaterThan(abs(s.track.delta(pose.station,s.pose.station)),10)
         XCTAssertEqual(s.playerDistance,distance)
         XCTAssertEqual(s.raceEvent?.playerFinish,finish)

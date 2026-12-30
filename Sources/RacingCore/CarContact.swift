@@ -1,4 +1,15 @@
+import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
+
+extension Vehicle {
+    /// Half length and half width in metres. One footprint for both the
+    /// contact solver and driver proximity display.
+    public var contactHalfSize: V {
+        self == .formula ? V(2.25,0.98) : V(1.02,0.70)
+    }
+}
 
 /// Separating axes for two oriented car footprints. At 120 Hz even a
 /// head-on closing speed of 190 m/s travels less than a Formula car length.
@@ -8,8 +19,7 @@ public struct CarContact {
 
     public init?(_ a: Pose, velocity va: V, _ b: Pose, velocity vb: V, vehicle: Vehicle, track: Circuit? = nil, yawA: Float = 0, yawB: Float = 0, massA: Float = 1, massB: Float = 1) {
         guard massA > 0, massB > 0, massA.isFinite, massB.isFinite else { return nil }
-        let long: Float = vehicle == .formula ? 2.25 : 1.02
-        let wide: Float = vehicle == .formula ? 0.98 : 0.70
+        let long = vehicle.contactHalfSize.x, wide = vehicle.contactHalfSize.y
         let delta = a.point-b.point
         guard length_squared(delta) < 4*(long*long+wide*wide) else { return nil }
         if let track, track.deckRoute != nil,

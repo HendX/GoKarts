@@ -1,0 +1,2 @@
+hindmarsh peak 0.43656182 active RMS 0.029759735 tail after 400 ms RMS 0.000104901985
+indoor peak 0.437207 active RMS 0.030352976 tail after 400 ms RMS 2.4202812e-10

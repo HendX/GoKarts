@@ -1,4 +1,7 @@
+import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Centreline digitised between the barriers in the venue's oblique illustration.
 /// Coordinates are pixels on a 1050-wide copy. The front straight and long

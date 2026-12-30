@@ -73,6 +73,7 @@ final class SessionTests: XCTestCase {
 extension SessionTests {
     func testEveryLessonCanPlayAndScrub() {
         let s = Session(learn:true)
+        s.circuitLab = true
         for venue in Venue.allCases {
             s.select(venue)
             for turn in s.track.corners {

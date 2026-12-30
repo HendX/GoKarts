@@ -1,4 +1,6 @@
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 import Foundation
 
 /// Index the actual barrier faces in world space. Adjacent branches and the
@@ -32,7 +34,7 @@ struct TrackEdges {
     let pitLane: CircuitPitLane?
 
     init(_ track: Circuit) {
-        pitLane = track.grandPrix == nil ? CircuitPitLane(track) : nil
+        pitLane = track.grandPrix == nil && track.deckRoute != .driftCity && track.worldCircuit != .powerKart && track.worldCircuit != .ozEkarts ? CircuitPitLane(track) : nil
         for i in track.road.indices {
             let j = track.index(i+1)
             if distance(track.road[i].point,track.road[j].point) > 4*track.step { continue }
@@ -72,10 +74,12 @@ struct TrackEdges {
             }
         }
         if let pitLane {
-            for (a,b) in zip(pitLane.path,pitLane.path.dropFirst()) {
-                guard let segment = Segment(a.point,b.point) else { continue }
-                let width = pitLane.halfWidth
-                Self.cells(a.point,b.point,padding:width+0.2) { paving[$0,default:[]].append((segment,width)) }
+            for branch in pitLane.branches {
+                for (a,b) in zip(branch,branch.dropFirst()) {
+                    guard let segment = Segment(a.point,b.point) else { continue }
+                    let width = pitLane.halfWidth
+                    Self.cells(a.point,b.point,padding:width+0.2) { paving[$0,default:[]].append((segment,width)) }
+                }
             }
         }
         if let site = track.siteFrame, let layout = track.kartLayout {

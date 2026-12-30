@@ -1,4 +1,7 @@
+import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Distances are measured along the centreline. A geometric midpoint
 /// is common to both paths, unlike the closest approach to the kerb.
@@ -18,10 +21,13 @@ public struct CornerStudy {
         let length = wrap(turn.apex-previous.end,track.length)
         let next = track.corners[turn.number % track.corners.count]
         let startTime = lap.time(at:turn.start)
-        cornerTime = lap.time(at:turn.end)-startTime
+        // A corner may finish exactly on the stripe. Lap.time wraps that
+        // station to zero, while the duration here spans the end of the lap.
+        cornerTime = wrap(lap.time(at:turn.end)-startTime,lap.duration)
         timeToNext = wrap(lap.time(at:next.start)-startTime,lap.duration)
         func travelled(_ station: Float) -> Float {
-            let u = station/track.step, i = Int(u)
+            let u = clamp(station/track.step,0,Float(lap.travel.count-1))
+            let i = min(Int(u),lap.travel.count-2)
             return lerp(lap.travel[i],lap.travel[i+1],u-Float(i))
         }
         cornerDistance = travelled(turn.end)-travelled(turn.start)

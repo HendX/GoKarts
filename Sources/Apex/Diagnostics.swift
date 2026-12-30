@@ -32,6 +32,14 @@ final class DriveDiagnostics {
     private var lastFrame: Double?
     private(set) var lines = [String]()
 
+    static func contactLine(_ drive: Drive) -> String {
+        guard let w = drive.kartReadout else { return "" }
+        return String(format:"\n  %.1f m · yaw %+.2f rad/s · sideslip %+.1f° · model aligning %+.1f%% · tread \(SpeedDisplay.current.rawValue) FL/FR/axle %.1f/%.1f/%.1f · rear L/R slip %+.1f/%+.1f%% load %.0f/%.0f N",
+                      drive.pose.station,drive.yawRate,drive.sideslip*180/Float.pi,100*w.aligning,
+                      SpeedDisplay.current.factor*w.frontLeft,SpeedDisplay.current.factor*w.frontRight,SpeedDisplay.current.factor*w.rearTread,
+                      100*w.rearRatio.x,100*w.rearRatio.y,w.rearLoad.x,w.rearLoad.y)
+    }
+
     func frame(at time: Double, interval: Double, sample: () -> String) {
         guard interval > 0, interval.isFinite else { return }
         if let lastFrame, time-lastFrame > interval+0.1 { frames = 0; duration = 0; longest = 0 }
@@ -104,19 +112,26 @@ extension Session {
         uname(&system)
         let model = withUnsafeBytes(of:&system.machine) { String(decoding:$0.prefix(while:{ $0 != 0 }),as:UTF8.self) }
         let lines = [
-            "Apex Kart Lab · "+GameMenu.buildLabel,
+            "Emu Karts · "+GameMenu.buildLabel,
             "macOS \(sys.operatingSystemVersionString) · \(model) · \(sys.physicalMemory >> 30) GiB · window \(windowText)",
             String(format:"Session %.1fs · %@ · menu %@ · running %@ · foreground %@",seconds,eventMode?.rawValue ?? "Free play",
                    menu.last.map { String(describing:$0) } ?? "closed",String(running),String(NSApp?.isActive == true)),
-            "\(d.lap.track.name) · \(d.lap.vehicle.rawValue) · \(d.lap.track.conditions.weather.rawValue) · \(d.lap.track.conditions.tyres.rawValue) · lap \(d.laps+1)",
+            "\(EventTrack.model(d.lap.track).consumerTitle) · \(d.lap.vehicle.rawValue) · \(d.lap.track.conditions.weather.rawValue) · \(d.lap.track.conditions.tyres.rawValue) · lap \(d.laps+1)",
             "Camera \((lab?.camera ?? camera).rawValue) · HUD \(hudSize.rawValue) / \(hudHeight.rawValue)",
+            RenderTelemetry.shared.report,
             "Online \(online.phase) · seats \(online.seats.count) · RTT \(online.roundTripMS.map { String($0)+" ms" } ?? "unmeasured")",
             "\nControls · "+source.rawValue,
             "Gamepads \(padCount) · rumble \(rumbleStrength.rawValue) · USB input valid \(usb.inputsValid)",
             usb.bindingReport,
-            String(format:"Wheel gain %.2f · dead zone %.1f%% · curve %.0f%% · FFB centre weight %.0f%% · all-speed boost +%.0f%% · low-speed extra +%.0f%% · full brake at %.0f%% · progressive brake %@",
-                   gain,100*wheelDeadZone,100*wheelCurve,100*f.centreWeight,100*f.allSpeedBoost,100*f.lowSpeedBoost,100*fullBrakeTravel,String(progressiveWheelBrake)),
+            "Physics · "+(d.fourContact ? "experimental four-contact" : "calibrated")+" · pedals "+(d.directPedals ? "direct" : "filtered"),
+            String(format:"Wheel range %.0f° · ",wheelRange)+(gain < 1 ? "partial lock" : String(format:"full lock over %.0f°",wheelRange*wheelResponse.lockFraction)),
+            String(format:"Wheel gain %.2f · dead zone %.1f%% · curve %.0f%% · full brake at %.0f%% · progressive brake %@",
+                   gain,100*wheelDeadZone,100*wheelCurve,100*fullBrakeTravel,String(progressiveWheelBrake)),
+            f.profile == .column ? String(format:"Column gain %.2f×",f.columnGain)
+                : String(format:"Classic centre weight %.0f%% · all-speed boost +%.0f%% · low-speed extra +%.0f%%",
+                         100*f.centreWeight,100*f.allSpeedBoost,100*f.lowSpeedBoost),
             "FFB \(f.state) · \(f.diagnosticSummary)\n"+f.message,
+            f.transportSummary,
             "\nSound · \(soundEnabled ? "on" : "off") · volume \(Int(soundVolume*100))%",
             lastAudioMeter?.summary ?? "No playback stream observed",
             "\nRecent driving · steer, accelerator, brake and force in percent",

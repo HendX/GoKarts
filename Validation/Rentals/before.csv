@@ -1,0 +1,89 @@
+track,kart,reversed,model,preview,completed,clean,guideSeconds,flyingSeconds,peakBetaRad,peakTrackingErrorM,firstContactM,p95DriveSlip
+Auscarts Port Melbourne,4-stroke,false,standard,false,3,3,39.386383,42.858112,0.08462109,0.70386696,,
+Auscarts Port Melbourne,4-stroke,false,standard,true,3,3,39.386383,43.79452,0.09988175,0.6199164,,
+Auscarts Port Melbourne,4-stroke,false,patches,false,3,0,39.386383,43.47188,0.27335685,1.7511207,222.33461,0.11549235
+Auscarts Port Melbourne,4-stroke,false,patches,true,3,3,39.386383,43.17824,0.094812386,0.54971427,,0.097436614
+Auscarts Port Melbourne,4-stroke,true,standard,false,3,3,39.61492,43.223278,0.08430124,0.18038885,,
+Auscarts Port Melbourne,4-stroke,true,standard,true,3,3,39.61492,44.040203,0.10090736,0.1865312,,
+Auscarts Port Melbourne,4-stroke,true,patches,false,3,0,39.61492,43.714157,0.198674,0.901003,221.72462,0.10853368
+Auscarts Port Melbourne,4-stroke,true,patches,true,3,3,39.61492,43.333862,0.096209496,0.18768983,,0.09578845
+P1 Hindmarsh,4-stroke,false,standard,false,3,3,27.148598,29.320295,0.058017727,0.38735023,,
+P1 Hindmarsh,4-stroke,false,standard,true,3,3,27.148598,29.806063,0.06360363,0.13870847,,
+P1 Hindmarsh,4-stroke,false,patches,false,3,0,27.148598,31.971704,0.19984025,2.2820156,109.623795,0.10080097
+P1 Hindmarsh,4-stroke,false,patches,true,3,3,27.148598,29.678617,0.057226654,0.1750632,,0.11289235
+P1 Hindmarsh,4-stroke,true,standard,false,3,3,26.859863,29.207413,0.05848164,0.39613256,,
+P1 Hindmarsh,4-stroke,true,standard,true,3,3,26.859863,29.602999,0.06516551,0.13486385,,
+P1 Hindmarsh,4-stroke,true,patches,false,3,0,26.859863,33.0373,0.6236316,3.2605557,163.11844,0.124563485
+P1 Hindmarsh,4-stroke,true,patches,true,3,3,26.859863,29.368946,0.059780136,0.123212665,,0.10566886
+Dock 12,4-stroke,false,standard,false,3,3,25.544346,27.267181,0.016742267,0.24120992,,
+Dock 12,4-stroke,false,standard,true,3,3,25.544346,27.904928,0.019328576,0.08776821,,
+Dock 12,4-stroke,false,patches,false,3,0,25.544346,28.483871,0.41954875,3.9459643,131.6053,0.10973657
+Dock 12,4-stroke,false,patches,true,3,3,25.544346,27.732738,0.020594832,0.21562228,,0.08484799
+Dock 12,4-stroke,true,standard,false,3,3,25.529078,27.287086,0.015584117,0.38491514,,
+Dock 12,4-stroke,true,standard,true,3,3,25.529078,27.91081,0.018851623,0.07983567,,
+Dock 12,4-stroke,true,patches,false,3,3,25.529078,27.483013,0.016773801,1.6302711,,0.09674419
+Dock 12,4-stroke,true,patches,true,3,3,25.529078,27.730839,0.01986661,0.2832016,,0.092242785
+Rumble in Fort Wayne,4-stroke,false,standard,false,3,3,15.034704,16.264908,0.010865604,0.07333796,,
+Rumble in Fort Wayne,4-stroke,false,standard,true,3,3,15.034704,16.60955,0.010898717,0.06522234,,
+Rumble in Fort Wayne,4-stroke,false,patches,false,3,3,15.034704,16.71097,0.013363848,3.6456003,,0.07011402
+Rumble in Fort Wayne,4-stroke,false,patches,true,3,3,15.034704,16.373283,0.013372343,0.10173449,,0.06853519
+Rumble in Fort Wayne,4-stroke,true,standard,false,3,3,15.034698,16.264906,0.010865723,0.0733411,,
+Rumble in Fort Wayne,4-stroke,true,standard,true,3,3,15.034698,16.60955,0.010898597,0.06522064,,
+Rumble in Fort Wayne,4-stroke,true,patches,false,3,3,15.034698,16.710958,0.013363819,3.6455398,,0.07011333
+Rumble in Fort Wayne,4-stroke,true,patches,true,3,3,15.034698,16.37329,0.013372194,0.10173055,,0.06853528
+TeamSport Edmonton,4-stroke,false,standard,false,3,3,52.4832,57.013443,0.021190174,0.19859868,,
+TeamSport Edmonton,4-stroke,false,standard,true,3,3,52.4832,58.371536,0.017138604,0.114337265,,
+TeamSport Edmonton,4-stroke,false,patches,false,3,3,52.4832,55.784348,0.016475685,0.5011282,,0.041622188
+TeamSport Edmonton,4-stroke,false,patches,true,3,3,52.4832,57.330444,0.015464893,0.11561838,,0.03989526
+TeamSport Edmonton,4-stroke,true,standard,false,3,3,52.39902,58.15094,0.020517955,0.16765794,,
+TeamSport Edmonton,4-stroke,true,standard,true,3,3,52.39902,59.221367,0.017142538,0.110448554,,
+TeamSport Edmonton,4-stroke,true,patches,false,3,3,52.39902,55.858162,0.01664489,0.84090585,,0.047375422
+TeamSport Edmonton,4-stroke,true,patches,true,3,3,52.39902,57.335777,0.015476941,0.11951929,,0.046534725
+Gravity MAX Wandsworth,4-stroke,false,standard,false,3,3,21.182316,23.128271,0.0813218,0.556829,,
+Gravity MAX Wandsworth,4-stroke,false,standard,true,3,3,21.182316,23.462908,0.09426629,0.11489374,,
+Gravity MAX Wandsworth,4-stroke,false,patches,false,3,3,21.182316,24.019936,0.07365455,2.412179,,0.16769196
+Gravity MAX Wandsworth,4-stroke,false,patches,true,3,3,21.182316,23.229918,0.07124388,0.22128496,,0.13934581
+Gravity MAX Wandsworth,4-stroke,true,standard,false,3,3,21.360218,23.150171,0.08792268,0.766394,,
+Gravity MAX Wandsworth,4-stroke,true,standard,true,3,3,21.360218,23.517282,0.10131836,0.20138425,,
+Gravity MAX Wandsworth,4-stroke,true,patches,false,3,0,21.360218,24.294895,0.5709668,1.3297268,123.41923,0.1926975
+Gravity MAX Wandsworth,4-stroke,true,patches,true,3,3,21.360218,23.327011,0.08998511,0.22172664,,0.14215185
+Gravity MAX Stratford,4-stroke,false,standard,false,3,3,23.054472,25.013315,0.08486127,0.5452924,,
+Gravity MAX Stratford,4-stroke,false,standard,true,3,3,23.054472,25.447544,0.09690142,0.11540025,,
+Gravity MAX Stratford,4-stroke,false,patches,false,3,0,23.054472,25.371336,0.18872312,1.2557757,120.851974,0.1527132
+Gravity MAX Stratford,4-stroke,false,patches,true,3,3,23.054472,25.34096,0.08140779,0.22804582,,0.14744553
+Gravity MAX Stratford,4-stroke,true,standard,false,3,3,21.96418,23.965593,0.09396374,0.8110398,,
+Gravity MAX Stratford,4-stroke,true,standard,true,3,3,21.96418,24.331781,0.10787594,0.17628755,,
+Gravity MAX Stratford,4-stroke,true,patches,false,3,0,21.96418,24.562449,0.16839753,1.2161784,117.58324,0.17956302
+Gravity MAX Stratford,4-stroke,true,patches,true,3,3,21.96418,24.108511,0.09150218,0.30626675,,0.15208758
+TeamSport Warrington,4-stroke,false,standard,false,3,3,84.45151,90.117,0.034813777,0.17229673,,
+TeamSport Warrington,4-stroke,false,standard,true,3,3,84.45151,92.222,0.03769636,0.12600589,,
+TeamSport Warrington,4-stroke,false,patches,false,3,3,84.45151,90.701866,0.040117025,1.9148976,,0.12517878
+TeamSport Warrington,4-stroke,false,patches,true,3,3,84.45151,91.61073,0.03689122,0.13390812,,0.09502828
+TeamSport Warrington,4-stroke,true,standard,false,3,3,83.48951,88.86484,0.034966096,0.19145523,,
+TeamSport Warrington,4-stroke,true,standard,true,3,3,83.48951,90.92829,0.03752684,0.1258026,,
+TeamSport Warrington,4-stroke,true,patches,false,3,0,83.48951,90.15038,0.40395302,2.7397354,119.56252,0.122770384
+TeamSport Warrington,4-stroke,true,patches,true,3,3,83.48951,90.41037,0.03689993,0.12135422,,0.08706371
+Port Elliot,4-stroke,false,standard,false,3,3,37.439564,40.24091,0.054157384,1.0596504,,
+Port Elliot,4-stroke,false,standard,true,3,3,37.439564,41.011097,0.063192606,0.55263984,,
+Port Elliot,4-stroke,false,patches,false,3,3,37.439564,40.253826,0.0466481,1.6796056,,0.10969263
+Port Elliot,4-stroke,false,patches,true,3,3,37.439564,40.94559,0.08318726,0.6237671,,0.08359804
+Port Elliot,4-stroke,true,standard,false,3,3,36.929432,39.72832,0.05123022,1.0154823,,
+Port Elliot,4-stroke,true,standard,true,3,3,36.929432,40.491447,0.05950499,0.58023477,,
+Port Elliot,4-stroke,true,patches,false,3,3,36.929432,40.020584,0.044280842,2.2461393,,0.111633934
+Port Elliot,4-stroke,true,patches,true,3,3,36.929432,40.39354,0.08939112,0.6644446,,0.0843738
+Bend GP,Sodi RT8,false,standard,false,3,3,73.2477,77.65543,0.022866633,0.11758126,,
+Bend GP,Sodi RT8,false,standard,true,3,3,73.2477,79.52395,0.0274778,0.10099559,,
+Bend GP,Sodi RT8,false,patches,false,3,3,73.2477,76.99659,0.022493381,0.8857375,,0.08918424
+Bend GP,Sodi RT8,false,patches,true,3,3,73.2477,78.78565,0.025904661,0.14626138,,0.07124694
+Bend GP,Sodi RT8,true,standard,false,3,3,72.61112,77.38803,0.023118498,0.11552524,,
+Bend GP,Sodi RT8,true,standard,true,3,3,72.61112,79.12949,0.02768757,0.111978315,,
+Bend GP,Sodi RT8,true,patches,false,3,3,72.61112,76.3535,0.02261426,0.8389715,,0.090887934
+Bend GP,Sodi RT8,true,patches,true,3,3,72.61112,78.15574,0.026076589,0.15881476,,0.0798984
+Auscarts Port Melbourne,Electric,false,standard,false,3,0,35.722797,37.77738,0.29765603,0.4257676,263.29855,
+Auscarts Port Melbourne,Electric,false,standard,true,3,0,35.722797,38.5524,0.12630625,1.1218197,307.66296,
+Auscarts Port Melbourne,Electric,false,patches,false,3,3,35.722797,37.305088,0.08214578,0.9457568,,0.25133774
+Auscarts Port Melbourne,Electric,false,patches,true,3,3,35.722797,38.260197,0.10628036,0.66135705,,0.29621103
+Auscarts Port Melbourne,Electric,true,standard,false,3,0,35.54928,37.3584,0.29759747,0.40658376,222.0291,
+Auscarts Port Melbourne,Electric,true,standard,true,3,0,35.54928,38.234673,0.07664669,0.13565737,156.19324,
+Auscarts Port Melbourne,Electric,true,patches,false,3,2,35.54928,37.03946,0.089121096,0.23079345,156.54266,0.24187455
+Auscarts Port Melbourne,Electric,true,patches,true,3,0,35.54928,37.95571,0.09035634,0.13708259,156.17564,0.23405069

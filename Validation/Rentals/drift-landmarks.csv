@@ -1,0 +1,15 @@
+game_landmark,model_station_m,frame,sim_seconds,height_m
+Timing line,0,0,0.0,0.0
+T1 left,25.83,66,2.75,0.0
+T2 right,41.9,111,4.625,0.0
+Climb begins,48.0,127,5.292,0.0
+T3 left,56.25,147,6.125,0.57
+T4 left,73.13,200,8.333,2.96
+Upper level,78.0,211,8.792,3.2
+Bridge,101.82,259,10.792,3.2
+T5 right,116.1,293,12.208,3.2
+Descent begins,119.0,302,12.583,3.2
+T6 right,133.01,348,14.5,1.74
+T7 right,146.02,390,16.25,0.09
+Lower level,149.0,398,16.583,0.0
+Underpass,164.23,433,18.042,0.0

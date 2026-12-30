@@ -1,0 +1,28 @@
+{
+  "identifier" : "59B89883-309A-44F0-8A6B-785B479512C8",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "4482321921",
+      "localizations" : [
+        {
+          "description" : "Permanent Gold and Lagoon colours for kart paint, helmet, stripe, suit and glove trim.",
+          "displayName" : "Coast collection",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "apex.cosmetics.coast.v1",
+      "referenceName" : "Coast collection",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "AUS"
+  },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}

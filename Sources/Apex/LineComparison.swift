@@ -65,7 +65,7 @@ struct LineComparison {
             throw P1Accuracy.Error("Indoor events use fixed lighting, dry conditions and slicks.")
         }
         let audit = Self(Lap(track,kart))
-        print("\(track.name) · \(kart.rawValue) · \(track.venue.surface.rawValue) · \(weather.rawValue) / \(tyres.rawValue) · \(time.rawValue)")
+        print("\(track.name) · \(kart.rawValue) · \(track.surface.rawValue) · \(weather.rawValue) / \(tyres.rawValue) · \(time.rawValue)")
         if site.hasTerrain { print(track.terrain == nil ? "Elevation tile unavailable · level terrain" : "Using cached elevation tile") }
         print("120 Hz driver · standing warm-up · mean of two clean flying laps · kart centre on road, all apex gates")
         for row in audit.results {

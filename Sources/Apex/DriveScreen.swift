@@ -13,14 +13,14 @@ struct DriveScreen: View {
     private var title: String {
         if let lab { return lab.setup.shape.name }
         if let drill = s.drill { return drill.turn.code+"  "+drill.turn.name }
-        return s.track.name
+        return EventTrack.model(s.track).consumerTitle
     }
     private var subtitle: String {
         if let lab {
             let c = lab.setup
             return "Formula \(c.year)    /    Setup \(lab.slot)    /    \(c.shape.description)    /    \(c.entry) km/h start"+(lab.slow ? "    /    ½ speed" : "")
         }
-        return (s.vehicle == .formula ? "Formula" : s.vehicle.rawValue+" kart")+"    /    "+(s.drill == nil ? "Full lap" : s.track.name)
+        return (s.vehicle == .formula ? "Formula" : s.vehicle.rawValue+" kart")+"    /    "+(s.drill == nil ? "Full lap" : EventTrack.model(s.track).consumerTitle)
     }
     var body: some View {
         GeometryReader { geometry in
@@ -36,6 +36,11 @@ struct DriveScreen: View {
                 if framed { hud.header.padding(.horizontal,16).padding(.vertical,6).scaledRaceHUD(scale) }
                 CameraView(scene:scene,preview:preview)
                     .frame(maxWidth:.infinity,maxHeight:.infinity).clipped()
+                    .overlay {
+                        if s.running && s.menu.isEmpty && !s.settings {
+                            SideWarnings(scene:scene,velocity:s.drive.velocity,scale:scale)
+                        }
+                    }
                     .overlay {
                         if framed && s.hudHeight != .low {
                             hud.instruments.padding(.horizontal,16).scaledRaceHUD(scale).positionedRaceInstruments(s.hudHeight)
@@ -75,7 +80,7 @@ struct DriveScreen: View {
                         Rectangle().fill(tint.opacity(i == 0 ? 0.5 : 1)).frame(width:7,height:23)
                     }
                 }.transformEffect(.init(a:1,b:0,c:-0.4,d:1,tx:5,ty:0))
-                Text("APEX").font(.system(size:25,weight:.black).italic()).tracking(-1)
+                Text("EMU KARTS").font(.system(size:25,weight:.black).italic()).tracking(-1)
                 Spacer()
                 Button { s.openPanel(.options) } label: {
                     Label("Options",systemImage:"slider.horizontal.3").font(.headline)
@@ -106,8 +111,7 @@ struct DriveScreen: View {
             if watching {
                 Text("Watching a demo. Press R to drive it yourself.").font(.headline)
             } else {
-                Text(pedalsOnly ? "You control the pedals. Steering is automatic." : "You steer, brake and accelerate the whole way.")
-                    .font(.system(size:16,weight:.semibold))
+                if pedalsOnly { Text("Auto steering").font(.headline) }
                 DriveKeys(s:s,pedalsOnly:pedalsOnly)
                 if pedalsOnly && s.source == .keyboard {
                     Text("You choose when to press. The game helps with pressure.").font(.callout)
@@ -205,7 +209,7 @@ private struct RacingOverlay: View {
     }
     @ViewBuilder var header: some View {
         if let race = s.raceEvent {
-            RaceHeader(race:race,drive:s.drive,trial:s.trial,driver:s.second == nil ? "You" : "Player 1",
+            RaceHeader(race:race,drive:s.drive,trial:s.trial,driver:s.meeting.map { $0.rounds[$0.index].title } ?? (s.second == nil ? "" : "Player 1"),
                        position:s.eventMode == .online ? s.onlinePosition : s.second == nil ? race.position(playerDistance:s.playerDistance) : s.duelPosition,
                        fieldSize:s.eventMode == .online ? s.online.seats.count : s.second == nil ? race.entrants.count+1 : 2,finished:race.playerFinish != nil)
         } else {
@@ -230,7 +234,9 @@ private struct RacingOverlay: View {
         }
     }
     @ViewBuilder var status: some View {
-        if lab == nil, let zone = s.drive.pitSpeedZone {
+        if lab == nil, s.drive.atReturnBay {
+            GridTransferBadge(drive:s.drive).modifier(Plate())
+        } else if lab == nil, let zone = s.drive.pitSpeedZone {
             PitLimitBadge(zone:zone).modifier(Plate())
         } else if lab == nil && s.drive.wrongWay {
             Label("Wrong way",systemImage:"arrow.uturn.backward").foregroundStyle(.orange).modifier(Plate())
@@ -257,7 +263,7 @@ private struct RacingOverlay: View {
         return ZStack(alignment:.bottom) {
             HStack(alignment:.bottom) {
                 Spacer()
-                if s.camera != .map && lab == nil && s.drill == nil {
+                if s.showMinimap && s.camera != .map && lab == nil && s.drill == nil {
                     TrackMap(s:s).frame(width:framed ? 154 : 196,height:framed ? 80 : 128)
                         .accessibilityLabel("Circuit map")
                 }
@@ -265,6 +271,7 @@ private struct RacingOverlay: View {
             DrivingInstruments(pose:p,vehicle:lab == nil ? s.vehicle : .formula,
                                formula:lab?.run.system ?? s.drive.formula,showBattery:lab?.setup.task == .energy || s.track.grandPrix != nil,
                                compact:framed,reverse:lab?.run.drive.inReverse ?? s.drive.inReverse,circuit:s.track)
+                .frame(maxWidth:.infinity,alignment:.leading)
         }
     }
     @ViewBuilder var timing: some View {
@@ -303,7 +310,7 @@ struct PitLimitBadge: View {
         }
     }
     var body: some View {
-        Label("\(name) · \(zone.limitKmh) km/h",systemImage:"speedometer")
+        Label("\(name) · \(SpeedDisplay.current.label(Float(zone.limitKmh)/3.6))",systemImage:"speedometer")
             .font(.headline.monospacedDigit()).foregroundStyle(Color.ice)
     }
 }

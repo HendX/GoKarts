@@ -1,0 +1,151 @@
+Dry, full electric power, forward layouts. Standing-start engine estimates on a level straight. Speeds in km/h.
+The venue fleet also drives a standing and a flying lap with track geometry, tyres and elevation (local DEM downloads excluded).
+Circuit	Kart	0–30 (s)	100 m speed	Speed limit	Driven 0–30 (s)	Flying peak	Pilot lap
+P1 Hindmarsh	Electric	1.66	50.00	50.00	1.73	48.2	clean
+P1 Hindmarsh	4-stroke	5.94	56.62	68.40	—	—	—
+P1 Hindmarsh	Sodi RT8	4.56	64.54	70.00	—	—	—
+P1 Hindmarsh	2-stroke	3.08	96.15	106.34	—	—	—
+Auscarts Port Melbourne	Electric	1.66	67.96	72.00	—	—	—
+Auscarts Port Melbourne	4-stroke	6.87	52.66	55.00	7.36	51.9	clean
+Auscarts Port Melbourne	Sodi RT8	4.56	64.54	70.00	—	—	—
+Auscarts Port Melbourne	2-stroke	3.08	96.15	106.34	—	—	—
+Rumble in Fort Wayne	Electric	1.66	67.96	72.00	—	—	—
+Rumble in Fort Wayne	4-stroke	6.68	52.58	68.40	6.86	54.6	clean
+Rumble in Fort Wayne	Sodi RT8	4.56	64.54	70.00	—	—	—
+Rumble in Fort Wayne	2-stroke	3.08	96.15	106.34	—	—	—
+Dock 12	Electric	1.66	67.96	72.00	1.70	61.0	clean
+Dock 12	4-stroke	5.94	56.62	68.40	—	—	—
+Dock 12	Sodi RT8	4.56	64.54	70.00	—	—	—
+Dock 12	2-stroke	3.08	96.15	106.34	—	—	—
+Alpine Park	Electric	1.66	67.96	72.00	—	—	—
+Alpine Park	4-stroke	5.94	56.62	68.40	5.98	65.4	clean
+Alpine Park	Sodi RT8	4.56	64.54	70.00	—	—	—
+Alpine Park	2-stroke	3.17	94.63	109.14	—	—	—
+Saltpan Kart Club	Electric	1.66	67.96	72.00	—	—	—
+Saltpan Kart Club	4-stroke	5.94	56.62	68.40	5.98	65.4	clean
+Saltpan Kart Club	Sodi RT8	4.56	64.54	70.00	—	—	—
+Saltpan Kart Club	2-stroke	3.08	96.15	106.34	—	—	—
+The Bend Kartdrome · Grand Prix	Electric	1.66	67.96	72.00	—	—	—
+The Bend Kartdrome · Grand Prix	4-stroke	5.94	56.62	68.40	—	—	—
+The Bend Kartdrome · Grand Prix	Sodi RT8	4.56	64.54	70.00	4.60	67.5	clean
+The Bend Kartdrome · Grand Prix	2-stroke	3.36	90.87	115.20	—	—	—
+The Bend Kartdrome · Sprint	Electric	1.66	67.96	72.00	—	—	—
+The Bend Kartdrome · Sprint	4-stroke	5.94	56.62	68.40	—	—	—
+The Bend Kartdrome · Sprint	Sodi RT8	4.56	64.54	70.00	4.62	67.3	clean
+The Bend Kartdrome · Sprint	2-stroke	3.08	96.15	106.34	—	—	—
+The Bend Kartdrome · Challenge	Electric	1.66	67.96	72.00	—	—	—
+The Bend Kartdrome · Challenge	4-stroke	5.94	56.62	68.40	—	—	—
+The Bend Kartdrome · Challenge	Sodi RT8	4.56	64.54	70.00	4.69	67.0	clean
+The Bend Kartdrome · Challenge	2-stroke	3.22	93.78	110.59	—	—	—
+Monarto · A Track · CW	Electric	1.66	67.96	72.00	—	—	—
+Monarto · A Track · CW	4-stroke	5.94	56.62	68.40	—	—	—
+Monarto · A Track · CW	Sodi RT8	4.56	64.54	70.00	—	—	—
+Monarto · A Track · CW	2-stroke	3.04	96.83	104.99	3.07	96.8	clean
+Monarto · B Track · CW	Electric	1.66	67.96	72.00	—	—	—
+Monarto · B Track · CW	4-stroke	5.94	56.62	68.40	—	—	—
+Monarto · B Track · CW	Sodi RT8	4.56	64.54	70.00	—	—	—
+Monarto · B Track · CW	2-stroke	3.04	96.83	104.99	3.07	96.9	clean
+Monarto · C Track · CW	Electric	1.66	67.96	72.00	—	—	—
+Monarto · C Track · CW	4-stroke	5.94	56.62	68.40	—	—	—
+Monarto · C Track · CW	Sodi RT8	4.56	64.54	70.00	—	—	—
+Monarto · C Track · CW	2-stroke	3.04	96.83	104.99	3.07	96.8	clean
+Monarto · D Track · CW	Electric	1.66	67.96	72.00	—	—	—
+Monarto · D Track · CW	4-stroke	5.94	56.62	68.40	—	—	—
+Monarto · D Track · CW	Sodi RT8	4.56	64.54	70.00	—	—	—
+Monarto · D Track · CW	2-stroke	3.04	96.83	104.99	3.07	96.8	clean
+Gravity MAX Wandsworth	Electric	1.66	67.96	72.00	1.73	42.8	clean
+Gravity MAX Wandsworth	4-stroke	5.94	56.62	68.40	—	—	—
+Gravity MAX Wandsworth	Sodi RT8	4.56	64.54	70.00	—	—	—
+Gravity MAX Wandsworth	2-stroke	3.08	96.15	106.34	—	—	—
+Gravity MAX Stratford · Nitro	Electric	1.66	67.96	72.00	1.71	53.0	clean
+Gravity MAX Stratford · Nitro	4-stroke	5.94	56.62	68.40	—	—	—
+Gravity MAX Stratford · Nitro	Sodi RT8	4.56	64.54	70.00	—	—	—
+Gravity MAX Stratford · Nitro	2-stroke	3.08	96.15	106.34	—	—	—
+Gravity MAX Stratford · SpaceKart	Electric	1.66	67.96	72.00	1.72	41.7	clean
+Gravity MAX Stratford · SpaceKart	4-stroke	5.94	56.62	68.40	—	—	—
+Gravity MAX Stratford · SpaceKart	Sodi RT8	4.56	64.54	70.00	—	—	—
+Gravity MAX Stratford · SpaceKart	2-stroke	3.08	96.15	106.34	—	—	—
+Gravity MAX Stratford · Super Track	Electric	1.66	67.96	72.00	1.70	61.4	clean
+Gravity MAX Stratford · Super Track	4-stroke	5.94	56.62	68.40	—	—	—
+Gravity MAX Stratford · Super Track	Sodi RT8	4.56	64.54	70.00	—	—	—
+Gravity MAX Stratford · Super Track	2-stroke	3.08	96.15	106.34	—	—	—
+TeamSport Edmonton	Electric	1.66	67.96	72.00	—	—	—
+TeamSport Edmonton	4-stroke	9.68	44.53	72.42	9.73	63.0	clean
+TeamSport Edmonton	Sodi RT8	4.56	64.54	70.00	—	—	—
+TeamSport Edmonton	2-stroke	3.26	92.88	112.09	—	—	—
+TeamSport Warrington	Electric	1.66	67.96	72.00	1.70	67.0	clean
+TeamSport Warrington	4-stroke	5.94	56.62	68.40	—	—	—
+TeamSport Warrington	Sodi RT8	4.56	64.54	70.00	—	—	—
+TeamSport Warrington	2-stroke	3.36	90.87	115.20	—	—	—
+Nuriootpa · Robinson Park	Electric	1.66	67.96	72.00	—	—	—
+Nuriootpa · Robinson Park	4-stroke	5.94	56.62	68.40	—	—	—
+Nuriootpa · Robinson Park	Sodi RT8	4.56	64.54	70.00	—	—	—
+Nuriootpa · Robinson Park	2-stroke	3.12	95.42	107.72	3.16	89.9	clean
+Port Elliot Pits	Electric	1.66	67.96	72.00	—	—	—
+Port Elliot Pits	4-stroke	5.94	56.62	68.40	10.02	53.0	clean
+Port Elliot Pits	Sodi RT8	4.56	64.54	70.00	—	—	—
+Port Elliot Pits	2-stroke	3.08	96.15	106.34	—	—	—
+Volt Raceway · Thrill Track	Electric	1.66	35.00	35.00	1.71	33.9	clean
+Volt Raceway · Thrill Track	4-stroke	5.94	56.62	68.40	—	—	—
+Volt Raceway · Thrill Track	Sodi RT8	4.56	64.54	70.00	—	—	—
+Volt Raceway · Thrill Track	2-stroke	3.08	96.15	106.34	—	—	—
+Dubai Kartdrome · Indoor	Electric	1.66	67.96	72.00	—	—	—
+Dubai Kartdrome · Indoor	4-stroke	5.94	56.62	68.40	5.98	64.5	clean
+Dubai Kartdrome · Indoor	Sodi RT8	4.56	64.54	70.00	—	—	—
+Dubai Kartdrome · Indoor	2-stroke	3.17	94.63	109.14	—	—	—
+Karting Genk · Fun Circuit	Electric	1.66	67.96	72.00	—	—	—
+Karting Genk · Fun Circuit	4-stroke	5.12	59.19	60.00	5.16	57.5	clean
+Karting Genk · Fun Circuit	Sodi RT8	4.56	64.54	70.00	—	—	—
+Karting Genk · Fun Circuit	2-stroke	3.12	95.42	107.72	—	—	—
+Suzuka · South Course	Electric	1.66	67.96	72.00	—	—	—
+Suzuka · South Course	4-stroke	5.94	56.62	68.40	—	—	—
+Suzuka · South Course	Sodi RT8	4.56	64.54	70.00	—	—	—
+Suzuka · South Course	2-stroke	3.36	90.87	115.20	3.40	106.1	clean
+Kartódromo do Algarve	Electric	1.66	67.96	72.00	—	—	—
+Kartódromo do Algarve	4-stroke	5.94	56.62	68.40	—	—	—
+Kartódromo do Algarve	Sodi RT8	4.56	64.54	70.00	—	—	—
+Kartódromo do Algarve	2-stroke	3.36	90.87	115.20	3.40	106.1	clean
+KF1 Kranji · Historic	Electric	1.66	67.96	72.00	—	—	—
+KF1 Kranji · Historic	4-stroke	5.94	50.00	50.00	5.98	48.0	clean
+KF1 Kranji · Historic	Sodi RT8	4.56	64.54	70.00	—	—	—
+KF1 Kranji · Historic	2-stroke	3.36	90.87	115.20	—	—	—
+South Garda Karting	Electric	1.66	67.96	72.00	—	—	—
+South Garda Karting	4-stroke	5.94	56.62	68.40	—	—	—
+South Garda Karting	Sodi RT8	4.56	64.54	70.00	—	—	—
+South Garda Karting	2-stroke	3.36	90.87	115.20	3.40	106.1	clean
+Le Mans Karting International	Electric	1.66	67.96	72.00	—	—	—
+Le Mans Karting International	4-stroke	5.94	56.62	68.40	—	—	—
+Le Mans Karting International	Sodi RT8	4.56	64.54	70.00	—	—	—
+Le Mans Karting International	2-stroke	3.36	90.87	115.20	3.40	106.0	clean
+ProKart Raceland	Electric	1.66	67.96	72.00	—	—	—
+ProKart Raceland	4-stroke	5.94	56.62	68.40	—	—	—
+ProKart Raceland	Sodi RT8	4.56	64.54	70.00	—	—	—
+ProKart Raceland	2-stroke	3.36	90.87	115.20	3.40	106.1	clean
+Åsum Ring	Electric	1.66	67.96	72.00	—	—	—
+Åsum Ring	4-stroke	5.94	56.62	68.40	—	—	—
+Åsum Ring	Sodi RT8	4.56	64.54	70.00	—	—	—
+Åsum Ring	2-stroke	3.36	90.87	115.20	3.40	106.0	clean
+Bahrain International Karting Circuit	Electric	1.66	67.96	72.00	—	—	—
+Bahrain International Karting Circuit	4-stroke	5.94	56.62	68.40	—	—	—
+Bahrain International Karting Circuit	Sodi RT8	4.56	64.54	70.00	—	—	—
+Bahrain International Karting Circuit	2-stroke	3.36	90.87	115.20	3.40	106.0	clean
+Trackhouse Motorplex	Electric	1.66	67.96	72.00	—	—	—
+Trackhouse Motorplex	4-stroke	5.94	56.62	68.40	—	—	—
+Trackhouse Motorplex	Sodi RT8	4.56	64.54	70.00	—	—	—
+Trackhouse Motorplex	2-stroke	3.36	90.87	115.20	3.40	106.1	clean
+K1 Speed Canary Wharf	Electric	1.66	67.96	72.00	1.70	66.0	clean
+K1 Speed Canary Wharf	4-stroke	5.94	56.62	68.40	—	—	—
+K1 Speed Canary Wharf	Sodi RT8	4.56	64.54	70.00	—	—	—
+K1 Speed Canary Wharf	2-stroke	3.17	94.63	109.14	—	—	—
+Game Over Queenstown	Electric	1.66	40.00	40.00	1.70	38.7	clean
+Game Over Queenstown	4-stroke	5.94	56.62	68.40	—	—	—
+Game Over Queenstown	Sodi RT8	4.56	64.54	70.00	—	—	—
+Game Over Queenstown	2-stroke	3.08	96.15	106.34	—	—	—
+Granja Viana · Traçado 110	Electric	1.66	67.96	72.00	—	—	—
+Granja Viana · Traçado 110	4-stroke	5.94	56.62	68.40	—	—	—
+Granja Viana · Traçado 110	Sodi RT8	4.56	64.54	70.00	—	—	—
+Granja Viana · Traçado 110	2-stroke	3.36	90.87	115.20	3.39	106.6	clean
+Killarney Kart Circuit	Electric	1.66	67.96	72.00	—	—	—
+Killarney Kart Circuit	4-stroke	5.94	56.62	68.40	—	—	—
+Killarney Kart Circuit	Sodi RT8	4.56	64.54	70.00	—	—	—
+Killarney Kart Circuit	2-stroke	3.36	90.87	115.20	3.40	106.0	clean

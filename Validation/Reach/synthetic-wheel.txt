@@ -1,0 +1,2 @@
+column Optional("Peak 5%  ·  40 host writes  ·  0% near the force limit") Optional(Apex.FeedbackTiming.Review(count: 40, typical: 80, high: 80, nearLimit: 0))
+classic Optional("Peak 7%  ·  40 host writes  ·  0% near the force limit") Optional(Apex.FeedbackTiming.Review(count: 40, typical: 93, high: 93, nearLimit: 0))

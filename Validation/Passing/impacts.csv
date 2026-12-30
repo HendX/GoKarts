@@ -1,0 +1,5 @@
+venue,conditions,difficulty,seed,number,time,kind,station,speed,impactSpeed,otherKarts
+P1,dry,sport,78,2,18.166475,wall,149.71902,6.494865,1.6478379,
+P1,dry,pro,1,2,17.074825,wall,136.46234,4.541248,0.70269763,1
+Dock,dry,sport,1,1,6.599985,kart,48.28894,6.823052,2.2567856,2
+Dock,dry,sport,1,2,6.599985,kart,49.91054,6.944558,2.2567856,1

@@ -1,0 +1,54 @@
+Results in .build/review.wxS96Kui
+Verified 56 paired runs with exact per-tick replay, plus 28 display-rate runs
+Verified 72 brake branches and 8640 samples
+Dock player kart 31 to 24, wall 23 to 0
+Dock rivals kart 32 to 26, wall 17 to 0
+Monarto player kart 46 to 32, wall 2 to 0
+Monarto rivals kart 53 to 32, wall 7 to 0
+Nuriootpa player kart 33 to 28, wall 1 to 0
+Nuriootpa rivals kart 37 to 28, wall 8 to 0
+P1 player kart 30 to 15, wall 4 to 0
+P1 rivals kart 33 to 15, wall 17 to 6
+Reserve seeds
+Dock player kart 33 to 23, wall 25 to 0
+Dock rivals kart 35 to 23, wall 16 to 3
+Monarto player kart 44 to 29, wall 1 to 0
+Monarto rivals kart 51 to 31, wall 9 to 0
+Nuriootpa player kart 44 to 28, wall 0 to 0
+Nuriootpa rivals kart 50 to 28, wall 5 to 0
+P1 player kart 24 to 14, wall 6 to 0
+P1 rivals kart 26 to 14, wall 19 to 7
+Challenge seeds
+Dock player kart 32 to 28, wall 1 to 0
+Dock rivals kart 32 to 30, wall 12 to 2
+Monarto player kart 28 to 24, wall 1 to 0
+Monarto rivals kart 28 to 26, wall 0 to 1
+Nuriootpa player kart 81 to 70, wall 1 to 0
+Nuriootpa rivals kart 82 to 72, wall 1 to 0
+P1 player kart 39 to 32, wall 1 to 1
+P1 rivals kart 44 to 32, wall 23 to 9
+Dock peak cross-track speed 1.898 m/s
+Nuriootpa peak cross-track speed 6.511 m/s
+incidents peak closing speed 4.004 m/s
+reserve-incidents peak closing speed 3.836 m/s
+unseen-incidents peak closing speed 3.764 m/s
+traffic.csv finishers 108 per-kart impacts 5
+holdout.csv finishers 108 per-kart impacts 4
+grid.csv finishers 144 per-kart impacts 116
+sprints.csv finishers 216 per-kart impacts 0
+field.csv finishers 288 per-kart impacts 180
+starts.csv finishers 288 per-kart impacts 206
+reserve.csv finishers 288 per-kart impacts 200
+Emergency return, peak sideslip rad / settle s 0.8122638 3.3833334
+observation.csv four contacts false three steady on-road laps 64 of 64
+observation.csv four contacts true three steady on-road laps 64 of 64
+metered.csv four contacts false three steady on-road laps 64 of 64
+metered.csv four contacts true three steady on-road laps 64 of 64
+wet.csv four contacts false three steady on-road laps 64 of 64
+wet.csv four contacts true three steady on-road laps 64 of 64
+wet-metered.csv four contacts false three steady on-road laps 64 of 64
+wet-metered.csv four contacts true three steady on-road laps 64 of 64
+indoor-field.csv driver impacts [all, player] {'P1': [67, 31], 'Dock': [62, 29]} maximum seconds below 1 m/s 1.8666652
+indoor-starts.csv driver impacts [all, player] {'P1': [1327, 610], 'Dock': [1237, 595]} maximum seconds below 1 m/s 2.0749993
+P1 2 driver impacts above 4 m/s
+Dock 16 driver impacts above 4 m/s

@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 public struct Drive {
     public let lap: Lap
@@ -20,7 +22,10 @@ public struct Drive {
     public var posture: Posture = .neutral
     public var sensitivity: Float = 1
     public var thumbstickSteering = false
+    // Mobile touch and arrow keys otherwise share the stick limiter.
+    public var virtualSteering = false
     public var directWheel = false
+    public var directPedals = false
     public var stickResponse: StickResponse = .low
     public var leanInput: Float = 0
     public var driverMass: Float = 75
@@ -47,7 +52,21 @@ public struct Drive {
     public private(set) var damage: Float = 0
     public var retired: Bool { damage >= 1 }
     public private(set) var inPitLane = false
+    public private(set) var transferHold: Float = 0
+    /// At a split in-grid the crew transfers the stopped kart. No
+    /// through driving, elapsed time credit or inferred road through the shed.
+    public var atReturnBay: Bool {
+        guard inPitLane, let pit = lap.pitLane, !pit.departure.isEmpty, let stop = pit.path.last else { return false }
+        return distance_squared(pose.point,stop.point) < 4.5*4.5
+    }
     public var pitSpeedZone: PitSpeedZone? { inPitLane ? lap.pitLane?.speedZone(at:pose.point) : nil }
+    // A recovery prompt outside the model envelope, not a physical barrier.
+    // Acknowledge once per excursion. Pits may extend beyond the centreline bounds.
+    public var outsideVenue: Bool {
+        guard !inPitLane, lap.vehicle != .formula else { return false }
+        let delta = abs(pose.point-lap.track.mapCenter)-lap.track.mapSpan*0.5
+        return max(delta.x,delta.y) > 25
+    }
     public private(set) var wrongWay = false
     public private(set) var inReverse = false
     private var reverseReady = false
@@ -57,11 +76,32 @@ public struct Drive {
     public private(set) var frontTread, rearTread: TreadState
     public private(set) var verge: Float = 0
     public private(set) var impactSpeed: Float = 0
+    public private(set) var impactWasKart = false
+    public private(set) var impactPan: Float = 0
+    public private(set) var impactTangent: Float = 0
+    public private(set) var impactStation: Float = 0
+    public private(set) var impactSide: Float = 0
     public private(set) var impactCount = 0
     public var tyreGrip: Float { min(frontTread.grip,rearTread.grip)/(formula?.setup.tyre ?? 1) }
     private var chassis = Chassis()
+    // Select before the first physics tick. Competitive modes and their
+    // recorded laps stay on the calibrated model during evaluation.
+    public private(set) var fourContact = false
+    public mutating func useExperimentalContacts() {
+        guard !hasStarted, chassis.kart.tread == nil, lap.vehicle != .formula else { return }
+        fourContact = true
+    }
+    private var pendingTicks = 0.0
+    private var lastCommand = Controls()
+    private var lastDigital = false
+    package var displayFraction: Float { clamp(Float(pendingTicks)) }
+    var kartState: KartContacts { chassis.kart }
+    public private(set) var requestedDriveForce: Float = 0
     public var frontTyres: TyreState { chassis.front }
     public var rearTyres: TyreState { chassis.rear }
+    /// Unsaturated lateral demand on the standard kart tyre curve,
+    /// before the rear stiffness adjustment and shared force limit.
+    public var rearCorneringDemand: Float { abs(chassis.rear.slip)*Chassis.kartStiffness }
     public var yawRate: Float { chassis.yaw }
     /// Tread speed lost under braking. Slip builds as brake torque spins the
     /// rear axle down and recedes as it catches up with the road on release.
@@ -127,7 +167,16 @@ public struct Drive {
     }
 
     public mutating func advance(_ seconds: Float, _ input: Controls, digital: Bool) {
-        guard seconds > 0, seconds.isFinite else { return }
+        guard seconds > 0, seconds <= 60 else { return }
+        if lap.vehicle != .formula {
+            lastCommand = input
+            lastDigital = digital
+            pendingTicks += Double(seconds)*120
+            let count = Int(pendingTicks+0.0001)
+            pendingTicks -= Double(count)
+            for _ in 0..<count { step(1/120,input,digital) }
+            return
+        }
         let count = max(1, Int(ceil(seconds*120)))
         for _ in 0..<count { step(seconds/Float(count), input, digital) }
     }
@@ -179,6 +228,9 @@ public struct Drive {
         if closing > 0.65 && contact == 0 {
             impactCount += 1
             impactSpeed = closing
+            impactWasKart = true
+            impactPan = dot(impulse,left(pose.forward))/max(0.01,length(impulse))
+            impactTangent = 0
             applyDamage(closing*0.65)
         }
         contact = 0.18
@@ -239,7 +291,18 @@ public struct Drive {
         if thumbstickSteering { acceleration = min(acceleration,(kart ? 1.4 : 1.22)*v) }
         let geometric = v < 0.5 ? Float(0.46) : atan(acceleration*vehicle.wheelbase/max(0.25,v*v))
         let allowance: Float = kart ? 0.012*(1-brake) : 0.008*clamp((v-30)/30)
-        let angle = steering*min(0.46,geometric+allowance)
+        var angle = steering*min(0.46,geometric+allowance)
+        if thumbstickSteering && !virtualSteering && vehicle == .electric && lap.track.surface == .sealed {
+            // Geometry scales with grip, but the slip needed to generate force
+            // doesn't. Restore some of the concrete rack travel in the middle
+            // of the stick. Taper near lock where the front is already loaded.
+            let ramp = clamp((v-6)/5)
+            let rolling = ramp*ramp*(3-2*ramp)
+            let fraction = abs(steering)
+            let reserve = (KartSurface.concrete.grip/lap.track.dryGrip-1)
+            let gain = reserve*rolling*(1-brake)*min(1,4*fraction)*(1-0.65*fraction)
+            angle = clamp(angle*(1+gain),-0.46,0.46)
+        }
         let rollingSpeed: Float = thumbstickSteering ? 1.4 : 3
         let transition: Float = thumbstickSteering ? 3.8 : 2
         guard v > rollingSpeed else { return angle }
@@ -259,7 +322,28 @@ public struct Drive {
         let track = lap.track, vehicle = lap.vehicle, kart = vehicle != .formula
         if retired { return }
         let old = pose.station, v = pose.speed
-        if v > 0 || input.gas > 0.05 { reverseReady = false }
+        if atReturnBay && !inReverse {
+            reverseReady = false
+            if v < 0.04 && input.brake > 0.25 && input.gas < 0.05 {
+                transferHold += dt
+                if transferHold >= 1.25, let pit = lap.pitLane, let bay = pit.departure.first {
+                    let s = pit.gridStation(bay.point,track:track)
+                    distanceRun += track.delta(old,s)
+                    pose = Pose(point:bay.point,forward:bay.forward,speed:0,station:s,input:Controls())
+                    travelDirection = bay.forward
+                    motion = Motion()
+                    motion.chaseDirection = bay.forward
+                    chassis = Chassis()
+                    transferHold = 0
+                    wrongWay = false
+                    reverseTime = 0
+                    return
+                }
+            } else { transferHold = 0 }
+        } else {
+            transferHold = 0
+        }
+        if atReturnBay || v > 0 || input.gas > 0.05 { reverseReady = false }
         else if input.brake < 0.05 { reverseReady = true }
         if !inReverse && reverseReady && v == 0 && input.brake > 0.12 && input.gas < 0.05 {
             inReverse = true
@@ -293,9 +377,11 @@ public struct Drive {
             directWheel && !digital ? axis : lerp(pose.input.steering,axis,blend(response))
         let brake: Float
         if input.gas > 0 && input.brake == 0 { brake = 0 }
+        else if directPedals && !digital { brake = clamp(input.brake) }
         else if digital { brake = keyboardBrake(input.brake,steering:steering,dt:dt) }
         else { brake = lerp(pose.input.brake,clamp(input.brake),blend(40)) }
-        let gas = lerp(pose.input.gas,clamp(input.gas),blend(digital ? 10 : 32))
+        let gas = directPedals && !digital ? clamp(input.gas) : lerp(pose.input.gas,clamp(input.gas),blend(digital ? 10 : 32))
+        pose.reverseGear = inReverse
         pose.input = Controls(steering:steering,gas:gas,brake:brake)
         if gas > 0 || inReverse || pose.speed > 0.05 { hasStarted = true }
         if hasStarted && !awaitingTimingLine { elapsed += dt }
@@ -307,30 +393,44 @@ public struct Drive {
         let centre = track.section(old)
         let conditions = track.conditions
         let halfTrack: Float = kart ? 0.57 : 0.82
-        func axleSurface(_ longitudinal: Float, rightShare: Float) -> (paint: Float,grass: Float,paintBySide: V,looseBySide: V,grip: Float) {
+        func axleSurface(_ longitudinal: Float, rightShare: Float) -> (paint: Float,grass: Float,paintBySide: V,looseBySide: V,grip: Float,eachGrip: V) {
             let axle = pose.point+pose.forward*longitudinal
             let station = wrap(old+dot(axle-centre.point,centre.forward),track.length)
             let road = track.section(station)
             let n = left(road.forward)
-            let groove = conditions.weather == .dry && track.venue.surface != .prepared ? 0 : lap.grooveOffset(at:station)
+            let groove = conditions.weather == .dry && track.surface != .prepared ? 0 : lap.grooveOffset(at:station)
             func wheel(_ side: Float) -> (paint: Float,grass: Float,grip: Float) {
-                let point = axle+left(pose.forward)*(width*side)
+                let point = axle+left(pose.forward)*((fourContact ? halfTrack : width)*side)
                 let lateral = dot(point-road.point,n)
-                let edge = abs(lateral)-track.width(at:station)/2
-                let painted = edge > 0 && track.hasKerb(at:station,side:lateral >= 0 ? 1 : -1)
+                let sideOfRoad: Float = lateral >= 0 ? 1 : -1
+                let edge = abs(lateral)-(track.worldCircuit == .ozEkarts ? track.barrierOffset(at:station,side:sideOfRoad) : track.width(at:station)/2)
+                // Strip placement is independent of tyre response. Only
+                // Robinson Park uses the finite-width patch at the seam.
+                // Other venues retain their established wheel-centre ramp.
+                if track.worldCircuit == .nuriootpa && edge > -0.055 {
+                    // Project each contact separately. On a slide the outer
+                    // wheel may clear the end of a strip before the inner one.
+                    let s = station+dot(point-road.point,road.forward)
+                    let response = track.stripContact(at:s,side:sideOfRoad,edge:edge)
+                    let loose = response.dirt > 0 && lap.edges.onPavement(point) ? 0 : response.dirt
+                    let offLine = TrackConditions.cleanAsphalt(at:lateral-groove,halfTrack:halfTrack)
+                    let mu = conditions.contactGrip(paint:response.paint,grass:loose,cleanAsphalt:offLine)
+                    return (response.rise,loose,mu*track.surface.grooveGrip(outside:offLine))
+                }
+                let painted = edge > 0 && track.hasKerb(at:station,side:sideOfRoad)
                 let shoulder = track.kartLayout == nil || painted ? track.kerbWidth : 0
                 var loose = !track.venue.isIndoor && track.grandPrix?.isStreet != true ? clamp((edge-shoulder)/0.36) : 0
                 if loose > 0 && lap.edges.onPavement(point) { loose = 0 }
                 let paint = painted ? clamp(edge/0.18)*clamp((track.kerbWidth+0.12-edge)/0.12) : 0
                 let offLine = TrackConditions.cleanAsphalt(at:lateral-groove,halfTrack:halfTrack)
-                return (paint,loose,conditions.contactGrip(paint:paint,grass:loose,cleanAsphalt:offLine)*track.venue.surface.grooveGrip(outside:offLine))
+                return (paint,loose,conditions.contactGrip(paint:paint,grass:loose,cleanAsphalt:offLine)*track.surface.grooveGrip(outside:offLine))
             }
             let l = wheel(1), r = wheel(-1)
             return (lerp(l.paint,r.paint,rightShare),lerp(l.grass,r.grass,rightShare),
-                    V(l.paint,r.paint),V(l.grass,r.grass),lerp(l.grip,r.grip,rightShare))
+                    V(l.paint,r.paint),V(l.grass,r.grass),lerp(l.grip,r.grip,rightShare),V(l.grip,r.grip))
         }
-        let front = axleSurface(halfBase,rightShare:motion.rightFrontShare(vehicle))
-        let rear = axleSurface(-halfBase,rightShare:motion.rightRearShare(vehicle,posture))
+        let front = axleSurface(fourContact ? vehicle.wheelbase*(1-vehicle.frontShare) : halfBase,rightShare:motion.rightFrontShare(vehicle))
+        let rear = axleSurface(fourContact ? -vehicle.wheelbase*vehicle.frontShare : -halfBase,rightShare:motion.rightRearShare(vehicle,posture))
         let grass = (front.grass+rear.grass)*0.5
         let paintBySide = simd_max(front.paintBySide,rear.paintBySide)
         kerb = lerp(kerb,max(paintBySide.x,paintBySide.y),blend(25))
@@ -353,18 +453,21 @@ public struct Drive {
             power = forces
         } else {
             let limit = vehicle.lateral(v)*grip*pow(track.referenceMass(vehicle)/loadedMass,0.14)
+            let coast = fourContact ? vehicle.contactCoast(at:v) : vehicle.coast
             let maxBrake = vehicle.braking(v)*grip-vehicle.coast
             // Limit motor force before resolving tyre grip and load transfer.
             // A speed clamp alone leaves the front unloaded at governed speed.
             let motor = pose.input.driveThrottle(for:vehicle)
-            let requested = motor*track.power(vehicle,at:v)*(track.setupMass(vehicle)/loadedMass)
-            let headroom = max(0,track.speedLimit(vehicle)-v)
-            let drive = kart ? min(requested,headroom/max(dt,0.001)) : requested
-            power = Powertrain(lateral:limit,drive:drive,brake:brake*track.pedalScale(vehicle)*(vehicle.braking(v)*track.venue.grip-vehicle.coast),
-                               drag:(1-motor)*vehicle.coast,brakeLimit:maxBrake,driveLimit:limit*0.78,
+            let shaftSpeed = fourContact ? max(0,chassis.kart.tread ?? v) : v
+            let requested = motor*track.power(vehicle,at:shaftSpeed)*(track.setupMass(vehicle)/loadedMass)
+            let headroom = max(0,track.speedLimit(vehicle)-shaftSpeed)
+            let drive = kart ? min(requested,headroom*(fourContact ? vehicle.axleMassFraction : 1)/max(dt,0.001)) : requested
+            power = Powertrain(lateral:limit,drive:drive,brake:brake*track.pedalScale(vehicle)*(vehicle.braking(v)*track.dryGrip-vehicle.coast),
+                               drag:(1-motor)*coast,brakeLimit:maxBrake,driveLimit:limit*0.78,
                                bias:kart ? 0 : 0.55,canLock:kart && v > 1.5)
         }
-        motion.engineRPM = formula?.rpm ?? track.kartRPM(vehicle,speed:v,throttle:gas) ?? 0
+        requestedDriveForce = power.drive*loadedMass
+        motion.engineRPM = formula?.rpm ?? track.kartRPM(vehicle,speed:max(0,chassis.kart.tread ?? v),throttle:gas) ?? 0
         motion.roadAngle = digital || usingStick ? limitedRoadAngle(steering,brake:brake,lateral:power.lateral*tyreGrip) : steering*0.46
         // On a solid axle a loaded inside rear resists rotation. This small
         // scrub term is an approximation, separate from the tyre grip limit.
@@ -372,14 +475,26 @@ public struct Drive {
         let responseRate: Float = target == 0 || motion.torsoShift*target < 0 ? 14 : 9
         motion.torsoShift = lerp(motion.torsoShift,target,blend(responseRate))
         let axle = motion.axleEffect(vehicle,posture)
+        let looseResistance = track.kartLayout == nil ? min(3,v*0.24) : min(7.5,0.34*v+0.008*v*v)
         let previousYaw = yawRate, beta = sideslip
         let baseline = formula?.setup.tyre ?? 1
         let update: (speed: Float,course: Float,lateral: Float)
         if inReverse {
             motion.roadAngle = steering*0.46
+            motion.contactShares = nil
+            motion.rearClearance = nil
             chassis.yaw = v*tan(motion.roadAngle)/vehicle.wheelbase
             let acceleration = gas > 0.05 ? -7*gas-0.75 : 2.8*brake-0.75
             update = (min(v+acceleration*dt,3.5),(previousYaw+yawRate)*0.5*dt,0)
+        } else if fourContact {
+            update = chassis.solveKart(vehicle,mass:loadedMass,speed:v,beta:beta,delta:-motion.roadAngle,power:power,dt:dt,
+                                       lean:motion.lean(vehicle,posture),frontGrip:front.eachGrip*frontTread.grip,
+                                       rearGrip:rear.eachGrip*rearTread.grip,frontKerb:front.paintBySide,rearKerb:rear.paintBySide,
+                                       frontLoss:front.looseBySide*looseResistance+front.paintBySide*0.14,
+                                       rearLoss:rear.looseBySide*looseResistance+rear.paintBySide*0.14)
+            motion.contactShares = V(chassis.kart.fr.tyre.load/frontTyres.load,
+                                     chassis.kart.rr.tyre.load/rearTyres.load)
+            motion.rearClearance = vehicle == .two ? chassis.kart.rearClearance : nil
         } else {
             update = chassis.solve(vehicle:vehicle,speed:v,dt:dt,delta:-motion.roadAngle,
                                    beta:beta,power:power,axle:axle,trim:formula?.trim,
@@ -387,21 +502,18 @@ public struct Drive {
                                    frontGrip:frontTread.grip/baseline*front.grip,
                                    rearGrip:rearTread.grip/baseline*rear.grip)
         }
-        frontTread.advance(axle:frontTyres,speed:v,spin:false,conditions:conditions,dt:dt,wearScale:track.venue.surface.wearScale)
+        frontTread.advance(axle:frontTyres,speed:v,spin:false,conditions:conditions,dt:dt,wearScale:track.surface.wearScale)
         let netRearDrive = power.drive-power.brake*(1-power.bias)
         let rearSpinning = kart && !inReverse && netRearDrive > 0 && rearTyres.usage >= 0.995 && netRearDrive > rearTyres.longitudinal+0.35
-        rearTread.advance(axle:rearTyres,speed:v,spin:formula?.spin == true || rearSpinning,conditions:conditions,dt:dt,wearScale:track.venue.surface.wearScale)
+        rearTread.advance(axle:rearTyres,speed:v,spin:formula?.spin == true || rearSpinning,conditions:conditions,dt:dt,wearScale:track.surface.wearScale)
         if !inReverse { formula?.account(v,dt,power,front:chassis.front,rear:chassis.rear,
                          temperature:(frontTread.temperature+rearTread.temperature)/2) }
         sliding = v > 3 && max(frontTyres.scrub,rearTyres.scrub) > 0.20
-        // Loose aggregate deforms under the tyre. Keep low-speed recovery
-        // possible while dissipating substantially more energy at racing speed.
-        let looseResistance = track.kartLayout == nil ? min(3,v*0.24) : min(7.5,0.34*v+0.008*v*v)
         // Additional rolling loss from tread deformation under lateral slip.
         // The chassis already projects the tyre forces into the travel direction.
         let lateralWork = frontTyres.lateralScrubWorkPerMetre+rearTyres.lateralScrubWorkPerMetre
         let treadLoss: Float = kart && !inReverse ? min(0.85,0.46*max(0,lateralWork-0.12))*clamp((v-2)/3) : 0
-        let drag = grass*looseResistance + kerb*0.14 + axle.drag + treadLoss
+        let drag = (fourContact && !inReverse ? 0 : grass*looseResistance + kerb*0.14 + axle.drag) + treadLoss
         let slope = track.gradient(at:pose.point,station:pose.station)
         let grade = dot(slope,travelDirection)
         let normalGravity = 9.80665/sqrt(1+length_squared(slope))
@@ -435,10 +547,7 @@ public struct Drive {
         if let pit, usingServiceRoad {
             s = pit.gridStation(pose.point,track:track)
         } else {
-            for _ in 0..<5 {
-                let section = track.section(s)
-                s += dot(pose.point-section.point,section.forward)
-            }
+            s = track.projectDrive(pose.point,from:old,travel:horizontal)
         }
         pose.station = wrap(s,track.length)
         contact = max(0,contact-dt)
@@ -451,15 +560,14 @@ public struct Drive {
         // the kart rotates. The N35 envelope uses its published dimensions.
         let extent: Float
         if vehicle == .electric {
-            let rounding: Float = 0.24
-            extent = (1.410/2-rounding)*alongRoad + (2.036/2-rounding)*acrossRoad + rounding
+            extent = ElectricFootprint.lateralExtent(along:alongRoad,across:acrossRoad)
         } else {
             extent = width*alongRoad + (kart ? 0.77 : 2.17)*acrossRoad
         }
         var overlap = abs(offset)+extent-track.barrierOffset(at:s,side:side)
         if atServiceLane || !track.hasBarrier(index:Int(pose.station/track.step),side:side) { overlap = 0 }
         if let hit = lap.edges.hit(from:previousPoint,to:pose.point,before:previousHeading,after:pose.forward,
-                                   radius:vehicle == .electric ? 0.705 : width,halfLength:kart ? (vehicle == .electric ? 1.018 : 0.9) : 2.17, elevation:wallElevation) {
+                                   radius:vehicle == .electric ? ElectricFootprint.halfWidth : width,halfLength:kart ? (vehicle == .electric ? ElectricFootprint.halfLength : 0.9) : 2.17, elevation:wallElevation) {
             // Follow the actual face on tapered walls and on adjacent branches.
             overlap = hit.depth
             outward = -hit.inward
@@ -472,30 +580,57 @@ public struct Drive {
             let tangent = wall*(dot(travelDirection,wall) >= 0 ? Float(1) : -1)
             scraping = clamp(pose.speed*abs(dot(travelDirection,wall))/6)
             let corrected = track.section(s)
-            pose.station = wrap(s+dot(pose.point-corrected.point,corrected.forward),track.length)
+            let correction = dot(pose.point-corrected.point,corrected.forward)
+            let reach = horizontal+length(pose.point-previousPoint)+track.step
+            pose.station = wrap(s+clamp(correction,-reach,reach),track.length)
             if contact == 0 && v*into > 0.45 {
                 impactSpeed = v*into
+                impactWasKart = false
+                impactStation = pose.station
+                impactSide = side
+                impactPan = -dot(outward,left(pose.forward))
+                impactTangent = v*abs(dot(travelDirection,wall))
                 impactCount += 1
                 applyDamage(impactSpeed)
             }
-            if into > 0 {
-                // Cancel only normal velocity. Tangential speed survives a
-                // glancing brush and drag is time-based during a long scrape.
-                pose.speed *= abs(dot(travelDirection,wall))*exp(-(kart ? 0.65 : 1.25)*dt)
-                travelDirection = tangent
-            }
-            // A held steering input into the wall cannot turn engine power into
-            // forward speed or wind yaw up again between successive contacts.
-            if dot(left(pose.forward),outward)*yawRate > 0 { chassis.yaw *= exp(-28*dt) }
-            let nose = dot(pose.forward,outward)
-            if nose > 0 && !inReverse {
-                let correction = blend(10+min(8,v))
-                let aligned = normalize(tangent-outward*0.02)
-                let error = atan2(dot(left(pose.forward),aligned),dot(pose.forward,aligned))
-                let maxRotation = (kart ? Float(1.8) : 1.2)*dt
-                let rotation = clamp(error*correction,-maxRotation,maxRotation)
-                pose.forward = unit(atan2(pose.forward.y,pose.forward.x)+rotation)
-                if yawRate*dot(left(pose.forward),outward)>0 { chassis.yaw *= 1-correction }
+            if fourContact && !inReverse {
+                // Support point of the rounded bumper. Resolve closing speed
+                // at that point, including rotation, with an inelastic impulse.
+                let f = pose.forward, n = left(f)
+                let a = dot(outward,f), b = dot(outward,n)
+                let radius: Float = vehicle == .electric ? 0.23 : 0.18
+                let reach: Float = vehicle == .electric ? ElectricFootprint.halfLength : 0.9
+                let x = (reach-radius)*clamp(a*16,-1,1), y = (width-radius)*clamp(b*16,-1,1)
+                let arm = x*b-y*a, tangentArm = x*a+y*b+radius
+                let inertia = vehicle.yawInertiaPerMass
+                let reaction = KartContacts.wallReaction(
+                    closing:dot(velocity,outward)+yawRate*arm,
+                    slip:dot(velocity,wall)+yawRate*tangentArm,
+                    arm:arm, tangentArm:tangentArm, inertia:inertia)
+                let after = velocity-reaction.normal*outward-reaction.friction*wall
+                chassis.yaw -= (reaction.normal*arm+reaction.friction*tangentArm)/inertia
+                pose.speed = length(after)
+                if pose.speed > 0 { travelDirection = after/pose.speed }
+            } else {
+                if into > 0 {
+                    // Cancel only normal velocity. Tangential speed survives a
+                    // glancing brush and drag is time-based during a long scrape.
+                    pose.speed *= abs(dot(travelDirection,wall))*exp(-(kart ? 0.65 : 1.25)*dt)
+                    travelDirection = tangent
+                }
+                // A held steering input into the wall cannot turn engine power into
+                // forward speed or wind yaw up again between successive contacts.
+                if dot(left(pose.forward),outward)*yawRate > 0 { chassis.yaw *= exp(-28*dt) }
+                let nose = dot(pose.forward,outward)
+                if nose > 0 && !inReverse {
+                    let correction = blend(10+min(8,v))
+                    let aligned = normalize(tangent-outward*0.02)
+                    let error = atan2(dot(left(pose.forward),aligned),dot(pose.forward,aligned))
+                    let maxRotation = (kart ? Float(1.8) : 1.2)*dt
+                    let rotation = clamp(error*correction,-maxRotation,maxRotation)
+                    pose.forward = unit(atan2(pose.forward.y,pose.forward.x)+rotation)
+                    if yawRate*dot(left(pose.forward),outward)>0 { chassis.yaw *= 1-correction }
+                }
             }
             contact = 0.28
             markWallContact(normalSpeed:v*into,speed:v,dt:dt)
@@ -507,6 +642,12 @@ public struct Drive {
             if !inPitLane { invalidateSector() }
         }
         inPitLane = enteredPit
+        // Allow two wheels on the kerb. Losing the entire kart beyond
+        // asphalt and kerb voids a personal best, not the driver's controls.
+        if kart && !inPitLane && (outsideVenue ||
+            abs(offset) > track.width(at:s)*0.5 + track.kerbWidth + extent + 0.1) {
+            invalidateSector()
+        }
         if retired { pose.speed = 0 }
         let along = dot(travelDirection,section.forward)
         reverseTime = !inPitLane && pose.speed > 1.5 && along < -0.35 ? min(1,reverseTime+dt) : max(0,reverseTime-2*dt)
@@ -523,8 +664,16 @@ public struct Drive {
         motion.roll = motion.vibration*(offset > 0 ? 1 : -1)
         let progress = track.delta(old,pose.station)
         distanceRun += progress
+        // A pit station is a projection for rendering and distance. It is
+        // not a timing beam, even if the route goes past race control.
+        let wrappedForward = progress > 0 && old > track.length/2 && pose.station < track.length/2
+        let atBeam = wrappedForward && !inPitLane && track.reachesTimingGate(from:previousPoint,to:pose.point)
+        if wrappedForward && !atBeam {
+            distanceRun = pose.station
+            invalidateSector()
+        }
         if awaitingTimingLine {
-            if progress > 0, old > track.length/2, pose.station < track.length/2, distanceRun >= -0.05, !inPitLane {
+            if atBeam, distanceRun >= -0.05 {
                 awaitingTimingLine = false
                 distanceRun = pose.station
                 elapsed = dt*clamp(pose.station/progress)
@@ -538,7 +687,7 @@ public struct Drive {
             return
         }
         timingSector = max(timingSector,min(2,Int(3*max(0,distanceRun)/track.length)))
-        if distanceRun >= track.length-0.05 && old > track.length/2 && pose.station < track.length/2 {
+        if atBeam && distanceRun >= track.length-0.05 {
             // Split this step at the stripe, preserving the remainder for
             // the new lap even when the display frame rate varies.
             let remainder = dt*clamp(pose.station/max(progress,0.00001))
@@ -558,5 +707,81 @@ public struct Drive {
             elapsed = remainder
             distanceRun = pose.station
         }
+    }
+}
+
+extension Drive {
+    /// Only the renderer sees this fractional tick. Predict one contact-aware
+    /// endpoint on a value copy under held input, so display sampling never
+    /// delays the controls by a tick or commits a predicted crossing.
+    package func presentation(at fraction: Float) -> (pose: Pose, motion: Motion) {
+        guard fraction > 0.0001, lap.vehicle != .formula, !retired else { return (pose,motion) }
+        let t = min(1,fraction)
+        var predicted = self
+        predicted.step(1/120,lastCommand,lastDigital)
+        let goal = predicted.pose, end = predicted.motion
+        var p = pose, m = motion
+        p.point += (goal.point-p.point)*t
+        p.forward = normalize(p.forward+(goal.forward-p.forward)*t)
+        p.station = wrap(p.station+lap.track.delta(p.station,goal.station)*t,lap.track.length)
+        p.speed = lerp(p.speed,goal.speed,t)
+        p.input.steering = lerp(p.input.steering,goal.input.steering,t)
+        m.torsoShift = lerp(m.torsoShift,end.torsoShift,t)
+        m.lateral = lerp(m.lateral,end.lateral,t)
+        m.braking = lerp(m.braking,end.braking,t)
+        m.look = lerp(m.look,end.look,t)
+        m.lag = lerp(m.lag,end.lag,t)
+        m.roadAngle = lerp(m.roadAngle,end.roadAngle,t)
+        m.vibration = lerp(m.vibration,end.vibration,t)
+        m.roll = lerp(m.roll,end.roll,t)
+        m.wheelTravel = lerp(m.wheelTravel,end.wheelTravel,t)
+        m.engineRPM = lerp(m.engineRPM,end.engineRPM,t)
+        if let from = motion.contactShares, let to = end.contactShares {
+            m.contactShares = from+(to-from)*t
+        }
+        if let from = motion.rearClearance, let to = end.rearClearance {
+            m.rearClearance = from+(to-from)*t
+        }
+        if let from = motion.chaseDirection, let to = end.chaseDirection {
+            m.chaseDirection = normalize(from+(to-from)*t)
+        }
+        return (p,m)
+    }
+}
+
+extension Circuit {
+    /// A tangent iteration can diverge when the driver runs wide of a tight
+    /// bend. Fall back to the closest point on the local polyline only.
+    func projectDrive(_ point: V, from old: Float, travel: Float) -> Float {
+        let reach = max(step*2,travel*4)
+        var s = old
+        for _ in 0..<5 {
+            let q = section(s)
+            s += dot(point-q.point,q.forward)
+            if abs(s-old) > reach { break }
+        }
+        if abs(s-old) <= reach { return s }
+        var best = old, error = distance_squared(point,section(old).point)
+        let low = old-reach, high = old+reach
+        for i in Int(floor(low/step))...Int(floor(high/step)) {
+            let a = road[index(i)].point, edge = road[index(i+1)].point-a
+            let u = Float(i)*step
+            let t = clamp(dot(point-a,edge)/max(1e-8,length_squared(edge)),
+                          max(0,(low-u)/step),min(1,(high-u)/step))
+            let residual = distance_squared(a+t*edge,point)
+            if residual < error { best = u+t*step; error = residual }
+        }
+        return best
+    }
+
+    /// A centreline wrap beyond the ends of the physical stripe is not a lap.
+    /// Include the kart's overlap and one sample of projection tolerance.
+    func reachesTimingGate(from a: V,to b: V) -> Bool {
+        let gate = road[0]
+        let before = dot(a-gate.point,gate.forward)
+        let after = dot(b-gate.point,gate.forward)
+        guard before <= step, after >= -step else { return false }
+        let t = clamp(-before/max(1e-6,after-before))
+        return abs(dot(a+(b-a)*t-gate.point,left(gate.forward))) <= width(at:0)/2+0.71
     }
 }

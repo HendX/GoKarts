@@ -31,11 +31,20 @@ extension Session {
     var inProgress: Bool { lab.map { $0.page == .moving } ?? ((drill?.time ?? drive.elapsed) > 0 || drive.laps > 0) }
     var drivingScene: Scene {
         var view = lab?.scene ?? scene
-        if lab == nil && driving { view.timingScreenData = TimingScreenData(drive,trial) }
+        if lab == nil && driving {
+            view.timingScreenData = TimingScreenData(drive,trial)
+            view.emission = WheelEmission(drive)
+            sampleKarts(&view,local:drive,other:second?.drive)
+        }
+        if let identity, eventMode == .race || eventMode == .trial { view.wear(identity) }
         if eventMode == .online {
             view.driverNumber = 27+online.seat
             view.driverPaint = rgb(OnlineRace.paints[online.seat])
         }
+        view.nightLighting = nightLighting
+        view.steadyView = steadyView
+        view.driverLens = driverLens
+        view.startLights = raceEvent?.startLights
         view.lookingBack = lookingBack && !view.trackside
         return view
     }
@@ -98,11 +107,12 @@ extension Session {
         else { showData = true }
     }
     func openPanel(_ page: DrivePanel) {
+        guard page != .tools || features.practice else { return }
         pause()
         panel = page
     }
     func chooseRaceCircuit(_ race: GrandPrix) {
-        guard formulaTracksEnabled else { return }
+        guard permitsTrack(.gp(race)) else { return }
         pause()
         if track.grandPrix == nil { kartBeforeGP = (track,vehicle,camera) }
         closeLab()
@@ -120,6 +130,7 @@ extension Session {
         panel = nil
     }
     func reversePracticeCircuit() {
+        guard features.researchAccess, EventTrack.model(track).allowsReverse else { return }
         if let gp = track.grandPrix {
             let next = track.reversed()
             course = Course(formula:next,setup:retainedLab?.setup ?? FormulaSetup())
@@ -137,6 +148,7 @@ extension Session {
     }
 
     func chooseWorldCircuit(_ world: WorldCircuit) {
+        guard permitsTrack(.world(world)) else { return }
         pickTrack(.world(world))
         reverseGrid = false
         select(vehicle:world.kart,circuit:previewCircuit)

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex Kart Lab · Driving setup and circuits</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0f13;color:#eef1f6;font:16px -apple-system,BlinkMacSystemFont,sans-serif}
+main{width:min(94%,1680px);margin:2em auto}header,nav,footer{display:flex;gap:1em;align-items:center;flex-wrap:wrap}header{justify-content:space-between}
+h1{font-size:clamp(24px,3vw,42px);letter-spacing:-.04em;margin:0}i{font-weight:900;color:#c4fa48;margin-right:.55em}select,button,a{font:inherit;background:#222931;border:0;padding:.6em .9em;color:inherit;border-radius:4px}
+nav{margin:1.4em 0;gap:.45em}button{cursor:pointer}button[aria-pressed=true]{background:#c4fa48;color:#14181d}button:hover{outline:1px solid white}
+section{position:relative;background:black}img{width:100%;display:block}#old{position:absolute;inset:0}#split{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+#rule{position:absolute;top:0;bottom:0;border-left:2px solid white;pointer-events:none;box-shadow:0 0 4px black}#rule:after{content:"↔";position:absolute;top:50%;transform:translate(-50%,-50%);background:white;color:black;padding:.18em .4em;border-radius:25px}
+#split:focus-visible{opacity:1;height:16px}footer{justify-content:space-between;margin:1em 0;color:#aebaca;font-size:14px}
+[hidden]{display:none}p{color:#aebaca;line-height:1.5}
+</style>
+<main>
+<header><h1><i>APEX</i>Driving setup and circuits</h1><select aria-label="Screen size" id="size">
+<option value="tv">4K · 3840 × 2160</option><option value="hd">HD · 1920 × 1080</option><option value="qhd">QHD · 2560 × 1440</option><option value="wide">Ultrawide · 3440 × 1440</option><option value="retina">Retina · 1920 × 1080 at 2×</option><option value="small">Window · 1000 × 700</option>
+</select></header>
+<nav id="pages" aria-label="Review scene"></nav>
+<section>
+<img id="newFrame" alt="Updated game view">
+<img id="old" alt="Previous game view">
+<div id="rule"></div>
+<input id="split" aria-label="Amount of previous capture visible" type="range" min="0" max="100" value="0">
+</section>
+<footer><a id="original">0.39.3 · Open original</a><span id="help">Drag across the image to compare</span><a id="current">0.39.4 · Open current</a></footer>
+<p id="note"></p>
+</main>
+<script>
+const menus = {bindings:'Wheel + pedals',steering:'R3 column',classic:'Classic',pad:'Gamepad',keys:'Keyboard'}
+const entries = {...menus, Trackside:'Club straight', Nuriootpa:'Turn 02', Rain:'Wet track', P1Pit:'P1 pit lane', Charging:'Charging bays', P1112:'P1 turn 05'}
+let page='bindings'
+const find = id=>document.getElementById(id), slider=find('split')
+function reveal(){
+  find('old').style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)'
+  find('rule').style.left=slider.value+'%'
+}
+function select(p){
+  page=p
+  slider.value=0
+  const rig = page in menus
+  find('size').hidden=!rig
+  const file=page+(rig?'-'+find('size').value:'')+'.png'
+  find('note').textContent=rig?
+    'Native SwiftUI at the selected viewport. The gamepad trace uses simulated input. Screen scale and physical viewing distance still need a seated TV test.':
+    'Matched game cameras, 1440 × 810. The software renderer shows geometry and composition. Metal output and frame pacing still need testing on a GPU.'
+  find('help').textContent='Drag to compare or focus the image and use the arrow keys'
+  find('newFrame').src=find('current').href='After/'+file
+  find('old').src=find('original').href='Before/'+file
+  for(let button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',button.dataset.page===page)
+  reveal()
+}
+for(let [p,title] of Object.entries(entries)){
+  let button=document.createElement('button')
+  button.textContent=title
+  button.dataset.page=p
+  button.onclick=()=>select(p)
+  find('pages').append(button)
+}
+slider.oninput=reveal
+find('size').onchange=()=>select(page)
+select(page)
+</script>
+</html>

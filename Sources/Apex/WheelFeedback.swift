@@ -43,7 +43,7 @@ final class WheelEffect {
         self.link = link
     }
 
-    func prepare(fresh: () -> Bool = { true }) throws {
+    func prepare(initialPositive: Bool = true, fresh: () -> Bool = { true }) throws {
         guard slot == nil else { return }
         let expired = FeedbackError("USB setup cancelled or timed out.")
         guard fresh() else { throw expired }
@@ -51,8 +51,8 @@ final class WheelEffect {
         let id = try pid.block(from:reply)
         slot = id
         guard fresh() else { throw expired }
-        try link.output(pid.configure(id,positive:true))
-        positive = true
+        try link.output(pid.configure(id,positive:initialPositive))
+        positive = initialPositive
         try link.output(pid.magnitude(id,0))
         guard fresh() else { throw expired }
         try link.output(pid.enable())
@@ -66,11 +66,16 @@ final class WheelEffect {
             try stop()
             try link.output(pid.configure(id,positive:value > 0))
             positive = value > 0
+            guard fresh() else { try stop(); return 0 }
         }
         started = true
         try link.output(pid.magnitude(id,value))
         guard fresh() else { try stop(); return 0 }
         try link.output(pid.play(id,true))
+        // The final HID call can block too. An effect started after its
+        // deadline or after a reversal must be unloaded on this worker,
+        // even if the main thread never supplies another sample.
+        guard fresh() else { try stop(); return 0 }
         return clamp(value,-SteeringFeedback.limit,SteeringFeedback.limit)
     }
     func stop() throws {
@@ -102,21 +107,74 @@ final class WheelEffect {
     @ObservationIgnored private var skipped = 0
     @ObservationIgnored private var expired = 0
     var diagnosticSummary: String {
-        String(format:"limit %.0f%% · parked %@ · last requested %+.1f%% · last acknowledged %+.1f%% · peak %d%% · acknowledged %d · busy skips %d · expired %d",
+        String(format:"limit %.0f%% · parked %@ · last requested %+.1f%% · last acknowledged %+.1f%% · peak %d%% · acknowledged %d · superseded %d · expired %d",
                strength*100,String(parked),requested*100,lastSent*100,peakOutputPercent,writes,skipped,expired)
+    }
+    enum Profile: String { case classic = "Classic", column = "R3 column" }
+    private(set) var profile: Profile = .classic
+    var columnGain: Float = 1 {
+        didSet {
+            if oldValue != columnGain { clearRun() }
+            storage?.set(columnGain,forKey:"apex.r3ColumnGain")
+        }
+    }
+    @ObservationIgnored private var sampleClock = FeedbackTiming.SampleClock()
+    @ObservationIgnored private var column = ColumnFeedback()
+    @ObservationIgnored private var timing = FeedbackTiming()
+    private struct Command {
+        let value: Float, limit: Float, stamp: Double
+        let poll: FeedbackTiming.Poll?
+        func fresh(at time: Double) -> Bool {
+            time-(poll?.start ?? stamp) < FeedbackTiming.lifetime
+        }
+    }
+    @ObservationIgnored private var pending: Command?
+    var outputUsage: String? {
+        timing.usage.map { "Peak \(peakOutputPercent)%  ·  "+$0 }
+    }
+    var outputReview: FeedbackTiming.Review? { state == .armed ? timing.review : nil }
+    private func clearRun() {
+        // A graph captured at a previous ceiling or gain is misleading. Park
+        // first so a delayed completion cannot enter the new population.
+        if sending { suspend("force settings changed") }
+        else { resetModels() }
+        timing = FeedbackTiming()
+        peakOutputPercent = 0
+    }
+    var transportSummary: String { profile.rawValue+" · "+timing.summary }
+    func selectProfile(_ choice: Profile) {
+        guard profile != choice, state != .testing && state != .direction else { return }
+        suspend("profile change")
+        profile = choice
+        peakOutputPercent = 0
+        storage?.set(choice.rawValue,forKey:"apex.r3Profile")
+        timing = FeedbackTiming()
+        history.record("R3 profile · "+choice.rawValue)
     }
     private let storage: UserDefaults?
     var centreWeight: Float = 0.65 {
-        didSet { storage?.set(centreWeight,forKey:"apex.r3CentreWeight") }
+        didSet {
+            if oldValue != centreWeight { clearRun() }
+            storage?.set(centreWeight,forKey:"apex.r3CentreWeight")
+        }
     }
     var allSpeedBoost = SteeringFeedback.defaultAllSpeedBoost {
-        didSet { storage?.set(allSpeedBoost,forKey:"apex.r3AllSpeedBoost") }
+        didSet {
+            if oldValue != allSpeedBoost { clearRun() }
+            storage?.set(allSpeedBoost,forKey:"apex.r3AllSpeedBoost")
+        }
     }
     var lowSpeedBoost = SteeringFeedback.defaultLowSpeedBoost {
-        didSet { storage?.set(lowSpeedBoost,forKey:"apex.r3LowSpeedBoost") }
+        didSet {
+            if oldValue != lowSpeedBoost { clearRun() }
+            storage?.set(lowSpeedBoost,forKey:"apex.r3LowSpeedBoost")
+        }
     }
     var strength: Float = 0.06 {
-        didSet { storage?.set(strength,forKey:"apex.r3ForceLimit") }
+        didSet {
+            if oldValue != strength { clearRun() }
+            storage?.set(strength,forKey:"apex.r3ForceLimit")
+        }
     }
     private(set) var peakOutputPercent = 0
     @ObservationIgnored private var confirmationKey: String?
@@ -133,6 +191,14 @@ final class WheelEffect {
     init(storage: UserDefaults? = nil, history: DiagnosticHistory = DiagnosticHistory()) {
         self.history = history
         self.storage = storage
+        // Existing direction confirmations keep their force behaviour until
+        // the driver selects the new profile. Never raise a saved ceiling.
+        if let saved = storage?.string(forKey:"apex.r3Profile"), let choice = Profile(rawValue:saved) {
+            profile = choice
+        }
+        if let saved = storage?.object(forKey:"apex.r3ColumnGain") as? NSNumber, saved.floatValue.isFinite {
+            columnGain = clamp(saved.floatValue,0.25,2)
+        }
         if let value = storage?.object(forKey:"apex.r3AllSpeedBoost") as? NSNumber, value.floatValue.isFinite {
             allSpeedBoost = clamp(value.floatValue)
         }
@@ -147,15 +213,25 @@ final class WheelEffect {
         }
     }
 
-    private func invalidate() {
-        lock.withLock { generation &+= 1 }
-        busy = false
+    private func invalidate(unloadedAt stamp: Double? = nil) {
+        timing.interrupt(unloadedAt:stamp)
+        lock.withLock {
+            generation &+= 1
+            busy = false
+            pending = nil
+        }
+        requested = 0
+        lastSent = 0
     }
     private func current(_ token: Int) -> Bool { lock.withLock { generation == token } }
 
     func bind(_ layout: WheelPID, link: EffectTransport, steering: WheelAxisID, direction: Float) {
         unbind()
         effect = WheelEffect(layout,link)
+        clearRun()
+        writes = 0
+        expired = 0
+        skipped = 0
         history.record("R3 bound")
         let key = steering.feedbackPreferenceKey(direction:direction)
         confirmationKey = key
@@ -188,9 +264,14 @@ final class WheelEffect {
         if state == .armed { history.record("FFB switched off") }
         stopEffect()
     }
+    private func resetModels() {
+        sampleClock = FeedbackTiming.SampleClock()
+        feel = SteeringFeedback()
+        column = ColumnFeedback()
+    }
     private func stopEffect() {
         invalidate()
-        feel = SteeringFeedback()
+        resetModels()
         parked = false
         if let effect {
             queue.async { effect.close() }
@@ -248,14 +329,14 @@ final class WheelEffect {
         history.record("FFB confirmed · pulse "+(right ? "right" : "left"))
         state = .armed
         parked = false
-        peakOutputPercent = 0
+        clearRun()
         message = "Enabled while driving."
     }
     func suspend(_ reason: String = "paused") {
         if state == .testing || state == .direction { stopEffect(); return }
+        resetModels()
         guard state == .armed, !parked, let effect else { return }
         invalidate()
-        feel = SteeringFeedback()
         sending = false
         history.record("FFB parked · "+reason)
         parked = true
@@ -265,7 +346,8 @@ final class WheelEffect {
     }
     private func stopDrivingOutput() {
         guard sending, let effect else { return }
-        invalidate()
+        let releasing = profile == .column && timing.last.released
+        invalidate(unloadedAt:releasing ? ProcessInfo.processInfo.systemUptime : nil)
         sending = false
         let token = generation
         queue.async { [weak self] in
@@ -279,39 +361,119 @@ final class WheelEffect {
         }
     }
 
-    func update(_ drive: Drive, steering: Float, dt: Float) {
-        guard state == .armed, let effect else { return }
-        let value = polarity*feel.update(drive:drive,wheel:steering,strength:strength,centreWeight:centreWeight,
-                                        allSpeedBoost:allSpeedBoost,lowSpeedBoost:lowSpeedBoost,dt:dt)
+    func update(_ drive: Drive, steering: Float, dt step: Float, range: Float = 900, lock degrees: Float = 900,
+                poll: FeedbackTiming.Poll? = nil) {
+        guard state == .armed, effect != nil else { return }
+        if let poll, !timing.accept(poll,at:ProcessInfo.processInfo.systemUptime) {
+            suspend("steering poll expired")
+            return
+        }
+        guard let dt = sampleClock.interval(poll,step:step) else {
+            suspend("steering sample discontinuity")
+            return
+        }
+        let value: Float
+        if profile == .column {
+            let sample = column.update(drive,wheel:steering,range:range,lock:degrees,limit:strength,gain:columnGain,dt:dt,surfaceStep:step)
+            timing.observe(sample)
+            value = polarity*sample.output
+        } else {
+            value = polarity*feel.update(drive:drive,wheel:steering,strength:strength,centreWeight:centreWeight,
+                                         allSpeedBoost:allSpeedBoost,lowSpeedBoost:lowSpeedBoost,dt:dt,surfaceStep:step)
+        }
+        let submitted = ProcessInfo.processInfo.systemUptime
+        // Do not grant a new 50 ms lease to a pre-hitch steering sample.
+        // Discard its filter history too, even if the output was parked.
+        if let poll, !timing.accept(poll,at:submitted) {
+            suspend("steering poll expired")
+            return
+        }
         requested = value
-        // A ripple passes through zero twice each cycle. Stop the motor at
-        // zero while preserving phase for the opposite half of the pulse.
-        guard abs(value) >= 0.001 else { stopDrivingOutput(); return }
-        // Never build a backlog of torque samples if HID writes stall.
-        guard !busy else { skipped += 1; return }
-        if parked { history.record("FFB resuming on live input") }
+        guard value.isFinite, abs(value) >= 0.001 else { stopDrivingOutput(); return }
+        if parked {
+            timing.beginPickup(submitted)
+            history.record("FFB requested after park")
+        }
         parked = false
-        busy = true
         sending = true
-        let token = generation, deadline = DispatchTime.now()+0.05
-        queue.async { [weak self] in
-            guard self?.current(token) == true else { return }
-            let result = Result {
-                try effect.prepare { self?.current(token) == true }
-                return try effect.apply(value) { self?.current(token) == true && DispatchTime.now() < deadline }
-            }
-            if case .failure = result { effect.close() }
-            DispatchQueue.main.async { [weak self] in
-                guard let self, current(token) else { return }
-                busy = false
-                switch result {
-                case .success(let sent):
-                    lastSent = sent
-                    if sent == 0 { expired += 1 } else { writes += 1 }
-                    let percent = Int((100*abs(sent)).rounded())
-                    if percent > peakOutputPercent { peakOutputPercent = percent }
-                case .failure(let error): fail(error)
+        let request = Command(value:clamp(value,-strength,strength),limit:strength,stamp:submitted,poll:poll)
+        timing.request(request.stamp)
+        // Producers replace one waiting sample. Only the USB worker consumes
+        // it. Waiting for a UI acknowledgement here adds a frame under load.
+        let launch = lock.withLock {
+            if pending != nil { skipped += 1 }
+            pending = request
+            guard !busy else { return false }
+            busy = true
+            return true
+        }
+        guard launch, let effect else { return }
+        let token = generation
+        queue.async { [weak self] in self?.drain(effect,token) }
+    }
+
+    // All accesses to the mailbox, including releasing worker ownership,
+    // share the cancellation lock. Never hold it over a HID call.
+    private func take(_ token: Int) -> Command? {
+        lock.withLock {
+            guard generation == token else { return nil }
+            guard let request = pending else { busy = false; return nil }
+            pending = nil
+            return request
+        }
+    }
+
+    private func drain(_ effect: WheelEffect, _ token: Int) {
+        let now = { ProcessInfo.processInfo.systemUptime }
+        while let request = take(token) {
+            let start = now()
+            do {
+                var sent: Float = 0
+                if request.fresh(at:start) {
+                    // Configure the first requested direction while magnitude is zero.
+                    // apply still checks for a different sign after a blocked allocation.
+                    try effect.prepare(initialPositive:request.value > 0) { self.current(token) }
+                    // After a pause, allocation can span several ticks even
+                    // for a same-direction load. Leave the newest sample in
+                    // the mailbox and skip the obsolete one before writing.
+                    // Once a write begins, allow same-sign renewals to avoid
+                    // starving output on a slow link.
+                    let replaced = lock.withLock { pending != nil }
+                    if !replaced {
+                        sent = try effect.apply(request.value) {
+                            self.lock.withLock {
+                                self.generation == token && request.fresh(at:now()) &&
+                                    (self.pending?.value.sign ?? request.value.sign) == request.value.sign
+                            }
+                        }
+                    }
+                } else { try effect.stop() }
+                let end = now()
+                let value = sent
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, self.current(token) else { return }
+                    self.lastSent = value
+                    if value == 0 {
+                        if !request.fresh(at:end) { self.expired += 1 }
+                        else { self.skipped += 1 }
+                        return
+                    }
+                    self.writes += 1
+                    self.timing.sent(submitted:request.stamp,start:start,end:end,output:value,limit:request.limit,poll:request.poll)
+                    if let ms = self.timing.completePickup(submitted:request.stamp,end:end) {
+                        self.history.record(String(format:"FFB first host write after park · %.1f ms",ms))
+                    }
+                    let percent = Int((100*abs(value)).rounded())
+                    if percent > self.peakOutputPercent { self.peakOutputPercent = percent }
                 }
+            } catch {
+                // Keep this generation blocked until failure is acknowledged
+                // or cancelled. A disconnection must not restart the effect.
+                effect.close()
+                DispatchQueue.main.async { [weak self] in
+                    if self?.current(token) == true { self?.fail(error) }
+                }
+                return
             }
         }
     }

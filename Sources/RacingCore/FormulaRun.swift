@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 public enum Strategy: String, CaseIterable, Codable {
     case reference = "Instructor", early = "Early brake", later = "Late brake", coast = "Lift first", player = "You"
@@ -117,6 +119,7 @@ public struct FormulaRun {
     }
     public mutating func options(aero: Bool, boost: Bool, sensitivity: Float, stick: StickResponse? = nil, wheel: Bool = false) {
         drive.directWheel = ownsSteering && wheel
+        drive.directPedals = !isDemo && wheel
         drive.thumbstickSteering = ownsSteering && stick != nil
         if let stick { drive.stickResponse = stick }
         drive.sensitivity = sensitivity

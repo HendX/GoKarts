@@ -1,0 +1,7 @@
+[STREAM]
+width=1920
+height=608
+avg_frame_rate=15/1
+duration=10.000000
+nb_frames=150
+[/STREAM]

@@ -1,0 +1,3 @@
+name,reverse,target_m,chord_sum_m,max_step_ratio,closure_step_m,max_heading_step_deg,min_width_m,max_width_m,min_z_m,max_z_m,max_grade_pct,kerb_L_m,kerb_R_m,turns,pit_path_samples,line_m,planned_s,terrain_tile
+"Drift City · Elizabeth South",false,175.0000,174.5678,1.0000,0.5000,5.4161,5.7500,5.7500,0.0000,3.2000,16.2068,0.0000,0.0000,7,33,164.55554,18.096811,none
+"Drift City · Elizabeth South",true,175.0000,174.5676,1.0000,0.5000,5.4161,5.7500,5.7500,0.0000,3.2000,16.2068,0.0000,0.0000,7,33,164.54932,18.018703,none

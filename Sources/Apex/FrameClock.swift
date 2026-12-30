@@ -9,7 +9,7 @@ final class PlayActivity {
         guard value != active else { return }
         if value {
             token = ProcessInfo.processInfo.beginActivity(options:[.idleDisplaySleepDisabled,.idleSystemSleepDisabled],
-                                                          reason:"Playing Apex Kart Lab")
+                                                          reason:"Playing Emu Karts")
         } else if let token {
             ProcessInfo.processInfo.endActivity(token)
             self.token = nil

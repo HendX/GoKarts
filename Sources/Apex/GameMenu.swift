@@ -5,11 +5,14 @@ import simd
 struct GameMenu: View {
     @Bindable var s: Session
     let page: GamePage
+    @AppStorage(ImpactLevel.key) private var impacts = ImpactLevel.normal
+    @AppStorage(SpeedDisplay.key) private var units = SpeedDisplay.metric
+    @State private var studio = false
+    @ObservedObject private var club = ClubStore.shared
     @State private var proposedPower: ElectricPower?
     @State private var previewStart = Date()
     @State private var scrollPosition = ListPosition()
     private static let rowIDs = Dictionary(uniqueKeysWithValues:EventTrack.sites.map { ($0,UUID()) })
-    private static let rowHeight: CGFloat = 60
     static let buildLabel: String = {
         guard let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String,
               let build = Bundle.main.object(forInfoDictionaryKey:"CFBundleVersion") as? String else {
@@ -20,35 +23,39 @@ struct GameMenu: View {
     let preview: Bool
     private var title: String {
         switch page {
-        case .home: return "Apex Kart Lab"
-        case .online: return "Online race"
-        case .clubRecords: return "Robinson Park lap records"
+        case .home: return "Emu Karts"
+        case .online:
+            if s.online.phase == .lobby { return "Race room" }
+            switch s.online.panel {
+            case .join: return "Join with a code"
+            case .server,.codeServer: return "Room server"
+            case .invite: return "Race invitation"
+            case .main: return "Online race"
+            }
+        case .clubRecords: return "Nuriootpa lap records"
         case .tracks: return "Choose a track"
         case .vehicles: return "Garage"
+        case .kartPicker: return "Choose kart"
         case .kartSetup: return s.selectedVehicle.rawValue+" setup"
         case .settings: return "Settings"
         case .assists: return "Assists"
         case .ghosts: return "Choose ghost"
+        case .sessionInfo: return "Session details"
         case .pause: return "Paused"
         case .finish: return s.eventMode == .online || s.second != nil ? "Race result" : s.drive.retired ? "Car retired" : "Chequered flag"
-        }
-    }
-    private var padHint: String {
-        switch page {
-        case .pause: return "D-pad or stick   Move      A   Select      B or Menu   Resume"
-        case .vehicles: return "D-pad   Browse      A   Select      B   Back"
-        case .tracks: return "D-pad   Browse      A   Select      B   Back"
-        default: return "D-pad   Browse      A   Confirm      B   Back"
         }
     }
     private var displayScene: Scene {
         var scene = Scene(course:s.course,pose:s.course.lap.pose(at:0),camera:.chase,guide:false,compare:false,motion:Motion())
         scene.showroom = true
-        if page == .vehicles {
+        if page == .vehicles || page == .kartPicker {
+            scene.nightLighting = s.nightLighting
             scene.showroomVehicle = s.selectedVehicle
-            scene.previewConditions = s.eventConditions
+            scene.previewConditions = s.track.sessionConditions(s.eventConditions)
         }
-        scene.hero = page == .home
+        if let identity = s.identity { scene.wear(identity) }
+        scene.hero = page == .home || ((page == .vehicles || page == .kartPicker) && s.features.electricOnly)
+        if scene.hero && s.features.electricOnly { scene.showroomVehicle = .electric }
         return scene
     }
     var body: some View {
@@ -56,231 +63,289 @@ struct GameMenu: View {
             Color.base
             if page == .tracks {
                 TrackBackdrop(s:s,preview:preview)
+                if s.features.electricOnly { CircuitLivery() } else {
                 LinearGradient(stops:[.init(color:.black.opacity(0.93),location:0),
                                       .init(color:.black.opacity(0.60),location:0.30),
                                       .init(color:.clear,location:1)],startPoint:.leading,endPoint:.trailing)
                 LinearGradient(colors:[.black.opacity(0.48),.clear,.black.opacity(0.10),.black.opacity(0.90)],startPoint:.top,endPoint:.bottom)
+                }
             }
             if page == .home || page == .pause || page == .finish {
-                CameraView(scene:page == .home ? displayScene : s.drivingScene,preview:preview)
-                    .allowsHitTesting(false)
-                LinearGradient(colors:[Color.base,Color.base.opacity(page == .finish ? 0.42 : 0.91),Color.base.opacity(0.13)],startPoint:.leading,endPoint:.trailing)
+                if page == .home && s.features.electricOnly {
+                    HomeShowroom(scene:displayScene,shot:s.nav.homeShot,preview:preview,
+                                 frozen:studio || reduceMotion).allowsHitTesting(false)
+                } else {
+                    CameraView(scene:page == .home ? displayScene : s.drivingScene,preview:preview)
+                        .allowsHitTesting(false)
+                }
+                LinearGradient(colors:[Color.base,Color.base.opacity(page == .home ? 0.55 : 0.84),Color.base.opacity(0.06)],startPoint:.leading,endPoint:.trailing)
             }
-            VStack(alignment:.leading,spacing:page == .pause ? 8 : 22) {
-                HStack {
-                    Text("APEX").font(.system(size:22,weight:.black).italic())
-                    if page == .tracks || page == .vehicles {
-                        HStack(spacing:10) {
-                            Text(s.eventMode?.rawValue ?? "")
-                            Image(systemName:"chevron.right")
-                            Text(page == .vehicles ? s.eventTrack.name : "Circuit").foregroundStyle(page == .tracks ? Color.acid : .white)
-                            Image(systemName:"chevron.right")
-                            Text("Garage").foregroundStyle(page == .vehicles ? Color.acid : Color.muted)
-                        }.font(.system(size:15,weight:.semibold)).padding(.leading,20)
-                    }
-                    Spacer()
-                    if page == .settings { CopyDiagnosticsButton(session:s) }
-                    if page == .home {
-                        Button { s.menu.append(.settings) } label: {
-                            Label("Settings",systemImage:"slider.horizontal.3").font(.headline)
-                                .padding(.horizontal,16).frame(height:40).background(Color.panel,in:Capsule())
-                        }
-                    }
-                }.frame(height:page == .pause ? 28 : 40)
-                if page != .tracks {
-                    Spacer(minLength:2)
-                    if page == .pause {
-                        HStack(alignment:.center,spacing:28) {
-                            VStack(alignment:.leading,spacing:4) {
-                                Text(s.eventMode.map { $0.rawValue.uppercased()+(s.eventMode == .online ? "   /   RACE MENU" : "   /   PAUSED") } ?? "PAUSED")
-                                    .tracking(2).font(.caption.bold()).foregroundStyle(Color.acid)
-                                Text(s.track.name).font(.system(size:40,weight:.heavy,design:.rounded))
-                                    .lineLimit(2).minimumScaleFactor(0.8)
-                            }.frame(maxWidth:355,alignment:.leading)
-                            pauseConditions.frame(maxWidth:s.eventMode == .trial ? 460 : 355)
-                        }
-                    } else {
-                        VStack(alignment:.leading,spacing:4) {
-                            if let mode = s.eventMode, page == .finish {
-                                Text(mode.rawValue.uppercased()).tracking(2).font(.caption.bold()).foregroundStyle(Color.acid)
-                            }
-                            Text(page == .home ? "Kart Lab" : title).font(.system(size:page == .home ? 70 : 48,weight:.heavy,design:.rounded).italic())
-                        }
-                    }
-                }
-                switch page {
-                case .home:
-                    VStack(alignment:.leading,spacing:9) {
-                        if let last = s.lastKartEvent {
-                            let kart = last.circuit?.garageLabel(for:last.vehicle).name ?? last.vehicle.rawValue
-                            menuRow("Drive again",last.circuitName+" · "+kart+" · "+last.mode.rawValue,"arrow.counterclockwise") {
-                                s.driveAgain()
-                            }.padPreferred(true)
-                        }
-                        HStack(spacing:9) {
-                            modeTile(.trial,"stopwatch","Chase your ghost")
-                            modeTile(.race,"flag.checkered","Race the field")
-                        }
-                        HStack(spacing:9) {
-                            modeTile(.duel,"gamecontroller","Local multiplayer")
-                            modeTile(.practice,"steeringwheel","Learn a corner")
-                        }
-                        menuRow("Online race","2–8 drivers over the internet","network") { s.openOnlineMenu() }
-                    }.frame(width:440)
-                case .online: OnlineLobby(s:s)
-                case .clubRecords: RobinsonRecordsView { s.menuBack() }
-                case .tracks: trackPicker
-                case .vehicles: garage
-                case .kartSetup: kartSettings
-                case .pause: eventMenu
-                case .finish:
-                    HStack(alignment:.top,spacing:18) {
-                        VStack(alignment:.leading,spacing:10) {
-                            RaceClassification(session:s)
-                            eventButtons.frame(width:310)
-                        }
-                        cornerReview.frame(width:355)
-                    }
-                case .settings: settingsPanel
-                case .assists: assistsPanel
-                case .ghosts:
-                    VStack(spacing:7) {
-                        ForEach([Pace.personal,.last,.pro,.club,.solo],id:\.self) { pace in
-                            let available = s.trial.available(pace)
-                            menuRow(pace.rawValue,s.trial.ghostDetail(pace),s.trial.pace == pace ? "checkmark.circle.fill" : "circle") {
-                                s.selectGhost(pace)
-                                s.menuBack()
-                            }.disabled(!available).opacity(available ? 1 : 0.55).padPreferred(s.trial.pace == pace)
-                        }
-                    }.frame(maxWidth:450)
-                }
-                if page != .tracks { Spacer(minLength:12) }
-                let showsHints = s.nav.showPadHints || s.source == .gamepad
-                if page == .home || showsHints {
-                    HStack {
-                        if showsHints { Text(padHint) }
-                        if page == .home {
-                            Spacer()
-                            Text(Self.buildLabel).monospacedDigit().foregroundStyle(.white)
-                                .padding(.horizontal,8).padding(.vertical,3)
-                                .background(.black.opacity(0.64),in:RoundedRectangle(cornerRadius:4))
-                        }
-                    }.font(.system(size:13,weight:.medium)).foregroundStyle(Color.muted)
-                }
-            }.padding(.horizontal,42).padding(.vertical,page == .pause ? 12 : 24)
-        }.padSurface(s.nav,active:s.menu.last == page && page != .pause && page != .finish && s.panel == nil && !s.settings).id(page)
+            if s.features.electricOnly && page != .tracks {
+                if page == .vehicles || page == .kartPicker { garagePreview.allowsHitTesting(false) }
+                CircuitLivery()
+            }
+            ConsoleLayer { layout in
+                content(layout)
+                    .padSurface(s.nav,active:!studio && s.menu.last == page && page != .pause && page != .finish && s.panel == nil && !s.settings)
+                    .modifier(MenuEntrance(enabled:!preview && !reduceMotion))
+                    .id(page)
+            }
+        }
+        .overlay { if studio { DriverStudio(store:club,session:s) { studio = false } } }
+        .onChange(of:club.equipped,initial:true) { _,look in
+            if s.features.edition == .consumer && !preview { s.identity = look }
+        }
     }
-    private func modeTile(_ mode: GameMode,_ icon: String,_ subtitle: String) -> some View {
-        Button { s.chooseMode(mode) } label: {
-            VStack(alignment:.leading,spacing:5) {
-                Image(systemName:icon).font(.title3.weight(.bold)).foregroundStyle(Color.acid)
-                Text(mode.rawValue).font(.system(size:21,weight:.bold))
-                Text(subtitle).font(.subheadline).foregroundStyle(Color.muted)
-            }.padding(14).frame(maxWidth:.infinity,alignment:.leading)
-             .background(Color.panel.opacity(0.94),in:RoundedRectangle(cornerRadius:9))
-        }.padPreferred(s.lastKartEvent == nil && mode == .trial)
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private func header(_ layout: MenuLayout) -> some View {
+        HStack(spacing:24) {
+            if s.features.electricOnly {
+                Button { s.menuBack() } label: {
+                    Image(nsImage:GridMark.wordmark).resizable().scaledToFit().frame(width:136,height:70)
+                        .rotationEffect(.degrees(-5))
+                }.buttonStyle(.plain).accessibilityLabel("Back").help("Back")
+                if page == .tracks || page == .vehicles || page == .pause {
+                    Text(s.modeTitle.uppercased()).tracking(1.5)
+                        .font(.system(size:15,weight:.black).italic()).foregroundStyle(Color.racingCream)
+                }
+            } else { GridMark() }
+            if !s.features.electricOnly && (page == .tracks || page == .vehicles) {
+                HStack(spacing:12) {
+                    Text(s.modeTitle)
+                    Image(systemName:"chevron.right")
+                    Text(page == .vehicles ? s.eventTrack.consumerTitle : "Circuit").foregroundStyle(page == .tracks ? Color.acid : .white)
+                    Image(systemName:"chevron.right")
+                    Text("Garage").foregroundStyle(page == .vehicles ? Color.acid : Color.muted)
+                }.font(.system(size:16,weight:.semibold)).lineLimit(1)
+            }
+            Spacer()
+            if page == .finish, let identity = s.identity { Text(identity.badge).bold() }
+            if s.prototypeOnDisplay { CircuitLabBadge() }
+            if page == .settings { CopyDiagnosticsButton(session:s) }
+            if page == .home {
+                Label(s.source.rawValue,systemImage:s.source == .keyboard ? "keyboard" : s.source == .gamepad ? "gamecontroller" : "steeringwheel")
+                    .font(.system(size:15,weight:.semibold))
+            } else if !s.features.electricOnly && page != .pause && page != .finish {
+                Button { s.menuBack() } label: {
+                    Label("Back",systemImage:"chevron.left").font(.system(size:15,weight:.semibold))
+                        .padding(.horizontal,12).frame(height:36).background(Color.dim)
+                }.buttonStyle(.plain)
+            }
+        }.frame(height:s.features.electricOnly ? (page == .tracks || page == .vehicles || page == .pause ? 68 : 44) : 40)
+    }
+
+    private func content(_ layout: MenuLayout) -> some View {
+        let compact = layout.compact
+        let tight = page == .pause || page == .finish
+        let spacing: CGFloat = tight ? 8 : compact ? 12 : 18
+        return VStack(alignment:.leading,spacing:spacing) {
+            if page != .home { header(layout) }
+            if page != .tracks && page != .vehicles {
+                Spacer(minLength:0)
+                if page == .pause && s.features.electricOnly { EmptyView() } else if page == .pause {
+                    VStack(alignment:.leading,spacing:5) {
+                        Text(s.drive.outsideVenue ? "OFF COURSE  /  RESTART OR RETURN" : s.eventMode.map { (s.meeting.map { $0.rounds[$0.index].title } ?? s.modeTitle).uppercased()+($0 == .online ? "   /   RACE MENU" : "   /   PAUSED") } ?? "PAUSED")
+                            .tracking(2).font(.system(size:13,weight:.bold)).foregroundStyle(Color.acid)
+                        let route = EventTrack.model(s.track)
+                        Text(route.consumerTitle)
+                            .font(.system(size:34,weight:.heavy)).lineLimit(1).minimumScaleFactor(0.7)
+                    }.padding(.bottom,8)
+                } else if page != .home && page != .finish {
+                    VStack(alignment:.leading,spacing:4) {
+                        Text(title).font(.system(size:compact ? 38 : 48,weight:.black,design:.rounded).italic()).tracking(-1).foregroundStyle(Color.racingCream)
+                    }
+                }
+            }
+            switch page {
+            case .home: home(layout)
+            case .online: OnlineLobby(s:s,compact:compact,preview:preview)
+            case .clubRecords: RobinsonRecordsView { s.menuBack() }
+            case .tracks: trackPicker
+            case .vehicles:
+                if s.features.electricOnly { raceSetup(layout) } else { garage(layout) }
+            case .kartPicker:
+                VStack(alignment:.leading,spacing:13) {
+                    menuRow("Electric","Selected","checkmark.circle.fill") { s.menuBack() }
+                        .padPreferred().frame(width:300)
+                    if s.features.electricOnly {
+                        modeTile("Kart setup","wrench.and.screwdriver",63) { s.menu.append(.kartSetup) }.frame(width:275)
+                    } else { machine(layout) }
+                }
+            case .kartSetup: kartSettings
+            case .pause:
+                if s.features.electricOnly { pitBoard } else { eventMenu }
+            case .sessionInfo:
+                HStack(alignment:.top,spacing:20) {
+                    VStack(spacing:12) {
+                        pauseConditions
+                        cornerReview
+                    }.frame(maxWidth:410)
+                    pauseDetails.frame(maxWidth:460)
+                }
+            case .finish: RaceDebrief(s:s,layout:layout)
+            case .settings: settingsPanel
+            case .assists: assistsPanel
+            case .ghosts:
+                VStack(spacing:7) {
+                    ForEach([Pace.personal,.last,.pro,.club,.solo],id:\.self) { pace in
+                        let available = s.trial.available(pace)
+                        menuRow(pace.rawValue,s.trial.ghostDetail(pace),s.trial.pace == pace ? "checkmark.circle.fill" : "circle") {
+                            s.selectGhost(pace)
+                            s.menuBack()
+                        }.disabled(!available).opacity(available ? 1 : 0.55).padPreferred(s.trial.pace == pace)
+                    }
+                }.frame(maxWidth:450)
+            }
+            if page != .tracks && page != .vehicles { Spacer(minLength:0) }
+
+        }.padding(.horizontal,layout.inset).padding(.vertical,tight ? 16 : compact ? 20 : 30)
+    }
+
+    private func home(_ layout: MenuLayout) -> some View {
+        let compact = layout.compact
+        let row: CGFloat = s.features.twoPlayer ? (compact ? 43 : 52) : compact ? 66 : 76
+        return VStack(alignment:.leading,spacing:7) {
+            Image(nsImage:GridMark.wordmark).resizable().scaledToFit()
+                .frame(height:compact ? 115 : 147).rotationEffect(.degrees(-6))
+                .padding(.leading,18).padding(.bottom,20).accessibilityLabel("Emu Karts")
+            modeTile("Time Trial","stopwatch",row,shot:.trial) { s.chooseMode(.trial) }.padPreferred()
+            modeTile("Quick Race","flag.checkered",row,shot:.quick) { s.chooseMode(.race) }
+            modeTile("Race Event","trophy",row,shot:.event) { s.chooseMeeting() }
+            if s.features.twoPlayer {
+                modeTile("Two-player race","gamecontroller",row) { s.chooseMode(.duel) }
+            }
+            if s.features.practice {
+                modeTile("Practice","steeringwheel",row) { s.chooseMode(.practice) }
+            }
+            if s.features.network {
+                modeTile("Online race","network",row) { s.openOnlineMenu() }
+            }
+            if s.features.edition == .consumer {
+                Divider().padding(.vertical,7)
+                modeTile("Driver studio","person.crop.circle",row*0.74,shot:.driver) { studio = true }
+            }
+            modeTile("Settings","slider.horizontal.3",row*0.74,shot:.settings) { s.menu.append(.settings) }
+        }.frame(width:compact ? 425 : 495).frame(maxWidth:.infinity,alignment:.leading)
+    }
+
+    private func modeTile(_ name: String,_ icon: String,_ height: CGFloat,shot: HomeShot? = nil,
+                          _ action: @escaping () -> Void) -> some View {
+        Button(action:action) {
+            GridAction(name:name,icon:icon,height:height)
+        }.environment(\.racingTile,true)
+         .transformPreference(Targets.self) { items in
+             for i in items.indices { items[i].homeShot = shot }
+         }
     }
     func menuRow(_ name: String,_ detail: String,_ icon: String, focused: Bool = false,_ action: @escaping () -> Void) -> some View {
         Button(action:action) {
-            HStack(spacing:14) {
-                Image(systemName:icon).frame(width:24).foregroundStyle(Color.acid)
-                VStack(alignment:.leading,spacing:4) {
-                    Text(name).font(.system(size:20,weight:.bold))
-                    if !detail.isEmpty { Text(detail).font(.system(size:14)).lineSpacing(2).foregroundStyle(Color.muted) }
-                }
-                Spacer()
-                Image(systemName:"chevron.right").foregroundStyle(Color.muted)
-            }.padding(.horizontal,18).frame(minHeight:57).padding(.vertical,4)
-             .background(Color.panel.opacity(0.96),in:RoundedRectangle(cornerRadius:9))
-             .menuFocus(focused)
-        }.accessibilityAddTraits(focused ? .isSelected : [])
+            GridAction(name:name,icon:icon,height:63,detail:detail,selected:focused)
+        }.environment(\.racingTile,true).accessibilityAddTraits(focused ? .isSelected : [])
     }
     func next(_ title: String,_ go: @escaping () -> Void) -> some View {
         Button(action:go) { HStack { Text(title); Image(systemName:"arrow.right") }.font(.headline)
-            .padding(.horizontal,21).frame(height:45).foregroundStyle(Color.acid).background(Color.panel,in:RoundedRectangle(cornerRadius:8)) }
+            .padding(.horizontal,21).frame(height:45).foregroundStyle(Color.acid).background(Color.panel,in:RoundedRectangle(cornerRadius:4)) }
     }
     var trackPicker: some View {
         let circuit = s.previewCircuit
         return HStack(alignment:.top,spacing:28) {
             VStack(alignment:.leading,spacing:10) {
                 HStack(alignment:.firstTextBaseline) {
+                    if !s.features.electricOnly {
                     Text("Circuits").font(.system(size:26,weight:.heavy))
                     Spacer()
-                    Text(String(s.trackSites.count)).font(.callout.monospacedDigit().weight(.semibold)).foregroundStyle(.white.opacity(0.7))
-                }
-                HStack(spacing:6) {
-                    ForEach(CircuitFilter.allCases,id:\.self) { filter in
-                        Button { s.filterCircuits(filter) } label: {
-                            MenuOption(label:filter.rawValue,selected:s.circuitFilter == filter)
-                        }.accessibilityAddTraits(s.circuitFilter == filter ? .isSelected : [])
+                    Text(s.catalogueSummary).lineLimit(1).minimumScaleFactor(0.83).font(.callout.monospacedDigit().weight(.semibold)).foregroundStyle(.white.opacity(0.7))
                     }
                 }
-                catalogue.id(s.circuitFilter)
-            }.frame(width:276)
+                if !s.features.electricOnly {
+                    if s.circuitFilter == .australia { nationalFacets }
+                    HStack(spacing:6) {
+                        ForEach(CircuitFilter.allCases,id:\.self) { filter in
+                            Button { s.filterCircuits(filter) } label: {
+                                MenuOption(label:filter.rawValue,selected:s.circuitFilter == filter)
+                            }.catalogueTarget(.filter(selected:s.circuitFilter == filter))
+                            .accessibilityAddTraits(s.circuitFilter == filter ? .isSelected : [])
+                        }
+                    }
+                }
+                GeometryReader { available in
+                    let ideal: CGFloat = s.features.electricOnly ? 120 : 60
+                    let height = CircuitViewport.height(available.size.height,stride:ideal,count:s.trackSites.count)
+                    catalogue(rowHeight:ideal).id(s.circuitFilter).id(s.national)
+                        .frame(height:height)
+                }
+            }.frame(width:s.features.electricOnly ? 410 : 320)
             VStack(alignment:.trailing,spacing:8) {
                 GeometryReader { space in
-                    let width = min(space.size.width,max(370,space.size.width*0.5))
-                    CircuitDiagram(track:circuit)
-                        .frame(width:width,height:min(space.size.height,width*0.78))
-                        .shadow(color:.black,radius:3)
-                        .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.topTrailing)
+                    let fraction: CGFloat = circuit.kartLayout == nil ? 0.50 : 0.68
+                    let width = min(space.size.width,max(370,space.size.width*fraction))
+                    if circuit.deckRoute != nil {
+                        DeckPreview(track:circuit,still:preview || reduceMotion)
+                    } else if circuit.venue.isIndoor && !preview && !reduceMotion {
+                        SpinningCircuit(track:circuit)
+                    } else {
+                        CircuitDiagram(track:circuit)
+                            .frame(width:width,height:min(space.size.height,width*0.78))
+                            .shadow(color:.black,radius:3)
+                            .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.topTrailing)
+                    }
                 }
                 if circuit.worldCircuit == .nuriootpa {
                     Button("Club lap records") { s.menu.append(.clubRecords) }
                 }
-                if let location = circuit.worldCircuit?.location {
-                    Text(location).font(.headline).foregroundStyle(Color.acid)
+                if let location = s.eventTrack.locationLabel {
+                    let region = location.hasPrefix(s.eventTrack.consumerTitle+", ") ? String(location.dropFirst(s.eventTrack.consumerTitle.count+2)) : location
+                    Text(region == "SA" ? "South Australia" : region).font(.headline).foregroundStyle(.cyan)
                 }
-                Text(s.eventTrack.name).font(.system(size:36,weight:.heavy))
+                Text(s.eventTrack.consumerTitle).font(.system(size:39,weight:.black,design:.rounded).italic()).foregroundStyle(Color.racingCream)
                     .multilineTextAlignment(.trailing).lineLimit(2).minimumScaleFactor(0.75)
-                Text("\(Int(circuit.length.rounded())) m   /   \(circuit.corners.count) turns")
-                    .font(.headline.monospacedDigit()).foregroundStyle(.white.opacity(0.88))
-                if let route = circuit.deckRoute {
-                    HStack(spacing:12) {
-                        Text(route == .warrington ? "3 levels" : "2 levels").font(.subheadline.bold())
-                        Canvas { ctx,size in
-                            var path = Path()
-                            for i in 0...120 {
-                                let s = circuit.length*Float(i)/120, q = circuit.section(s)
-                                let z = circuit.height(at:q.point,station:s)
-                                let p = CGPoint(x:size.width*CGFloat(i)/120,y:size.height-2-CGFloat(z)*(size.height-5)/(route == .warrington ? 7 : 3.6))
-                                if i == 0 { path.move(to:p) } else { path.addLine(to:p) }
-                            }
-                            ctx.stroke(path,with:.color(.ice),lineWidth:2)
-                        }.frame(width:145,height:22).accessibilityLabel("Estimated lap elevation profile")
-                    }
+                if s.eventTrack.admission != .study {
+                    Text("\(Int(circuit.length.rounded())) m   /   \(circuit.corners.count) turns")
+                        .font(.headline.monospacedDigit()).foregroundStyle(.white.opacity(0.88))
                 }
-                if circuit.venueTerrain != nil {
+                if let route = circuit.deckRoute {
+                    Text(route == .warrington ? "3 levels" : "2 levels").font(.headline.monospacedDigit())
+                }
+                if circuit.venueTerrain != nil && circuit.worldCircuit != .kartmania {
                     let heights = circuit.road.map { circuit.height(at:$0.point) }
                     let relief = (heights.max() ?? 0)-(heights.min() ?? 0)
-                    Text(String(format:circuit.worldCircuit == .portElliot ? "%.1f m relief · Regional elevation grid" : "%.1f m modelled relief · Estimated profile",relief)).font(.caption).foregroundStyle(.white.opacity(0.85))
+                    Text(String(format:"~%.1f m relief",relief)).font(.caption).foregroundStyle(.white.opacity(0.85))
+                }
+                if s.eventTrack.admission == .prototype {
+                    Text(s.eventTrack.routeDisclosure).font(.callout.bold()).foregroundStyle(Color.orange)
                 }
                 if circuit.worldCircuit == .portElliot {
-                    Text("Historic map trace · Estimated length and pit layout").font(.callout).foregroundStyle(Color.muted)
                     Link("Surroundings © OpenStreetMap contributors",destination:URL(string:"https://www.openstreetmap.org/copyright")!)
                         .font(.caption).foregroundStyle(Color.muted)
-                } else if circuit.worldCircuit == .nuriootpa {
-                    Text("7 m wide · 8 m main straight · 3 magnetic strips · Track density 24").font(.caption).foregroundStyle(Color.muted)
-                } else if circuit.worldCircuit != nil {
-                    Text(circuit.venueTerrain == nil && !circuit.venue.isIndoor ? "Published lap length · Elevation unmeasured" : "Venue-inspired layout · Published lap length").font(.callout).foregroundStyle(Color.muted)
-                } else if let provenance = circuit.venue.reconstruction {
-                    Text(provenance+" · "+circuit.venue.surface.rawValue).font(.caption).foregroundStyle(Color.muted)
+                }
+                if case .world(let route) = s.eventTrack, route.localRoutes.count > 1 {
+                    HStack {
+                        ForEach(route.localRoutes.filter { s.permitsTrack(.world($0)) },id:\.self) { layout in
+                            Button { s.pickTrack(.world(layout)); s.nav.focusPrimary() } label: {
+                                MenuOption(label:layout.routeLabel,selected:route == layout)
+                            }.catalogueTarget(route == layout ? .route : nil)
+                            .onMenuHighlight { if s.eventTrack != .world(layout) { s.pickTrack(.world(layout)) } }
+                        }
+                    }
                 }
                 if case .deck(let route) = s.eventTrack, route.venue == .stratford {
                     HStack {
-                        ForEach(route.venue.deckRoutes,id:\.self) { layout in
+                        ForEach(route.venue.deckRoutes.filter { s.permitsTrack(.deck($0)) },id:\.self) { layout in
                             Button { s.pickTrack(.deck(layout)); s.nav.focusPrimary() } label: {
                                 MenuOption(label:layout.rawValue,selected:route == layout)
-                            }.onMenuHighlight { if s.eventTrack != .deck(layout) { s.pickTrack(.deck(layout)) } }
+                            }.catalogueTarget(route == layout ? .route : nil)
+                            .onMenuHighlight { if s.eventTrack != .deck(layout) { s.pickTrack(.deck(layout)) } }
                         }
                     }
                 }
                 if case .layout(let route) = s.eventTrack {
                     HStack {
-                        ForEach(route.venue.kartLayouts,id:\.self) { layout in
+                        ForEach(route.venue.kartLayouts.filter { s.permitsTrack(.layout($0)) },id:\.self) { layout in
                             Button { s.pickTrack(.layout(layout)); s.nav.focusPrimary() } label: {
                                 MenuOption(label:layout.rawValue,selected:route == layout)
-                            }.onMenuHighlight { if s.eventTrack != .layout(layout) { s.pickTrack(.layout(layout)) } }
+                            }.catalogueTarget(route == layout ? .route : nil)
+                            .onMenuHighlight { if s.eventTrack != .layout(layout) { s.pickTrack(.layout(layout)) } }
                         }
                     }
                 }
@@ -288,38 +353,75 @@ struct GameMenu: View {
                     HStack {
                         if circuit.terrain != nil {
                             let h = circuit.road.map { circuit.height(at:$0.point) }
-                            Text(String(format:"%.1f m relief · DEM",(h.max() ?? 0)-(h.min() ?? 0))).help("Mapzen regional terrain · about 31 m per source pixel").accessibilityLabel("Elevation range")
+                            if circuit.kartLayout != nil {
+                                Text("Other routes in grey").foregroundStyle(Color.muted)
+                                Text("·").foregroundStyle(Color.muted)
+                            }
+                            Text(String(format:"~%.0f m relief",(h.max() ?? 0)-(h.min() ?? 0))).help("Mapzen regional terrain · about 31 m per source pixel").accessibilityLabel("Elevation range")
                         } else {
                             terrainStatus
                         }
-                    }
+                    }.font(.callout).lineLimit(1).minimumScaleFactor(0.8)
                 }
-                HStack(spacing:14) {
-                    if s.eventTrack == .world(.nuriootpa) {
-                        Label("Anticlockwise",systemImage:"arrow.counterclockwise")
-                    } else { Button { s.reverseGrid.toggle() } label: {
-                        Label(s.eventTrack.isMonarto ? (s.reverseGrid ? "Anticlockwise" : "Clockwise") : (s.reverseGrid ? "Reverse" : "Forward"),systemImage:"arrow.left.arrow.right")
-                            .padding(.horizontal,12).frame(height:40).background(.black.opacity(0.48),in:Capsule())
-                    }.accessibilityLabel("Change driving direction") }
-                    next("Garage") { s.enterGarage() }.padPrimary()
-                }.padding(.top,6)
+                if !s.features.electricOnly {
+                    HStack(spacing:14) {
+                        if s.eventTrack == .world(.nuriootpa) {
+                            Label("Anticlockwise",systemImage:"arrow.counterclockwise")
+                        } else if !s.features.researchAccess || !s.eventTrack.allowsReverse {
+                            Text(s.eventTrack.directionName(reverse:false))
+                        } else { Button { s.reverseGrid.toggle() } label: {
+                            Label(s.eventTrack.directionName(reverse:s.reverseGrid),systemImage:"arrow.left.arrow.right")
+                                .padding(.horizontal,12).frame(height:40).background(.black.opacity(0.48),in:Capsule())
+                        }.accessibilityLabel("Change driving direction") }
+                        next("Garage") { s.enterGarage() }.padPrimary()
+                    }.padding(.top,6)
+                } else {
+                    Color.clear.frame(height:48).allowsHitTesting(false)
+                }
             }.frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.trailing)
         }.frame(maxWidth:.infinity,maxHeight:.infinity).padding(.top,8)
     }
 
-    private var catalogue: some View {
+    private var nationalFacets: some View {
+        HStack(spacing:4) {
+            ForEach(NationalFacet.allCases,id:\.self) { facet in
+                let value = s.national.choices[facet]
+                let available = !s.nationalOptions(facet).isEmpty
+                Button { s.cycleNational(facet) } label: {
+                    VStack(alignment:.leading,spacing:4) {
+                        Text(facet.rawValue.uppercased()).font(.system(size:10,weight:.bold)).tracking(1)
+                            .foregroundStyle(Color.ice)
+                        HStack(spacing:2) {
+                            Text(value ?? (available ? "Any" : "—")).lineLimit(1).minimumScaleFactor(0.78)
+                            Spacer(minLength:0)
+                            if available { Image(systemName:"chevron.right").font(.caption2) }
+                        }.font(.system(size:14,weight:.bold))
+                    }.padding(.horizontal,7).frame(maxWidth:.infinity,minHeight:46)
+                        .foregroundStyle(value == nil ? Color.white : Color.acid)
+                        .background(Color.panel.opacity(0.94),in:RoundedRectangle(cornerRadius:4))
+                }.catalogueTarget(.facet(facet))
+                    .accessibilityLabel(facet.rawValue)
+                    .accessibilityValue(value ?? (available ? "Any" : "No recorded options"))
+                    .accessibilityHint("Select to cycle available values. Select Australia to reset.")
+            }
+        }
+    }
+
+    private func catalogue(rowHeight: CGFloat) -> some View {
         let sites = s.trackSites
         let selection = sites.first { $0.siteName == s.eventTrack.siteName }
-        let rowHeight = Self.rowHeight
         return GeometryReader { bounds in
             if preview {
                 // ImageRenderer cannot capture native scroll documents.
                 let bottom = CGFloat((selection.flatMap { sites.firstIndex(of:$0) } ?? 0)+1)*rowHeight
-                catalogueRows(sites).offset(y:-max(0,bottom-bounds.size.height))
+                catalogueRows(sites,rowHeight:rowHeight).offset(y:-max(0,bottom-bounds.size.height))
+                    .preference(key:Targets.self,value:selection.map { site in
+                        [PadTarget(id:Self.rowIDs[site]!,rect:.zero,preferred:true,press:{ chooseSite(site) })]
+                    } ?? [])
             } else {
                 let size = CGSize(width:bounds.size.width,height:CGFloat(sites.count)*rowHeight)
                 let origin = bounds.frame(in:.named("padSurface")).origin
-                NativeList(document:catalogueRows(sites).frame(width:size.width,height:size.height)
+                NativeList(document:catalogueRows(sites,rowHeight:rowHeight).frame(width:size.width,height:size.height)
                             .environment(\.colorScheme,.dark),
                            size:size,initialRow:selection.flatMap { sites.firstIndex(of:$0) } ?? 0,
                            rowHeight:rowHeight,position:scrollPosition)
@@ -344,28 +446,42 @@ struct GameMenu: View {
         else { s.enterGarage() }
     }
 
-    private func catalogueRows(_ sites: [EventTrack]) -> some View {
+    private func catalogueRows(_ sites: [EventTrack],rowHeight: CGFloat) -> some View {
         VStack(alignment:.leading,spacing:0) {
             ForEach(sites,id:\.self) { item in
                 let selected = item.siteName == s.eventTrack.siteName
                 let id = Self.rowIDs[item]!
                 Button { chooseSite(item) } label: {
-                    HStack(spacing:12) {
-                        Capsule().fill(selected ? Color.acid : .clear).frame(width:3,height:29)
-                        VStack(alignment:.leading,spacing:4) {
-                            Text(item.siteName).font(.system(size:17,weight:selected ? .bold : .semibold))
-                                .foregroundStyle(selected ? Color.acid : .white).lineLimit(1).minimumScaleFactor(0.88)
-                            HStack(spacing:10) {
-                                Label(item.environment,systemImage:item.environment == "Indoor" ? "building.2" : "sun.max")
-                                Label(item.fleet,systemImage:item.fleet == "Electric" ? "bolt.fill" : "fuelpump.fill")
-                            }.font(.system(size:13,weight:.medium)).foregroundStyle(.white.opacity(0.82))
-                        }
-                    }.padding(.leading,5).padding(.trailing,8).frame(maxWidth:.infinity,minHeight:57,alignment:.leading)
-                        .background(selected ? Color.white.opacity(0.12) : .clear,in:RoundedRectangle(cornerRadius:6))
-                        .menuFocus(s.nav.focus == id || s.nav.focus == nil && selected).contentShape(Rectangle())
+                    if s.features.electricOnly {
+                        CircuitTile(site:item,kart:s.features.kart(for:item),focused:s.nav.focus == id || s.nav.focus == nil && selected)
+                            .frame(height:rowHeight-9).transaction { if preview { $0.disablesAnimations = true } }
+                    } else {
+                        HStack(spacing:12) {
+                            Capsule().fill(selected ? Color.acid : .clear).frame(width:3,height:29)
+                            VStack(alignment:.leading,spacing:4) {
+                                Text(EventTrack.publicLabel(item.siteName)).font(.system(size:17,weight:selected ? .bold : .semibold))
+                                    .foregroundStyle(selected ? Color.acid : .white).lineLimit(1).minimumScaleFactor(0.88)
+                                HStack(spacing:8) {
+                                    if s.circuitFilter == .australia, let state = item.australianState {
+                                        Text(state).bold().foregroundStyle(Color.ice)
+                                    }
+                                    if item.admission == .prototype { Text("Lab").bold().foregroundStyle(Color.orange) }
+                                    Label(item.environment,systemImage:item == .world(.kartmania) ? "building.2.fill" : item.environment == "Indoor" ? "building.2" : "sun.max")
+                                    if item.routeCount > 1 {
+                                        Text("\(item.routeCount) layouts").bold()
+                                    } else {
+                                        Label(item.fleet,systemImage:item.fleet == "Electric" ? "bolt.fill" : "fuelpump.fill")
+                                    }
+                                }.lineLimit(1).minimumScaleFactor(0.9)
+                                    .font(.system(size:13,weight:.medium)).foregroundStyle(.white.opacity(0.82))
+                            }
+                        }.padding(.leading,5).padding(.trailing,8).frame(maxWidth:.infinity,minHeight:57,alignment:.leading)
+                            .background(selected ? Color.white.opacity(0.12) : .clear,in:RoundedRectangle(cornerRadius:6))
+                            .menuFocus(s.nav.focus == id || s.nav.focus == nil && selected).contentShape(Rectangle())
+                    }
                 }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
                     .onContinuousHover { phase in if case .active = phase { s.nav.hover(at:id) } }
-                    .frame(height:Self.rowHeight)
+                    .frame(height:rowHeight)
             }
         }.padding(.trailing,7)
     }
@@ -385,7 +501,7 @@ struct GameMenu: View {
     }
 
     @ViewBuilder private var garagePreview: some View {
-        if !preview && !s.track.venue.isIndoor && s.eventConditions.weather.water > 0.5 {
+        if !preview && !s.track.dryOnly && s.eventConditions.weather.water > 0.5 {
             TimelineView(.animation(minimumInterval:1.0/24)) { tick in
                 CameraView(scene:garageScene(at:32+Float(tick.date.timeIntervalSince(previewStart))),preview:false)
             }
@@ -428,71 +544,186 @@ struct GameMenu: View {
         }.padding(20).frame(maxWidth:520).background(Color.panel,in:RoundedRectangle(cornerRadius:12))
     }
 
-    var garage: some View {
-        HStack(alignment:.top,spacing:24) {
-            VStack(alignment:.leading,spacing:7) {
+    // A stable column grid avoids moving the next D-pad target as ticks
+    // appear. Keep rows aligned even with mixed labels and race formats.
+    private func garageChoices<T: Hashable>(_ title: String,_ choices: [T],_ selection: T,
+                                           _ layout: MenuLayout, label: @escaping (T)->String,
+                                           choose: @escaping (T)->Void) -> some View {
+        let compact = layout.compact
+        return HStack(spacing:6) {
+            Text(title).foregroundStyle(Color.muted).frame(width:compact ? 76 : 96,alignment:.leading)
+            ForEach(choices,id:\.self) { value in
+                let on = selection == value
+                Button { choose(value) } label: {
+                    HStack(spacing:4) {
+                        if on { Image(systemName:"checkmark").font(.system(size:12,weight:.black)) }
+                        Text(label(value)).lineLimit(1).minimumScaleFactor(0.84)
+                    }
+                    .frame(maxWidth:.infinity,minHeight:compact ? 37 : 43)
+                    .foregroundStyle(on ? Color.racingCream : Color.white)
+                    .background(on ? Color.paddockGreen : Color.black.opacity(0.65),in:RacePlate())
+                    .overlay(alignment:.bottom) { if on { Color.racingOrange.frame(height:3).padding(.horizontal,6) } }
+                }
+                .accessibilityLabel(title+", "+label(value))
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }.font(.system(size:compact ? 15 : 17,weight:.semibold))
+         .accessibilityElement(children:.contain)
+    }
+
+    private func startingGrid(_ layout: MenuLayout) -> some View {
+        let compact = layout.compact
+        return VStack(alignment:.leading,spacing:compact ? 8 : 11) {
+            if let meeting = s.meeting {
+                garageChoices("Event",[false,true],meeting.rounds.count == 3,layout,label:{ $0 ? "Heats + final" : "2 heats" }) {
+                    s.configureMeeting(final:$0)
+                }
+            }
+            garageChoices("Race",[false,true],s.raceFormat.timed,layout,label:{ $0 ? "Timed" : "Laps" }) {
+                if $0 != s.raceFormat.timed { s.raceFormat = $0 ? .minutes(5) : .laps(3) }
+            }
+            HStack(spacing:6) {
+                Text("Length").foregroundStyle(Color.muted).frame(width:compact ? 76 : 96,alignment:.leading)
+                Button { changeDistance(-1) } label: {
+                    Image(systemName:"minus").frame(width:48,height:compact ? 37 : 43).background(Color.panel)
+                }.disabled(s.raceFormat.amount <= 1).accessibilityLabel("Shorter race")
+                Text(s.raceFormat.label).monospacedDigit().frame(maxWidth:.infinity).lineLimit(1).minimumScaleFactor(0.8)
+                Button { changeDistance(1) } label: {
+                    Image(systemName:"plus").frame(width:48,height:compact ? 37 : 43).background(Color.panel)
+                }.disabled(s.raceFormat.amount >= 99).accessibilityLabel("Longer race")
+            }.font(.system(size:compact ? 15 : 17,weight:.semibold))
+            if s.raceFormat.timed {
+                Text("Finish your lap when time expires.").font(.system(size:compact ? 14 : 16)).foregroundStyle(Color.muted)
+            }
+            if s.eventMode == .race {
+                garageChoices("AI skill",RaceDifficulty.allCases,s.raceDifficulty,layout,label:{ $0.rawValue }) { s.raceDifficulty = $0 }
+            }
+        }
+    }
+
+    private func machine(_ layout: MenuLayout) -> some View {
+        let vehicle = s.selectedVehicle
+        let compact = layout.compact
+        let label = s.eventTrack.garageLabel(for:vehicle)
+        return garagePreview.frame(maxWidth:.infinity,maxHeight:.infinity)
+            .overlay {
+                LinearGradient(stops:[.init(color:.black.opacity(0.94),location:0),
+                                      .init(color:.black.opacity(0.70),location:0.26),
+                                      .init(color:.clear,location:0.57)],startPoint:.leading,endPoint:.trailing)
+            }
+            .overlay(alignment:.leading) {
+                VStack(alignment:.leading,spacing:5) {
+                    Text(label.name).font(.system(size:compact ? 32 : 41,weight:.black).italic())
+                        .tracking(-1).lineLimit(1).minimumScaleFactor(0.74)
+                    Text(label.detail).font(.system(size:compact ? 16 : 19,weight:.semibold))
+                    if vehicle == .formula {
+                        Text("8-speed · Formula "+String(s.retainedLab?.setup.year ?? 2026))
+                    } else {
+                        HStack(alignment:.firstTextBaseline,spacing:6) {
+                            Text(String(units.reading(s.track.speedLimit(vehicle))))
+                                .font(.system(size:compact ? 30 : 38,weight:.bold).monospacedDigit())
+                            Text(units.rawValue+" limit").font(.system(size:compact ? 15 : 18,weight:.semibold))
+                        }.foregroundStyle(Color.acid).padding(.top,compact ? 6 : 14)
+                        Button { s.menu.append(.kartSetup) } label: {
+                            Label("Kart setup",systemImage:"wrench.and.screwdriver")
+                                .font(.system(size:compact ? 15 : 17,weight:.bold))
+                                .padding(.horizontal,16).frame(height:42).background(Color.panel)
+                        }.padding(.top,compact ? 10 : 18)
+                    }
+                }.frame(width:compact ? 225 : 290,alignment:.leading).padding(.leading,compact ? 18 : 28)
+            }.clipped()
+    }
+
+    private func raceSetup(_ layout: MenuLayout) -> some View {
+        HStack(spacing:layout.compact ? 24 : 36) {
+            VStack(alignment:.leading,spacing:layout.compact ? 14 : 20) {
+                Text(s.eventTrack.consumerTitle).font(.system(size:38,weight:.black,design:.rounded).italic())
+                    .foregroundStyle(Color.racingCream).lineLimit(1).minimumScaleFactor(0.7)
+                menuRow("Kart type",s.selectedVehicle.rawValue,"bolt.fill") { s.menu.append(.kartPicker) }
+                if s.eventMode == .race { startingGrid(layout) }
+                garageChoices("Lights",[false,true],s.nightLighting,layout,label:{ $0 ? "Night" : "Standard" }) {
+                    s.nightLighting = $0
+                }
+                modeTile("Start "+s.modeTitle.lowercased(),"flag.checkered",66) { s.startEvent() }
+                    .padPrimary().padPreferred()
+            }.frame(width:layout.compact ? 395 : 460)
+            Spacer()
+        }.frame(maxHeight:.infinity).padding(.bottom,32)
+    }
+
+    func garage(_ layout: MenuLayout) -> some View {
+        let compact = layout.compact
+        return HStack(alignment:.top,spacing:compact ? 18 : 30) {
+            VStack(alignment:.leading,spacing:compact ? 7 : 9) {
                 ForEach(s.eventTrack.isGP ? [Vehicle.formula] : Vehicle.allCases.filter { $0 != .formula },id:\.self) { v in
                     let label = s.eventTrack.garageLabel(for:v)
-                    menuRow(label.name,label.detail,v == s.selectedVehicle ? "checkmark.circle.fill" : "circle") { s.selectedVehicle = v; s.nav.focusPrimary() }
-                        .onMenuHighlight { s.selectedVehicle = v }
+                    let selected = v == s.selectedVehicle
+                    menuRow(label.name,label.detail,selected ? "checkmark.circle.fill" : "circle") {
+                        s.selectedVehicle = v
+                        s.nav.focusPrimary()
+                    }
+                    .overlay(alignment:.leading) { if selected { Color.acid.frame(width:4).allowsHitTesting(false) } }
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .garageSelection(selected)
+                    .onMenuHighlight { s.selectedVehicle = v }
                 }
                 if s.eventTrack.isGP, let lab = s.retainedLab {
                     menuRow("Car setup","Formula \(lab.setup.year)","wrench") { s.openPanel(.car) }
                 }
                 if s.eventMode?.isRace == true {
-                    Divider().padding(.vertical,3)
-                    options("Race",[false,true],selected:s.raceFormat.timed,label:{ $0 ? "Timed" : "Laps" }) {
-                        if $0 != s.raceFormat.timed { s.raceFormat = $0 ? .minutes(5) : .laps(3) }
-                    }
-                    HStack {
-                        Button { changeDistance(-1) } label: { Image(systemName:"minus").frame(width:36,height:30) }
-                            .disabled(s.raceFormat.amount <= 1).accessibilityLabel("Shorter race")
-                        Text(s.raceFormat.label).font(.headline.monospacedDigit()).frame(minWidth:70)
-                        Button { changeDistance(1) } label: { Image(systemName:"plus").frame(width:36,height:30) }
-                            .disabled(s.raceFormat.amount >= 99).accessibilityLabel("Longer race")
-                    }.background(Color.panel,in:Capsule())
-                    if s.raceFormat.timed { Text("Finish your lap when time expires.").font(.caption).foregroundStyle(Color.muted) }
+                    Divider().padding(.vertical,compact ? 6 : 13)
+                    startingGrid(layout)
                 }
-            }.frame(width:280)
-            VStack(alignment:.leading,spacing:10) {
-                if !s.eventTrack.isGP {
-                    Button { s.menu.append(.kartSetup) } label: {
-                        Label("Kart setup",systemImage:"wrench.and.screwdriver").font(.headline).padding(.horizontal,14).frame(height:34)
-                    }
+            }.frame(width:compact ? 328 : min(410,layout.width*0.286))
+            VStack(alignment:.leading,spacing:compact ? 8 : 11) {
+                if let meeting = s.meeting {
+                    Text(meeting.rounds.count == 3 ? "Reverse grid for heat 2. Points set the final grid." : "Heat 2 reverses the finishing order.")
+                        .font(.callout.bold())
+                    Text("Each race  ·  "+s.raceFormat.label+"  /  10–7–5–3 points").foregroundStyle(Color.ice)
                 }
-                garagePreview.frame(maxWidth:.infinity,maxHeight:.infinity).clipShape(RoundedRectangle(cornerRadius:12))
-                if s.eventMode == .race {
-                    options("AI skill",RaceDifficulty.allCases,selected:s.raceDifficulty,label:{ $0.rawValue }) { s.raceDifficulty = $0 }
-                }
+                machine(layout)
                 if s.track.venue.isIndoor {
-                    Label("Indoor · Dry surface · Slicks",systemImage:"building.2").foregroundStyle(Color.muted)
+                    Label("Indoor · Dry surface · Slicks",systemImage:"building.2")
+                        .font(.system(size:17,weight:.semibold)).foregroundStyle(Color.muted).frame(height:42)
+                } else if s.track.dryOnly {
+                    Label("Mixed circuit · Dry only · Slicks",systemImage:"sun.max")
+                        .font(.system(size:17,weight:.semibold)).foregroundStyle(Color.muted).frame(height:42)
+                    garageChoices("Light",TimeOfDay.allCases,s.eventConditions.timeOfDay,layout,label:{ $0.rawValue }) { s.eventConditions.timeOfDay = $0 }
                 } else {
-                    options("Weather",TrackWeather.allCases,selected:s.eventConditions.weather,label:{ $0.title }) { s.chooseWeather($0) }
-                    options("Time of day",TimeOfDay.allCases,selected:s.eventConditions.timeOfDay,label:{ $0.rawValue }) { s.eventConditions.timeOfDay = $0 }
-                    options("Tyres",TyreFitment.allCases,selected:s.eventConditions.tyres,label:{ $0.rawValue }) { s.eventConditions.tyres = $0 }
+                    garageChoices("Weather",TrackWeather.allCases,s.eventConditions.weather,layout,label:{ $0.title }) { s.chooseWeather($0) }
+                    garageChoices("Light",TimeOfDay.allCases,s.eventConditions.timeOfDay,layout,label:{ $0.rawValue }) { s.eventConditions.timeOfDay = $0 }
+                    garageChoices("Tyres",TyreFitment.allCases,s.eventConditions.tyres,layout,label:{ $0.rawValue }) { s.eventConditions.tyres = $0 }
                 }
                 HStack {
-                    VStack(alignment:.leading) {
-                        Text(s.eventTrack.garageLabel(for:s.selectedVehicle).name).font(.title2.bold())
-                        if s.selectedVehicle == .formula {
-                            Text("8-speed · Formula "+String(s.retainedLab?.setup.year ?? 2026)).foregroundStyle(Color.muted)
-                        } else {
-                            Text("\(Int((s.track.speedLimit(s.selectedVehicle)*3.6).rounded())) km/h limit · Single speed").foregroundStyle(Color.muted)
-                        }
-                        if s.eventTrack.hasTerrain {
-                            terrainStatus
-                        }
+                    if s.eventTrack.hasTerrain && (s.terrainStore.loading || s.terrainStore.grid == nil) {
+                        terrainStatus
+                    } else if s.eventMode == .duel {
+                        Text("Controllers  \(s.padCount) / 2").foregroundStyle(Color.muted)
+                    } else if !s.track.dryOnly && s.eventConditions.tyres != s.eventConditions.weather.recommendedTyres {
+                        Label(s.eventConditions.weather.recommendedTyres.rawValue+" recommended",systemImage:"exclamationmark.triangle")
+                            .foregroundStyle(Color.orange)
+                    } else {
+                        let distance = s.eventMode?.isRace == true && !s.raceFormat.timed ?
+                            s.track.length*Float(s.raceFormat.amount) : s.track.length
+                        Label(String(format:"%.2f km",distance/1000)+(distance == s.track.length ? " per lap" : " race distance"),
+                              systemImage:"flag.checkered").foregroundStyle(Color.muted)
                     }
-                    Spacer()
-                    if s.eventMode == .duel { Text("Controllers  \(s.padCount) / 2").foregroundStyle(Color.muted) }
-                    next(s.eventMode == .online ? "Use this setup" : "Start "+(s.eventMode?.rawValue.lowercased() ?? "session")) {
+                    Spacer(minLength:4)
+                    Button {
                         if s.eventMode == .online { s.saveOnlineGrid() }
                         else { s.startEvent() }
-                    }
-                        .padPrimary().padPreferred().disabled((s.eventTrack.hasTerrain && s.terrainStore.loading) || (s.eventMode == .duel && !s.enoughControllers))
-                }
+                    } label: {
+                        HStack(spacing:18) {
+                            Text(s.eventMode == .online ? "Use this setup" : "Start "+(s.modeTitle.lowercased()))
+                            Image(systemName:"arrow.right")
+                        }.font(.system(size:compact ? 17 : 20,weight:.bold))
+                        .padding(.horizontal,26).frame(minHeight:compact ? 49 : 56)
+                        .foregroundStyle(Color.acid).background(Color.panel)
+                    }.padPrimary().padPreferred()
+                        .disabled((s.eventTrack.hasTerrain && s.terrainStore.loading) || (s.eventMode == .duel && !s.enoughControllers))
+                }.font(.system(size:compact ? 15 : 17,weight:.semibold))
             }
-        }.frame(minHeight:300,maxHeight:460)
+        }
     }
     private func changeDistance(_ delta: Int) {
         let value = min(99,max(1,s.raceFormat.amount+delta))
@@ -531,8 +762,8 @@ struct GameMenu: View {
                     if inEvent { proposedPower = selected } else { s.applyElectricPower(selected) }
                 }
                 let top = Int((power.speedFraction*100).rounded())
-                let cap = s.track.speedLimit(.electric)/s.track.electricPower.speedFraction*power.speedFraction*3.6
-                let limit = inEvent ? "\(Int(cap.rounded())) km/h at this track" : "\(top)% of the venue speed limit"
+                let cap = s.track.speedLimit(.electric)/s.track.electricPower.speedFraction*power.speedFraction
+                let limit = inEvent ? "\(units.label(cap)) at this track" : "\(top)% of the venue speed limit"
                 Text("\(Int((power.torqueFraction*100).rounded()))% electric motor output · \(limit)")
                     .font(.callout.monospacedDigit()).foregroundStyle(Color.muted)
                 if inEvent && power != s.track.electricPower {
@@ -544,34 +775,83 @@ struct GameMenu: View {
             .background(Color.panel.opacity(0.9),in:RoundedRectangle(cornerRadius:12))
     }
 
+    private func settingsSection<Items: View>(_ number: String,_ name: String,
+                                               @ViewBuilder body: () -> Items) -> some View {
+        VStack(alignment:.leading,spacing:14) {
+            HStack(spacing:12) {
+                Text(number).font(.system(size:15,weight:.bold,design:.monospaced)).foregroundStyle(Color.racingOrange)
+                Text(name.uppercased()).font(.system(size:16,weight:.bold)).tracking(1)
+                Rectangle().fill(Color.dim).frame(height:1)
+            }
+            body()
+        }.frame(maxWidth:.infinity,alignment:.leading)
+    }
     var settingsPanel: some View {
-        VStack(alignment:.leading,spacing:12) {
-            if s.second != nil { Text("Player 1 and Player 2 use separate gamepads.") }
-            else { options("Input",Session.Source.allCases,selected:s.source,initialFocus:true,label:{ $0.rawValue }) { s.chooseInput($0) } }
-            options("Camera",s.lab == nil ? Camera.allCases : [.driver,.chase],selected:s.lab?.camera ?? s.camera,label:{ $0.rawValue }) { camera in
-                if let lab = s.lab { lab.camera = camera } else { s.chooseCamera(camera) }
-            }
-            if s.formulaTracksEnabled { options("Formula damage",[false,true],selected:s.formulaDamage,label:{ $0 ? "Simulation" : "Arcade" }) { s.formulaDamage = $0 } }
-            menuRow("Assists","Racing line, kart lean and electric power","steeringwheel") { s.menu.append(.assists) }
-            Divider()
-            HStack {
-                options("Sound",[false,true],selected:s.soundEnabled,label:{ $0 ? "On" : "Off" }) { if s.soundEnabled != $0 { s.toggleSound() } }
-                if s.soundEnabled {
-                    options("Volume",[Float(0.4),0.8,1],selected:s.soundVolume,label:{ "\(Int(($0*100).rounded()))%" }) { s.soundVolume = $0 }
+        HStack(alignment:.top,spacing:30) {
+            VStack(alignment:.leading,spacing:26) {
+                settingsSection("01","Driving") {
+                    if s.second != nil { Text("Player 1 and Player 2 use separate gamepads.") }
+                    else { options("Input",Session.Source.allCases,selected:s.source,initialFocus:true,label:{ $0.rawValue }) { s.chooseInput($0) } }
+                    options("Camera",s.lab == nil ? s.drivingCameras : [.driver,.chase],selected:s.lab?.camera ?? s.camera,label:{ $0.rawValue }) { camera in
+                        if let lab = s.lab { lab.camera = camera } else { s.chooseCamera(camera) }
+                    }
+                    options("Speed",SpeedDisplay.allCases,selected:units,label:{ $0.rawValue }) { units = $0 }
+                    menuRow("Assists","Racing line, kart lean and electric power","steeringwheel") { s.menu.append(.assists) }
                 }
-            }
-            if s.soundEnabled {
+                settingsSection("02","Audio") {
+                    options("Sound",[false,true],selected:s.soundEnabled,label:{ $0 ? "On" : "Off" }) { if s.soundEnabled != $0 { s.toggleSound() } }
+                    if s.soundEnabled {
+                        options("Volume",[Float(0.4),0.8,1],selected:s.soundVolume,label:{ "\(Int(($0*100).rounded()))%" }) { s.soundVolume = $0 }
+                        options("Impacts",ImpactLevel.allCases,selected:impacts,label:{ $0.rawValue }) { impacts = $0 }
+                        HStack {
+                            Text(s.soundOutput.isEmpty ? "Waiting for audio output" : s.soundOutput).foregroundStyle(Color.muted).lineLimit(1)
+                            Spacer()
+                            Button("Test sound") { s.testSoundOutput() }.foregroundStyle(Color.acid).padding(4)
+                        }
+                    }
+                    if !s.soundError.isEmpty { Text(s.soundError).foregroundStyle(.orange).font(.callout).lineLimit(3).help(s.soundError) }
+                }
+            }.frame(minWidth:478,maxWidth:.infinity)
+            VStack(alignment:.leading,spacing:26) {
+                settingsSection("03","Controls & display") {
+                    if s.menu.first == .pause && s.eventMode == .trial {
+                        menuRow("Choose ghost",s.trial.pace.rawValue,"stopwatch") { s.menu.append(.ghosts) }
+                    }
+                    menuRow("Controls and wheel","Bindings, force feedback and live input","steeringwheel") { s.settings = true }
+                    menuRow("Driving preferences","Graphics, HUD, ghost and seat position","wrench") { s.openPanel(.display) }
+                }
+                settingsSection("04","Gamepad") {
+                    StickResponsePicker(s:s)
+                }
+            }.frame(maxWidth:.infinity)
+        }.frame(maxWidth:1210)
+    }
+    private var pitBoard: some View {
+        HStack(spacing:30) {
+            VStack(alignment:.leading,spacing:12) {
+                Text(s.drive.outsideVenue ? "OFF COURSE  /  RESUME TO RETURN" : "PAUSED").tracking(3).bold().foregroundStyle(Color.racingOrange)
+                Text(s.eventTrack.consumerTitle).font(.system(size:36,weight:.black,design:.rounded).italic())
+                    .lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(Color.racingCream).padding(.bottom,12)
+                ForEach(s.eventMenuActions,id:\.self) { action in
+                    Button { s.performEventAction(action) } label: {
+                        GridAction(name:action.rawValue,icon:action.icon,height:66,selected:s.selectedEventAction == action)
+                    }.buttonStyle(.plain).onHover { if $0 { s.selectedEventAction = action } }
+                     .accessibilityAddTraits(s.selectedEventAction == action ? .isSelected : [])
+                }
+            }.frame(width:365)
+            Spacer(minLength:0)
+            VStack(alignment:.leading,spacing:9) {
                 HStack {
-                    Text(s.soundOutput.isEmpty ? "Waiting for audio output" : "Output · "+s.soundOutput).foregroundStyle(Color.muted)
-                    Button("Test sound") { s.testSoundOutput() }
-                }.font(.callout)
-            }
-            if !s.soundError.isEmpty { Text(s.soundError).foregroundStyle(.orange).font(.caption) }
-            Divider()
-            StickResponsePicker(s:s)
-            menuRow("Controls and wheel","Bindings and live input levels","gamecontroller") { s.settings = true }
-            menuRow("Driving preferences","HUD size and height, ghost and seat position","wrench") { s.openPanel(.display) }
-        }.padding(18).frame(maxWidth:660).background(Color.panel.opacity(0.8),in:RoundedRectangle(cornerRadius:12))
+                    Text("SESSION").tracking(2)
+                    Spacer()
+                    Text("LAP  "+String(s.drive.laps+1))
+                }.font(.headline.italic()).foregroundStyle(Color.racingCream).padding(12)
+                    .background(Color.paddockGreen,in:RacePlate())
+                pauseDetails
+                cornerReview
+                pauseConditions
+            }.frame(maxWidth:460).font(.system(size:14))
+        }.padding(.bottom,24)
     }
     var eventMenu: some View {
         VStack(alignment:.leading,spacing:12) {
@@ -579,7 +859,7 @@ struct GameMenu: View {
             if s.second != nil && !s.enoughControllers { Text("Reconnect both controllers to resume.").foregroundStyle(.orange) }
             if s.drive.retired && s.raceEvent?.playerFinish == nil { Text(s.second == nil ? "Retired with crash damage." : "Player 1 retired with crash damage.").foregroundStyle(.orange) }
             if s.second?.drive.retired == true && s.second?.finish == nil { Text("Player 2 retired with crash damage.").foregroundStyle(.orange) }
-            eventActionsAndResults
+            eventButtons
         }
     }
     private var pauseConditions: some View {
@@ -609,21 +889,24 @@ struct GameMenu: View {
         }.frame(maxWidth:.infinity,alignment:.leading).accessibilityElement(children:.combine)
     }
     private var eventButtons: some View {
-        VStack(spacing:7) {
-                ForEach(s.eventMenuActions,id:\.self) { action in
-                    menuRow(action.rawValue,"",action.icon,focused:s.selectedEventAction == action) {
-                        s.performEventAction(action)
-                    }.onHover { entered in
-                        if entered { s.selectedEventAction = action }
-                    }
-                }
-            }.buttonStyle(.plain)
-    }
-    private var eventActionsAndResults: some View {
-        HStack(alignment:.top,spacing:28) {
-            eventButtons.frame(maxWidth:355)
-            pauseDetails.frame(maxWidth:s.eventMode == .trial ? 460 : 355,alignment:.leading)
-        }
+        VStack(spacing:6) {
+            ForEach(s.eventMenuActions,id:\.self) { action in
+                let focused = s.selectedEventAction == action
+                Button { s.performEventAction(action) } label: {
+                    HStack(spacing:14) {
+                        Image(systemName:action.icon).frame(width:22).foregroundStyle(Color.acid)
+                        Text(action.rawValue).font(.system(size:18,weight:.semibold))
+                        Spacer()
+                        if [.settings,.assists,.ghosts,.sessionInfo].contains(action) {
+                            Image(systemName:"chevron.right").font(.caption)
+                        }
+                    }.padding(.horizontal,16).frame(height:52)
+                     .background(Color.panel.opacity(0.9),in:RoundedRectangle(cornerRadius:6))
+                     .menuFocus(focused)
+                }.accessibilityAddTraits(focused ? .isSelected : [])
+                 .onHover { if $0 { s.selectedEventAction = action } }
+            }
+        }.buttonStyle(.plain).frame(width:330)
     }
     @ViewBuilder private var cornerReview: some View {
         if s.eventMode == .trial || !s.trial.cornerSplits.isEmpty || s.trial.lastCornerLap != nil {
@@ -632,15 +915,8 @@ struct GameMenu: View {
     }
     private var pauseDetails: some View {
         VStack(alignment:.leading,spacing:10) {
-            cornerReview
             if s.eventMode == .trial {
-                VStack(alignment:.leading,spacing:10) {
-                    Text("Fastest clean laps").font(.title2.bold())
-                    Text(s.eventTrack.garageLabel(for:s.vehicle).name+(s.vehicle == .electric ? " · "+s.track.electricPower.rawValue+" power" : "")).foregroundStyle(Color.muted)
-                    if s.trial.records.fastest.isEmpty { Text("Finish a valid lap to set your first time.") }
-                    else { CleanLapTable(records:s.trial.records) }
-                }.monospacedDigit().padding(16).frame(minWidth:330,maxWidth:460,alignment:.topLeading)
-                    .background(Color.glass,in:RoundedRectangle(cornerRadius:12))
+                LapHighlights(records:s.trial.records,last:s.drive.lastTime,valid:s.drive.lastWasClean)
             } else if s.raceEvent != nil {
                 RaceClassification(session:s)
             }
@@ -648,8 +924,24 @@ struct GameMenu: View {
     }
 }
 
+private struct SpinningCircuit: View {
+    let track: Circuit
+    @State private var start = Date()
+    var body: some View {
+        TimelineView(.animation(minimumInterval:1.0/24)) { tick in
+            CircuitDiagram(track:track,angle:Float(tick.date.timeIntervalSince(start))*0.16)
+                .shadow(color:.black,radius:3)
+        }
+    }
+}
+
 struct CircuitDiagram: View {
     let track: Circuit
+    var angle: Float? = nil
+    private static let plans: [Venue:[[V]]] = [
+        .monarto: KartLayout.monartoA.siteRoads,
+        .theBend: KartLayout.bendGP.siteRoads
+    ]
     private static let historicOutline: [V] = {
         let historic = Circuit(grandPrix:.adelaide)
         return historic.road.compactMap { historic.adelaideDiagramPoint($0.point) }
@@ -669,14 +961,49 @@ struct CircuitDiagram: View {
                 return V(dot(section.point,right),-dot(section.point,up))
             }
             let outline = compare ? Self.historicOutline : []
-            let bounds = points + outline
+            // Hold the whole facility in frame while browsing its layouts.
+            // Each variant is calibrated about its own timing stripe.
+            let roads: [[V]]
+            if let layout = track.kartLayout, let site = track.siteFrame {
+                roads = Self.plans[layout.venue,default:[]].map { route in
+                    route.map { pixel in
+                        let p = site.point(pixel)
+                        return V(dot(p,right),-dot(p,up))
+                    }
+                }
+            } else { roads = [] }
+            let bounds = roads.isEmpty ? points + outline : roads.flatMap { $0 }
             let low = bounds.reduce(points[0],simd_min), high = bounds.reduce(points[0],simd_max)
             let scale = min((w-min(55,w*0.14))/max(1,high.x-low.x),(h-min(48,h*0.29))/max(1,high.y-low.y))
+            let center = (low+high)/2
+            let axis = V(cos(angle ?? 0),sin(angle ?? 0))
+            let radius = angle == nil ? 1 : sqrt(bounds.reduce(Float(1)) { max($0,length_squared($1-center)) })
+            let spinScale = min(w-54,(h-50)/0.74)/(2*radius)
             func project(_ point: V) -> CGPoint {
-                let p = (point-(low+high)/2)*scale+V(w,h)/2
+                let offset = point-center
+                let p: V
+                if angle != nil {
+                    p = V(dot(offset,axis),dot(offset,left(axis))*0.74)*spinScale+V(w,h)/2
+                } else {
+                    p = offset*scale+V(w,h)/2
+                }
                 return CGPoint(x:CGFloat(p.x),y:CGFloat(p.y))
             }
             func xy(_ i: Int) -> CGPoint { project(points[i%points.count]) }
+            if !roads.isEmpty {
+                var base = Path()
+                for road in roads where !road.isEmpty {
+                    base.move(to:project(road[0]))
+                    for p in road.dropFirst() { base.addLine(to:project(p)) }
+                }
+                ctx.stroke(base,with:.color(.black.opacity(0.60)),style:StrokeStyle(lineWidth:6,lineJoin:.round))
+                ctx.stroke(base,with:.color(Color(white:0.54)),style:StrokeStyle(lineWidth:2.7,lineJoin:.round))
+                var course = Path()
+                course.move(to:xy(0))
+                for i in points.indices { course.addLine(to:xy(i)) }
+                course.closeSubpath()
+                ctx.stroke(course,with:.color(.black.opacity(0.82)),style:StrokeStyle(lineWidth:7,lineJoin:.round))
+            }
             if let first = outline.first {
                 var historic = Path()
                 historic.move(to:project(first))
@@ -689,15 +1016,17 @@ struct CircuitDiagram: View {
                 ctx.stroke(key,with:.color(.gray),style:style)
                 ctx.draw(Text("1985–95 F1").font(.caption2.bold()).foregroundColor(Color.muted),at:CGPoint(x:40,y:15),anchor:.leading)
             }
-            let colours = CircuitMapPlan.sectorColours
+            let colours = track.venue.isIndoor ? [Color.mint,.racingOrange,.racingCream] : CircuitMapPlan.sectorColours
             for sector in 0..<3 {
                 let a = points.count*sector/3, b = points.count*(sector+1)/3
                 var line = Path(); line.move(to:xy(a))
                 for i in stride(from:a+1,through:b,by:2) { line.addLine(to:xy(i)) }
                 line.addLine(to:xy(b))
-                ctx.stroke(line,with:.color(colours[sector]),style:StrokeStyle(lineWidth:4,lineCap:.round,lineJoin:.round))
-                let marker = xy((a+b)/2)
-                ctx.draw(Text("S\(sector+1)").font(.caption2.bold()).foregroundColor(.white),at:CGPoint(x:marker.x,y:marker.y-11))
+                if angle != nil {
+                    ctx.stroke(line.applying(.init(translationX:0,y:3)),with:.color(.paddockGreen),
+                               style:StrokeStyle(lineWidth:7,lineCap:.round,lineJoin:.round))
+                }
+                ctx.stroke(line,with:.color(colours[sector]),style:StrokeStyle(lineWidth:track.venue.isIndoor ? 6 : 4,lineCap:.round,lineJoin:.round))
             }
             for s in track.overpasses {
                 let k = track.index(Int((s/track.step).rounded()))
@@ -717,7 +1046,160 @@ struct CircuitDiagram: View {
             arrow.closeSubpath(); ctx.fill(arrow,with:.color(.white))
             let p = xy(0)
             ctx.fill(Path(ellipseIn:CGRect(x:p.x-4,y:p.y-4,width:8,height:8)),with:.color(.white))
-            ctx.draw(Text("START").font(.caption2.bold()).foregroundColor(.white),at:CGPoint(x:p.x,y:p.y+12))
-        }.accessibilityLabel(track.name+", three sectors")
+            // Paint labels last. On rotating plans the cream sector can
+            // pass under any upright label, so give each its own dark key.
+            func mark(_ name:String,_ anchor:CGPoint,_ offset:CGFloat) {
+                let pos = CGPoint(x:anchor.x,y:anchor.y+offset)
+                if angle != nil {
+                    let width: CGFloat = name == "START" ? 44 : 21
+                    let box = CGRect(x:pos.x-width/2,y:pos.y-7,width:width,height:14)
+                    ctx.fill(Path(roundedRect:box,cornerRadius:4),with:.color(.black.opacity(0.87)))
+                }
+                ctx.draw(Text(name).font(.caption2.bold()).foregroundColor(.white),at:pos)
+            }
+            for i in 0..<3 {
+                mark("S"+String(i+1),xy(points.count*(2*i+1)/6),angle == nil ? -11 : 0)
+            }
+            mark("START",p,13)
+        }.accessibilityLabel(EventTrack.publicLabel(track.name)+", three sectors"+(track.kartLayout == nil ? "" : ", other routes in grey"))
+    }
+}
+
+
+struct GridAction: View {
+    let name: String
+    let icon: String
+    let height: CGFloat
+    var detail = ""
+    var selected = false
+    @Environment(\.racingFocus) private var focused
+    var body: some View {
+        let on = focused || selected
+        HStack(spacing:14) {
+            Image(systemName:icon).frame(width:26).foregroundStyle(on ? Color.paddockGreen : .racingOrange)
+            VStack(alignment:.leading,spacing:3) {
+                Text(name).font(.system(size:height >= 65 ? 24 : 18,weight:.black).italic())
+                if !detail.isEmpty { Text(detail).font(.system(size:13,weight:.medium)).opacity(0.85) }
+            }.lineLimit(1).minimumScaleFactor(0.75)
+            Spacer(minLength:0)
+            if on { Image(systemName:"chevron.right.2").bold() }
+        }.padding(.horizontal,28).frame(height:height)
+            .foregroundStyle(on ? Color.paddockGreen : .racingCream)
+            .background {
+                ZStack(alignment:.trailing) {
+                    on ? Color.racingCream : Color.black.opacity(0.62)
+                    Chequer().frame(width:75).foregroundStyle(on ? Color.paddockGreen : .racingCream).opacity(on ? 0.14 : 0.05)
+                }.clipShape(RacePlate())
+                 .background(RacePlate().fill(on ? Color.racingOrange : .clear).offset(y:4))
+            }.contentShape(RacePlate()).padding(.trailing,on ? 0 : 16)
+    }
+}
+
+private struct DeckPreview: View {
+    let track: Circuit
+    let still: Bool
+    @State private var start = Date()
+    var body: some View {
+        let samples = (0..<256).map { i -> SIMD3<Float> in
+            let station = track.length*Float(i)/256
+            let point = track.section(station).point
+            return SIMD3(point,track.height(at:point,station:station))
+        }
+        let center = samples.reduce(.zero,+)/Float(samples.count)
+        let radius = samples.map { distance(V($0.x,$0.y),V(center.x,center.y)) }.max() ?? 1
+        TimelineView(.animation(minimumInterval:1/24,paused:still)) { tick in
+            let angle: Float = still ? 0.48 : 0.48+Float(tick.date.timeIntervalSince(start))*0.16
+            Canvas { ctx,size in
+                let scale = Float(min(size.width*0.45,size.height*0.52))/max(radius,1)
+                let right = SIMD3<Float>(cos(angle),sin(angle),0)
+                let up = SIMD3<Float>(-sin(angle),cos(angle),0)
+                // Orthographic cutaway. Exaggerate vertical separation for readability.
+                let points = samples.map { p -> CGPoint in
+                    let x = dot(p-center,right)*scale
+                    let y = (dot(p-center,up)*0.58+(p.z-center.z)*2.6)*scale
+                    return CGPoint(x:size.width/2+CGFloat(x),y:size.height/2-CGFloat(y))
+                }
+                let width = max(6,min(size.width,size.height)*0.027)
+                // Stroke continuous decks bottom-up so internal joins have no shadow seams.
+                for upper in [false,true] {
+                    var path = Path()
+                    var open = false
+                    for i in samples.indices {
+                        guard (samples[i].z > center.z) == upper else { open = false; continue }
+                        if !open { path.move(to:points[i]); open = true }
+                        path.addLine(to:points[(i+1)%points.count])
+                    }
+                    ctx.stroke(path.applying(.init(translationX:0,y:width*0.45)),with:.color(.paddockGreen),
+                               style:.init(lineWidth:width*1.2,lineCap:.round,lineJoin:.round))
+                    ctx.stroke(path,with:.color(upper ? .racingOrange : .racingCream),
+                               style:.init(lineWidth:width,lineCap:.round,lineJoin:.round))
+                }
+            }.shadow(color:.black,radius:3)
+        }.overlay(alignment:.bottomTrailing) {
+            HStack {
+                Label("Lower",systemImage:"minus").foregroundStyle(Color.racingCream)
+                Label("Upper",systemImage:"minus").foregroundStyle(Color.racingOrange)
+                Label("Start",systemImage:"circle.fill").foregroundStyle(.cyan)
+            }.font(.headline.italic()).padding(12).background(.black.opacity(0.68),in:RacePlate())
+        }
+    }
+}
+
+
+enum HomeShot: CaseIterable {
+    case trial, quick, event, driver, settings
+
+    var camera: Q {
+        switch self {
+        case .trial:    Q(0.74,0.38,2.42,0.52)
+        case .quick:    Q(0.19,0.10,2.47,0.45)
+        case .event:    Q(1.88,0.83,2.21,0.38)
+        case .driver:   Q(1.10,0.16,4.70,0.85)
+        case .settings: Q(2.86,0.43,2.26,0.48)
+        }
+    }
+}
+
+struct ShowroomMove {
+    var origin: Q
+    var target: HomeShot
+    var began: Date
+    func camera(at now: Date) -> Q {
+        let t = clamp(Float(now.timeIntervalSince(began))/0.85)
+        return origin+(target.camera-origin)*(t*t*(3-2*t))
+    }
+    mutating func select(_ shot: HomeShot,at now: Date) {
+        origin = camera(at:now)
+        target = shot
+        began = now
+    }
+}
+
+private struct HomeShowroom: View {
+    let scene: Scene
+    let shot: HomeShot
+    let preview: Bool
+    let frozen: Bool
+    @Environment(\.scenePhase) private var phase
+    @State private var move: ShowroomMove?
+    @State private var opened = Date()
+    var body: some View {
+        let still = preview || frozen || phase != .active
+        TimelineView(.animation(minimumInterval:1.0/30,paused:still)) { tick in
+            let camera = still ? shot.camera : move?.camera(at:tick.date) ?? shot.camera
+            let t = Float(tick.date.timeIntervalSince(opened))
+            let drift = Q(0.105*sin(t*0.38),0.032*sin(t*0.47),0.055*sin(t*0.29),0)
+            CameraView(scene:framed(still ? camera : camera+drift),preview:preview)
+        }.onChange(of:shot) { old,new in
+            let now = Date()
+            var next = move ?? ShowroomMove(origin:old.camera,target:old,began:now)
+            next.select(new,at:now)
+            move = still ? nil : next
+        }
+    }
+    private func framed(_ camera: Q) -> Scene {
+        var result = scene
+        result.showroomShot = camera
+        return result
     }
 }
