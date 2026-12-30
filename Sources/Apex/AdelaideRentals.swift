@@ -298,7 +298,7 @@ extension Circuit {
             let s = gate+(section(gate).point.x-x)*approach
             return (s,P(x+approach*10,mapCenter.y+mapSpan.y/2-4,3.15))
         }
-        if deckRoute?.isPerth == true {
+        if deckRoute?.isPowerPlay == true {
             // Frame the climbing kart from inside the hall, below the roof.
             let station: Float = deckRoute == .bibraLake ? 27 : 31
             let camera = station-6.5

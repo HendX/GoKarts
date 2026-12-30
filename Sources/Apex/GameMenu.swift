@@ -301,7 +301,7 @@ struct GameMenu: View {
                 Text(s.eventTrack.consumerTitle).font(.system(size:39,weight:.black,design:.rounded).italic()).foregroundStyle(Color.racingCream)
                     .multilineTextAlignment(.trailing).lineLimit(2).minimumScaleFactor(0.75)
                 if s.eventTrack.admission != .study {
-                    Text((s.eventTrack == .world(.oxley) || s.eventTrack.isPerth ? "≈ " : "") + "\(Int(circuit.length.rounded())) m   /   \(circuit.corners.count) turns")
+                    Text((s.eventTrack == .world(.oxley) || s.eventTrack.isPowerPlay ? "≈ " : "") + "\(Int(circuit.length.rounded())) m   /   \(circuit.corners.count) turns")
                         .font(.headline.monospacedDigit()).foregroundStyle(.white.opacity(0.88))
                 }
                 if let route = circuit.deckRoute {

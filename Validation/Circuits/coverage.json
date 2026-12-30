@@ -2,10 +2,10 @@
   "total": {
     "identified": 70,
     "researched": 55,
-    "topology_sites": 10,
-    "playable_sites": 14,
-    "playable_layouts": 19,
-    "provisional": 19,
+    "topology_sites": 13,
+    "playable_sites": 17,
+    "playable_layouts": 22,
+    "provisional": 22,
     "developing": 0,
     "verified": 0,
     "high_fidelity": 0,
@@ -87,10 +87,10 @@
     "VIC": {
       "identified": 14,
       "researched": 13,
-      "topology_sites": 1,
-      "playable_sites": 1,
-      "playable_layouts": 1,
-      "provisional": 1,
+      "topology_sites": 4,
+      "playable_sites": 4,
+      "playable_layouts": 4,
+      "provisional": 4,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
@@ -221,10 +221,10 @@
     "multi-level indoor electric": {
       "identified": 10,
       "researched": 10,
-      "topology_sites": 3,
-      "playable_sites": 3,
-      "playable_layouts": 3,
-      "provisional": 3,
+      "topology_sites": 6,
+      "playable_sites": 6,
+      "playable_layouts": 6,
+      "provisional": 6,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
@@ -1621,14 +1621,14 @@
       "routes": [
         {
           "layout": "Two-level course",
-          "game": null,
-          "maturity": "research required",
-          "topology_supported": false,
-          "playable": false,
+          "game": "Moorabbin",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 22.74,
+          "confidence": "medium"
         }
       ],
       "researched": true,
@@ -1814,14 +1814,14 @@
       "routes": [
         {
           "layout": "Two-level course",
-          "game": null,
-          "maturity": "research required",
-          "topology_supported": false,
-          "playable": false,
+          "game": "Campbellfield",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 22.74,
+          "confidence": "medium"
         }
       ],
       "researched": true,
@@ -1834,14 +1834,14 @@
       "routes": [
         {
           "layout": "Two-level course",
-          "game": null,
-          "maturity": "research required",
-          "topology_supported": false,
-          "playable": false,
+          "game": "Braybrook",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 22.74,
+          "confidence": "medium"
         }
       ],
       "researched": true,

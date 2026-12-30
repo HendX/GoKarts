@@ -192,7 +192,7 @@ def keyed(file):
 
 def check_inventory(models, rows, turns):
     require({(n,r) for n in models for r in ('false','true')
-             if r == 'false' or n not in ('Nuriootpa · Robinson Park','Power Kart Raceway · Canberra','OZ EKARTS · Holden Hill · Indoor','Kingston · Indoor Sprint','Oxley · May 2026 · Custom clockwise','Malaga','Bibra Lake','Joondalup',DRIFT)} == rows.keys() == turns.keys(), 'Incomplete inventory')
+             if r == 'false' or n not in ('Nuriootpa · Robinson Park','Power Kart Raceway · Canberra','OZ EKARTS · Holden Hill · Indoor','Kingston · Indoor Sprint','Oxley · May 2026 · Custom clockwise','Malaga','Bibra Lake','Joondalup','Braybrook','Campbellfield','Moorabbin',DRIFT)} == rows.keys() == turns.keys(), 'Incomplete inventory')
     for (name, rev), row in rows.items():
         zones = turns[name,rev]
         signs = zones['model_turns']

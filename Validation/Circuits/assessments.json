@@ -1200,32 +1200,6 @@
         ]
       }
     ],
-    "pp-moorabbin": [
-      {
-        "layout": "Two-level course",
-        "status": "research in progress",
-        "sources": [
-          "pp-moorabbin.1",
-          "pp-moorabbin.2",
-          "pp-moorabbin.index",
-          "pp-moorabbin.lap"
-        ],
-        "next": "Match a Moorabbin plan to an uncut lap, including both ramps, bridge order and timing line.",
-        "request": null,
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Two-level course",
-            "scope": "Operator-level description. No shared layout assumed.",
-            "source": "https://www.powerplay.com.au/locations/moorabbin",
-            "direction": null,
-            "length_m": null
-          }
-        ]
-      }
-    ],
     "villawood": [
       {
         "layout": "Extreme Track 2.0",
@@ -1410,54 +1384,6 @@
         "coverage_pct": null,
         "confidence": "unassessed",
         "observations": []
-      }
-    ],
-    "pp-campbellfield": [
-      {
-        "layout": "Two-level course",
-        "status": "research in progress",
-        "sources": [
-          "pp-campbellfield.1",
-          "pp-campbellfield.index"
-        ],
-        "next": "Match a Campbellfield plan to an uncut lap, including both ramps, bridge order and timing line.",
-        "request": null,
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Two-level course",
-            "scope": "464 Mahoneys Rd, Campbellfield. Operator describes two levels with ramps.",
-            "source": "https://www.powerplay.com.au/locations/campbellfield",
-            "direction": null,
-            "length_m": null
-          }
-        ]
-      }
-    ],
-    "pp-braybrook": [
-      {
-        "layout": "Two-level course",
-        "status": "research in progress",
-        "sources": [
-          "pp-braybrook.1",
-          "pp-braybrook.index"
-        ],
-        "next": "Match a Braybrook plan to an uncut lap, including both ramps, bridge order and timing line.",
-        "request": null,
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Two-level course",
-            "scope": "Shop 13, 227 Ballarat Rd, Braybrook. Operator describes two levels with ramps.",
-            "source": "https://www.powerplay.com.au/locations/braybrook",
-            "direction": null,
-            "length_m": null
-          }
-        ]
       }
     ],
     "pp-northmead": [
@@ -10190,6 +10116,539 @@
       "request": null,
       "last_geometry_verification": null,
       "next": "Check both ramps and underpass sequence against an uninterrupted adult lap at Malaga.",
+      "official_direction": "ACW",
+      "event_comparisons_only": []
+    },
+    "Braybrook": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": "pp-braybrook.diagram",
+          "sequence": "LLLRLLRLRRRL",
+          "closure_m": 0.5,
+          "nominal_m": 200.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 22.74,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "pp-braybrook.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "pp-braybrook.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "pp-braybrook.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "direction": {
+                "source": "pp-braybrook.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "crossings": {
+                "source": "pp-braybrook.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "grid",
+              "branches"
+            ],
+            "coverage_pct": 71.43,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "pp-braybrook.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "pp-braybrook.index"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift",
+      "venue": "pp-braybrook",
+      "configuration": "Two-level course",
+      "source_ids": [
+        "pp-braybrook.1",
+        "pp-braybrook.index",
+        "pp-braybrook.diagram"
+      ],
+      "request": null,
+      "last_geometry_verification": null,
+      "next": "Check both ramps and underpass sequence against an uninterrupted adult lap at Braybrook.",
+      "official_direction": "ACW",
+      "event_comparisons_only": []
+    },
+    "Campbellfield": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": "pp-campbellfield.diagram",
+          "sequence": "RRRRRLLLR",
+          "closure_m": 0.5,
+          "nominal_m": 200.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 22.74,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "pp-campbellfield.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "pp-campbellfield.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "pp-campbellfield.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "direction": {
+                "source": "pp-campbellfield.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "crossings": {
+                "source": "pp-campbellfield.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "grid",
+              "branches"
+            ],
+            "coverage_pct": 71.43,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "pp-campbellfield.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "pp-campbellfield.index"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift",
+      "venue": "pp-campbellfield",
+      "configuration": "Two-level course",
+      "source_ids": [
+        "pp-campbellfield.1",
+        "pp-campbellfield.index",
+        "pp-campbellfield.diagram"
+      ],
+      "request": null,
+      "last_geometry_verification": null,
+      "next": "Check both ramps and underpass sequence against an uninterrupted adult lap at Campbellfield.",
+      "official_direction": "CW",
+      "event_comparisons_only": []
+    },
+    "Moorabbin": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": "pp-moorabbin.diagram",
+          "sequence": "LLRLLLRRRL",
+          "closure_m": 0.5,
+          "nominal_m": 200.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 22.74,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "pp-moorabbin.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "pp-moorabbin.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "pp-moorabbin.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "direction": {
+                "source": "pp-moorabbin.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "crossings": {
+                "source": "pp-moorabbin.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "grid",
+              "branches"
+            ],
+            "coverage_pct": 71.43,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "pp-moorabbin.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "pp-moorabbin.lap"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift",
+      "venue": "pp-moorabbin",
+      "configuration": "Two-level course",
+      "source_ids": [
+        "pp-moorabbin.1",
+        "pp-moorabbin.2",
+        "pp-moorabbin.index",
+        "pp-moorabbin.lap",
+        "pp-moorabbin.diagram"
+      ],
+      "request": null,
+      "last_geometry_verification": null,
+      "next": "Check both ramps and underpass sequence against an uninterrupted adult lap at Moorabbin.",
       "official_direction": "ACW",
       "event_comparisons_only": []
     }

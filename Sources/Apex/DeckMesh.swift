@@ -6,7 +6,7 @@ extension Mesh {
         indoorSlab(groove)
         let dark = rgb(0x23272e), panel = rgb(0x454951)
         let gravity = route.venue == .wandsworth || route.venue == .stratford
-        let warm = route.isPerth ? rgb(0xcbea38) : route == .driftCity ? rgb(0xd5eb38) : gravity ? rgb(0xff782b) : rgb(0xe13943)
+        let warm = route.isPowerPlay ? rgb(0xcbea38) : route == .driftCity ? rgb(0xd5eb38) : gravity ? rgb(0xff782b) : rgb(0xe13943)
         let bridges = track.overpasses.map { s in
             (track.section(s),track.width(at:s)/2,track.height(at:track.section(s).point,station:s))
         }

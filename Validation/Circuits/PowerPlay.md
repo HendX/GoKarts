@@ -13,8 +13,8 @@ The following are links for private reference. See the supplied drawings below f
 |[Malaga](https://www.powerplay.com.au/locations/malaga)|[Inspect](https://cdn.prod.website-files.com/5f1e7d70488481e3dc8617e3/67527dd6f16113958869ad4b_Malaga%20Track%20%281%29%20%281%29.png)|[Candidate](https://www.youtube.com/watch?v=BD65GGmbByo)|
 |[Welshpool](https://www.powerplay.com.au/perth)|[Exclude](https://cdn.prod.website-files.com/5f1e7d70488481e3dc8617e3/68a7d2ff2dd9c42a2068f4ad_250415PP%20Campbellfield%20Launch%20Assets%20AUG25-Location%20Page%20Images%203.jpg)|Need full lap|
 |[Moorabbin](https://www.powerplay.com.au/locations/moorabbin)|[Inspect](https://cdn.prod.website-files.com/5f1e7d70488481e3dc8617e3/67527dc2193d38902a73fc25_Moorabbin%20Track%20%281%29%20%281%29.jpg)|[Candidate](https://www.youtube.com/watch?v=WRSRwbpqFs8)|
-|[Campbellfield](https://www.powerplay.com.au/locations/campbellfield)|[Inspect](https://cdn.prod.website-files.com/5f1e7d70488481e3dc8617e3/68de15cb5838984f9434595e_68ddee5cae01de1e4b295fc4_DSC04768%20-%20Campellfield%20-%202%20-%20Site%20update%20-%20Locations%20Page%20-%20OCT25%20%281%29.jpg)|Need full lap|
-|[Braybrook](https://www.powerplay.com.au/locations/braybrook)|[Inspect](https://cdn.prod.website-files.com/5f1e7d70488481e3dc8617e3/69255b4ec6c21a022e4e13fa_DSC06364%20-%20Braybrook%20Locations%20Tile.jpg)|Need full lap|
+|[Campbellfield](https://www.powerplay.com.au/locations/campbellfield)|[Inspect](https://cdn.prod.website-files.com/5f1e7d70488481e3dc8617e3/68de15cb5838984f9434595e_68ddee5cae01de1e4b295fc4_DSC04768%20-%20Campellfield%20-%202%20-%20Site%20update%20-%20Locations%20Page%20-%20OCT25%20%281%29.jpg)|[Candidate](https://www.youtube.com/watch?v=YMpHBpmHJaQ)|
+|[Braybrook](https://www.powerplay.com.au/locations/braybrook)|[Inspect](https://cdn.prod.website-files.com/5f1e7d70488481e3dc8617e3/69255b4ec6c21a022e4e13fa_DSC06364%20-%20Braybrook%20Locations%20Tile.jpg)|[Candidate](https://www.youtube.com/watch?v=fr3j3q-6g_4)|
 |[Northmead](https://www.powerplay.com.au/locations/northmead)|[Inspect](https://cdn.prod.website-files.com/5f1e7d70488481e3dc8617e3/6a0e6a98bd0536b73c516d56_go-karting-sydney-parramatta-powerplay-next-level-karting.jpg)|Need full lap|
 
 ## Supplied route drawings · 31 December 2026
@@ -50,3 +50,27 @@ Model details are in DeckRoute.swift. The timing stripe is station zero. The col
 Run the release harnesses via Tools/Validation/run.sh after a release test build. Use CircuitReview for exports, MenuReview with an output folder and --perth --indoor small, --perth --paused small or --perth --meeting --custom small. Use LightReview with an output folder and --perth, adding --bridges or --night for driver or lighting checks. Traffic --perth --long exercises two seeds and three difficulties. ReviewPilot is software input.
 
 The baseline three-lap traffic sample had 95 impacts among 72 entries. Reserving room on the racing line, planning speed across the wheelbase and using the close-hairpin traffic policy brought the count to 42. All 72 entries finished. The default solo benchmark completed three clean laps per site. Contact in traffic remains a playtest item. No user driving, physical controller or GPU frame-time sign-off. Compare steering, bridge visibility and pace with an adult onboard before promotion.
+
+## Victoria · 31 December 2026
+
+One user-supplied 316 × 1280 directory screenshot. Match by printed name and address, including the PowerPlay at Shop 13, 227 Ballarat Road. Original date and exact page unknown. Same oblique registration method and operator-family scale caveats as WA above. Coordinates relative to the full image. Use arrows as drawn. Mirroring, vertical profile, individual lane widths, stripe registration and occluded bend radii require lap evidence. No pit connections.
+
+### Braybrook
+
+Tile 1 SHA256 d817268ec9e7ebb276af4f449df977a72517cd7d93635419789e7a8c8405e993
+
+Upper tile. ACW from (214,130) via right hook (275,128), striped ascent to (180,45), descending offset to left return (47,177), back via (135,149), (119,133), lower offset through (148,113), shaded arch under high bend and home via (201,116).
+
+### Campbellfield
+
+Tile 2 SHA256 d817268ec9e7ebb276af4f449df977a72517cd7d93635419789e7a8c8405e993
+
+Middle tile. CW as illustrated from (128,600) towards (108,627), left tip (51,595), uphill to (185,484), descent to (263,548), inside hook (197,538), under upper corner via (204,511) and (142,542), kink (154,557) to stripe.
+
+### Moorabbin
+
+Tile 3 SHA256 d817268ec9e7ebb276af4f449df977a72517cd7d93635419789e7a8c8405e993
+
+Lower tile. ACW from (226,1004) via right hook (275,1014), uphill to (191,936), high run towards (115,977), descent to left return (42,1054), via (135,1024), dogleg (123,995), shaded return under deck via (195,966) then (201,988).
+
+For Campbellfield rotate the ground axes towards the lower left along the timing straight. The left tip leads into the outer climb. Chevrons give a clockwise loop on this specific tile. No other site was used to assign its direction. All three Victorian video links are leads only.

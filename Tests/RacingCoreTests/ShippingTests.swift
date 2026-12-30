@@ -2,13 +2,14 @@ import XCTest
 @testable import Apex
 
 final class ShippingTests: XCTestCase {
-    @MainActor func testPerthPreviewRoutes() {
+    @MainActor func testPowerPlayPreviewRoutes() {
         let s = Session.mainMenu(storage:nil,features:GameFeatures(edition:.circuitPreview))
-        for track in [EventTrack.deck(.bibraLake),.deck(.joondalup),.deck(.malaga)] {
+        for track in [EventTrack.deck(.bibraLake),.deck(.joondalup),.deck(.malaga),.deck(.braybrook),.deck(.campbellfield),.deck(.moorabbin)] {
             XCTAssertFalse(GameFeatures.shipping.admitsOffline(track))
             XCTAssertNil(EventTrack.onlineChoice(track.name,reverse:false))
             XCTAssertFalse(s.features.admitsOffline(track,reverse:true))
-            XCTAssertEqual(track.australianState,"WA")
+            XCTAssertEqual(track.australianState,track.isPerth ? "WA" : "VIC")
+            XCTAssertEqual(track.directionName(reverse:false),track == .deck(.campbellfield) ? "Clockwise" : "Anticlockwise")
             for mode in [GameMode.trial,.race] {
                 s.chooseMode(mode)
                 XCTAssertTrue(s.trackSites.contains(track))

@@ -14,7 +14,7 @@ extension SprintRace {
                              desiredSpeed: Float, dt: Float) -> (aim: V,speed: Float) {
         let track = lap.track, vehicle = lap.vehicle
         let space = vehicle.clearance*2+0.12
-        let closeHairpins = (track.worldCircuit == .pooraka && vehicle == .four) || ((track.deckRoute?.isPerth == true || track.worldCircuit == .oxley || track.worldCircuit == .kingston || track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts) && vehicle == .electric)
+        let closeHairpins = (track.worldCircuit == .pooraka && vehicle == .four) || ((track.deckRoute?.isPowerPlay == true || track.worldCircuit == .oxley || track.worldCircuit == .kingston || track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts) && vehicle == .electric)
         let body: Float = vehicle == .formula ? 4.6 : 2.15
         let horizon = body + max(10,car.speed*2.0)
         let margin = lerp(0.90,0.46,car.aggression)

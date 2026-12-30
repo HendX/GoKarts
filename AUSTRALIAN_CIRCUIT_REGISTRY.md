@@ -4,9 +4,9 @@
 
 **Development inventory.** Normal and playable below describe the research build. The narrower [consumer roster and validation gates](Validation/Release/README.md) govern distribution.
 
-70 discovered sites across eight jurisdictions. 47 have a source observation linked to a named layout. 19 have game models, 15 are accessible offline and 0 are verified.
+70 discovered sites across eight jurisdictions. 47 have a source observation linked to a named layout. 22 have game models, 18 are accessible offline and 0 are verified.
 
-81 registered layouts include 26 game models. 14 sites have 19 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
+81 registered layouts include 29 game models. 17 sites have 22 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
 
 ### National maturity
 
@@ -20,9 +20,9 @@
 |QLD|11|8|0|1|1|1|0|0|0|0|
 |SA|13|13|4|7|12|12|0|0|0|5|
 |TAS|5|1|1|1|1|1|0|0|0|0|
-|VIC|14|13|1|1|1|1|0|0|0|1|
+|VIC|14|13|4|4|4|4|0|0|0|1|
 |WA|10|8|3|3|3|3|0|0|0|1|
-|Australia|70|55|10|14|19|19|0|0|0|9|
+|Australia|70|55|13|17|22|22|0|0|0|9|
 
 |Category|Known|Researched|Topology|Playable sites|Layouts|Provisional|Developing|Verified|High fidelity|Blocked|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -35,12 +35,12 @@
 |mixed electric rental|1|1|1|1|1|1|0|0|0|0|
 |mixed rental|1|1|0|0|0|0|0|0|0|1|
 |multi-level indoor combustion|1|1|0|0|0|0|0|0|0|0|
-|multi-level indoor electric|10|10|3|3|3|3|0|0|0|1|
+|multi-level indoor electric|10|10|6|6|6|6|0|0|0|1|
 |multi-level mixed rental|2|0|0|0|0|0|0|0|0|0|
 |outdoor rental|5|4|0|3|5|5|0|0|0|1|
 |outdoor rental and club use|1|1|0|0|0|0|0|0|0|0|
 |outdoor rental and competition|1|1|0|0|0|0|0|0|0|1|
-|Australia|70|55|10|14|19|19|0|0|0|9|
+|Australia|70|55|13|17|22|22|0|0|0|9|
 
 Discovery set checked through 30 December 2026. Coverage is incomplete. Listed means the venue has an operator, club or event listing. Verify opening and layout eligibility before relying on it. Closed-unspecified leaves the duration unresolved. A dash or JSON null means unknown. Coordinates are reference anchors in latitude, longitude order. No imagery is embedded. The linked records support venue and distance claims. Route labels can be game names or descriptive shorthand.
 
@@ -105,9 +105,9 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |VIC|Mildura Kart Club, Mildura South [ref 1](https://www.kartingvic.net.au/mildura/) [ref 2](https://www.kartingvic.net.au/wp-content/uploads/2026/05/Mildura-NorthWestTitles-SuppRegs-2026.pdf#page=1)|competition|listed|Mildura Kart Raceway 801 ACW|2 · unbuilt|
 |VIC|OZ-EKARTS Thomastown, Thomastown [ref 1](https://ozekartsvic.com.au/locations/thomastown) [ref 2](https://ozekartsvic.com.au/indoor-electric-go-karting)|indoor electric rental|listed|Indoor circuit 330|2 · unbuilt|
 |VIC|Oakleigh Go Kart Racing Club, Clayton South [ref 1](https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-Kart-Club-Social-Karting-Activity-Supplementary-Regulations-2025.pdf#page=2) [ref 2](https://www.kartingvic.net.au/wp-content/uploads/2025/03/Oakleigh-April-club-day-Supp-Regs-2025.pdf#page=1) [ref 3](https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-February-club-day-Supp-Regs-2025.pdf#page=1) [ref 4](https://ogkrc.com.au/track-info/)|competition|listed|National Circuit 1012 CW, Long Circuit 1056 CW|2 · unbuilt|
-|VIC|PowerPlay Braybrook, Braybrook [ref 1](https://www.powerplay.com.au/locations/braybrook) [ref 2](https://www.powerplay.com.au/locations)|multi-level indoor electric|listed|Two-level course —|2 · unbuilt|
-|VIC|PowerPlay Campbellfield, Campbellfield [ref 1](https://www.powerplay.com.au/locations/campbellfield) [ref 2](https://www.powerplay.com.au/locations)|multi-level indoor electric|listed|Two-level course —|2 · unbuilt|
-|VIC|PowerPlay Moorabbin, Moorabbin [ref 1](https://www.powerplay.com.au/locations/moorabbin) [ref 2](https://www.powerplay.com.au/race-and-play) [ref 3](https://www.powerplay.com.au/locations) [ref 4](https://www.youtube.com/watch?v=WRSRwbpqFs8)|multi-level indoor electric|listed|Two-level course —|2 · unbuilt|
+|VIC|PowerPlay Braybrook, Braybrook [ref 1](https://www.powerplay.com.au/locations/braybrook) [ref 2](https://www.powerplay.com.au/locations) [ref 3](Validation/Circuits/PowerPlay.md#braybrook)|multi-level indoor electric|listed|Two-level course — ACW|2 · normal|
+|VIC|PowerPlay Campbellfield, Campbellfield [ref 1](https://www.powerplay.com.au/locations/campbellfield) [ref 2](https://www.powerplay.com.au/locations) [ref 3](Validation/Circuits/PowerPlay.md#campbellfield)|multi-level indoor electric|listed|Two-level course — CW|2 · normal|
+|VIC|PowerPlay Moorabbin, Moorabbin [ref 1](https://www.powerplay.com.au/locations/moorabbin) [ref 2](https://www.powerplay.com.au/race-and-play) [ref 3](https://www.powerplay.com.au/locations) [ref 4](https://www.youtube.com/watch?v=WRSRwbpqFs8) [ref 5](Validation/Circuits/PowerPlay.md#moorabbin)|multi-level indoor electric|listed|Two-level course — ACW|2 · normal|
 |WA|Albany City Kart Club, Drome [ref 1](https://www.kartingwa.com.au/wp-content/uploads/2024/12/ACKC-Jan-Clubday.pdf#page=1)|competition|listed|January 2025 club day 935 CW|2 · unbuilt|
 |WA|Chris Wark Raceway, Davenport, Bunbury [ref 1](https://www.kartingwa.com.au/eventdocs/32464/BCKC-October-Supp-Regs.pdf#page=3) [ref 2](https://www.kartingwa.com.au/eventdocs/32013/BCKC-Western-Cup-Round-3-Supp-Regs.pdf#page=3) [ref 3](https://www.kartingwa.com.au/wp-content/uploads/2024/12/BCKC-Apr-Clubday.pdf#page=1) [ref 4](https://www.kartingwa.com.au/wp-content/uploads/2024/12/BCKC-Mar-Clubday.pdf#page=1)|competition|listed|Long Track 745 CW (meetings)|2 · unbuilt|
 |WA|Cockburn International Kartway, Henderson [ref 1](https://tigerkartclub.com.au/our-tracks/)|competition|listed|Main 1070 both|2 · unbuilt|
@@ -148,6 +148,9 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |X Karts · Junior|lab only · insufficient evidence|220|220|0|219.97|8|33|
 |Kingston · Indoor Sprint|normal · provisional|250|250|0|249.98|11|0|
 |Auscarts Port Melbourne|normal · provisional|450|450|0|449.94|12|0|
+|Braybrook|normal · provisional|—|200|—|199.40|12|0|
+|Campbellfield|normal · provisional|—|200|—|199.41|9|0|
+|Moorabbin|normal · provisional|—|200|—|199.41|10|0|
 |Bibra Lake|normal · provisional|—|200|—|199.39|9|0|
 |Joondalup|normal · provisional|—|200|—|199.38|12|0|
 |Malaga|normal · provisional|—|200|—|199.40|9|0|
@@ -242,8 +245,11 @@ These observations keep conflicting figures and event directions separate. A mis
 |Oakleigh Go Kart Racing Club|—|[February 2025, same length as Long](https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-February-club-day-Supp-Regs-2025.pdf#page=1)|CW|1056|
 |Oakleigh Go Kart Racing Club|—|[Undated club guide, 7 m wide](https://ogkrc.com.au/track-info/)|—|834|
 |PowerPlay Braybrook|Two-level course|[Shop 13, 227 Ballarat Rd, Braybrook. Operator describes two levels with ramps.](https://www.powerplay.com.au/locations/braybrook)|—|—|
+|PowerPlay Braybrook|Two-level course|[Labelled map with chevrons and elevated outer run](Validation/Circuits/PowerPlay.md#braybrook)|ACW|—|
 |PowerPlay Campbellfield|Two-level course|[464 Mahoneys Rd, Campbellfield. Operator describes two levels with ramps.](https://www.powerplay.com.au/locations/campbellfield)|—|—|
+|PowerPlay Campbellfield|Two-level course|[Labelled map with chevrons and elevated outer run](Validation/Circuits/PowerPlay.md#campbellfield)|CW|—|
 |PowerPlay Moorabbin|Two-level course|[Operator-level description. No shared layout assumed.](https://www.powerplay.com.au/locations/moorabbin)|—|—|
+|PowerPlay Moorabbin|Two-level course|[Labelled map with chevrons and elevated outer run](Validation/Circuits/PowerPlay.md#moorabbin)|ACW|—|
 |Albany City Kart Club|January 2025 club day|[January 2025 meeting p1 at 35831 Albany Highway](https://www.kartingwa.com.au/wp-content/uploads/2024/12/ACKC-Jan-Clubday.pdf#page=1)|CW|935|
 |Chris Wark Raceway|Long Track|[October club regulations](https://www.kartingwa.com.au/eventdocs/32464/BCKC-October-Supp-Regs.pdf#page=3)|CW|745|
 |Chris Wark Raceway|Long Track|[Western Cup round 3](https://www.kartingwa.com.au/eventdocs/32013/BCKC-Western-Cup-Round-3-Supp-Regs.pdf#page=3)|CW|745|
@@ -313,14 +319,14 @@ These observations keep conflicting figures and event directions separate. A mis
 * **PowerPlay Bibra Lake** · Check both ramps and underpass sequence against an uninterrupted adult lap at Bibra Lake.
 * **PowerPlay Welshpool** · Match a Welshpool plan to an uncut lap, including both ramps, bridge order and timing line.
 * **PowerPlay Joondalup** · Check both ramps and underpass sequence against an uninterrupted adult lap at Joondalup.
-* **PowerPlay Moorabbin** · Match a Moorabbin plan to an uncut lap, including both ramps, bridge order and timing line.
+* **PowerPlay Moorabbin** · Check both ramps and underpass sequence against an uninterrupted adult lap at Moorabbin.
 * **Extreme Indoor Go Karting Sydney** · Obtain separate dated laps through the two underpasses and Sprint bypass plus bridge length.
 * **Karting Madness Braybrook** · Match the distinctive upper-right return to a complete lap and measure one straight.
 * **Pitstop Karting** · Obtain a stripe-to-stripe lap and photo of grid and pit joins.
 * **Karting Madness Bayswater** · Inspect the Standard plan and match a dated crossing-to-crossing lap to its direction and barriers. Confirm scale with a known span.
 * **PowerPlay Malaga** · Check both ramps and underpass sequence against an uninterrupted adult lap at Malaga.
-* **PowerPlay Campbellfield** · Match a Campbellfield plan to an uncut lap, including both ramps, bridge order and timing line.
-* **PowerPlay Braybrook** · Match a Braybrook plan to an uncut lap, including both ramps, bridge order and timing line.
+* **PowerPlay Campbellfield** · Check both ramps and underpass sequence against an uninterrupted adult lap at Campbellfield.
+* **PowerPlay Braybrook** · Check both ramps and underpass sequence against an uninterrupted adult lap at Braybrook.
 * **PowerPlay Northmead** · Match a Northmead plan to an uncut lap, including both ramps, bridge order and timing line.
 * **Darwin Karting Association** · Locate kart loop separately from motor circuit and obtain a current plan.
 * **Briant Park** · Confirm current site identity, map, grid and boundary evidence with the club.

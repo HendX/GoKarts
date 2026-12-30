@@ -7,10 +7,11 @@ import RacingCore
     @MainActor static func main() throws {
         let directory = URL(fileURLWithPath:CommandLine.arguments[1])
         try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true)
-        let perth = CommandLine.arguments.contains("--perth")
-        let sites: [(String,EventTrack)] = perth ? EventTrack.all.filter { $0.isPerth }.map { ($0.name,$0) } : [("hindmarsh",EventTrack.kart(.hindmarsh)),("canberra",.world(.powerKart)),("melbourne",.kart(.auscarts)),("elizabeth",.deck(.driftCity)),("holden",.world(.ozEkarts))]
+        let victoria = CommandLine.arguments.contains("--victoria")
+        let powerPlay = CommandLine.arguments.contains("--perth") || victoria
+        let sites: [(String,EventTrack)] = powerPlay ? EventTrack.all.filter { victoria ? $0.isVictorianRental : $0.isPerth }.map { ($0.name,$0) } : [("hindmarsh",EventTrack.kart(.hindmarsh)),("canberra",.world(.powerKart)),("melbourne",.kart(.auscarts)),("elizabeth",.deck(.driftCity)),("holden",.world(.ozEkarts))]
         for (name,route) in sites {
-            if perth && CommandLine.arguments.contains("--bridges") {
+            if powerPlay && CommandLine.arguments.contains("--bridges") {
                 let track = route.circuit(reverse:false,terrain:nil)
                 let course = Course(track:track,.electric,versus:.electric,previewOnly:true)
                 for station: Float in [29,55,82,126,163] {
@@ -41,7 +42,7 @@ import RacingCore
                 }
                 continue
             }
-            let s = Session.mainMenu(storage:nil,features:perth ? GameFeatures(edition:.circuitPreview) : .shipping)
+            let s = Session.mainMenu(storage:nil,features:powerPlay ? GameFeatures(edition:.circuitPreview) : .shipping)
             s.identity = DriverLook()
             s.chooseMode(.race)
             s.pickTrack(route)

@@ -51,7 +51,7 @@ import simd
                     let kl = t.hasKerb(at:s,side:1), kr = t.hasKerb(at:s,side:-1)
                     if kl { l += 1 }
                     if kr { r += 1 }
-                    if t.worldCircuit == .oxley || t.worldCircuit == .kingston || t.worldCircuit == .ozEkarts || t.worldCircuit == .powerKart || t.worldCircuit == .nuriootpa || t.deckRoute == .driftCity || t.deckRoute?.isPerth == true {
+                    if t.worldCircuit == .oxley || t.worldCircuit == .kingston || t.worldCircuit == .ozEkarts || t.worldCircuit == .powerKart || t.worldCircuit == .nuriootpa || t.deckRoute == .driftCity || t.deckRoute?.isPowerPlay == true {
                         var fields: [Float] = [s,a.point.x,a.point.y,a.forward.x,a.forward.y,width,z,turn/ds,kl ? 1 : 0,kr ? 1 : 0]
                         if faceColumns { fields += [t.barrierOffset(index:i,side:1),t.barrierOffset(index:i,side:-1)] }
                         trace += fields.map { String(format:"%.5f",$0) }.joined(separator:",")+"\n"
@@ -102,7 +102,7 @@ import simd
                         }
                     }
                 }
-                if t.deckRoute?.isPerth == true { try save(t.name+".csv",trace) }
+                if t.deckRoute?.isPowerPlay == true { try save(t.name+".csv",trace) }
                 if t.deckRoute == .driftCity { try save("drift-study.csv",trace) }
                 let lap = Lap(t,event.recommended)
                 precondition(lap.duration.isFinite && lap.duration > 0 && maxStep < t.step*1.1,"Check route \(t.name)")

@@ -4804,6 +4804,60 @@
       "supports": [
         "Malaga"
       ]
+    },
+    "pp-braybrook.diagram": {
+      "reference": "Validation/Circuits/PowerPlay.md#braybrook",
+      "kind": "trace record",
+      "coverage": "Braybrook VIC",
+      "configuration": "Two-level course",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Upper tile. ACW from (214,130) via right hook (275,128), striped ascent to (180,45), descending offset to left return (47,177), back via (135,149), (119,133), lower offset through (148,113), shaded arch under high bend and home via (201,116).",
+      "measurements": {},
+      "limitations": "Oblique illustration only. Scale, ramp limits, heights, track widths and access unmeasured.",
+      "rights": "Reference only.",
+      "confidence": "medium",
+      "lineage": "PowerPlay diagram via user d817268ec9e7ebb276af4f449df977a72517cd7d93635419789e7a8c8405e993",
+      "supports": [
+        "Braybrook"
+      ]
+    },
+    "pp-campbellfield.diagram": {
+      "reference": "Validation/Circuits/PowerPlay.md#campbellfield",
+      "kind": "trace record",
+      "coverage": "Campbellfield VIC",
+      "configuration": "Two-level course",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Middle tile. CW as illustrated from (128,600) towards (108,627), left tip (51,595), uphill to (185,484), descent to (263,548), inside hook (197,538), under upper corner via (204,511) and (142,542), kink (154,557) to stripe.",
+      "measurements": {},
+      "limitations": "Oblique illustration only. Scale, ramp limits, heights, track widths and access unmeasured.",
+      "rights": "Reference only.",
+      "confidence": "medium",
+      "lineage": "PowerPlay diagram via user d817268ec9e7ebb276af4f449df977a72517cd7d93635419789e7a8c8405e993",
+      "supports": [
+        "Campbellfield"
+      ]
+    },
+    "pp-moorabbin.diagram": {
+      "reference": "Validation/Circuits/PowerPlay.md#moorabbin",
+      "kind": "trace record",
+      "coverage": "Moorabbin VIC",
+      "configuration": "Two-level course",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Lower tile. ACW from (226,1004) via right hook (275,1014), uphill to (191,936), high run towards (115,977), descent to left return (42,1054), via (135,1024), dogleg (123,995), shaded return under deck via (195,966) then (201,988).",
+      "measurements": {},
+      "limitations": "Oblique illustration only. Scale, ramp limits, heights, track widths and access unmeasured.",
+      "rights": "Reference only.",
+      "confidence": "medium",
+      "lineage": "PowerPlay diagram via user d817268ec9e7ebb276af4f449df977a72517cd7d93635419789e7a8c8405e993",
+      "supports": [
+        "Moorabbin"
+      ]
     }
   },
   "models": {
@@ -5762,6 +5816,69 @@
       },
       "leads": [
         "pp-malaga.lap"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift"
+    },
+    "Braybrook": {
+      "basis": "image estimate",
+      "status": "provisional",
+      "era": null,
+      "environment": "stacked",
+      "frame": "Validation/Circuits/PowerPlay.md#braybrook",
+      "display": "Map estimate · Scale and ramps approximate",
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "evidence": {
+        "centreline": "pp-braybrook.diagram",
+        "direction": "pp-braybrook.diagram",
+        "sequence": "pp-braybrook.diagram",
+        "connections": "pp-braybrook.diagram",
+        "closure": "pp-braybrook.diagram",
+        "crossings": "pp-braybrook.diagram"
+      },
+      "leads": [
+        "pp-braybrook.index"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift"
+    },
+    "Campbellfield": {
+      "basis": "image estimate",
+      "status": "provisional",
+      "era": null,
+      "environment": "stacked",
+      "frame": "Validation/Circuits/PowerPlay.md#campbellfield",
+      "display": "Map estimate · Scale and ramps approximate",
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "evidence": {
+        "centreline": "pp-campbellfield.diagram",
+        "direction": "pp-campbellfield.diagram",
+        "sequence": "pp-campbellfield.diagram",
+        "connections": "pp-campbellfield.diagram",
+        "closure": "pp-campbellfield.diagram",
+        "crossings": "pp-campbellfield.diagram"
+      },
+      "leads": [
+        "pp-campbellfield.index"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift"
+    },
+    "Moorabbin": {
+      "basis": "image estimate",
+      "status": "provisional",
+      "era": null,
+      "environment": "stacked",
+      "frame": "Validation/Circuits/PowerPlay.md#moorabbin",
+      "display": "Map estimate · Scale and ramps approximate",
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "evidence": {
+        "centreline": "pp-moorabbin.diagram",
+        "direction": "pp-moorabbin.diagram",
+        "sequence": "pp-moorabbin.diagram",
+        "connections": "pp-moorabbin.diagram",
+        "closure": "pp-moorabbin.diagram",
+        "crossings": "pp-moorabbin.diagram"
+      },
+      "leads": [
+        "pp-moorabbin.lap"
       ],
       "model_source": "Sources/RacingCore/DeckRoute.swift"
     }

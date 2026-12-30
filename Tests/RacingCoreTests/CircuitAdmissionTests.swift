@@ -32,7 +32,7 @@ final class CircuitAdmissionTests: XCTestCase {
         s.chooseMode(.race)
         s.filterCircuits(.australia)
         XCTAssertEqual(s.trackSites,[.kart(.hindmarsh),.kart(.auscarts),.layout(.bendGP),.layout(.monartoA),
-                                     .world(.nuriootpa),.world(.portElliot),.world(.pooraka),study,.world(.ozEkarts),.world(.powerKart),.world(.kingston),.world(.oxley),.deck(.bibraLake),.deck(.joondalup),.deck(.malaga)])
+                                     .world(.nuriootpa),.world(.portElliot),.world(.pooraka),study,.world(.ozEkarts),.world(.powerKart),.world(.kingston),.world(.oxley),.deck(.bibraLake),.deck(.joondalup),.deck(.malaga),.deck(.braybrook),.deck(.campbellfield),.deck(.moorabbin)])
         for track in EventTrack.all where track.admission == .prototype {
             s.pickTrack(track)
             s.browseSite(track)

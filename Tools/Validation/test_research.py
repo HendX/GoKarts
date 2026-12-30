@@ -15,12 +15,13 @@ class PolicyTests(unittest.TestCase):
         self.models = raw['models']
         self.retired = raw['retired_models']
 
-    def test_perth_bridges(self):
-        # Regression against the three supplied drawings. The numerical
+    def test_powerplay_bridges(self):
+        # Regression against the six supplied drawings. The numerical
         # clearance is an engineering check, not a measured venue height.
         with (audit.DATA/'sequences.csv').open() as f:
             sequences = list(csv.DictReader(f))
-        for name, order in [('Bibra Lake','LLLLRLRRL'), ('Joondalup','RLLLLRLRLRRL'), ('Malaga','LLLLLRRRL')]:
+        for name, order in [('Bibra Lake','LLLLRLRRL'), ('Joondalup','RLLLLRLRLRRL'), ('Malaga','LLLLLRRRL'),
+                            ('Braybrook', 'LLLRLLRLRRRL'), ('Campbellfield', 'RRRRRLLLR'), ('Moorabbin', 'LLRLLLRRRL')]:
             self.assertEqual([(r['reverse'],r['model_turns']) for r in sequences if r['name']==name],
                              [('false',order)])
             with (audit.DATA/(name+'.csv')).open() as f:

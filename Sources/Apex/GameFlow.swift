@@ -35,7 +35,7 @@ struct GameFeatures {
     // The user-supplied filmed loop is explicitly selectable offline.
     // Keep it outside candidate counts, online play, mastery and auto-resume.
     func admitsOffline(_ track: EventTrack, reverse: Bool = false) -> Bool {
-        if edition == .circuitPreview && (track == .world(.oxley) || track.isPerth) { return !reverse && track.admission.released }
+        if edition == .circuitPreview && (track == .world(.oxley) || track.isPowerPlay) { return !reverse && track.admission.released }
         if electricOnly && !reverse && track == .deck(.driftCity) && track.admission == .study {
             return true
         }
@@ -104,9 +104,9 @@ enum EventTrack: Hashable {
     // Keep the original Australian list order and append the new rental venues together.
     private static let northern: [WorldCircuit] = [.ozEkarts,.bolivar,.bolivarClassic,.xkarts,.xkartsJunior,.mallala]
     static let all: [Self] = [.kart(.hindmarsh),.kart(.auscarts),.kart(.fortWayne)]
-        + KartLayout.allCases.map(Self.layout) + DeckRoute.allCases.filter { $0 != .driftCity && !$0.isPerth }.map(Self.deck)
+        + KartLayout.allCases.map(Self.layout) + DeckRoute.allCases.filter { $0 != .driftCity && !$0.isPowerPlay }.map(Self.deck)
         + WorldCircuit.allCases.filter { !northern.contains($0) && $0 != .powerKart && $0 != .kingston && $0 != .oxley }.map(Self.world)
-        + [.deck(.driftCity)] + northern.map(Self.world) + [.world(.powerKart),.world(.kingston),.world(.oxley),.deck(.bibraLake),.deck(.joondalup),.deck(.malaga)]
+        + [.deck(.driftCity)] + northern.map(Self.world) + [.world(.powerKart),.world(.kingston),.world(.oxley),.deck(.bibraLake),.deck(.joondalup),.deck(.malaga),.deck(.braybrook),.deck(.campbellfield),.deck(.moorabbin)]
     var name: String {
         switch self {
         case .world(let circuit): return circuit.rawValue
@@ -134,7 +134,8 @@ enum EventTrack: Hashable {
     func directionName(reverse: Bool) -> String {
         if self == .world(.ozEkarts) { return "Clockwise" }
         if self == .world(.oxley) { return "Custom clockwise" }
-        if isPerth || self == .world(.kingston) || self == .world(.powerKart) { return "Anticlockwise" }
+        if self == .deck(.campbellfield) { return "Clockwise" }
+        if isPowerPlay || self == .world(.kingston) || self == .world(.powerKart) { return "Anticlockwise" }
         if self == .world(.mallala) { return reverse ? "Custom reverse" : "Clockwise" }
         if isMonarto { return reverse ? "Anticlockwise" : "Clockwise" }
         if case .world(let route) = self, route.southern { return reverse ? "Clockwise" : "Anticlockwise" }
@@ -143,6 +144,14 @@ enum EventTrack: Hashable {
     // Keep geography independent of the display name and the surface.
     var isPerth: Bool {
         if case .deck(let route) = self { return route.isPerth }
+        return false
+    }
+    var isVictorianRental: Bool {
+        if case .deck(let route) = self { return route.isVictorianRental }
+        return false
+    }
+    var isPowerPlay: Bool {
+        if case .deck(let route) = self { return route.isPowerPlay }
         return false
     }
     var australianState: String? {
@@ -154,6 +163,7 @@ enum EventTrack: Hashable {
         case .world(.powerKart): "ACT"
         case .world(.kingston): "TAS"
         case .deck(let route) where route.isPerth: "WA"
+        case .deck(let route) where route.isVictorianRental: "VIC"
         case .world(.oxley): "QLD"
         case .layout(let layout) where layout.venue == .monarto || layout.venue == .theBend: "SA"
         default: nil
@@ -162,7 +172,7 @@ enum EventTrack: Hashable {
 
     var locationLabel: String? {
         switch self {
-        case .deck(let route) where route.isPerth: route.name+", WA"
+        case .deck(let route) where route.isPowerPlay: route.name + (route.isPerth ? ", WA" : ", VIC")
         case .deck(.driftCity): "Elizabeth South, SA"
         case .world(.kartmania): "Port Wakefield Road, SA"
         case .kart(.hindmarsh): "Hindmarsh, South Australia"

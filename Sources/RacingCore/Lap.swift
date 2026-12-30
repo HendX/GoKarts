@@ -46,8 +46,8 @@ public struct Lap {
     // travelled (and therefore elapsed time) differs between trajectories.
     static func path(_ track: Circuit, _ vehicle: Vehicle) -> [V] {
         let room = track.width/2 - vehicle.clearance - 0.12
-        if track.deckRoute == .driftCity || track.deckRoute?.isPerth == true {
-            // Reserve correction room for the linked Perth hairpins.
+        if track.deckRoute == .driftCity || track.deckRoute?.isPowerPlay == true {
+            // Reserve correction room for the linked indoor hairpins.
             // The filmed guide already includes the driver's cut toward the
             // shutters. A second full apex offset clips the inside rail.
             // Fair from the guide in arc distance with recovery room.
@@ -333,7 +333,7 @@ public struct Lap {
             // opposite steering demands. Cover both axles once, centred
             // on the kart. The backward solve handles braking in advance.
             let limitCurve: Float
-            if track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts || track.deckRoute?.isPerth == true {
+            if track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts || track.deckRoute?.isPowerPlay == true {
                 let reach = Int(ceil(0.5*vehicle.wheelbase/track.step))
                 limitCurve = (-reach...reach).reduce(abs(curvature[i])) { max($0,abs(raw[track.index(i+$1)])) }
             } else {
@@ -350,7 +350,7 @@ public struct Lap {
                 (station < track.corners[0].end || station > track.corners.last!.end)
             // Teach the venue's brief lift at T1. Keep the demonstration's
             // entry pace independent of the full grip available to a player.
-            let reserve: Float = firstLeft ? min(0.82,0.74*9.80665/baseGrip) : track.worldCircuit == .ozEkarts ? 0.70 : track.deckRoute?.isPerth == true ? 0.78 : 0.92
+            let reserve: Float = firstLeft ? min(0.82,0.74*9.80665/baseGrip) : track.worldCircuit == .ozEkarts ? 0.70 : track.deckRoute?.isPowerPlay == true ? 0.78 : 0.92
             speed.append(min(pace == nil ? track.speedLimit(vehicle) : 98,
                              sqrt(max(1,baseGrip*reserve+bankAssist[i])/max(limitCurve-aero*grip*reserve,0.0001))))
         }

@@ -2,6 +2,10 @@
 
 31 December 2026 · **Hold distribution on all platforms.** [Plan](RELEASE_ROADMAP.md) · [Device evidence](PLATFORM_COMPATIBILITY.md) · [Outstanding issues](KNOWN_ISSUES.md)
 
+## VIC indoor review · 31 December
+
+[Braybrook, Campbellfield and Moorabbin](Validation/Circuits/PowerPlay.md#victoria--31-december-2026) bring the local Mac Indoor Preview to twelve provisional venues and one separate study. Across indoor and outdoor development builds there are seventeen provisional physical venues with twenty-two layouts. Only five venues remain consumer eligible. Hold the Victorian courses for independent full laps, real scale, grid and deck checks, device playtests and usage clearance. No reverse, online racing or pit access for these diagrams.
+
 ## WA indoor review · 31 December
 
 [Three WA diagram estimates](Validation/Circuits/PowerPlay.md) join Oxley in the Mac Indoor Preview only. Consumer eligibility stays at five. The preview covers nine provisional venues plus a separate study. A human driving review and independent checks of direction, deck transitions, grid placement and width are pending.

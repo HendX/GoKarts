@@ -73,8 +73,9 @@ import simd
                 }
             }
         }
-        if CommandLine.arguments.contains("--perth") {
-            tracks = DeckRoute.allCases.filter { $0.isPerth }.map { ($0.name,Circuit(deckRoute:$0),.electric) }
+        let victoria = CommandLine.arguments.contains("--victoria")
+        if CommandLine.arguments.contains("--perth") || victoria {
+            tracks = DeckRoute.allCases.filter { victoria ? $0.isVictorianRental : $0.isPerth }.map { ($0.name,Circuit(deckRoute:$0),.electric) }
         }
         for (name,base,vehicle) in tracks {
             if (CommandLine.arguments.contains("--pooraka") || CommandLine.arguments.contains("--pooraka-audit")) && base.worldCircuit != .pooraka { continue }

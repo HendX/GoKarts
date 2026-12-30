@@ -36,13 +36,13 @@ extension Venue {
         case .fortWayne: .prepared
         case .auscarts: .indoorAsphalt
         case .hindmarsh: .concrete
-        case .wandsworth,.stratford,.warrington,.edmonton,.indoor,.bibraLake,.joondalup,.malaga,.driftCity: .sealed
+        case .wandsworth,.stratford,.warrington,.edmonton,.indoor,.bibraLake,.joondalup,.malaga,.braybrook,.campbellfield,.moorabbin,.driftCity: .sealed
         default: .asphalt
         }
     }
     public var reconstruction: String? {
         switch self {
-        case .bibraLake,.joondalup,.malaga: "Map estimate · Scale and ramps approximate"
+        case .bibraLake,.joondalup,.malaga,.braybrook,.campbellfield,.moorabbin: "Map estimate · Scale and ramps approximate"
         case .driftCity: "Onboard study · Scale and ramps estimated"
         case .stratford,.wandsworth: "Builder length and width · Layout and ramps estimated"
         case .edmonton,.warrington: "Venue length and turn count · Layout, width and ramps estimated"

@@ -2,7 +2,7 @@
 
 [Release rules](CIRCUIT_RESEARCH_PROTOCOL.md) · [Source IDs, clocks and limitations](Validation/Circuits/evidence.json) · [Component assessments and directions](Validation/Circuits/assessments.json) · [Requests](CIRCUIT_RESEARCH_REQUESTS.md) · [Indoor gate comparison](Validation/Circuits/illustration-residuals.svg)
 
-49 base models, 89 driving directions including custom and lab. 19 provisional kart layouts. 1 selectable offline study. 29 developer-only studies. **Zero verified recreations.** Estimate status applies only to the identified base path. All historic claims are era-specific. A custom reverse is a simulation option with no real operational claim. Lab-only names identify the research target. The geometry is unsuitable for real-world training.
+52 base models, 92 driving directions including custom and lab. 22 provisional kart layouts. 1 selectable offline study. 29 developer-only studies. **Zero verified recreations.** Estimate status applies only to the identified base path. All historic claims are era-specific. A custom reverse is a simulation option with no real operational claim. Lab-only names identify the research target. The geometry is unsuitable for real-world training.
 
 Coverage / tested weight / accuracy use the [measurement contract](CIRCUIT_RESEARCH_PROTOCOL.md#measurement-contract). Unknown accuracy is not zero error. The confidence floor refers only to credited evidence. Missing checks remain unmeasured. [Turn signs, apex stations and radii](Validation/Circuits/sequences.csv) describe model coaching zones in travel order, not independently observed turns. [Model widths, relief, grades, kerbs and closure](Validation/Circuits/routes-After.csv) are diagnostic only. Do not transfer timing, pits or direction evidence to a reverse drive.
 
@@ -57,3 +57,6 @@ Coverage / tested weight / accuracy use the [measurement contract](CIRCUIT_RESEA
 |Bibra Lake|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLLLRLRRL|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|
 |Joondalup|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|RLLLLRLRLRRL|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|
 |Malaga|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLLLLRRRL|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|
+|Braybrook|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLLRLLRLRRRL|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|
+|Campbellfield|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|RRRRRLLLR|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|
+|Moorabbin|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLRLLLRRRL|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|

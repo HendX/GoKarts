@@ -50,6 +50,9 @@ extension EventTrack {
         "Bibra Lake": .estimate("Map estimate · Scale and ramps approximate"),
         "Joondalup": .estimate("Map estimate · Scale and ramps approximate"),
         "Malaga": .estimate("Map estimate · Scale and ramps approximate"),
+        "Braybrook": .estimate("Map estimate · Scale and ramps approximate"),
+        "Campbellfield": .estimate("Map estimate · Scale and ramps approximate"),
+        "Moorabbin": .estimate("Map estimate · Scale and ramps approximate"),
     ]
     static let disputedRoutes: Set<String> = []
 }

@@ -10,6 +10,9 @@ public enum DeckRoute: String, CaseIterable {
     case edmonton = "Edmonton", warrington = "Warrington"
 
     case bibraLake = "Bibra Lake", joondalup = "Joondalup", malaga = "Malaga"
+    case braybrook = "Braybrook", campbellfield = "Campbellfield", moorabbin = "Moorabbin"
+    public var isPowerPlay: Bool { isPerth || isVictorianRental }
+    public var isVictorianRental: Bool { self == .braybrook || self == .campbellfield || self == .moorabbin }
     public var isPerth: Bool { self == .bibraLake || self == .joondalup || self == .malaga }
     case driftCity = "Elizabeth South"
 
@@ -18,6 +21,9 @@ public enum DeckRoute: String, CaseIterable {
         case .bibraLake: .bibraLake
         case .joondalup: .joondalup
         case .malaga: .malaga
+        case .braybrook: .braybrook
+        case .campbellfield: .campbellfield
+        case .moorabbin: .moorabbin
         case .driftCity: .driftCity
         case .wandsworth: .wandsworth
         case .nitro, .space, .combined: .stratford
@@ -28,7 +34,7 @@ public enum DeckRoute: String, CaseIterable {
     public var name: String { venue == .stratford ? venue.rawValue + " · " + rawValue : venue.rawValue }
     public var metres: Float {
         switch self {
-        case .bibraLake,.joondalup,.malaga: 200 // Operator family estimate only
+        case .bibraLake,.joondalup,.malaga,.braybrook,.campbellfield,.moorabbin: 200 // Operator family estimate only
         case .driftCity: DriftStudy.guide.distance.last!
         case .wandsworth: 181
         case .nitro: 191
@@ -40,7 +46,7 @@ public enum DeckRoute: String, CaseIterable {
     }
     public var width: Float {
         switch self {
-        case .bibraLake,.joondalup,.malaga,.driftCity: 5.75
+        case .bibraLake,.joondalup,.malaga,.braybrook,.campbellfield,.moorabbin,.driftCity: 5.75
         case .wandsworth: 5
         case .nitro, .combined: 4.5
         case .space: 5.5
@@ -96,6 +102,46 @@ public enum DeckRoute: String, CaseIterable {
              (-352,165,73,"Tunnel"),
              (-144,165,52,"Exit"),
              (-144,0,43,"Home")]
+        // Victorian directory tiles, registered as described in PowerPlay.md.
+        case .braybrook:
+            [(135,0,59,"Return"),
+             (135,138,59,"Return"),
+             (-246,138,119,"Bridge"),
+             (-246,-195,102,"Descent"),
+             (-212,-315,105,"Offset"),
+             (-212,-553,61,"Hook"),
+             (-80,-553,61,"Hook"),
+             (-80,-202,50,"Switch"),
+             (-188,-202,50,"Link"),
+             (-188,-65,81,"Infield"),
+             (-283,31,83,"Kink"),
+             (-283,185,67,"Tunnel"),
+             (-91,185,59,"Exit"),
+             (-91,0,54,"Home")]
+        case .campbellfield:
+            [(168,0,74,"Start"),
+             (77,-229,65,"Climb"),
+             (-449,-21,116,"Bridge"),
+             (-327,287,60,"Hook"),
+             (-207,239,60,"Hook"),
+             (-274,72,54,"Return"),
+             (-434,136,53,"Tunnel"),
+             (-502,-36,63,"Exit"),
+             (-273,-127,49,"Offset"),
+             (-223,0,52,"Home")]
+        case .moorabbin:
+            [(135,0,54,"Return"),
+             (135,116,54,"Return"),
+             (-197,116,100,"Bridge"),
+             (-197,-180,82,"Descent"),
+             (-262,-311,94,"Offset"),
+             (-262,-512,59,"Hook"),
+             (-126,-512,59,"Hook"),
+             (-126,-252,82,"Infield"),
+             (-263,-178,85,"Kink"),
+             (-263,156,78,"Tunnel"),
+             (-117,156,56,"Exit"),
+             (-117,0,48,"Home")]
         case .driftCity:
             preconditionFailure("Use the filmed guide via Circuit(deckRoute:)")
         case .wandsworth:
@@ -139,6 +185,9 @@ public enum DeckRoute: String, CaseIterable {
         case .bibraLake: return deck(start:19,span:75,ramp:22,rise:3.2)
         case .joondalup: return deck(start:23,span:68,ramp:22,rise:3.2)
         case .malaga: return deck(start:23,span:71,ramp:22,rise:3.2)
+        case .braybrook: return deck(start:12,span:78,ramp:22,rise:3.2)
+        case .campbellfield: return deck(start:36,span:74,ramp:22,rise:3.2)
+        case .moorabbin: return deck(start:16,span:79,ramp:22,rise:3.2)
         case .driftCity: preconditionFailure("Filmed study has its own sampled profile")
         case .wandsworth: return deck(start:62,span:82,ramp:24,rise:3.2)
         case .nitro: return deck(start:48,span:102,ramp:25,rise:3.2)
