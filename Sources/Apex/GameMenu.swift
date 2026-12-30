@@ -122,7 +122,7 @@ struct GameMenu: View {
             Spacer()
             if page == .finish, let identity = s.identity { Text(identity.badge).bold() }
             if s.prototypeOnDisplay { CircuitLabBadge() }
-            if page == .settings { CopyDiagnosticsButton(session:s) }
+            if page == .settings && s.features.researchAccess { CopyDiagnosticsButton(session:s) }
             if page == .home {
                 Label(s.source.rawValue,systemImage:s.source == .keyboard ? "keyboard" : s.source == .gamepad ? "gamecontroller" : "steeringwheel")
                     .font(.system(size:15,weight:.semibold))
@@ -688,7 +688,7 @@ struct GameMenu: View {
             VStack(alignment:.leading,spacing:layout.compact ? 14 : 20) {
                 Text(s.eventTrack.consumerTitle).font(.system(size:38,weight:.black,design:.rounded).italic())
                     .foregroundStyle(Color.racingCream).lineLimit(1).minimumScaleFactor(0.7)
-                menuRow("Kart type",s.selectedVehicle.rawValue,"bolt.fill") { s.menu.append(.kartPicker) }
+                menuRow("Kart setup",s.selectedVehicle.rawValue,"wrench.and.screwdriver.fill") { s.menu.append(.kartSetup) }
                 if s.eventMode == .race { startingGrid(layout) }
                 garageChoices("Lights",[false,true],s.nightLighting,layout,label:{ $0 ? "Night" : "Standard" }) {
                     s.nightLighting = $0
@@ -854,7 +854,7 @@ struct GameMenu: View {
                         options("Volume",[Float(0.4),0.8,1],selected:s.soundVolume,label:{ "\(Int(($0*100).rounded()))%" }) { s.soundVolume = $0 }
                         options("Impacts",ImpactLevel.allCases,selected:impacts,label:{ $0.rawValue }) { impacts = $0 }
                         HStack {
-                            Text(s.soundOutput.isEmpty ? "Waiting for audio output" : s.soundOutput).foregroundStyle(Color.muted).lineLimit(1)
+                            if !s.soundOutput.isEmpty { Text(s.soundOutput).foregroundStyle(Color.muted).lineLimit(1) }
                             Spacer()
                             Button("Test sound") { s.testSoundOutput() }.foregroundStyle(Color.acid).padding(4)
                         }

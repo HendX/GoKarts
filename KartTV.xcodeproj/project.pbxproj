@@ -1,0 +1,1043 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00D00C4D0339D967A3B6005F /* StartingGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8ABF6EA61CB78B6DABB2B33 /* StartingGrid.swift */; };
+		027C880CA835EFB04B6E58F0 /* Formula.swift in Sources */ = {isa = PBXBuildFile; fileRef = A66066482230463BFEC4B94D /* Formula.swift */; };
+		032F85FD393D4535D2D43FDD /* HireKartAsset.swift in Sources */ = {isa = PBXBuildFile; fileRef = A062C68A9683E54B5F638600 /* HireKartAsset.swift */; };
+		03A7232F32E8499AA0C2FBBE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FEE7111A283DCA1E04424B6D /* Assets.xcassets */; };
+		0595BDD9F00D938F6175371A /* Optics.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F33A63A6400AAAE924176C45 /* Optics.cpp */; };
+		0A20C98FADF60E283C442FA8 /* Auscarts.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE753A935CE2D318C94C2CFA /* Auscarts.swift */; };
+		0AD2A16A720C19E966DC3BD2 /* IndoorTyres.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81CE90B80B725042C60382B1 /* IndoorTyres.swift */; };
+		0C4827120673F7DA06ADD3DF /* EventTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00819BDE46B3F7B4BDC69D8B /* EventTiming.swift */; };
+		0CE62AE67619D6E331A90187 /* LeanPractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C11E65068138652EDEAF165 /* LeanPractice.swift */; };
+		0CEE91D218C83A91AAD90E04 /* PortElliotSurrounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E7CED1DEBEAE29086B133BE /* PortElliotSurrounds.swift */; };
+		0F91C9542EB1FA55BD027341 /* Vegetation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E83411E7AB801DDE94A0CF7 /* Vegetation.swift */; };
+		10347C50DCD11D07D0D2C12C /* SurfaceAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F7850D433E1C585552C9A28 /* SurfaceAtlas.swift */; };
+		1203BE8BB5A0261CA6E7CA96 /* TrackConditions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2F674743E91CA978B1BADF /* TrackConditions.swift */; };
+		131EE6D901C47059D8A1A91E /* TrackTimingScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A9447F51B96559BEEFDC245 /* TrackTimingScreen.swift */; };
+		15758FD8332DDB6DBEB0937E /* KartCockpit.swift in Sources */ = {isa = PBXBuildFile; fileRef = F342DCC32719ACEF2AF0D0B2 /* KartCockpit.swift */; };
+		1B3DBC576E2A7F88966D4DAD /* GrandPrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79E2473FCABF4D6B6A7B21DF /* GrandPrix.swift */; };
+		1B8D4F7C69D1A61C83F4DB8D /* Foothills.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16D1D406C9B82F6E264AF61 /* Foothills.swift */; };
+		1D251C73FCAF14A38268E1BC /* IndoorCircuits.swift in Sources */ = {isa = PBXBuildFile; fileRef = F43CFB779BBC7F5D4DB351A5 /* IndoorCircuits.swift */; };
+		234DADA88D2B5C1D338DE300 /* IndoorClub.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16B91C69D5DAAB59FFAF97F /* IndoorClub.swift */; };
+		234DC41BA49173D1FF1C2DB0 /* FormulaTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959A6A9BF04D0EAB26F813EE /* FormulaTrack.swift */; };
+		245C354151D0AEBA6FC7DE64 /* DriveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B8E27CC2BA3E6C5E75ED634 /* DriveView.swift */; };
+		24DC5578797801B837E3A511 /* HallAcoustics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB8A028DA11C61D1D22961D /* HallAcoustics.swift */; };
+		284C478DAEEBF81F95FCC607 /* TrackFitout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65FA2D0A748A41DDDDBFE782 /* TrackFitout.swift */; };
+		287E7BD1DC2A7655DECCEC28 /* Vehicle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A2576F8998FC1411CF73FF /* Vehicle.swift */; };
+		293E26367CAF539C88E1D613 /* Geometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 329FE04497C2EF191C0B924A /* Geometry.swift */; };
+		29647839001ABDA006085277 /* ColumnFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D4A3B0F4E135BF85E2B320 /* ColumnFeedback.swift */; };
+		324EF629F85F83B1A0DA3150 /* ClubGrounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F39E17F5DBF5B66D314B5B /* ClubGrounds.swift */; };
+		33DF401781040408A1418683 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F42DD60F11C5CDCE7ED959B /* Dashboard.swift */; };
+		368BA60A0D77CADCFEDB947D /* PowerKart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75062314C7F89A4C4D6DC4C6 /* PowerKart.swift */; };
+		37109B16349FE98287356483 /* TrialRunIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B466E763AF26BE00681EFC3 /* TrialRunIn.swift */; };
+		3B74475F759C05D850D37BC7 /* Ghost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8D3823822B51A80151E4A3 /* Ghost.swift */; };
+		3BA7B3F40AF2EDAB88E5733A /* HallBays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A081ABFD808DFC9DF450E09 /* HallBays.swift */; };
+		3FF1D9CF0035C11D0307EF84 /* KartContacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F1348EE22D3D195EEA5105 /* KartContacts.swift */; };
+		4138447FA3AB351C2EBBDC02 /* VehicleMesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 455BAA2E3D56FBD99C4FCB89 /* VehicleMesh.swift */; };
+		43C727EE71915847F8CAA5F6 /* LeanTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D118E341B3816B1258DEF7B /* LeanTiming.swift */; };
+		449963ACFA76458112DCB3E1 /* District.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA444E9F16F545CDBB29EDB7 /* District.swift */; };
+		45F4795ECF69AEC289170012 /* ConsoleLaps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 778080C4AF316D08EF792EA3 /* ConsoleLaps.swift */; };
+		472BBD43C0EDC95DD59AC352 /* RenderVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 058B04FE507272CFE0B2C947 /* RenderVisibility.swift */; };
+		477F078DF020873B5AA7775C /* CornerStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = C702B5076FA2A0D007309A6C /* CornerStudy.swift */; };
+		494BE603428EA86005A553B2 /* PadMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = C49B30C62FC9189DFBFE7148 /* PadMenu.swift */; };
+		4AE393AA5395C4E0394EC6A0 /* TVConsole.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3921FDDBA6A04394436022E6 /* TVConsole.swift */; };
+		4C0014D7974405F406CD7CF5 /* VenueLandmarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74DF036E9487E326EE793965 /* VenueLandmarks.swift */; };
+		4DDF75C4D543F0FC28A36D1D /* HindmarshFleet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10DFAA9B222EA79A9AC3232 /* HindmarshFleet.swift */; };
+		4E07E2CE54ECB24F1A9BF424 /* CarSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE65220ECEA1931AA1A3FAE0 /* CarSetup.swift */; };
+		4E1E7C0D5DB9FD26DD90BFEE /* KartSite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84E0D5DD6EC74594420762CC /* KartSite.swift */; };
+		4E693CBEA19A3CEB389C7E4A /* Motion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F8B495ED5FA4490DBD2090C /* Motion.swift */; };
+		4FD67DFCD790252B1B23EDE2 /* KartLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C2193241C5C065A5C34AE82 /* KartLayout.swift */; };
+		51062237C2B7F482CE0EF684 /* Pooraka.swift in Sources */ = {isa = PBXBuildFile; fileRef = 850DC2D711386AC24FD4115C /* Pooraka.swift */; };
+		5158103C991996A7CE37A77E /* OutdoorLighting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3276418CD97A94282AB96051 /* OutdoorLighting.swift */; };
+		520F71C534A67ACB9B037D3C /* CornerRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EA787712F178D678369121F /* CornerRun.swift */; };
+		53DD444BB7F1A2D817362EF0 /* HallDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADB42CE5194A7ECCA072872D /* HallDetails.swift */; };
+		55C192DDE3B92D0F9B8EAA39 /* PitBarrier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E04AC4D726019594EFC3249 /* PitBarrier.swift */; };
+		5C8FE38B33BB575F3A82251C /* StickResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D67A19EC0BA34A3BB87810 /* StickResponse.swift */; };
+		61ABC45F9336A9BF9AAC1500 /* Terrain in Resources */ = {isa = PBXBuildFile; fileRef = ED08A0BB06E143B07127DF3A /* Terrain */; };
+		6251E4DBC99F850E60CA79F1 /* HallLighting.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC5EA8A072411C0F2987E1D /* HallLighting.swift */; };
+		65966C02B64838941BE264EF /* RivalTraffic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B5305BA87FE8102426B7BAC /* RivalTraffic.swift */; };
+		65D82B4B9C1146E9EEA0DE44 /* SteeringFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D2AFEB1030D937B64A069D8 /* SteeringFeedback.swift */; };
+		67CCF18A394A0E088EB02306 /* Axis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96DDA9CE1F8C143E018AB86B /* Axis.swift */; };
+		68456CE0479D07ED813E6E90 /* DriftStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F86C85B14FBE737652EB453 /* DriftStudy.swift */; };
+		6BD946F836C029791C850FEF /* RobinsonParkScenery.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB7F53129B96BA40E34C2651 /* RobinsonParkScenery.swift */; };
+		6C7C9F9F92A2FF9D1ECC3271 /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6058B8678FE79688AF0363E /* Renderer.swift */; };
+		7188057D214772CE8201EA27 /* SoloRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A844B1133FB9244EA3B13CF /* SoloRun.swift */; };
+		749E4390E17D90906078E789 /* ParkTrees.swift in Sources */ = {isa = PBXBuildFile; fileRef = B910974758069213AAADC1B1 /* ParkTrees.swift */; };
+		74EFA9148AE8D9B9BC6BD8D4 /* TyreHighlights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C2539A88063067DF2B55BE1 /* TyreHighlights.swift */; };
+		75BCD58D7800C42E0095631D /* libRacingCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 396923A905208298FF65499A /* libRacingCore.a */; };
+		78E8480F68F947BC75BFF0D7 /* KartSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54775012EB5B75D9A584DAC3 /* KartSetup.swift */; };
+		7941416B910BE673D8BDC410 /* HallInstances.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45B3F5566AD9BE9FFF816093 /* HallInstances.swift */; };
+		7983A0724E0500DF15811E14 /* ProvingGround.swift in Sources */ = {isa = PBXBuildFile; fileRef = 886A38E22455F3A905344B32 /* ProvingGround.swift */; };
+		7B587CE8CA5BF432EF2BC05F /* NorthernGrounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0745F7B4AD4B98052BE0F3E /* NorthernGrounds.swift */; };
+		7B73F5C6EA05ACD01A76250E /* CarContact.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7186DBBB35BEE6343827BBF1 /* CarContact.swift */; };
+		7E659187AFC40498F31A6A08 /* CircuitFinish.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBC40F73B275951C1082EEDE /* CircuitFinish.swift */; };
+		7ECF25085B121359A98F8351 /* DriverCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EECC81A9C6424CA717F3DE /* DriverCollection.swift */; };
+		80724575FB735B16E3C45AFE /* TrackDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F285E43D4E4486CF7449D05E /* TrackDetails.swift */; };
+		821102BE1B7A423FCC1C0501 /* ParkBoundary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2555F7946288B65FBD7FAC3E /* ParkBoundary.swift */; };
+		84DEACC703E24D7FD5A36702 /* CircuitEvidence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37268B451CD9E5C34E38C6A2 /* CircuitEvidence.swift */; };
+		85F752D9594EC4028FFA0DA7 /* TerrainGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = B78BADD1A03B9DDF081BE7A3 /* TerrainGrid.swift */; };
+		8B54BFC45F6659F5A3CCF4CA /* Circuit.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19BE5FC8E336B9A0A6522E9 /* Circuit.swift */; };
+		8B57C677D0A49E15FFF2633D /* WheelResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD95C7C6E58C7AB7E9B53B0A /* WheelResponse.swift */; };
+		8E0EDBC2CF79F683E1890EBB /* RivalRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DD577572FD90662CE13E1F4 /* RivalRecovery.swift */; };
+		9018DF8EDCF58BF6EDC5013F /* WorldScenery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75E222C225095516E70EC127 /* WorldScenery.swift */; };
+		91F3F935F1953F1147E1DB04 /* PaddockMeshes.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC2244CD75A870E6F5535655 /* PaddockMeshes.swift */; };
+		932341FA567470E9A3D5C66F /* NationalBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1E2D75BD0EDE090648B111 /* NationalBrowser.swift */; };
+		9354235AE766DE7058A6B5A0 /* CircuitMesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70093DEEC64B60F96DD5FA4 /* CircuitMesh.swift */; };
+		98A0447F4AA5ED7209E5F5F6 /* PortableVectors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 004F561B24775087A87AB1AC /* PortableVectors.swift */; };
+		98F8F64FA205702C88AF5C7D /* WorldCircuit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80219A867CE7BA209FB04A76 /* WorldCircuit.swift */; };
+		9B8C29CEF534734828783795 /* Drive.swift in Sources */ = {isa = PBXBuildFile; fileRef = C27603B6683FF1370D48E2A0 /* Drive.swift */; };
+		9DFDBC842AF24F3C86F76931 /* RaceDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC4D863936445A8FE05F980D /* RaceDisplay.swift */; };
+		9E03B0F7A9DC507A558AD584 /* KartMobile.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE39E9C77F2070FEB3AFBC91 /* KartMobile.swift */; };
+		A2BC6808620DE14B7851A9F1 /* DrivingRumble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 301E58F883995F4EBBC4CBDE /* DrivingRumble.swift */; };
+		A3C1F47DFD099367FB025D74 /* TrackParticles.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B444C5B9E108050A888279 /* TrackParticles.swift */; };
+		A47E00205BE71BD3E9948699 /* AdelaideRentals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30AAA81E78BA16DCA802FB54 /* AdelaideRentals.swift */; };
+		A4E3904AFD2F369C6CD29EB7 /* PortElliot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7063F248CB6513E0C059243B /* PortElliot.swift */; };
+		AB54E57100D0DB403240124B /* PortElliotSurvey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DFA0041C98A200210CB8D1E /* PortElliotSurvey.swift */; };
+		B08E3A65D290AC7841B80EA3 /* RaceScenery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06DFF6B1A339081AD046E864 /* RaceScenery.swift */; };
+		B18A8AC03EFB93A277107918 /* ContentGrant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60C05E2E2D9ADE7107D75971 /* ContentGrant.swift */; };
+		B19731949692399626639ABE /* FormulaRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 073C87D9DE16D99093B7B4FB /* FormulaRun.swift */; };
+		B6C28ABFF42DB210F42FEF10 /* Bundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F11658F1E05AE5156C4C4F5 /* Bundle.swift */; };
+		B717EF961A2A2BE61A968681 /* HallServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0B1D711FE113F65143DED9 /* HallServices.swift */; };
+		B99FC6B1217DAD5BB350CFEF /* HireKart.mesh in Resources */ = {isa = PBXBuildFile; fileRef = 15AB93E46B8F4BD370D4BF88 /* HireKart.mesh */; };
+		BD68CEC08ED5F5C56C548BA5 /* Driver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71F3B84BD280857F19953C46 /* Driver.swift */; };
+		BF438086964FA5B43378899C /* ChargingBay.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F946D076057A00BD582E5C /* ChargingBay.swift */; };
+		BF58CBDEB7278CEEFBB277F5 /* TVAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4629BAF287BF67B09F5FCA9D /* TVAssets.xcassets */; };
+		BFEA847E9D2D6029EF6E751C /* Adelaide-Track-Notice.txt in Resources */ = {isa = PBXBuildFile; fileRef = 4E577F0EBC14233967F6D1DF /* Adelaide-Track-Notice.txt */; };
+		C2AA583694135878435DFB27 /* RoadReflection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 732342073E372E375D3F9950 /* RoadReflection.swift */; };
+		C2CEE6C35553CE91D1AF4C7F /* MappedKerbs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6189A7970E2D289A6FF92451 /* MappedKerbs.swift */; };
+		C2DC13C31B63A996C55C39EF /* Bodywork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 926F5CB3E98B8CA8C62F39F9 /* Bodywork.swift */; };
+		C9E6F915BD7156C3175B3208 /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9190478505C584D6DE42218D /* Sound.swift */; };
+		CA9A262AE34E72A126E1E4CC /* Surfaces.rgba in Resources */ = {isa = PBXBuildFile; fileRef = 830C14D7907FE957291CB82A /* Surfaces.rgba */; };
+		CAA2CC51F80D72743C7BD632 /* Chassis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2466E888FE95D44D63E98A /* Chassis.swift */; };
+		D17C26A2A50D2C8ABD26837B /* DeckMesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40B85550D1333818A5D927C6 /* DeckMesh.swift */; };
+		D3492F08AFDA2721C51393FE /* TrafficSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42DF7C17DFB7E73C0548D6D4 /* TrafficSound.swift */; };
+		D4156F0A59E56547AE606DE2 /* map.osm in Resources */ = {isa = PBXBuildFile; fileRef = D5FB4DD5C1C7CEADF23D3156 /* map.osm */; };
+		D6F8C356949A60968D31AA5A /* Lap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 490342408F6CD51C088EEF2F /* Lap.swift */; };
+		D9C6E3F90DD27F170AFF4843 /* KartHardware.swift in Sources */ = {isa = PBXBuildFile; fileRef = 491F3B16BC980A9FAB04EDF8 /* KartHardware.swift */; };
+		DAA21367EDF26024DEB0011D /* Hindmarsh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B93FDEF338270793F2BAAD /* Hindmarsh.swift */; };
+		DBD6920D6D7F9985FF5113FA /* RivalDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 565EE76DD4153E010A6D7269 /* RivalDriver.swift */; };
+		DD9D21CEBA53581911520306 /* Paddock in Resources */ = {isa = PBXBuildFile; fileRef = 6FE1557E185799DAA0726F19 /* Paddock */; };
+		DDA6FD7FB32B265F0C4CE05B /* MonartoControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = A94A95BE6D2DCA9B4CF302D8 /* MonartoControl.swift */; };
+		DF279EEA2FB8CEFFB65410EC /* ContactTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 781C438A9C260B96BC73267D /* ContactTelemetry.swift */; };
+		E13DAFC267BEBCFEB95647CB /* MetalRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9869CF29C53CA40CCEECC98B /* MetalRenderer.swift */; };
+		E1DC99B1C67ED70E519A8CF3 /* MallalaGrounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F867DAC895157988C65829 /* MallalaGrounds.swift */; };
+		E2312D1E358515BC8BC90545 /* TimeTrial.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAEF1D4C2EF0CE4AB99CD4EA /* TimeTrial.swift */; };
+		E370D28C66FF7A38CC434983 /* PedalGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8459A0D0A456FBF8673AAD94 /* PedalGuide.swift */; };
+		E4D27549996933046F7E589E /* Scene.metal in Sources */ = {isa = PBXBuildFile; fileRef = 74DEC8ACE7AED770A5E1ABDD /* Scene.metal */; };
+		E698C2BD35C3483CF10A48FB /* RobinsonPark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4692A7F711941F6A69F08D0C /* RobinsonPark.swift */; };
+		E76F2AA53197B461281E0F2F /* HindmarshPitLane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F9AEB27069395965DA13845 /* HindmarshPitLane.swift */; };
+		E792C7FB295C50F55BA3BBA6 /* FormulaBodywork.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3DC687D4AF76C3467D87ACC /* FormulaBodywork.swift */; };
+		E8BF8985DA92DBBA370B193D /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59DA8D8E0AD7CBF61288806F /* Audio.swift */; };
+		E8E2456A098C48FEA6A50413 /* TrackEdges.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3969F1146C0957BB131C9924 /* TrackEdges.swift */; };
+		EA64D82823F54DA6AEED66C2 /* Port-Elliot-Site-Notice.txt in Resources */ = {isa = PBXBuildFile; fileRef = 06AE49D72EF971E879F2E3D8 /* Port-Elliot-Site-Notice.txt */; };
+		EB3538E8185A399E2C86015D /* GameFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7994BD3FECB0E9FDAB36D246 /* GameFlow.swift */; };
+		EBD9000752065611779BBC32 /* IndoorVenue.swift in Sources */ = {isa = PBXBuildFile; fileRef = D167EAE7776EE80EE3D3B7D4 /* IndoorVenue.swift */; };
+		EC021E0D3D590EEEAB0FA4C6 /* PortElliotScenery.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC9FB77BF943F091619D48DF /* PortElliotScenery.swift */; };
+		F0A21F921A4F166A26E856C2 /* CircuitTerrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57CC849C8C452460767DA141 /* CircuitTerrain.swift */; };
+		F0B73AE013D523B48A72D4FE /* PortElliotSurveyData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03DAFEDB882E9741C4736694 /* PortElliotSurveyData.swift */; };
+		F130573D039A2372C4B59A23 /* AcousticScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ECC534828B575B4EDACC7A3 /* AcousticScreen.swift */; };
+		F137529F890AABB5ED2FCEF6 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CFEA20501F948404B8534629 /* PrivacyInfo.xcprivacy */; };
+		F2C826D2BBBFBE63FCBC51C5 /* Effects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F7AA4287270D0F7BBF3AF30 /* Effects.swift */; };
+		F6C8CC39BDB3350DF1807BAB /* VenueTerrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00DE0120279613866030AD7 /* VenueTerrain.swift */; };
+		F6FE1EF71702ACD7335B0ECC /* StartingSignal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 095D9767EC9F2895681D47F0 /* StartingSignal.swift */; };
+		F7CB18A6335527AAA831D718 /* DeckRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51C0809C24B82C5C600D787B /* DeckRoute.swift */; };
+		FA4616689CF97506C8D77C3E /* CircuitPitLane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60A4B9513799E0933D4DE184 /* CircuitPitLane.swift */; };
+		FED96185D865ED5AD6367D86 /* SkyProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 602602DE9C7D90394B746B75 /* SkyProbe.swift */; };
+		FF124442C97815E8CBEA8A19 /* CircuitAdmission.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E8213E2FBD4AC77F5B4D644 /* CircuitAdmission.swift */; };
+		FF7D9E7B86D8C88ACD960F99 /* SprintExhaust.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C9E229EB7306E62D0E6BA3F /* SprintExhaust.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		13D27D4F4FF2F54EC1EF0864 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 24C62B4AEE2597050FCB4199 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E4981FB1367C8ECFB5F51798;
+			remoteInfo = RacingCore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		004F561B24775087A87AB1AC /* PortableVectors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortableVectors.swift; sourceTree = "<group>"; };
+		00819BDE46B3F7B4BDC69D8B /* EventTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventTiming.swift; sourceTree = "<group>"; };
+		03DAFEDB882E9741C4736694 /* PortElliotSurveyData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortElliotSurveyData.swift; sourceTree = "<group>"; };
+		058B04FE507272CFE0B2C947 /* RenderVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderVisibility.swift; sourceTree = "<group>"; };
+		06AE49D72EF971E879F2E3D8 /* Port-Elliot-Site-Notice.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Port-Elliot-Site-Notice.txt"; sourceTree = "<group>"; };
+		06DFF6B1A339081AD046E864 /* RaceScenery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceScenery.swift; sourceTree = "<group>"; };
+		073C87D9DE16D99093B7B4FB /* FormulaRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaRun.swift; sourceTree = "<group>"; };
+		095D9767EC9F2895681D47F0 /* StartingSignal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartingSignal.swift; sourceTree = "<group>"; };
+		0B8E27CC2BA3E6C5E75ED634 /* DriveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveView.swift; sourceTree = "<group>"; };
+		0D2AFEB1030D937B64A069D8 /* SteeringFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteeringFeedback.swift; sourceTree = "<group>"; };
+		0F42DD60F11C5CDCE7ED959B /* Dashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dashboard.swift; sourceTree = "<group>"; };
+		14B93FDEF338270793F2BAAD /* Hindmarsh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hindmarsh.swift; sourceTree = "<group>"; };
+		15AB93E46B8F4BD370D4BF88 /* HireKart.mesh */ = {isa = PBXFileReference; path = HireKart.mesh; sourceTree = "<group>"; };
+		19F867DAC895157988C65829 /* MallalaGrounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallalaGrounds.swift; sourceTree = "<group>"; };
+		2555F7946288B65FBD7FAC3E /* ParkBoundary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkBoundary.swift; sourceTree = "<group>"; };
+		2A081ABFD808DFC9DF450E09 /* HallBays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HallBays.swift; sourceTree = "<group>"; };
+		2DD577572FD90662CE13E1F4 /* RivalRecovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RivalRecovery.swift; sourceTree = "<group>"; };
+		2DFA0041C98A200210CB8D1E /* PortElliotSurvey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortElliotSurvey.swift; sourceTree = "<group>"; };
+		2F7AA4287270D0F7BBF3AF30 /* Effects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Effects.swift; sourceTree = "<group>"; };
+		301E58F883995F4EBBC4CBDE /* DrivingRumble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrivingRumble.swift; sourceTree = "<group>"; };
+		30AAA81E78BA16DCA802FB54 /* AdelaideRentals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdelaideRentals.swift; sourceTree = "<group>"; };
+		3276418CD97A94282AB96051 /* OutdoorLighting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutdoorLighting.swift; sourceTree = "<group>"; };
+		329FE04497C2EF191C0B924A /* Geometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Geometry.swift; sourceTree = "<group>"; };
+		37268B451CD9E5C34E38C6A2 /* CircuitEvidence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircuitEvidence.swift; sourceTree = "<group>"; };
+		3921FDDBA6A04394436022E6 /* TVConsole.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVConsole.swift; sourceTree = "<group>"; };
+		396923A905208298FF65499A /* libRacingCore.a */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = archive.ar; path = libRacingCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		3969F1146C0957BB131C9924 /* TrackEdges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackEdges.swift; sourceTree = "<group>"; };
+		3C9E229EB7306E62D0E6BA3F /* SprintExhaust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SprintExhaust.swift; sourceTree = "<group>"; };
+		40B85550D1333818A5D927C6 /* DeckMesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckMesh.swift; sourceTree = "<group>"; };
+		42DF7C17DFB7E73C0548D6D4 /* TrafficSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficSound.swift; sourceTree = "<group>"; };
+		455BAA2E3D56FBD99C4FCB89 /* VehicleMesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleMesh.swift; sourceTree = "<group>"; };
+		45B3F5566AD9BE9FFF816093 /* HallInstances.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HallInstances.swift; sourceTree = "<group>"; };
+		4629BAF287BF67B09F5FCA9D /* TVAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = TVAssets.xcassets; sourceTree = "<group>"; };
+		4692A7F711941F6A69F08D0C /* RobinsonPark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RobinsonPark.swift; sourceTree = "<group>"; };
+		490342408F6CD51C088EEF2F /* Lap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lap.swift; sourceTree = "<group>"; };
+		491F3B16BC980A9FAB04EDF8 /* KartHardware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KartHardware.swift; sourceTree = "<group>"; };
+		4C2193241C5C065A5C34AE82 /* KartLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KartLayout.swift; sourceTree = "<group>"; };
+		4E577F0EBC14233967F6D1DF /* Adelaide-Track-Notice.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Adelaide-Track-Notice.txt"; sourceTree = "<group>"; };
+		4F11658F1E05AE5156C4C4F5 /* Bundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bundle.swift; sourceTree = "<group>"; };
+		4F1E2D75BD0EDE090648B111 /* NationalBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NationalBrowser.swift; sourceTree = "<group>"; };
+		4F86C85B14FBE737652EB453 /* DriftStudy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriftStudy.swift; sourceTree = "<group>"; };
+		51C0809C24B82C5C600D787B /* DeckRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckRoute.swift; sourceTree = "<group>"; };
+		54775012EB5B75D9A584DAC3 /* KartSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KartSetup.swift; sourceTree = "<group>"; };
+		565EE76DD4153E010A6D7269 /* RivalDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RivalDriver.swift; sourceTree = "<group>"; };
+		57CC849C8C452460767DA141 /* CircuitTerrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircuitTerrain.swift; sourceTree = "<group>"; };
+		59DA8D8E0AD7CBF61288806F /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
+		5B5305BA87FE8102426B7BAC /* RivalTraffic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RivalTraffic.swift; sourceTree = "<group>"; };
+		5E8213E2FBD4AC77F5B4D644 /* CircuitAdmission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircuitAdmission.swift; sourceTree = "<group>"; };
+		5E83411E7AB801DDE94A0CF7 /* Vegetation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vegetation.swift; sourceTree = "<group>"; };
+		5F8B495ED5FA4490DBD2090C /* Motion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Motion.swift; sourceTree = "<group>"; };
+		602602DE9C7D90394B746B75 /* SkyProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyProbe.swift; sourceTree = "<group>"; };
+		60A4B9513799E0933D4DE184 /* CircuitPitLane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircuitPitLane.swift; sourceTree = "<group>"; };
+		60C05E2E2D9ADE7107D75971 /* ContentGrant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentGrant.swift; sourceTree = "<group>"; };
+		6189A7970E2D289A6FF92451 /* MappedKerbs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MappedKerbs.swift; sourceTree = "<group>"; };
+		65FA2D0A748A41DDDDBFE782 /* TrackFitout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackFitout.swift; sourceTree = "<group>"; };
+		6A844B1133FB9244EA3B13CF /* SoloRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoloRun.swift; sourceTree = "<group>"; };
+		6D118E341B3816B1258DEF7B /* LeanTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeanTiming.swift; sourceTree = "<group>"; };
+		6E04AC4D726019594EFC3249 /* PitBarrier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitBarrier.swift; sourceTree = "<group>"; };
+		6F7850D433E1C585552C9A28 /* SurfaceAtlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurfaceAtlas.swift; sourceTree = "<group>"; };
+		6FE1557E185799DAA0726F19 /* Paddock */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Paddock; path = Sources/Apex/Paddock; sourceTree = SOURCE_ROOT; };
+		7063F248CB6513E0C059243B /* PortElliot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortElliot.swift; sourceTree = "<group>"; };
+		7186DBBB35BEE6343827BBF1 /* CarContact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarContact.swift; sourceTree = "<group>"; };
+		71F3B84BD280857F19953C46 /* Driver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Driver.swift; sourceTree = "<group>"; };
+		732342073E372E375D3F9950 /* RoadReflection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoadReflection.swift; sourceTree = "<group>"; };
+		74DEC8ACE7AED770A5E1ABDD /* Scene.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Scene.metal; sourceTree = "<group>"; };
+		74DF036E9487E326EE793965 /* VenueLandmarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VenueLandmarks.swift; sourceTree = "<group>"; };
+		75062314C7F89A4C4D6DC4C6 /* PowerKart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PowerKart.swift; sourceTree = "<group>"; };
+		75E222C225095516E70EC127 /* WorldScenery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldScenery.swift; sourceTree = "<group>"; };
+		778080C4AF316D08EF792EA3 /* ConsoleLaps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleLaps.swift; sourceTree = "<group>"; };
+		781C438A9C260B96BC73267D /* ContactTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactTelemetry.swift; sourceTree = "<group>"; };
+		7994BD3FECB0E9FDAB36D246 /* GameFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameFlow.swift; sourceTree = "<group>"; };
+		79E2473FCABF4D6B6A7B21DF /* GrandPrix.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrandPrix.swift; sourceTree = "<group>"; };
+		7A2466E888FE95D44D63E98A /* Chassis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chassis.swift; sourceTree = "<group>"; };
+		7B466E763AF26BE00681EFC3 /* TrialRunIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialRunIn.swift; sourceTree = "<group>"; };
+		7EA787712F178D678369121F /* CornerRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CornerRun.swift; sourceTree = "<group>"; };
+		7ECC534828B575B4EDACC7A3 /* AcousticScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcousticScreen.swift; sourceTree = "<group>"; };
+		80219A867CE7BA209FB04A76 /* WorldCircuit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldCircuit.swift; sourceTree = "<group>"; };
+		81CE90B80B725042C60382B1 /* IndoorTyres.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndoorTyres.swift; sourceTree = "<group>"; };
+		830C14D7907FE957291CB82A /* Surfaces.rgba */ = {isa = PBXFileReference; path = Surfaces.rgba; sourceTree = "<group>"; };
+		8459A0D0A456FBF8673AAD94 /* PedalGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PedalGuide.swift; sourceTree = "<group>"; };
+		84E0D5DD6EC74594420762CC /* KartSite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KartSite.swift; sourceTree = "<group>"; };
+		850DC2D711386AC24FD4115C /* Pooraka.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pooraka.swift; sourceTree = "<group>"; };
+		886A38E22455F3A905344B32 /* ProvingGround.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvingGround.swift; sourceTree = "<group>"; };
+		8C11E65068138652EDEAF165 /* LeanPractice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeanPractice.swift; sourceTree = "<group>"; };
+		8C2539A88063067DF2B55BE1 /* TyreHighlights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TyreHighlights.swift; sourceTree = "<group>"; };
+		8E7CED1DEBEAE29086B133BE /* PortElliotSurrounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortElliotSurrounds.swift; sourceTree = "<group>"; };
+		9190478505C584D6DE42218D /* Sound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sound.swift; sourceTree = "<group>"; };
+		926F5CB3E98B8CA8C62F39F9 /* Bodywork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bodywork.swift; sourceTree = "<group>"; };
+		959A6A9BF04D0EAB26F813EE /* FormulaTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaTrack.swift; sourceTree = "<group>"; };
+		96DDA9CE1F8C143E018AB86B /* Axis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Axis.swift; sourceTree = "<group>"; };
+		9869CF29C53CA40CCEECC98B /* MetalRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalRenderer.swift; sourceTree = "<group>"; };
+		98D67A19EC0BA34A3BB87810 /* StickResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickResponse.swift; sourceTree = "<group>"; };
+		9A8D3823822B51A80151E4A3 /* Ghost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ghost.swift; sourceTree = "<group>"; };
+		9A9447F51B96559BEEFDC245 /* TrackTimingScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackTimingScreen.swift; sourceTree = "<group>"; };
+		9AB8A028DA11C61D1D22961D /* HallAcoustics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HallAcoustics.swift; sourceTree = "<group>"; };
+		9F9AEB27069395965DA13845 /* HindmarshPitLane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HindmarshPitLane.swift; sourceTree = "<group>"; };
+		A062C68A9683E54B5F638600 /* HireKartAsset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HireKartAsset.swift; sourceTree = "<group>"; };
+		A16B91C69D5DAAB59FFAF97F /* IndoorClub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndoorClub.swift; sourceTree = "<group>"; };
+		A1EECC81A9C6424CA717F3DE /* DriverCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverCollection.swift; sourceTree = "<group>"; };
+		A3D4A3B0F4E135BF85E2B320 /* ColumnFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColumnFeedback.swift; sourceTree = "<group>"; };
+		A3DC687D4AF76C3467D87ACC /* FormulaBodywork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaBodywork.swift; sourceTree = "<group>"; };
+		A4BEDF3600F4DE1931B4E9D4 /* Apex Kart Lab.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Apex Kart Lab.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A66066482230463BFEC4B94D /* Formula.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formula.swift; sourceTree = "<group>"; };
+		A94A95BE6D2DCA9B4CF302D8 /* MonartoControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonartoControl.swift; sourceTree = "<group>"; };
+		AC2F674743E91CA978B1BADF /* TrackConditions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackConditions.swift; sourceTree = "<group>"; };
+		ADB42CE5194A7ECCA072872D /* HallDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HallDetails.swift; sourceTree = "<group>"; };
+		B00DE0120279613866030AD7 /* VenueTerrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VenueTerrain.swift; sourceTree = "<group>"; };
+		B10DFAA9B222EA79A9AC3232 /* HindmarshFleet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HindmarshFleet.swift; sourceTree = "<group>"; };
+		B78BADD1A03B9DDF081BE7A3 /* TerrainGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerrainGrid.swift; sourceTree = "<group>"; };
+		B8ABF6EA61CB78B6DABB2B33 /* StartingGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartingGrid.swift; sourceTree = "<group>"; };
+		B910974758069213AAADC1B1 /* ParkTrees.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkTrees.swift; sourceTree = "<group>"; };
+		BA444E9F16F545CDBB29EDB7 /* District.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = District.swift; sourceTree = "<group>"; };
+		BE39E9C77F2070FEB3AFBC91 /* KartMobile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KartMobile.swift; sourceTree = "<group>"; };
+		C0745F7B4AD4B98052BE0F3E /* NorthernGrounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NorthernGrounds.swift; sourceTree = "<group>"; };
+		C27603B6683FF1370D48E2A0 /* Drive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Drive.swift; sourceTree = "<group>"; };
+		C49B30C62FC9189DFBFE7148 /* PadMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadMenu.swift; sourceTree = "<group>"; };
+		C702B5076FA2A0D007309A6C /* CornerStudy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CornerStudy.swift; sourceTree = "<group>"; };
+		CAEF1D4C2EF0CE4AB99CD4EA /* TimeTrial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeTrial.swift; sourceTree = "<group>"; };
+		CC2244CD75A870E6F5535655 /* PaddockMeshes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaddockMeshes.swift; sourceTree = "<group>"; };
+		CC4D863936445A8FE05F980D /* RaceDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceDisplay.swift; sourceTree = "<group>"; };
+		CE753A935CE2D318C94C2CFA /* Auscarts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Auscarts.swift; sourceTree = "<group>"; };
+		CFEA20501F948404B8534629 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D167EAE7776EE80EE3D3B7D4 /* IndoorVenue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndoorVenue.swift; sourceTree = "<group>"; };
+		D19BE5FC8E336B9A0A6522E9 /* Circuit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Circuit.swift; sourceTree = "<group>"; };
+		D3F39E17F5DBF5B66D314B5B /* ClubGrounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubGrounds.swift; sourceTree = "<group>"; };
+		D5FB4DD5C1C7CEADF23D3156 /* map.osm */ = {isa = PBXFileReference; path = map.osm; sourceTree = "<group>"; };
+		DB7F53129B96BA40E34C2651 /* RobinsonParkScenery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RobinsonParkScenery.swift; sourceTree = "<group>"; };
+		DBC40F73B275951C1082EEDE /* CircuitFinish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircuitFinish.swift; sourceTree = "<group>"; };
+		DD95C7C6E58C7AB7E9B53B0A /* WheelResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WheelResponse.swift; sourceTree = "<group>"; };
+		DF0B1D711FE113F65143DED9 /* HallServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HallServices.swift; sourceTree = "<group>"; };
+		E16D1D406C9B82F6E264AF61 /* Foothills.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Foothills.swift; sourceTree = "<group>"; };
+		E1A2576F8998FC1411CF73FF /* Vehicle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vehicle.swift; sourceTree = "<group>"; };
+		E2F1348EE22D3D195EEA5105 /* KartContacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KartContacts.swift; sourceTree = "<group>"; };
+		E4F946D076057A00BD582E5C /* ChargingBay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingBay.swift; sourceTree = "<group>"; };
+		E70093DEEC64B60F96DD5FA4 /* CircuitMesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircuitMesh.swift; sourceTree = "<group>"; };
+		ED08A0BB06E143B07127DF3A /* Terrain */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Terrain; path = Sources/Apex/Terrain; sourceTree = SOURCE_ROOT; };
+		F285E43D4E4486CF7449D05E /* TrackDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackDetails.swift; sourceTree = "<group>"; };
+		F33A63A6400AAAE924176C45 /* Optics.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Optics.cpp; sourceTree = "<group>"; };
+		F342DCC32719ACEF2AF0D0B2 /* KartCockpit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KartCockpit.swift; sourceTree = "<group>"; };
+		F43CFB779BBC7F5D4DB351A5 /* IndoorCircuits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndoorCircuits.swift; sourceTree = "<group>"; };
+		F4B444C5B9E108050A888279 /* TrackParticles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackParticles.swift; sourceTree = "<group>"; };
+		F6058B8678FE79688AF0363E /* Renderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Renderer.swift; sourceTree = "<group>"; };
+		FAC5EA8A072411C0F2987E1D /* HallLighting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HallLighting.swift; sourceTree = "<group>"; };
+		FC9FB77BF943F091619D48DF /* PortElliotScenery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortElliotScenery.swift; sourceTree = "<group>"; };
+		FE65220ECEA1931AA1A3FAE0 /* CarSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarSetup.swift; sourceTree = "<group>"; };
+		FEE7111A283DCA1E04424B6D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6161F67C4C973DA13ADCB224 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				75BCD58D7800C42E0095631D /* libRacingCore.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		30DB648799F9B96F5F270B48 /* Mobile */ = {
+			isa = PBXGroup;
+			children = (
+				FEE7111A283DCA1E04424B6D /* Assets.xcassets */,
+				59DA8D8E0AD7CBF61288806F /* Audio.swift */,
+				4F11658F1E05AE5156C4C4F5 /* Bundle.swift */,
+				0B8E27CC2BA3E6C5E75ED634 /* DriveView.swift */,
+				BE39E9C77F2070FEB3AFBC91 /* KartMobile.swift */,
+				C49B30C62FC9189DFBFE7148 /* PadMenu.swift */,
+				CFEA20501F948404B8534629 /* PrivacyInfo.xcprivacy */,
+				3921FDDBA6A04394436022E6 /* TVConsole.swift */,
+			);
+			path = Mobile;
+			sourceTree = "<group>";
+		};
+		426229632DBA883F8F2B0435 /* Apex */ = {
+			isa = PBXGroup;
+			children = (
+				7ECC534828B575B4EDACC7A3 /* AcousticScreen.swift */,
+				30AAA81E78BA16DCA802FB54 /* AdelaideRentals.swift */,
+				926F5CB3E98B8CA8C62F39F9 /* Bodywork.swift */,
+				E4F946D076057A00BD582E5C /* ChargingBay.swift */,
+				5E8213E2FBD4AC77F5B4D644 /* CircuitAdmission.swift */,
+				37268B451CD9E5C34E38C6A2 /* CircuitEvidence.swift */,
+				DBC40F73B275951C1082EEDE /* CircuitFinish.swift */,
+				E70093DEEC64B60F96DD5FA4 /* CircuitMesh.swift */,
+				57CC849C8C452460767DA141 /* CircuitTerrain.swift */,
+				D3F39E17F5DBF5B66D314B5B /* ClubGrounds.swift */,
+				0F42DD60F11C5CDCE7ED959B /* Dashboard.swift */,
+				40B85550D1333818A5D927C6 /* DeckMesh.swift */,
+				BA444E9F16F545CDBB29EDB7 /* District.swift */,
+				71F3B84BD280857F19953C46 /* Driver.swift */,
+				A1EECC81A9C6424CA717F3DE /* DriverCollection.swift */,
+				301E58F883995F4EBBC4CBDE /* DrivingRumble.swift */,
+				2F7AA4287270D0F7BBF3AF30 /* Effects.swift */,
+				00819BDE46B3F7B4BDC69D8B /* EventTiming.swift */,
+				E16D1D406C9B82F6E264AF61 /* Foothills.swift */,
+				A3DC687D4AF76C3467D87ACC /* FormulaBodywork.swift */,
+				959A6A9BF04D0EAB26F813EE /* FormulaTrack.swift */,
+				7994BD3FECB0E9FDAB36D246 /* GameFlow.swift */,
+				329FE04497C2EF191C0B924A /* Geometry.swift */,
+				9AB8A028DA11C61D1D22961D /* HallAcoustics.swift */,
+				2A081ABFD808DFC9DF450E09 /* HallBays.swift */,
+				ADB42CE5194A7ECCA072872D /* HallDetails.swift */,
+				45B3F5566AD9BE9FFF816093 /* HallInstances.swift */,
+				FAC5EA8A072411C0F2987E1D /* HallLighting.swift */,
+				DF0B1D711FE113F65143DED9 /* HallServices.swift */,
+				14B93FDEF338270793F2BAAD /* Hindmarsh.swift */,
+				B10DFAA9B222EA79A9AC3232 /* HindmarshFleet.swift */,
+				15AB93E46B8F4BD370D4BF88 /* HireKart.mesh */,
+				A062C68A9683E54B5F638600 /* HireKartAsset.swift */,
+				A16B91C69D5DAAB59FFAF97F /* IndoorClub.swift */,
+				81CE90B80B725042C60382B1 /* IndoorTyres.swift */,
+				D167EAE7776EE80EE3D3B7D4 /* IndoorVenue.swift */,
+				F342DCC32719ACEF2AF0D0B2 /* KartCockpit.swift */,
+				491F3B16BC980A9FAB04EDF8 /* KartHardware.swift */,
+				84E0D5DD6EC74594420762CC /* KartSite.swift */,
+				8C11E65068138652EDEAF165 /* LeanPractice.swift */,
+				6D118E341B3816B1258DEF7B /* LeanTiming.swift */,
+				19F867DAC895157988C65829 /* MallalaGrounds.swift */,
+				9869CF29C53CA40CCEECC98B /* MetalRenderer.swift */,
+				A94A95BE6D2DCA9B4CF302D8 /* MonartoControl.swift */,
+				4F1E2D75BD0EDE090648B111 /* NationalBrowser.swift */,
+				C0745F7B4AD4B98052BE0F3E /* NorthernGrounds.swift */,
+				3276418CD97A94282AB96051 /* OutdoorLighting.swift */,
+				CC2244CD75A870E6F5535655 /* PaddockMeshes.swift */,
+				2555F7946288B65FBD7FAC3E /* ParkBoundary.swift */,
+				B910974758069213AAADC1B1 /* ParkTrees.swift */,
+				6E04AC4D726019594EFC3249 /* PitBarrier.swift */,
+				FC9FB77BF943F091619D48DF /* PortElliotScenery.swift */,
+				8E7CED1DEBEAE29086B133BE /* PortElliotSurrounds.swift */,
+				CC4D863936445A8FE05F980D /* RaceDisplay.swift */,
+				06DFF6B1A339081AD046E864 /* RaceScenery.swift */,
+				F6058B8678FE79688AF0363E /* Renderer.swift */,
+				058B04FE507272CFE0B2C947 /* RenderVisibility.swift */,
+				565EE76DD4153E010A6D7269 /* RivalDriver.swift */,
+				2DD577572FD90662CE13E1F4 /* RivalRecovery.swift */,
+				5B5305BA87FE8102426B7BAC /* RivalTraffic.swift */,
+				732342073E372E375D3F9950 /* RoadReflection.swift */,
+				DB7F53129B96BA40E34C2651 /* RobinsonParkScenery.swift */,
+				74DEC8ACE7AED770A5E1ABDD /* Scene.metal */,
+				602602DE9C7D90394B746B75 /* SkyProbe.swift */,
+				6A844B1133FB9244EA3B13CF /* SoloRun.swift */,
+				9190478505C584D6DE42218D /* Sound.swift */,
+				3C9E229EB7306E62D0E6BA3F /* SprintExhaust.swift */,
+				095D9767EC9F2895681D47F0 /* StartingSignal.swift */,
+				6F7850D433E1C585552C9A28 /* SurfaceAtlas.swift */,
+				830C14D7907FE957291CB82A /* Surfaces.rgba */,
+				CAEF1D4C2EF0CE4AB99CD4EA /* TimeTrial.swift */,
+				F285E43D4E4486CF7449D05E /* TrackDetails.swift */,
+				65FA2D0A748A41DDDDBFE782 /* TrackFitout.swift */,
+				F4B444C5B9E108050A888279 /* TrackParticles.swift */,
+				9A9447F51B96559BEEFDC245 /* TrackTimingScreen.swift */,
+				42DF7C17DFB7E73C0548D6D4 /* TrafficSound.swift */,
+				8C2539A88063067DF2B55BE1 /* TyreHighlights.swift */,
+				5E83411E7AB801DDE94A0CF7 /* Vegetation.swift */,
+				455BAA2E3D56FBD99C4FCB89 /* VehicleMesh.swift */,
+				74DF036E9487E326EE793965 /* VenueLandmarks.swift */,
+				75E222C225095516E70EC127 /* WorldScenery.swift */,
+			);
+			name = Apex;
+			path = Sources/Apex;
+			sourceTree = "<group>";
+		};
+		71539148A9829DCD329DFDB3 = {
+			isa = PBXGroup;
+			children = (
+				D5FB4DD5C1C7CEADF23D3156 /* map.osm */,
+				6FE1557E185799DAA0726F19 /* Paddock */,
+				ED08A0BB06E143B07127DF3A /* Terrain */,
+				7A58ED5406BC03C6C32FD225 /* .build */,
+				426229632DBA883F8F2B0435 /* Apex */,
+				30DB648799F9B96F5F270B48 /* Mobile */,
+				DF47832EE674118992BF04E1 /* Optics */,
+				F76AC773549D2369C502D113 /* RacingCore */,
+				D8A0C9AF95EC70A69B5B825F /* Tools */,
+				B96482D63CE7DE5C0F51231B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7A58ED5406BC03C6C32FD225 /* .build */ = {
+			isa = PBXGroup;
+			children = (
+				4629BAF287BF67B09F5FCA9D /* TVAssets.xcassets */,
+			);
+			path = .build;
+			sourceTree = "<group>";
+		};
+		B96482D63CE7DE5C0F51231B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A4BEDF3600F4DE1931B4E9D4 /* Apex Kart Lab.app */,
+				396923A905208298FF65499A /* libRacingCore.a */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D8A0C9AF95EC70A69B5B825F /* Tools */ = {
+			isa = PBXGroup;
+			children = (
+				4E577F0EBC14233967F6D1DF /* Adelaide-Track-Notice.txt */,
+				06AE49D72EF971E879F2E3D8 /* Port-Elliot-Site-Notice.txt */,
+			);
+			path = Tools;
+			sourceTree = "<group>";
+		};
+		DF47832EE674118992BF04E1 /* Optics */ = {
+			isa = PBXGroup;
+			children = (
+				F33A63A6400AAAE924176C45 /* Optics.cpp */,
+			);
+			name = Optics;
+			path = Sources/Optics;
+			sourceTree = "<group>";
+		};
+		F76AC773549D2369C502D113 /* RacingCore */ = {
+			isa = PBXGroup;
+			children = (
+				CE753A935CE2D318C94C2CFA /* Auscarts.swift */,
+				96DDA9CE1F8C143E018AB86B /* Axis.swift */,
+				7186DBBB35BEE6343827BBF1 /* CarContact.swift */,
+				FE65220ECEA1931AA1A3FAE0 /* CarSetup.swift */,
+				7A2466E888FE95D44D63E98A /* Chassis.swift */,
+				D19BE5FC8E336B9A0A6522E9 /* Circuit.swift */,
+				60A4B9513799E0933D4DE184 /* CircuitPitLane.swift */,
+				A3D4A3B0F4E135BF85E2B320 /* ColumnFeedback.swift */,
+				778080C4AF316D08EF792EA3 /* ConsoleLaps.swift */,
+				781C438A9C260B96BC73267D /* ContactTelemetry.swift */,
+				60C05E2E2D9ADE7107D75971 /* ContentGrant.swift */,
+				7EA787712F178D678369121F /* CornerRun.swift */,
+				C702B5076FA2A0D007309A6C /* CornerStudy.swift */,
+				51C0809C24B82C5C600D787B /* DeckRoute.swift */,
+				4F86C85B14FBE737652EB453 /* DriftStudy.swift */,
+				C27603B6683FF1370D48E2A0 /* Drive.swift */,
+				A66066482230463BFEC4B94D /* Formula.swift */,
+				073C87D9DE16D99093B7B4FB /* FormulaRun.swift */,
+				9A8D3823822B51A80151E4A3 /* Ghost.swift */,
+				79E2473FCABF4D6B6A7B21DF /* GrandPrix.swift */,
+				9F9AEB27069395965DA13845 /* HindmarshPitLane.swift */,
+				F43CFB779BBC7F5D4DB351A5 /* IndoorCircuits.swift */,
+				E2F1348EE22D3D195EEA5105 /* KartContacts.swift */,
+				4C2193241C5C065A5C34AE82 /* KartLayout.swift */,
+				54775012EB5B75D9A584DAC3 /* KartSetup.swift */,
+				490342408F6CD51C088EEF2F /* Lap.swift */,
+				6189A7970E2D289A6FF92451 /* MappedKerbs.swift */,
+				5F8B495ED5FA4490DBD2090C /* Motion.swift */,
+				8459A0D0A456FBF8673AAD94 /* PedalGuide.swift */,
+				850DC2D711386AC24FD4115C /* Pooraka.swift */,
+				004F561B24775087A87AB1AC /* PortableVectors.swift */,
+				7063F248CB6513E0C059243B /* PortElliot.swift */,
+				2DFA0041C98A200210CB8D1E /* PortElliotSurvey.swift */,
+				03DAFEDB882E9741C4736694 /* PortElliotSurveyData.swift */,
+				75062314C7F89A4C4D6DC4C6 /* PowerKart.swift */,
+				886A38E22455F3A905344B32 /* ProvingGround.swift */,
+				4692A7F711941F6A69F08D0C /* RobinsonPark.swift */,
+				B8ABF6EA61CB78B6DABB2B33 /* StartingGrid.swift */,
+				0D2AFEB1030D937B64A069D8 /* SteeringFeedback.swift */,
+				98D67A19EC0BA34A3BB87810 /* StickResponse.swift */,
+				B78BADD1A03B9DDF081BE7A3 /* TerrainGrid.swift */,
+				AC2F674743E91CA978B1BADF /* TrackConditions.swift */,
+				3969F1146C0957BB131C9924 /* TrackEdges.swift */,
+				7B466E763AF26BE00681EFC3 /* TrialRunIn.swift */,
+				E1A2576F8998FC1411CF73FF /* Vehicle.swift */,
+				B00DE0120279613866030AD7 /* VenueTerrain.swift */,
+				DD95C7C6E58C7AB7E9B53B0A /* WheelResponse.swift */,
+				80219A867CE7BA209FB04A76 /* WorldCircuit.swift */,
+			);
+			name = RacingCore;
+			path = Sources/RacingCore;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1D7A3BC803DAE2B5B9C49ECA /* KartTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9805FA19E7D08CFDF7715902 /* Build configuration list for PBXNativeTarget "KartTV" */;
+			buildPhases = (
+				6E62A9969736B0FFF3F7E8B9 /* Sources */,
+				3F09DBE1BB5DD037994C386C /* Resources */,
+				6161F67C4C973DA13ADCB224 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6113E49AF61F2DEA2CFEF5DF /* PBXTargetDependency */,
+			);
+			name = KartTV;
+			packageProductDependencies = (
+			);
+			productName = KartTV;
+			productReference = A4BEDF3600F4DE1931B4E9D4 /* Apex Kart Lab.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E4981FB1367C8ECFB5F51798 /* RacingCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CD2110D91F2696B448BE9E5D /* Build configuration list for PBXNativeTarget "RacingCore" */;
+			buildPhases = (
+				C3D8F24BF8451F9537351E59 /* Sources */,
+				16A9662CF438DF1795C8AB86 /* Copy Swift Objective-C Interface Header */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RacingCore;
+			packageProductDependencies = (
+			);
+			productName = RacingCore;
+			productReference = 396923A905208298FF65499A /* libRacingCore.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		24C62B4AEE2597050FCB4199 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 63C110CBD1B6F84DF2E58261 /* Build configuration list for PBXProject "KartTV" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 71539148A9829DCD329DFDB3;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B96482D63CE7DE5C0F51231B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E4981FB1367C8ECFB5F51798 /* RacingCore */,
+				1D7A3BC803DAE2B5B9C49ECA /* KartTV */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3F09DBE1BB5DD037994C386C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BFEA847E9D2D6029EF6E751C /* Adelaide-Track-Notice.txt in Resources */,
+				03A7232F32E8499AA0C2FBBE /* Assets.xcassets in Resources */,
+				B99FC6B1217DAD5BB350CFEF /* HireKart.mesh in Resources */,
+				DD9D21CEBA53581911520306 /* Paddock in Resources */,
+				EA64D82823F54DA6AEED66C2 /* Port-Elliot-Site-Notice.txt in Resources */,
+				F137529F890AABB5ED2FCEF6 /* PrivacyInfo.xcprivacy in Resources */,
+				CA9A262AE34E72A126E1E4CC /* Surfaces.rgba in Resources */,
+				BF58CBDEB7278CEEFBB277F5 /* TVAssets.xcassets in Resources */,
+				61ABC45F9336A9BF9AAC1500 /* Terrain in Resources */,
+				D4156F0A59E56547AE606DE2 /* map.osm in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		16A9662CF438DF1795C8AB86 /* Copy Swift Objective-C Interface Header */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(DERIVED_SOURCES_DIR)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+			);
+			name = "Copy Swift Objective-C Interface Header";
+			outputPaths = (
+				"$(BUILT_PRODUCTS_DIR)/include/$(PRODUCT_MODULE_NAME)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "ditto \"${SCRIPT_INPUT_FILE_0}\" \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6E62A9969736B0FFF3F7E8B9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F130573D039A2372C4B59A23 /* AcousticScreen.swift in Sources */,
+				A47E00205BE71BD3E9948699 /* AdelaideRentals.swift in Sources */,
+				E8BF8985DA92DBBA370B193D /* Audio.swift in Sources */,
+				C2DC13C31B63A996C55C39EF /* Bodywork.swift in Sources */,
+				B6C28ABFF42DB210F42FEF10 /* Bundle.swift in Sources */,
+				BF438086964FA5B43378899C /* ChargingBay.swift in Sources */,
+				FF124442C97815E8CBEA8A19 /* CircuitAdmission.swift in Sources */,
+				84DEACC703E24D7FD5A36702 /* CircuitEvidence.swift in Sources */,
+				7E659187AFC40498F31A6A08 /* CircuitFinish.swift in Sources */,
+				9354235AE766DE7058A6B5A0 /* CircuitMesh.swift in Sources */,
+				F0A21F921A4F166A26E856C2 /* CircuitTerrain.swift in Sources */,
+				324EF629F85F83B1A0DA3150 /* ClubGrounds.swift in Sources */,
+				33DF401781040408A1418683 /* Dashboard.swift in Sources */,
+				D17C26A2A50D2C8ABD26837B /* DeckMesh.swift in Sources */,
+				449963ACFA76458112DCB3E1 /* District.swift in Sources */,
+				245C354151D0AEBA6FC7DE64 /* DriveView.swift in Sources */,
+				BD68CEC08ED5F5C56C548BA5 /* Driver.swift in Sources */,
+				7ECF25085B121359A98F8351 /* DriverCollection.swift in Sources */,
+				A2BC6808620DE14B7851A9F1 /* DrivingRumble.swift in Sources */,
+				F2C826D2BBBFBE63FCBC51C5 /* Effects.swift in Sources */,
+				0C4827120673F7DA06ADD3DF /* EventTiming.swift in Sources */,
+				1B8D4F7C69D1A61C83F4DB8D /* Foothills.swift in Sources */,
+				E792C7FB295C50F55BA3BBA6 /* FormulaBodywork.swift in Sources */,
+				234DC41BA49173D1FF1C2DB0 /* FormulaTrack.swift in Sources */,
+				EB3538E8185A399E2C86015D /* GameFlow.swift in Sources */,
+				293E26367CAF539C88E1D613 /* Geometry.swift in Sources */,
+				24DC5578797801B837E3A511 /* HallAcoustics.swift in Sources */,
+				3BA7B3F40AF2EDAB88E5733A /* HallBays.swift in Sources */,
+				53DD444BB7F1A2D817362EF0 /* HallDetails.swift in Sources */,
+				7941416B910BE673D8BDC410 /* HallInstances.swift in Sources */,
+				6251E4DBC99F850E60CA79F1 /* HallLighting.swift in Sources */,
+				B717EF961A2A2BE61A968681 /* HallServices.swift in Sources */,
+				DAA21367EDF26024DEB0011D /* Hindmarsh.swift in Sources */,
+				4DDF75C4D543F0FC28A36D1D /* HindmarshFleet.swift in Sources */,
+				032F85FD393D4535D2D43FDD /* HireKartAsset.swift in Sources */,
+				234DADA88D2B5C1D338DE300 /* IndoorClub.swift in Sources */,
+				0AD2A16A720C19E966DC3BD2 /* IndoorTyres.swift in Sources */,
+				EBD9000752065611779BBC32 /* IndoorVenue.swift in Sources */,
+				15758FD8332DDB6DBEB0937E /* KartCockpit.swift in Sources */,
+				D9C6E3F90DD27F170AFF4843 /* KartHardware.swift in Sources */,
+				9E03B0F7A9DC507A558AD584 /* KartMobile.swift in Sources */,
+				4E1E7C0D5DB9FD26DD90BFEE /* KartSite.swift in Sources */,
+				0CE62AE67619D6E331A90187 /* LeanPractice.swift in Sources */,
+				43C727EE71915847F8CAA5F6 /* LeanTiming.swift in Sources */,
+				E1DC99B1C67ED70E519A8CF3 /* MallalaGrounds.swift in Sources */,
+				E13DAFC267BEBCFEB95647CB /* MetalRenderer.swift in Sources */,
+				DDA6FD7FB32B265F0C4CE05B /* MonartoControl.swift in Sources */,
+				932341FA567470E9A3D5C66F /* NationalBrowser.swift in Sources */,
+				7B587CE8CA5BF432EF2BC05F /* NorthernGrounds.swift in Sources */,
+				0595BDD9F00D938F6175371A /* Optics.cpp in Sources */,
+				5158103C991996A7CE37A77E /* OutdoorLighting.swift in Sources */,
+				494BE603428EA86005A553B2 /* PadMenu.swift in Sources */,
+				91F3F935F1953F1147E1DB04 /* PaddockMeshes.swift in Sources */,
+				821102BE1B7A423FCC1C0501 /* ParkBoundary.swift in Sources */,
+				749E4390E17D90906078E789 /* ParkTrees.swift in Sources */,
+				55C192DDE3B92D0F9B8EAA39 /* PitBarrier.swift in Sources */,
+				EC021E0D3D590EEEAB0FA4C6 /* PortElliotScenery.swift in Sources */,
+				0CEE91D218C83A91AAD90E04 /* PortElliotSurrounds.swift in Sources */,
+				9DFDBC842AF24F3C86F76931 /* RaceDisplay.swift in Sources */,
+				B08E3A65D290AC7841B80EA3 /* RaceScenery.swift in Sources */,
+				472BBD43C0EDC95DD59AC352 /* RenderVisibility.swift in Sources */,
+				6C7C9F9F92A2FF9D1ECC3271 /* Renderer.swift in Sources */,
+				DBD6920D6D7F9985FF5113FA /* RivalDriver.swift in Sources */,
+				8E0EDBC2CF79F683E1890EBB /* RivalRecovery.swift in Sources */,
+				65966C02B64838941BE264EF /* RivalTraffic.swift in Sources */,
+				C2AA583694135878435DFB27 /* RoadReflection.swift in Sources */,
+				6BD946F836C029791C850FEF /* RobinsonParkScenery.swift in Sources */,
+				E4D27549996933046F7E589E /* Scene.metal in Sources */,
+				FED96185D865ED5AD6367D86 /* SkyProbe.swift in Sources */,
+				7188057D214772CE8201EA27 /* SoloRun.swift in Sources */,
+				C9E6F915BD7156C3175B3208 /* Sound.swift in Sources */,
+				FF7D9E7B86D8C88ACD960F99 /* SprintExhaust.swift in Sources */,
+				F6FE1EF71702ACD7335B0ECC /* StartingSignal.swift in Sources */,
+				10347C50DCD11D07D0D2C12C /* SurfaceAtlas.swift in Sources */,
+				4AE393AA5395C4E0394EC6A0 /* TVConsole.swift in Sources */,
+				E2312D1E358515BC8BC90545 /* TimeTrial.swift in Sources */,
+				80724575FB735B16E3C45AFE /* TrackDetails.swift in Sources */,
+				284C478DAEEBF81F95FCC607 /* TrackFitout.swift in Sources */,
+				A3C1F47DFD099367FB025D74 /* TrackParticles.swift in Sources */,
+				131EE6D901C47059D8A1A91E /* TrackTimingScreen.swift in Sources */,
+				D3492F08AFDA2721C51393FE /* TrafficSound.swift in Sources */,
+				74EFA9148AE8D9B9BC6BD8D4 /* TyreHighlights.swift in Sources */,
+				0F91C9542EB1FA55BD027341 /* Vegetation.swift in Sources */,
+				4138447FA3AB351C2EBBDC02 /* VehicleMesh.swift in Sources */,
+				4C0014D7974405F406CD7CF5 /* VenueLandmarks.swift in Sources */,
+				9018DF8EDCF58BF6EDC5013F /* WorldScenery.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C3D8F24BF8451F9537351E59 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A20C98FADF60E283C442FA8 /* Auscarts.swift in Sources */,
+				67CCF18A394A0E088EB02306 /* Axis.swift in Sources */,
+				7B73F5C6EA05ACD01A76250E /* CarContact.swift in Sources */,
+				4E07E2CE54ECB24F1A9BF424 /* CarSetup.swift in Sources */,
+				CAA2CC51F80D72743C7BD632 /* Chassis.swift in Sources */,
+				8B54BFC45F6659F5A3CCF4CA /* Circuit.swift in Sources */,
+				FA4616689CF97506C8D77C3E /* CircuitPitLane.swift in Sources */,
+				29647839001ABDA006085277 /* ColumnFeedback.swift in Sources */,
+				45F4795ECF69AEC289170012 /* ConsoleLaps.swift in Sources */,
+				DF279EEA2FB8CEFFB65410EC /* ContactTelemetry.swift in Sources */,
+				B18A8AC03EFB93A277107918 /* ContentGrant.swift in Sources */,
+				520F71C534A67ACB9B037D3C /* CornerRun.swift in Sources */,
+				477F078DF020873B5AA7775C /* CornerStudy.swift in Sources */,
+				F7CB18A6335527AAA831D718 /* DeckRoute.swift in Sources */,
+				68456CE0479D07ED813E6E90 /* DriftStudy.swift in Sources */,
+				9B8C29CEF534734828783795 /* Drive.swift in Sources */,
+				027C880CA835EFB04B6E58F0 /* Formula.swift in Sources */,
+				B19731949692399626639ABE /* FormulaRun.swift in Sources */,
+				3B74475F759C05D850D37BC7 /* Ghost.swift in Sources */,
+				1B3DBC576E2A7F88966D4DAD /* GrandPrix.swift in Sources */,
+				E76F2AA53197B461281E0F2F /* HindmarshPitLane.swift in Sources */,
+				1D251C73FCAF14A38268E1BC /* IndoorCircuits.swift in Sources */,
+				3FF1D9CF0035C11D0307EF84 /* KartContacts.swift in Sources */,
+				4FD67DFCD790252B1B23EDE2 /* KartLayout.swift in Sources */,
+				78E8480F68F947BC75BFF0D7 /* KartSetup.swift in Sources */,
+				D6F8C356949A60968D31AA5A /* Lap.swift in Sources */,
+				C2CEE6C35553CE91D1AF4C7F /* MappedKerbs.swift in Sources */,
+				4E693CBEA19A3CEB389C7E4A /* Motion.swift in Sources */,
+				E370D28C66FF7A38CC434983 /* PedalGuide.swift in Sources */,
+				51062237C2B7F482CE0EF684 /* Pooraka.swift in Sources */,
+				A4E3904AFD2F369C6CD29EB7 /* PortElliot.swift in Sources */,
+				AB54E57100D0DB403240124B /* PortElliotSurvey.swift in Sources */,
+				F0B73AE013D523B48A72D4FE /* PortElliotSurveyData.swift in Sources */,
+				98A0447F4AA5ED7209E5F5F6 /* PortableVectors.swift in Sources */,
+				368BA60A0D77CADCFEDB947D /* PowerKart.swift in Sources */,
+				7983A0724E0500DF15811E14 /* ProvingGround.swift in Sources */,
+				E698C2BD35C3483CF10A48FB /* RobinsonPark.swift in Sources */,
+				00D00C4D0339D967A3B6005F /* StartingGrid.swift in Sources */,
+				65D82B4B9C1146E9EEA0DE44 /* SteeringFeedback.swift in Sources */,
+				5C8FE38B33BB575F3A82251C /* StickResponse.swift in Sources */,
+				85F752D9594EC4028FFA0DA7 /* TerrainGrid.swift in Sources */,
+				1203BE8BB5A0261CA6E7CA96 /* TrackConditions.swift in Sources */,
+				E8E2456A098C48FEA6A50413 /* TrackEdges.swift in Sources */,
+				37109B16349FE98287356483 /* TrialRunIn.swift in Sources */,
+				287E7BD1DC2A7655DECCEC28 /* Vehicle.swift in Sources */,
+				F6C8CC39BDB3350DF1807BAB /* VenueTerrain.swift in Sources */,
+				8B57C677D0A49E15FFF2633D /* WheelResponse.swift in Sources */,
+				98F8F64FA205702C88AF5C7D /* WorldCircuit.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6113E49AF61F2DEA2CFEF5DF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E4981FB1367C8ECFB5F51798 /* RacingCore */;
+			targetProxy = 13D27D4F4FF2F54EC1EF0864 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2EEDD011B3F10AEF6525BA79 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				OTHER_SWIFT_FLAGS = "$(inherited) -package-name Apex";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
+		575CFCD19FFF6A8DB9463AAA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = Console;
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/Sources/Optics/include";
+				INFOPLIST_FILE = Mobile/TVInfo.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.apex.kartlab;
+				PRODUCT_NAME = "Apex Kart Lab";
+				SDKROOT = appletvos;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Sources/Optics/include";
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+		8B4DF1E38A590B683B395A16 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+		D217A0342602A43315E24C49 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_SWIFT_FLAGS = "$(inherited) -package-name Apex";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+		EDD44287C29F735DFB595B0E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = Console;
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/Sources/Optics/include";
+				INFOPLIST_FILE = Mobile/TVInfo.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.apex.kartlab;
+				PRODUCT_NAME = "Apex Kart Lab";
+				SDKROOT = appletvos;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Sources/Optics/include";
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
+		};
+		F73FD749BD5AAF7CE9D5BFA1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				SDKROOT = appletvos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		63C110CBD1B6F84DF2E58261 /* Build configuration list for PBXProject "KartTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D217A0342602A43315E24C49 /* Debug */,
+				2EEDD011B3F10AEF6525BA79 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9805FA19E7D08CFDF7715902 /* Build configuration list for PBXNativeTarget "KartTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				575CFCD19FFF6A8DB9463AAA /* Debug */,
+				EDD44287C29F735DFB595B0E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CD2110D91F2696B448BE9E5D /* Build configuration list for PBXNativeTarget "RacingCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8B4DF1E38A590B683B395A16 /* Debug */,
+				F73FD749BD5AAF7CE9D5BFA1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 24C62B4AEE2597050FCB4199 /* Project object */;
+}

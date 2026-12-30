@@ -42,6 +42,28 @@ struct CornerSplit: Identifiable {
     let storage: UserDefaults?
     private let player: Int
     private let experimentalContacts: Bool
+    // tvOS defaults are for compact records. A single high-frequency
+    // replay can use most of the process-wide defaults allowance.
+    private func replayURL(_ suffix: String) -> URL {
+        let name = Data((key+suffix).utf8).base64EncodedString().replacingOccurrences(of:"/",with:"_")
+        return FileManager.default.urls(for:.cachesDirectory,in:.userDomainMask)[0]
+            .appendingPathComponent("ghost-"+name)
+    }
+    private func replayData(_ suffix: String) -> Data? {
+        #if os(tvOS)
+        guard storage != nil else { return nil }
+        return try? Data(contentsOf:replayURL(suffix))
+        #else
+        return storage?.data(forKey:key+suffix)
+        #endif
+    }
+    private func saveReplay(_ data: Data, _ suffix: String) {
+        #if os(tvOS)
+        try? data.write(to:replayURL(suffix),options:.atomic)
+        #else
+        storage?.set(data,forKey:key+suffix)
+        #endif
+    }
     private var key: String {
         (experimentalContacts ? "apex.lab.contacts.v1." : "apex.trial.v2.")+lap.timingCombo+(player == 1 ? "" : ".p\(player)")
     }
@@ -95,7 +117,7 @@ struct CornerSplit: Identifiable {
         lastDistance = drive.distanceRun
         lastElapsed = drive.elapsed
         func replay(_ suffix: String, fromGrid: Bool = false) -> Ghost? {
-            guard let data = storage?.data(forKey:key+suffix),
+            guard let data = replayData(suffix),
                   let saved = try? PropertyListDecoder().decode(Ghost.self,from:data), saved.valid(for:lap,fromGrid:fromGrid) else { return nil }
             return saved
         }
@@ -288,8 +310,8 @@ struct CornerSplit: Identifiable {
             // trace if it sets the PB, even though it isn't a playable ghost.
             if clean, race, !flying, records.fastest.first?.time == time, recording.valid(for:lap,fromGrid:true) {
                 gridTiming = recording
-                if let storage, let data = try? PropertyListEncoder().encode(recording) {
-                    storage.set(data,forKey:key+".gridTiming")
+                if storage != nil, let data = try? PropertyListEncoder().encode(recording) {
+                    saveReplay(data,".gridTiming")
                 }
             }
             // Flying race laps and time-trial laps have a replay aligned to the beam.
@@ -300,9 +322,9 @@ struct CornerSplit: Identifiable {
                     best = recording
                     result = records.fastest.first?.time == time ? "Personal best" : "Best recorded ghost"
                 }
-                if let storage, let data = try? PropertyListEncoder().encode(recording) {
-                    storage.set(data,forKey:key+".last")
-                    if improved { storage.set(data,forKey:key) }
+                if storage != nil, let data = try? PropertyListEncoder().encode(recording) {
+                    saveReplay(data,".last")
+                    if improved { saveReplay(data,"") }
                 }
             }
             recording = Ghost(start:seam)

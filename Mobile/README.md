@@ -1,4 +1,16 @@
-# Apex Kart Lab · iPhone and iPad
+# Apple device builds
+
+## Apple TV review · build 105
+
+Run `bash Mobile/generate.sh` before opening KartTV.xcodeproj on a clean checkout. XcodeGen creates both projects and the TV icon layers and Top Shelf catalog under .build. Use `bash Mobile/verify.sh` for all four SDK link and staging checks. The simulator packages need a working simulator service. Device archives are unsigned local test inputs. Configure signing in Xcode for device work.
+
+The TV menu uses native focus and Back. An extended controller is required to race. Test the remote before connecting a pad, then all three modes, custom rules, studio and settings. Disconnect during acceleration. Require a pause, neutral controls and deliberate resume. Verify remote focus does not steal steering. Check TV safe areas and readable prompts at 1080p and 4K. Inspect audio over HDMI and interruption recovery. Measure median and slow frames, memory, heat and input latency on real hardware. Internal width caps are 1152 at 30 fps, 1600 or 1920 at 60 fps. These are targets independent of output resolution. HDR is unverified.
+
+TV ghosts are purgeable. Small records, progress and identity are local. Monitor defaults size against [Apple's limit](https://developer.apple.com/documentation/foundation/userdefaults/sizelimitexceedednotification?language=objc). No cloud recovery or downloadable course delivery is promised. Check [universal purchase](https://developer.apple.com/help/glossary/universal-purchase) in one app record, [restoration](https://developer.apple.com/documentation/storekit/appstore/sync%28%29) and sandbox ownership before enabling commerce. Review [controller guidance](https://developer.apple.com/design/human-interface-guidelines/game-controls) and test device-specific symbols.
+
+Provisional TV listing copy — Race electric karts on Australian indoor circuits. Chase a personal best, start a quick race or compete for points across a race event. Game controller required for driving.
+
+## Earlier phone and tablet notes
 
 Open the profile icon or press Y on the grid. In Driver studio use the D-pad vertically to change parts and horizontally to change colour. Bumpers adjust the number, X switches view, A equips and B cancels. Use touch for name and store. [Validation gates](../Validation/Consumer/README.md).
 

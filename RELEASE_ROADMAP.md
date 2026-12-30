@@ -1,5 +1,7 @@
 # Consumer 1.0 release plan
 
+[Build 105 release gates](RELEASE_SCORECARD.md) apply to every cycle. Include Apple TV alongside Mac, iPhone, iPad and Windows with Steam. Run Mobile/verify.sh and record native focus, gamepad loss, classification recovery and on-device performance separately from compile checks.
+
 31 December 2026 · [Readiness](RELEASE_READINESS.md) · [Device matrix](PLATFORM_COMPATIBILITY.md) · [Defects](KNOWN_ISSUES.md)
 
 Ship an offline solo game. Time Trial, Quick Race and Race Event use shared kart dynamics and Metal. Mobile supports lap and timed races. Mac includes garage settings. Two-player, network and dedicated practice stay disabled. The local preview has five candidate venues plus a separate offline study. Test one optional permanent cosmetic pack through StoreKit. No live listing or commercial venue service. [Consumer validation](Validation/Consumer/README.md).

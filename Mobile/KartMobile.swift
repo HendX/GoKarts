@@ -45,8 +45,16 @@ import RacingCore
                     }
                 }
             }
-            .tint(.acid).preferredColorScheme(.dark).statusBarHidden()
+            .tint(.acid).preferredColorScheme(.dark)
+            #if os(tvOS)
+            .onExitCommand(perform:session.phase == .driving || session.phase == .loading ? {
+                if session.phase == .driving { session.pause() }
+                else if session.phase == .loading { session.exit() }
+            } : nil)
+            #else
+            .statusBarHidden()
             .persistentSystemOverlays(.hidden)
+            #endif
             .task { await club.activate() }
             .onChange(of:club.equipped,initial:true) { _,value in session.identity = value }
             .onChange(of:phase,initial:true) { _,value in session.focus(value == .active) }
@@ -58,11 +66,16 @@ import RacingCore
             .onReceive(NotificationCenter.default.publisher(for:UIApplication.didReceiveMemoryWarningNotification)) { _ in session.memoryWarning() }
             .onReceive(NotificationCenter.default.publisher(for:ProcessInfo.thermalStateDidChangeNotification)) { _ in session.thermalChanged() }
             .onReceive(NotificationCenter.default.publisher(for:AVAudioSession.mediaServicesWereResetNotification)) { _ in session.resetAudio() }
-            .onReceive(NotificationCenter.default.publisher(for:.GCControllerDidDisconnect)) { _ in session.pause() }
+            .onReceive(NotificationCenter.default.publisher(for:.GCControllerDidDisconnect)) { note in
+                if (note.object as? GCController)?.extendedGamepad != nil { session.pause() }
+                session.objectWillChange.send()
+            }
+            .onReceive(NotificationCenter.default.publisher(for:.GCControllerDidConnect)) { _ in session.objectWillChange.send() }
         }
     }
 }
 
+#if !os(tvOS)
 private struct GridMenu: View {
     @ObservedObject var session: MobileSession
     @AppStorage("mobile.course") private var name = EventTrack.kart(.hindmarsh).name
@@ -71,7 +84,6 @@ private struct GridMenu: View {
     @AppStorage("mobile.laps") private var laps = 3
     @AppStorage("mobile.difficulty") private var difficulty = RaceDifficulty.club
     @State private var studio = false
-    @State private var choosingKart = false
     @State private var region = "All"
     private static let library = EventTrack.all.filter {
         GameFeatures.shipping.admitsOffline($0)
@@ -151,7 +163,7 @@ private struct GridMenu: View {
                             .onAppear { reader.scrollTo(current,anchor:.center) }
                             .onChange(of:current) { _,choice in reader.scrollTo(choice,anchor:.center) }
                             .modifier(PadMenu { key in
-                                guard !studio, !choosingKart, let i = entries.firstIndex(of:current) else { return }
+                                guard !studio, let i = entries.firstIndex(of:current) else { return }
                                 switch key {
                                 case .raceLength: if mode == .race { timed.toggle() }
                                 case .qualifying: if event && preset == .custom { cycle($qualifier) }
@@ -221,14 +233,7 @@ private struct GridMenu: View {
                                 } else { Text(preset.rule).font(.caption.bold()) }
                             }
                             RouteOutline(track:current).id(current).frame(height:tight ? 76 : min(280,box.size.height*0.32))
-                            Button { choosingKart = true } label: {
-                                HStack {
-                                    Text("Kart type")
-                                    Spacer()
-                                    Label("Electric",systemImage:"bolt.fill")
-                                    Image(systemName:"chevron.right")
-                                }.frame(minHeight:44)
-                            }.buttonStyle(.bordered)
+                            Label("Electric",systemImage:"bolt.fill").font(.headline)
                             Button { session.nightLighting.toggle() } label: {
                                 HStack {
                                     Text("Lighting")
@@ -274,22 +279,12 @@ private struct GridMenu: View {
             .padding(tight ? 10 : 24)
         }.frame(maxWidth:1200,maxHeight:880)
         .fullScreenCover(isPresented:$studio) { DriverStudio(store:ClubStore.shared) }
-        .sheet(isPresented:$choosingKart) {
-            VStack(spacing:18) {
-                Text("Choose kart").font(.title.bold())
-                Button { choosingKart = false } label: {
-                    Label("Electric",systemImage:"checkmark.circle.fill").font(.headline)
-                        .frame(maxWidth:300,minHeight:44)
-                }.buttonStyle(.borderedProminent).foregroundStyle(.black)
-            }.modifier(PadMenu { key in
-                if key == .accept || key == .back { choosingKart = false }
-            })
-        }
         .onAppear { laps = min(12,max(1,laps)) }
     }
 }
 
-private struct RouteOutline: View {
+#endif
+struct RouteOutline: View {
     let track: EventTrack
     @State private var plan: CircuitMapPlan?
     var body: some View {
@@ -304,6 +299,7 @@ private struct RouteOutline: View {
     }
 }
 
+#if !os(tvOS)
 private struct Intermission: View {
     @State private var showingSettings = false
     @State private var pauseIndex = 0
@@ -498,3 +494,4 @@ private struct Pedal: View {
         }.frame(width:90).accessibilityLabel(text)
     }
 }
+#endif

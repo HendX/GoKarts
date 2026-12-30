@@ -419,6 +419,7 @@ struct DriverStudio: View {
         }
     }
 
+    #if !os(tvOS)
     private func paintShop(_ row: CGFloat) -> some View {
         VStack(spacing:3) {
             HStack(spacing:3) {
@@ -499,7 +500,11 @@ struct DriverStudio: View {
         }
     }
 
-    var body: some View {
+    #endif
+    @ViewBuilder private var studioContent: some View {
+        #if os(tvOS)
+        televisionStudio
+        #else
         GeometryReader { proxy in
             let w = proxy.size.width, h = proxy.size.height
             let row = max(44,min(76,h*0.129))
@@ -561,7 +566,10 @@ struct DriverStudio: View {
             }
         })
         #endif
-        .task {
+        #endif
+    }
+    var body: some View {
+        studioContent.task {
             guard !review else { return }
             course = await Task.detached { Course(track:Circuit(.hindmarsh),.electric,versus:.electric,previewOnly:true) }.value
             await store.discover()
@@ -569,7 +577,7 @@ struct DriverStudio: View {
     }
 }
 
-#if os(iOS)
+#if os(iOS) || os(tvOS)
 import MetalKit
 private struct StudioDisplay: UIViewRepresentable {
     let scene: Scene
@@ -593,6 +601,41 @@ private struct StudioDisplay: UIViewRepresentable {
         view.scene = scene
         view.renderer?.resetHistory()
         view.setNeedsDisplay()
+    }
+}
+#endif
+
+#if os(tvOS)
+extension DriverStudio {
+    private var televisionStudio: some View {
+        HStack(spacing:48) {
+            VStack(spacing:16) {
+                Text("DRIVER STUDIO").font(.title.bold().italic())
+                TextField("Driver name",text:$draft.name)
+                    .onChange(of:draft.name) { _,name in draft.name = String(name.prefix(18)) }
+                HStack {
+                    TVAction(title:"−") { command(.number(-1)) }
+                    Text("#\(draft.number)").monospacedDigit()
+                    TVAction(title:"+") { command(.number(1)) }
+                }
+                TVAction(title:"Part",value:Self.parts[part]) { command(.part(1)) }
+                HStack {
+                    TVAction(title:"‹") { command(.colour(-1)) }
+                    Text(chosen.capitalized).frame(width:245)
+                    TVAction(title:"›") { command(.colour(1)) }
+                }
+                TVAction(title:rear ? "Front view" : "Rear view") { command(.rotate) }
+                TVAction(title:available ? "Equip" : "Preview only") { command(.equip) }.disabled(!available)
+                TVAction(title:"Cancel") { leave() }
+            }.frame(width:560)
+            VStack {
+                if let course { StudioDisplay(scene:preview(course)) } else { ProgressView() }
+                Text("Clean circuits   \(stamps.count)   /   \(GameFeatures.candidates.count)").bold()
+                TVAction(title:"Restore purchases") { Task { await store.restore() } }.disabled(store.busy)
+                if !store.message.isEmpty { Text(store.message).font(.caption) }
+            }
+        }.padding(36).foregroundStyle(Color.racingCream).background(Color.base.ignoresSafeArea())
+            .onExitCommand { leave() }
     }
 }
 #endif

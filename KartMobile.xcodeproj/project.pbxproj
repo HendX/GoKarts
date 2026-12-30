@@ -40,7 +40,6 @@
 		3A2209BF4BFB6DD02E0A1387 /* RivalDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BB64512B1C1430BA6BD105F /* RivalDriver.swift */; };
 		3AC8C25BE4B1C86E574EC74E /* TrackEdges.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84CAFE711EBB7A72E7CCEDA /* TrackEdges.swift */; };
 		3C05EDB44C702010984957F0 /* Surfaces.rgba in Resources */ = {isa = PBXBuildFile; fileRef = 86C038A0DA50C7500DC5D97D /* Surfaces.rgba */; };
-		B20099AA337711440001BB99 /* Murals.png in Resources */ = {isa = PBXBuildFile; fileRef = BA2211771234DD330099AB29 /* Murals.png */; };
 		3E5D136249418A4D384D0207 /* HindmarshPitLane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3248C10FAB1E6694279632D0 /* HindmarshPitLane.swift */; };
 		3F974FB22E1B8E486CB62B48 /* PortElliot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15EF80CDF87BC7E01985136A /* PortElliot.swift */; };
 		3FA348F4D8A2ABC726B5B40C /* CircuitEvidence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057376F6C684F7AF935231DE /* CircuitEvidence.swift */; };
@@ -112,6 +111,7 @@
 		B5E34810B5DC9827551C6B88 /* TrialRunIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FAF19F81184CFC5BD7AF86F /* TrialRunIn.swift */; };
 		B5EFC6E85BF5A1A506564352 /* HallAcoustics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F83A0B25A793941C061B936 /* HallAcoustics.swift */; };
 		B678AC7F8830D70166B61BD4 /* Foothills.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09F0FB9AC8D47A83A717B7C0 /* Foothills.swift */; };
+		B82FCE39E55919A2BD87F5D1 /* TVConsole.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69D3DA61DB0234D9CABC1D73 /* TVConsole.swift */; };
 		BAC6915D80FA4A7ED766FEF2 /* Adelaide-Track-Notice.txt in Resources */ = {isa = PBXBuildFile; fileRef = 68B48FC7D2F4C99CFF317DE1 /* Adelaide-Track-Notice.txt */; };
 		BB9888DA8391984BD257B37E /* TrackDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C40E6A843D4FE6964775BA0 /* TrackDetails.swift */; };
 		BE81B521861F14139E462A4A /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = F014FD955F9382EF14FC888A /* Audio.swift */; };
@@ -177,7 +177,7 @@
 		1606C7D0B8827C16C5517F4A /* CarContact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarContact.swift; sourceTree = "<group>"; };
 		164CA25637BD5AB1B35EFD07 /* PadMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadMenu.swift; sourceTree = "<group>"; };
 		17FC9DBA0C2DFDB9C9CA01FE /* KartSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KartSetup.swift; sourceTree = "<group>"; };
-		1825E9E2497ABE717806090A /* Emu Karts.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Emu Karts.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		1825E9E2497ABE717806090A /* Apex Kart Lab.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Apex Kart Lab.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		1851479D67E616A0DF13E694 /* ParkTrees.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkTrees.swift; sourceTree = "<group>"; };
 		18825F9EAD7D17B372DC555A /* CarSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarSetup.swift; sourceTree = "<group>"; };
 		19A69876D0F5A635FCA49BB4 /* ConsoleLaps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleLaps.swift; sourceTree = "<group>"; };
@@ -231,6 +231,7 @@
 		653081FE759FC121BCAC4C1B /* Paddock */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Paddock; path = Sources/Apex/Paddock; sourceTree = SOURCE_ROOT; };
 		684C3609AC46E117B9F2CB56 /* HallBays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HallBays.swift; sourceTree = "<group>"; };
 		68B48FC7D2F4C99CFF317DE1 /* Adelaide-Track-Notice.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Adelaide-Track-Notice.txt"; sourceTree = "<group>"; };
+		69D3DA61DB0234D9CABC1D73 /* TVConsole.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVConsole.swift; sourceTree = "<group>"; };
 		6BB64512B1C1430BA6BD105F /* RivalDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RivalDriver.swift; sourceTree = "<group>"; };
 		6C1310E9884F714F8C911BCC /* PitBarrier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitBarrier.swift; sourceTree = "<group>"; };
 		6D5EC7F63B89543D0CD910A2 /* PortElliotSurveyData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortElliotSurveyData.swift; sourceTree = "<group>"; };
@@ -247,7 +248,6 @@
 		808290DF5511C99024B34412 /* TrackConditions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackConditions.swift; sourceTree = "<group>"; };
 		8455F64B90FAF433889DE222 /* Scene.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Scene.metal; sourceTree = "<group>"; };
 		86C038A0DA50C7500DC5D97D /* Surfaces.rgba */ = {isa = PBXFileReference; path = Surfaces.rgba; sourceTree = "<group>"; };
-		BA2211771234DD330099AB29 /* Murals.png */ = {isa = PBXFileReference; path = Brand/Murals.png; sourceTree = "<group>"; };
 		86F3FC9773979140BB61EA7C /* RaceScenery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaceScenery.swift; sourceTree = "<group>"; };
 		87B04ED6D1F10B3C0481297F /* DriveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveView.swift; sourceTree = "<group>"; };
 		89325F0D7B71187416350CA6 /* StartingGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartingGrid.swift; sourceTree = "<group>"; };
@@ -407,6 +407,7 @@
 				B1861119DBE93AEBAA289A6C /* KartMobile.swift */,
 				164CA25637BD5AB1B35EFD07 /* PadMenu.swift */,
 				D8A2F40FB3EF3C3E80FC561C /* PrivacyInfo.xcprivacy */,
+				69D3DA61DB0234D9CABC1D73 /* TVConsole.swift */,
 			);
 			path = Mobile;
 			sourceTree = "<group>";
@@ -414,7 +415,7 @@
 		928214626752AF07E09D0FC0 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				1825E9E2497ABE717806090A /* Emu Karts.app */,
+				1825E9E2497ABE717806090A /* Apex Kart Lab.app */,
 				946E7C81B499602EB138951D /* libRacingCore.a */,
 			);
 			name = Products;
@@ -508,7 +509,6 @@
 				7F93E81F31978333978F57B9 /* StartingSignal.swift */,
 				DF9AD0986BA1517780E8F3BB /* SurfaceAtlas.swift */,
 				86C038A0DA50C7500DC5D97D /* Surfaces.rgba */,
-				BA2211771234DD330099AB29 /* Murals.png */,
 				C73E5887E0A3F82262A0427C /* TimeTrial.swift */,
 				1C40E6A843D4FE6964775BA0 /* TrackDetails.swift */,
 				343C80A2F324B5B97235CF58 /* TrackFitout.swift */,
@@ -545,7 +545,7 @@
 			packageProductDependencies = (
 			);
 			productName = KartMobile;
-			productReference = 1825E9E2497ABE717806090A /* Emu Karts.app */;
+			productReference = 1825E9E2497ABE717806090A /* Apex Kart Lab.app */;
 			productType = "com.apple.product-type.application";
 		};
 		F9CC8B242E723FDCC8A91CD1 /* RacingCore */ = {
@@ -609,7 +609,6 @@
 				362DA910F08627015B000B63 /* Port-Elliot-Site-Notice.txt in Resources */,
 				6BD64549C25DE78401C27599 /* PrivacyInfo.xcprivacy in Resources */,
 				3C05EDB44C702010984957F0 /* Surfaces.rgba in Resources */,
-				B20099AA337711440001BB99 /* Murals.png in Resources */,
 				0D5F5D33ECD9E35A54E7FA9D /* Terrain in Resources */,
 				8C3A3C7008FCDA76713D1329 /* map.osm in Resources */,
 			);
@@ -770,6 +769,7 @@
 				91385D49AD25EAFA737FB761 /* SprintExhaust.swift in Sources */,
 				0487AE6CD7F55F214ACA1907 /* StartingSignal.swift in Sources */,
 				699AB4F5B3F87016CDE9C7CA /* SurfaceAtlas.swift in Sources */,
+				B82FCE39E55919A2BD87F5D1 /* TVConsole.swift in Sources */,
 				847C087A2F5DAC3F8F183BAF /* TimeTrial.swift in Sources */,
 				BB9888DA8391984BD257B37E /* TrackDetails.swift in Sources */,
 				8EB00591404F2944AFD64822 /* TrackFitout.swift in Sources */,
@@ -811,7 +811,7 @@
 					"-ObjC",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = local.apex.kartlab;
-				PRODUCT_NAME = "Emu Karts";
+				PRODUCT_NAME = "Apex Kart Lab";
 				SDKROOT = iphoneos;
 				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Sources/Optics/include";
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -907,7 +907,7 @@
 					"-ObjC",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = local.apex.kartlab;
-				PRODUCT_NAME = "Emu Karts";
+				PRODUCT_NAME = "Apex Kart Lab";
 				SDKROOT = iphoneos;
 				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Sources/Optics/include";
 				TARGETED_DEVICE_FAMILY = "1,2";

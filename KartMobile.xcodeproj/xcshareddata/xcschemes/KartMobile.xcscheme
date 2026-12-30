@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "F8C969171D06B4E7EE3BCD97"
-               BuildableName = "Emu Karts.app"
+               BuildableName = "Apex Kart Lab.app"
                BlueprintName = "KartMobile"
                ReferencedContainer = "container:KartMobile.xcodeproj">
             </BuildableReference>
@@ -33,7 +33,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "F8C969171D06B4E7EE3BCD97"
-            BuildableName = "Emu Karts.app"
+            BuildableName = "Apex Kart Lab.app"
             BlueprintName = "KartMobile"
             ReferencedContainer = "container:KartMobile.xcodeproj">
          </BuildableReference>
@@ -58,7 +58,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "F8C969171D06B4E7EE3BCD97"
-            BuildableName = "Emu Karts.app"
+            BuildableName = "Apex Kart Lab.app"
             BlueprintName = "KartMobile"
             ReferencedContainer = "container:KartMobile.xcodeproj">
          </BuildableReference>
@@ -77,7 +77,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "F8C969171D06B4E7EE3BCD97"
-            BuildableName = "Emu Karts.app"
+            BuildableName = "Apex Kart Lab.app"
             BlueprintName = "KartMobile"
             ReferencedContainer = "container:KartMobile.xcodeproj">
          </BuildableReference>

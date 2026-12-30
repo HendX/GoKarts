@@ -1,5 +1,7 @@
 # Consumer release decision · 0.45.1 (105)
 
+**Build 105 RC review — distribution held.** [Quality scorecard](RELEASE_SCORECARD.md) covers Mac, iPhone, iPad, Apple TV and Windows with Steam. The toolchain clears [Apple's published SDK floor](https://developer.apple.com/support/upcoming-requirements/requirement-20260428a/). Capture real device images per [screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications), including Apple TV. No brand, commerce or submission approval inferred.
+
 31 December 2026 · **Hold distribution on all platforms.** [Plan](RELEASE_ROADMAP.md) · [Device evidence](PLATFORM_COMPATIBILITY.md) · [Outstanding issues](KNOWN_ISSUES.md)
 
 ## VIC indoor review · 31 December

@@ -16,10 +16,11 @@ import Foundation
         precondition(custom.record(round:1,finishers:[2,1,27,3]) && custom.grid == [2,27,1,3])
         precondition(custom.record(round:2,finishers:[1,3,2,27]) && custom.scores[1] == 36 && custom.winner == 1)
         let routes: [Circuit] = [Circuit(.hindmarsh), Circuit(world:.powerKart),
-                                Circuit(kartLayout:.monartoA), Circuit(world:.nuriootpa)]
+                                Circuit(.auscarts), Circuit(world:.ozEkarts), Circuit(world:.kingston),
+                                Circuit(deckRoute:.driftCity), Circuit(kartLayout:.monartoA), Circuit(world:.nuriootpa)]
         for (index,track) in routes.enumerated() {
-            let lap = Lap(track,index < 2 ? .electric : .two)
-            precondition(track.length > 200 && track.length < 1200)
+            let lap = Lap(track,index < 6 ? .electric : .two)
+            precondition(track.length > (index == 5 ? 170 : index == 3 ? 180 : 200) && track.length < 1200)
             let gap = track.section(0).point - track.section(track.length).point
             precondition(gap.x*gap.x + gap.y*gap.y < 0.05*0.05)
             for stick in [true,false] {

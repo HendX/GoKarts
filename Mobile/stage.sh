@@ -4,9 +4,19 @@
 set -eu
 cd "$(dirname "$0")/.."
 sdk=${1:-iphonesimulator}
+plist=Mobile/Info.plist
+assets=(Mobile/Assets.xcassets)
+icon=(--app-icon AppIcon --target-device iphone --target-device ipad)
 case "$sdk" in
     iphoneos) platform=iPhoneOS; label="Unsigned device";;
     iphonesimulator) platform=iPhoneSimulator; label="Simulator";;
+    appletvos|appletvsimulator)
+        platform=AppleTVOS; label="TV unsigned device"
+        if [[ $sdk == appletvsimulator ]]; then platform=AppleTVSimulator; label="TV simulator"; fi
+        plist=Mobile/TVInfo.plist
+        swift -module-cache-path .build/cache Tools/TVAssets.swift
+        assets+=(.build/TVAssets.xcassets)
+        icon=(--app-icon Console --target-device tv);;
     *) exit 2;;
 esac
 d="$PWD/.build/mobile-$sdk"
@@ -18,14 +28,14 @@ cp -R Sources/Apex/Terrain Sources/Apex/Paddock "$app/"
 cp Sources/Apex/Brand/Murals.png "$app/"
 cp Mobile/PrivacyInfo.xcprivacy "$app/"
 cp Tools/Adelaide-Track-Notice.txt Tools/Port-Elliot-Site-Notice.txt map.osm "$app/"
-xcrun actool Mobile/Assets.xcassets --compile "$app" --platform "$sdk" --minimum-deployment-target 17.0 --app-icon AppIcon --target-device iphone --target-device ipad --output-partial-info-plist "$stage/assets.plist" >"$stage/actool.log"
-version=$(python3 - "$app" "$stage/assets.plist" "$platform" <<'PY'
+xcrun actool "${assets[@]}" --compile "$app" --platform "$sdk" --minimum-deployment-target 17.0 "${icon[@]}" --output-partial-info-plist "$stage/assets.plist" >"$stage/actool.log"
+version=$(python3 - "$app" "$stage/assets.plist" "$platform" "$plist" <<'PY'
 import sys,plistlib,pathlib
 app=pathlib.Path(sys.argv[1])
-with open('Mobile/Info.plist','rb') as f: info=plistlib.load(f)
+with open(sys.argv[4],'rb') as f: info=plistlib.load(f)
 with open(sys.argv[2],'rb') as f: info.update(plistlib.load(f))
 info.update(CFBundleIdentifier='local.apex.kartlab',CFBundleName='Emu Karts',CFBundleExecutable='Apex',
-            CFBundleSupportedPlatforms=[sys.argv[3]],MinimumOSVersion='17.0',UIDeviceFamily=[1,2],
+            CFBundleSupportedPlatforms=[sys.argv[3]],MinimumOSVersion='17.0',UIDeviceFamily=[3] if sys.argv[3].startswith('AppleTV') else [1,2],
             CFBundleInfoDictionaryVersion='6.0',CFBundleDevelopmentRegion='en')
 (app/'Info.plist').write_bytes(plistlib.dumps(info))
 for item in ['Assets.car','Apex','default.metallib','Surfaces.rgba','HireKart.mesh','Terrain/PortHeight.json','Paddock/BarrierTyre.mesh']:
@@ -33,7 +43,7 @@ for item in ['Assets.car','Apex','default.metallib','Surfaces.rgba','HireKart.me
 print(info['CFBundleShortVersionString'])
 PY
 )
-if [[ $sdk == iphonesimulator ]]; then
+if [[ $sdk == *simulator ]]; then
     codesign --force --sign - "$app"
     codesign --verify --strict "$app"
 fi

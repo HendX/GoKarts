@@ -1,5 +1,9 @@
 # Windows and Steam · 30 December 2026
 
+## Build 105 · portable simulation
+
+Native and portable vector paths agree within 0.001 across 16 Mac runs including Holden Hill, Kingston, the offline study and outdoor fixtures. Next run the same inputs on Windows and compare telemetry before input, renderer and audio sign-off. Keep [Steam build and store review](https://partner.steamgames.com/doc/store/releasing) separate from Apple packaging.
+
 **Milestone 1 in progress.** No Windows installation, runtime, Windows GPU or Steam licence environment tested. Apple release gates remain independent.
 
 ## Simulation first

@@ -1,5 +1,11 @@
 # Validation ledger
 
+## 31 December · build 105 console and consumer review
+
+87 selected Mac release tests passed. ConsumerReview exercised Time Trial and Quick Race setup, pause, resume, restart and exit at five eligible venues and the isolated offline study, with relaunch for eligible sites. Four simulated event phases at each of six sites produced 24 classification rows. These tests run session logic without interactive driving. Mac ImageRenderer comparison shows direct electric setup replacing the sole-choice picker. The ad hoc Mac review app passed strict signature and ZIP checks. Eight isolated contact outputs showed no clipped PCM samples. Indoor playback was reviewed outside the game.
+
+Direct arm64 links, Metal compilation, asset compilation and staged ZIP checks passed twice for iphoneos, iphonesimulator, appletvos and appletvsimulator on SDK 27.3, minimum deployment 17. The final run includes TV split timing and event winner, and inline mobile kart identification. No successful Xcode archive or app launch inferred. CoreSimulator refused the connection. Windows vector comparison passed 16 runs on Mac, maximum absolute difference 0.0000401. See [scorecard](RELEASE_SCORECARD.md).
+
 ## 1 · Physics Lab
 
 Intake baseline is 0.38.1, including uncommitted changes on top of 240f5fa. Calibration.md contains prior reference lap observations. Fresh runs from this programme follow. Hardware-dependent skips are not passes.

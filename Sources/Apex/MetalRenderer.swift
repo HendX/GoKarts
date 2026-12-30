@@ -132,7 +132,7 @@ final class MetalRenderer {
 
     init(_ gpu: MTLDevice) throws {
         self.gpu = gpu
-#if os(iOS)
+#if os(iOS) || os(tvOS)
         guard let library = gpu.makeDefaultLibrary() else { throw CocoaError(.fileReadUnknown) }
 #else
         let resource = Bundle.main.url(forResource:"Scene",withExtension:"metal")

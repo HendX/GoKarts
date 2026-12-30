@@ -15,8 +15,8 @@ from pathlib import Path
 def rows(mode):
     return [line.split() for line in Path(f'.build/vector-parity/{mode}.txt').read_text().splitlines()]
 a,b=rows('native'),rows('portable')
-assert len(a)==len(b)==8 and all(x[:2]==y[:2] for x,y in zip(a,b))
+assert len(a)==len(b)==16 and all(x[:2]==y[:2] for x,y in zip(a,b))
 gap=max(abs(float(i)-float(j)) for x,y in zip(a,b) for i,j in zip(x[2:],y[2:]))
-print('Max numeric difference across 8 runs',gap)
+print('Max numeric difference across 16 runs',gap)
 assert gap<0.001
 PY

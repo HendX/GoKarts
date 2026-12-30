@@ -34,6 +34,10 @@ import RacingCore
         pressure = true
         renderer?.releaseTargets()
     }
+    // The Siri Remote may become current while an extended gamepad is connected.
+    var gamepad: GCExtendedGamepad? {
+        GCController.current?.extendedGamepad ?? GCController.controllers().compactMap(\.extendedGamepad).first
+    }
     var identity = DriverLook()
     private(set) var loadingTrack: EventTrack?
     private var meetingTrack: EventTrack?
@@ -102,9 +106,6 @@ import RacingCore
     }
     func nextRace() {
         guard phase == .finished, let result, !result.complete, let run else { return }
-        if let meetingTrack {
-            save(MobileMeetingSave(result,track:meetingTrack,difficulty:difficulty,laps:laps,night:nightLighting,timed:timed))
-        }
         meeting = result
         reset(run.course)
     }
@@ -126,9 +127,6 @@ import RacingCore
         request = UUID()
         pause()
         pressure = false
-        if result?.complete == true, let meetingTrack, let meeting, checkpoint?.restore(for:meetingTrack) == meeting {
-            save(nil)
-        }
         loadingTrack = nil
         meetingTrack = nil
         meeting = nil
@@ -156,6 +154,9 @@ import RacingCore
     }
     func resume() {
         guard active, phase == .paused else { return }
+        #if os(tvOS)
+        guard gamepad != nil else { return }
+        #endif
         last = nil
         padMenu = true
         padCamera = true
@@ -182,7 +183,10 @@ import RacingCore
         let elapsed = Float(now-(last ?? now))
         last = now
         guard elapsed <= 0.25 else { last = nil; return }
-        let pad = GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad
+        let pad = gamepad
+        #if os(tvOS)
+        guard pad != nil else { pause(); return }
+        #endif
         let menu = pad?.buttonMenu.isPressed == true, change = pad?.buttonY.isPressed == true
         defer { padMenu = menu; padCamera = change }
         if menu && !padMenu { pause(); return }
@@ -223,6 +227,12 @@ import RacingCore
                 Task { @MainActor [weak self] in
                     while let self, self.phase == .finished, self.run === run {
                         if self.active, let score = run.resolveMeeting(meeting) {
+                            // Persist before the player can suspend on the results screen.
+                            if !score.complete, let track = self.meetingTrack {
+                                self.save(MobileMeetingSave(score,track:track,difficulty:self.difficulty,laps:self.laps,night:self.nightLighting,timed:self.timed))
+                            } else if score.complete, let track = self.meetingTrack, self.checkpoint?.restore(for:track) == meeting {
+                                self.save(nil)
+                            }
                             self.result = score
                             break
                         }
