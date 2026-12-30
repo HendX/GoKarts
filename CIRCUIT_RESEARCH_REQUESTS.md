@@ -4,13 +4,15 @@
 
 ## First priority · indoor coverage by state
 
-Five provisional indoor venues cover SA, VIC and TAS plus the ACT. Prioritise QLD, NSW and WA. Earlier requests below are secondary. Double-click [Collect Indoor Maps.command](Collect%20Indoor%20Maps.command) on Mac to fetch the Kingston and Moore Park reference files. Put any footage in `LocalReferences/`. The folder is ignored by Git. Collect only material available for reference use.
+Five provisional indoor venues cover SA, VIC and TAS plus the ACT. Prioritise QLD, NSW and WA. Earlier requests below are secondary. Double-click [Collect Indoor Maps.command](Collect%20Indoor%20Maps.command) on Mac to fetch the Kingston and Moore Park files and candidate PowerPlay images for Malaga, Bibra Lake and Moorabbin. Put any footage in `LocalReferences/`. The folder is ignored by Git. Collect only material available for reference use.
 
 |State|First reference|What would resolve the route|
 |---|---|---|
 |TAS · Kingston · playable|Received [indoor plan](https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png) and [guide](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf)|250 m indoor Sprint laps with timing stripe visible. Exclude Combined and the drawbridge.|
 |QLD · Oxley · Mac preview|[May 2026 layout](https://www.gameoverbrisbane.com.au/go-karts) received. The [2025 lap](https://www.youtube.com/watch?v=T6plb6gcCv8) predates it.|One adult onboard of the new five-hairpin configuration starting before the stripe, or the new plan with arrows and stripe. One measured rail span for scale. No need to resend the old lap.|
 |NSW · Moore Park|[Sprint plan](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200)|Dated Sprint lap matching this diagram. If unavailable, [Bankstown footage](https://www.youtube.com/watch?v=BvfMV7iANhU) is a separate candidate.|
+|WA · Malaga, Bibra Lake, Joondalup|[PowerPlay venue images and lap leads](Validation/Circuits/PowerPlay.md)|Prioritise a labelled Malaga diagram showing the two upper turns, then the other WA sites. Include both ends of each ramp and a timing-line crossing.|
+|NSW · Northmead and VIC · Moorabbin, Campbellfield, Braybrook|[PowerPlay index](Validation/Circuits/PowerPlay.md)|Venue-specific overhead diagrams and continuous laps. Keep the two Braybrook operators separate.|
 |WA · Welshpool|[Operator](https://www.powerplay.com.au/perth) confirms two levels. [Opening clip](https://www.youtube.com/watch?v=g9ZwJnyYBC4) is a lead only.|A photo of both deck plans and one uncut adult lap showing each ramp, crossing and the same timing line twice.|
 |WA · Belmont|[Hi Voltage visit](https://www.youtube.com/watch?v=DrnW0BGnqT0)|Only useful for tracing if it includes an uninterrupted adult lap. Otherwise seek a photo of the current layout board and an adult onboard.|
 

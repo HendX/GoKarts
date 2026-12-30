@@ -1174,9 +1174,11 @@
         "status": "research in progress",
         "sources": [
           "pp-bibra-lake.1",
-          "pp-bibra-lake.2"
+          "pp-bibra-lake.2",
+          "pp-bibra-lake.index",
+          "pp-bibra-lake.lap"
         ],
-        "next": "Locate separate upper and lower plans at Bibra Lake and match ramps to a continuous lap.",
+        "next": "Match a Bibra Lake plan to an uncut lap, including both ramps, bridge order and timing line.",
         "request": null,
         "accuracy_pct": null,
         "coverage_pct": null,
@@ -1197,9 +1199,11 @@
         "layout": "Two-level course",
         "status": "research in progress",
         "sources": [
-          "pp-welshpool.1"
+          "pp-welshpool.1",
+          "pp-welshpool.index",
+          "pp-welshpool.interview"
         ],
-        "next": "Obtain both deck plans and a continuous onboard matching the ramps and bridge crossings.",
+        "next": "Match a Welshpool plan to an uncut lap, including both ramps, bridge order and timing line.",
         "request": null,
         "accuracy_pct": null,
         "coverage_pct": null,
@@ -1211,6 +1215,13 @@
             "source": "https://www.powerplay.com.au/perth",
             "direction": null,
             "length_m": null
+          },
+          {
+            "layout": "Two-level course",
+            "scope": "The Proving Ground. Clockwise, nine corners with more rights, three upstairs and one banked bend.",
+            "source": "https://www.perthnow.com.au/lifestyle/start-your-engines-powerplay-indoor-go-karting-track-opens-in-welshpool-c-22050749",
+            "direction": "CW",
+            "length_m": null
           }
         ]
       }
@@ -1221,9 +1232,11 @@
         "status": "research in progress",
         "sources": [
           "pp-joondalup.1",
-          "pp-joondalup.2"
+          "pp-joondalup.2",
+          "pp-joondalup.index",
+          "pp-joondalup.lap"
         ],
-        "next": "Locate separate upper and lower plans at Joondalup and match ramps to a continuous lap.",
+        "next": "Match a Joondalup plan to an uncut lap, including both ramps, bridge order and timing line.",
         "request": null,
         "accuracy_pct": null,
         "coverage_pct": null,
@@ -1245,9 +1258,11 @@
         "status": "research in progress",
         "sources": [
           "pp-moorabbin.1",
-          "pp-moorabbin.2"
+          "pp-moorabbin.2",
+          "pp-moorabbin.index",
+          "pp-moorabbin.lap"
         ],
-        "next": "Locate separate upper and lower plans at Moorabbin and match ramps to a continuous lap.",
+        "next": "Match a Moorabbin plan to an uncut lap, including both ramps, bridge order and timing line.",
         "request": null,
         "accuracy_pct": null,
         "coverage_pct": null,
@@ -1447,6 +1462,111 @@
         "coverage_pct": null,
         "confidence": "unassessed",
         "observations": []
+      }
+    ],
+    "pp-malaga": [
+      {
+        "layout": "Two-level course",
+        "status": "research in progress",
+        "sources": [
+          "pp-malaga.1",
+          "pp-malaga.index",
+          "pp-malaga.interview",
+          "pp-malaga.lap"
+        ],
+        "next": "Match a Malaga plan to an uncut lap, including both ramps, bridge order and timing line.",
+        "request": null,
+        "accuracy_pct": null,
+        "coverage_pct": null,
+        "confidence": "unassessed",
+        "observations": [
+          {
+            "layout": "Two-level course",
+            "scope": "2/670 Marshall Rd, Malaga. Operator describes two levels with ramps.",
+            "source": "https://www.powerplay.com.au/locations/malaga",
+            "direction": null,
+            "length_m": null
+          },
+          {
+            "layout": "Two-level course",
+            "scope": "Designer compares Malaga with two bends upstairs.",
+            "source": "https://www.perthnow.com.au/lifestyle/start-your-engines-powerplay-indoor-go-karting-track-opens-in-welshpool-c-22050749",
+            "direction": null,
+            "length_m": null
+          }
+        ]
+      }
+    ],
+    "pp-campbellfield": [
+      {
+        "layout": "Two-level course",
+        "status": "research in progress",
+        "sources": [
+          "pp-campbellfield.1",
+          "pp-campbellfield.index"
+        ],
+        "next": "Match a Campbellfield plan to an uncut lap, including both ramps, bridge order and timing line.",
+        "request": null,
+        "accuracy_pct": null,
+        "coverage_pct": null,
+        "confidence": "unassessed",
+        "observations": [
+          {
+            "layout": "Two-level course",
+            "scope": "464 Mahoneys Rd, Campbellfield. Operator describes two levels with ramps.",
+            "source": "https://www.powerplay.com.au/locations/campbellfield",
+            "direction": null,
+            "length_m": null
+          }
+        ]
+      }
+    ],
+    "pp-braybrook": [
+      {
+        "layout": "Two-level course",
+        "status": "research in progress",
+        "sources": [
+          "pp-braybrook.1",
+          "pp-braybrook.index"
+        ],
+        "next": "Match a Braybrook plan to an uncut lap, including both ramps, bridge order and timing line.",
+        "request": null,
+        "accuracy_pct": null,
+        "coverage_pct": null,
+        "confidence": "unassessed",
+        "observations": [
+          {
+            "layout": "Two-level course",
+            "scope": "Shop 13, 227 Ballarat Rd, Braybrook. Operator describes two levels with ramps.",
+            "source": "https://www.powerplay.com.au/locations/braybrook",
+            "direction": null,
+            "length_m": null
+          }
+        ]
+      }
+    ],
+    "pp-northmead": [
+      {
+        "layout": "Two-level course",
+        "status": "research in progress",
+        "sources": [
+          "pp-northmead.1",
+          "pp-northmead.index"
+        ],
+        "next": "Match a Northmead plan to an uncut lap, including both ramps, bridge order and timing line.",
+        "request": null,
+        "accuracy_pct": null,
+        "coverage_pct": null,
+        "confidence": "unassessed",
+        "observations": [
+          {
+            "layout": "Two-level course",
+            "scope": "Unit 3/1B Redbank Rd, Northmead. Operator describes two levels with ramps.",
+            "source": "https://www.powerplay.com.au/locations/northmead",
+            "direction": null,
+            "length_m": null
+          }
+        ]
       }
     ]
   },
