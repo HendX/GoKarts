@@ -184,7 +184,8 @@ public enum DeckRoute: String, CaseIterable {
         switch self {
         case .bibraLake: return deck(start:19,span:75,ramp:22,rise:3.2)
         case .joondalup: return deck(start:23,span:68,ramp:22,rise:3.2)
-        case .malaga: return deck(start:23,span:71,ramp:22,rise:3.2)
+        // Keep both bends on the upper run before descending towards the hook.
+        case .malaga: return deck(start:21,span:83,ramp:22,rise:3.2)
         case .braybrook: return deck(start:12,span:78,ramp:22,rise:3.2)
         case .campbellfield: return deck(start:36,span:74,ramp:22,rise:3.2)
         case .moorabbin: return deck(start:16,span:79,ramp:22,rise:3.2)

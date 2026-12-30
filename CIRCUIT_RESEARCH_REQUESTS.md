@@ -2,6 +2,8 @@
 
 31 December 2026 · Requests cover karting only. Research blocked where indicated. A dated image or clip for the named configuration is enough to reopen investigation. No need to research other venues. Preserve the source clock and tell us if a clip is mirrored, edited or from a different season.
 
+For the six mapped PowerPlay venues, the dark pit areas are visible. Seek a continuous departure, one full lap and re-entry showing both gate locations and the lower approach to each crossing. A side view of Malaga’s second elevated turn would help locate the descent.
+
 ## First priority · indoor coverage by state
 
 Five provisional indoor venues cover SA, VIC and TAS plus the ACT. The Indoor Preview also covers QLD and WA. Prioritise NSW for the remaining state gap. Earlier requests below are secondary. Double-click [Collect Indoor Maps.command](Collect%20Indoor%20Maps.command) on Mac to fetch the Kingston and Moore Park files and candidate PowerPlay images for Malaga, Bibra Lake and Moorabbin. Put any footage in `LocalReferences/`. The folder is ignored by Git. Collect only material available for reference use.

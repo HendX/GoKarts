@@ -4,6 +4,31 @@ import simd
 @testable import Apex
 
 final class DeckRouteTests: XCTestCase {
+    func testPowerPlayApronsAndUpperBends() throws {
+        for route in DeckRoute.allCases where route.isPowerPlay {
+            let track = Circuit(deckRoute:route)
+            XCTAssertNil(Lap(track,.electric).pitLane)
+            let apron = try XCTUnwrap(PitApron(route))
+            let axis = normalize(apron.b-apron.a)
+            let span = distance(apron.b,apron.a)
+            for i in track.road.indices {
+                let point = track.road[i].point
+                let relative = point-apron.a
+                let along = dot(relative,axis), across = abs(dot(relative,left(axis)))
+                let gap = hypot(max(0,-along,along-span),max(0,across-apron.halfWidth))
+                XCTAssertGreaterThan(gap,route.width/2+0.30,route.name)
+            }
+            if route == .malaga {
+                XCTAssertTrue(track.timingLayout.contains(".deck2"))
+                for bend in track.corners[1...2] {
+                    for s in [bend.start,bend.apex,bend.end] {
+                        XCTAssertEqual(route.height(s),3.2,accuracy:0.01)
+                    }
+                }
+            }
+        }
+    }
+
     func testDimensionsAndClearances() {
         for route in DeckRoute.allCases {
             let track = Circuit(deckRoute:route)

@@ -54,9 +54,9 @@ Coverage / tested weight / accuracy use the [measurement contract](CIRCUIT_RESEA
 |Power Kart Raceway · Canberra|image estimate · provisional|normal / unavailable|44.3% / 0% / unknown|low|LLRRLLLRLRRLLRL|Oblique drawing. Width, radii, grid and hall estimated. Concrete grip unmeasured. Pit joins unknown. Stripe and pit straight pixel ratios only. Unknown fleet variant and lens.|
 |Kingston · Indoor Sprint|image estimate · provisional|normal / unavailable|26.75% / 0% / unknown|medium|LLRRRLLLLLL|Nominal scale. Width, radii, timing, grid and building approximate. Pit joins, grade and fleet unmeasured.|
 |Oxley · May 2026 · Custom clockwise|image estimate · provisional|normal / unavailable|17.11% / 0% / unknown|medium|LRRRRLRRLR|Custom clockwise. Unknown direction, timing, width, scale and hall. Earlier helmet lap excluded.|
-|Bibra Lake|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLLLRLRRL|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|
-|Joondalup|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|RLLLLRLRLRRL|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|
-|Malaga|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLLLLRRRL|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|
-|Braybrook|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLLRLLRLRRRL|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|
-|Campbellfield|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|RRRRRLLLR|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|
-|Moorabbin|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLRLLLRRRL|Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.|
+|Bibra Lake|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLLLRLRRL|Width, scale, deck heights, grades, grid and hall estimated. Visual pit apron only. Access unknown.|
+|Joondalup|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|RLLLLRLRLRRL|Width, scale, deck heights, grades, grid and hall estimated. Visual pit apron only. Access unknown.|
+|Malaga|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLLLLRRRL|Width, scale, deck heights, grades, grid and hall estimated. Visual pit apron only. Access unknown.|
+|Braybrook|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLLRLLRLRRRL|Width, scale, deck heights, grades, grid and hall estimated. Visual pit apron only. Access unknown.|
+|Campbellfield|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|RRRRRLLLR|Width, scale, deck heights, grades, grid and hall estimated. Visual pit apron only. Access unknown.|
+|Moorabbin|image estimate · provisional|normal / unavailable|22.74% / 0% / unknown|medium|LLRLLLRRRL|Width, scale, deck heights, grades, grid and hall estimated. Visual pit apron only. Access unknown.|

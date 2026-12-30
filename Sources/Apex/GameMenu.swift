@@ -1155,6 +1155,7 @@ private struct DeckPreview: View {
             let point = track.section(station).point
             return SIMD3(point,track.height(at:point,station:station))
         }
+        let apron = PitApron(track.deckRoute)
         let center = samples.reduce(.zero,+)/Float(samples.count)
         let radius = samples.map { distance(V($0.x,$0.y),V(center.x,center.y)) }.max() ?? 1
         TimelineView(.animation(minimumInterval:1/24,paused:still)) { tick in
@@ -1164,12 +1165,20 @@ private struct DeckPreview: View {
                 let right = SIMD3<Float>(cos(angle),sin(angle),0)
                 let up = SIMD3<Float>(-sin(angle),cos(angle),0)
                 // Orthographic cutaway. Exaggerate vertical separation for readability.
-                let points = samples.map { p -> CGPoint in
+                func project(_ p: SIMD3<Float>) -> CGPoint {
                     let x = dot(p-center,right)*scale
                     let y = (dot(p-center,up)*0.58+(p.z-center.z)*2.6)*scale
                     return CGPoint(x:size.width/2+CGFloat(x),y:size.height/2-CGFloat(y))
                 }
+                let points = samples.map(project)
                 let width = max(6,min(size.width,size.height)*0.027)
+                if let apron {
+                    var area = Path()
+                    area.addLines(apron.corners.map { project(SIMD3($0,0)) })
+                    area.closeSubpath()
+                    ctx.fill(area,with:.color(.purple.opacity(0.85)))
+                    ctx.stroke(area,with:.color(Color(red:0.84,green:0.70,blue:1)),lineWidth:1.5)
+                }
                 // Stroke continuous decks bottom-up so internal joins have no shadow seams.
                 for upper in [false,true] {
                     var path = Path()
@@ -1184,11 +1193,18 @@ private struct DeckPreview: View {
                     ctx.stroke(path,with:.color(upper ? .racingOrange : .racingCream),
                                style:.init(lineWidth:width,lineCap:.round,lineJoin:.round))
                 }
+                let p = points[0]
+                let marker = CGRect(x:p.x-width*0.65,y:p.y-width*0.65,width:width*1.3,height:width*1.3)
+                ctx.fill(Path(ellipseIn:marker),with:.color(.cyan))
+                ctx.stroke(Path(ellipseIn:marker),with:.color(.paddockGreen),lineWidth:1.5)
             }.shadow(color:.black,radius:3)
         }.overlay(alignment:.bottomTrailing) {
             HStack {
                 Label("Lower",systemImage:"minus").foregroundStyle(Color.racingCream)
                 Label("Upper",systemImage:"minus").foregroundStyle(Color.racingOrange)
+                if apron != nil {
+                    Label("Pits",systemImage:"rectangle.fill").foregroundStyle(Color(red:0.84,green:0.70,blue:1))
+                }
                 Label("Start",systemImage:"circle.fill").foregroundStyle(.cyan)
             }.font(.headline.italic()).padding(12).background(.black.opacity(0.68),in:RacePlate())
         }

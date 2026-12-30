@@ -1,9 +1,50 @@
 import RacingCore
 import simd
 
+// Non-drivable floor markings from the purple footprints in PowerPlay.md.
+// No entry or exit is implied. Endpoints are in the model's start-line frame.
+struct PitApron {
+    let a, b: V
+    let halfWidth: Float = 2.1
+
+    init?(_ route: DeckRoute?) {
+        switch route {
+        case .bibraLake: (a,b) = (V(-13,-6.3), V(5,-6.3))
+        case .joondalup: (a,b) = (V(-4,-6.3), V(5,-6.3))
+        case .malaga: (a,b) = (V(21,-1), V(21,-19))
+        case .braybrook: (a,b) = (V(-4,-6.3), V(5,-6.3))
+        case .campbellfield: (a,b) = (V(-17,6), V(-14,14))
+        case .moorabbin: (a,b) = (V(-9,-6.3), V(7,-6.3))
+        default: return nil
+        }
+    }
+
+    var corners: [V] {
+        let side = left(normalize(b-a))*halfWidth
+        return [a+side,a-side,b-side,b+side]
+    }
+}
+
 extension Mesh {
+    private func pitApron(_ apron: PitApron) {
+        let length = distance(apron.a,apron.b)
+        place((apron.a+apron.b)/2,normalize(apron.b-apron.a))
+        box(P(0,0,-0.12),P(2*apron.halfWidth,length,0.24),rgb(0x493575))
+        for side: Float in [-1,1] {
+            box(P(side*(apron.halfWidth-0.14),0,0.005),P(0.11,length-0.18,0.01),rgb(0xcfb2ff))
+            box(P(0,side*(length/2-0.14),0.005),P(2*apron.halfWidth-0.26,0.11,0.01),rgb(0xcfb2ff))
+        }
+        place()
+    }
+
     func multilevelTrack(_ track: Circuit, route: DeckRoute,groove: Lap) {
         indoorSlab(groove)
+        if let apron = PitApron(route) { pitApron(apron) }
+        // Sample the actual curved ribbon, including the 30 cm fascia.
+        // The straight tangent at a crossing misses oblique and parallel runs.
+        let overhead = route.isPowerPlay ? track.road.indices.filter {
+            track.height(at:track.road[$0].point,station:track.station($0)) > 1.4
+        } : []
         let dark = rgb(0x23272e), panel = rgb(0x454951)
         let gravity = route.venue == .wandsworth || route.venue == .stratford
         let warm = route.isPowerPlay ? rgb(0xcbea38) : route == .driftCity ? rgb(0xd5eb38) : gravity ? rgb(0xff782b) : rgb(0xe13943)
@@ -11,6 +52,16 @@ extension Mesh {
             (track.section(s),track.width(at:s)/2,track.height(at:track.section(s).point,station:s))
         }
         func cover(_ p: P) -> Float {
+            if !overhead.isEmpty {
+                if p.z > 1.4 { return 0 }
+                let xy = V(p.x,p.y)
+                var nearest = Float.infinity
+                for i in overhead {
+                    nearest = min(nearest,distance_squared(xy,track.road[i].point))
+                }
+                let edge = route.width/2+0.30
+                return clamp((edge+0.8-sqrt(nearest))/1.6)
+            }
             var amount: Float = 0
             for (bridge,half,height) in bridges where height-p.z>1.4 {
                 let delta = V(p.x,p.y)-bridge.point

@@ -5,6 +5,7 @@ import json
 import re
 import unittest
 import drift_video
+import deck_review
 import research as audit
 
 
@@ -14,6 +15,9 @@ class PolicyTests(unittest.TestCase):
         self.sources = raw['sources']
         self.models = raw['models']
         self.retired = raw['retired_models']
+
+    def test_deck_report(self):
+        self.assertEqual(deck_review.report(),(audit.DATA/'deck-review.svg').read_text())
 
     def test_powerplay_bridges(self):
         # Regression against the six supplied drawings. The numerical

@@ -78,6 +78,11 @@ final class IndoorVenue {
             let dock = t.venue == .indoor && t.worldCircuit == nil
             center = dock ? V(0,25) : t.mapCenter
             var extent = dock ? V(64,40) : t.mapSpan/2+V(repeating:7.5)
+            if let apron = PitApron(t.deckRoute) {
+                for corner in apron.corners {
+                    extent = simd_max(extent,abs(corner-center)+V(repeating:2.35))
+                }
+            }
             if let lane = lap.pitLane {
                 for point in lane.path {
                     extent = simd_max(extent,abs(point.point-center)+V(repeating:lane.halfWidth+2.35))

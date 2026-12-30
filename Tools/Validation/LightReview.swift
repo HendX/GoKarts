@@ -1,4 +1,5 @@
 import AppKit
+import simd
 @testable import Apex
 import RacingCore
 
@@ -14,7 +15,21 @@ import RacingCore
             if powerPlay && CommandLine.arguments.contains("--bridges") {
                 let track = route.circuit(reverse:false,terrain:nil)
                 let course = Course(track:track,.electric,versus:.electric,previewOnly:true)
-                for station: Float in [29,55,82,126,163] {
+                // Capture the actual crest bends and the approach to each lower crossing.
+                var stations: Set<Float> = [29,55,82,126,163]
+                for bend in track.corners where track.height(at:track.section(bend.apex).point,station:bend.apex)>3 {
+                    stations.insert(bend.apex.rounded())
+                }
+                for s in track.overpasses {
+                    let bridge = track.section(s).point
+                    let lower = track.road.indices.filter { i in
+                        track.height(at:track.road[i].point,station:track.station(i))<0.1
+                    }
+                    if let i = lower.min(by:{ distance_squared(track.road[$0].point,bridge) < distance_squared(track.road[$1].point,bridge) }) {
+                        stations.insert((track.station(i)-5).rounded())
+                    }
+                }
+                for station in stations.sorted() {
                     try autoreleasepool {
                         var scene = Scene(course:course,pose:course.lap.pose(at:station),camera:.driver,guide:false,compare:false,motion:Motion())
                         scene.nightLighting = CommandLine.arguments.contains("--night")

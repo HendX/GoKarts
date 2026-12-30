@@ -13,6 +13,7 @@ import simd
             try value.write(to:root.appendingPathComponent(name),atomically:true,encoding:.utf8)
         }
         var rows = "name,reverse,target_m,chord_sum_m,max_step_ratio,closure_step_m,max_heading_step_deg,min_width_m,max_width_m,min_z_m,max_z_m,max_grade_pct,kerb_L_m,kerb_R_m,turns,pit_path_samples,line_m,planned_s,terrain_tile\n"
+        var aprons = "name,x,y\n"
         var sequences = "name,reverse,model_turns,apex_stations_m,model_radii_m\n"
         for event in EventTrack.all {
             let site: CircuitTerrainStore.Site?
@@ -102,7 +103,12 @@ import simd
                         }
                     }
                 }
-                if t.deckRoute?.isPowerPlay == true { try save(t.name+".csv",trace) }
+                if let apron = PitApron(t.deckRoute) {
+                    try save(t.name+".csv",trace)
+                    for point in apron.corners {
+                        aprons += "\(t.name),\(point.x),\(point.y)\n"
+                    }
+                }
                 if t.deckRoute == .driftCity { try save("drift-study.csv",trace) }
                 let lap = Lap(t,event.recommended)
                 precondition(lap.duration.isFinite && lap.duration > 0 && maxStep < t.step*1.1,"Check route \(t.name)")
@@ -134,6 +140,7 @@ import simd
                 }
             }
         }
+        try save("pit-aprons.csv",aprons)
         try save("sequences.csv",sequences)
         try save("routes.csv",rows)
     }
