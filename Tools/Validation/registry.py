@@ -162,7 +162,7 @@ for v in sorted(venues,key=lambda x:(x['state'],x['venue'])):
         r=game[label]
         if v['id']=='barossa':
             check((label,'true') not in variants and (float(r['min_width_m']),float(r['max_width_m']))==(7,8),label)
-        elif v['id'] in ('power-kart','oz-ekarts'):
+        elif v['id'] in ('power-kart','oz-ekarts','hyperdrive'):
             check((label,'true') not in variants and r['pit_path_samples']=='0',label)
         elif route['availability']=='offline study':
             check((label,'true') not in variants and r['pit_path_samples']=='0',label)

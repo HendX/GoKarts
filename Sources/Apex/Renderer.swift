@@ -183,6 +183,8 @@ struct Scene {
             switch track.worldCircuit {
             case .ozEkarts:
                 pair = (Q(1,0.31,0.015,0),Q(1,0.66,0.02,0),Q(0.02,0.24,1,0),Q(0.07,0.55,1,0))
+            case .kingston:
+                pair = (Q(1,0.025,0.19,0),Q(1,0.15,0.45,0),Q(0.025,0.65,1,0),Q(0.02,1,0.72,0))
             case .powerKart:
                 pair = (Q(0.04,1,0.34,0),Q(0.38,1,0.035,0),Q(0.09,0.15,1,0),Q(0.35,0.05,1,0))
             default:

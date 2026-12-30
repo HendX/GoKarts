@@ -26,7 +26,7 @@ enum CircuitAdmission: Equatable {
 
 extension EventTrack {
     var admission: CircuitAdmission { Self.researchIndex[name] ?? .prototype }
-    var allowsReverse: Bool { self != .world(.ozEkarts) && self != .world(.powerKart) && self != .world(.nuriootpa) && admission != .study }
+    var allowsReverse: Bool { self != .world(.ozEkarts) && self != .world(.kingston) && self != .world(.powerKart) && self != .world(.nuriootpa) && admission != .study }
     var routeDisclosure: String {
         Self.disputedRoutes.contains(name) ? "Fictional route · Conflicts with route evidence" : admission.detail
     }

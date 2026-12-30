@@ -2,14 +2,14 @@
   "total": {
     "identified": 65,
     "researched": 50,
-    "topology_sites": 6,
-    "playable_sites": 9,
-    "playable_layouts": 14,
-    "provisional": 14,
+    "topology_sites": 7,
+    "playable_sites": 10,
+    "playable_layouts": 15,
+    "provisional": 15,
     "developing": 0,
     "verified": 0,
     "high_fidelity": 0,
-    "blocked_sites": 11
+    "blocked_sites": 10
   },
   "state": {
     "ACT": {
@@ -75,14 +75,14 @@
     "TAS": {
       "identified": 5,
       "researched": 1,
-      "topology_sites": 0,
-      "playable_sites": 0,
-      "playable_layouts": 0,
-      "provisional": 0,
+      "topology_sites": 1,
+      "playable_sites": 1,
+      "playable_layouts": 1,
+      "provisional": 1,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 1
+      "blocked_sites": 0
     },
     "VIC": {
       "identified": 12,
@@ -185,14 +185,14 @@
     "mixed electric rental": {
       "identified": 1,
       "researched": 1,
-      "topology_sites": 0,
-      "playable_sites": 0,
-      "playable_layouts": 0,
-      "provisional": 0,
+      "topology_sites": 1,
+      "playable_sites": 1,
+      "playable_layouts": 1,
+      "provisional": 1,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 1
+      "blocked_sites": 0
     },
     "mixed rental": {
       "identified": 1,
@@ -1390,18 +1390,18 @@
         },
         {
           "layout": "Indoor Sprint",
-          "game": null,
-          "maturity": "research required",
-          "topology_supported": false,
-          "playable": false,
+          "game": "Kingston · Indoor Sprint",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 26.75,
+          "confidence": "medium"
         }
       ],
       "researched": true,
-      "blocked": true
+      "blocked": false
     },
     {
       "id": "power-kart",

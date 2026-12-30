@@ -4244,22 +4244,28 @@
       "limitations": "Text and link review only. Route pixels not recovered. Direction, width and connections unresolved.",
       "rights": "Reference only. No asset rights inferred.",
       "confidence": "medium",
-      "lineage": "hyperdrive.racing"
+      "lineage": "hyperdrive.racing",
+      "supports": [
+        "Kingston · Indoor Sprint"
+      ]
     },
     "hyperdrive.guide": {
       "reference": "https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf",
-      "kind": "venue listing",
+      "kind": "operator illustration",
       "coverage": "Kingston, TAS",
       "configuration": "Indoor Sprint",
       "captured_or_published": null,
       "accessed": "2026-12-30",
       "reviewed": "2026-12-30",
-      "observations": "Operator indoor poster identifies a timing line and esses. Text alone cannot locate them.",
+      "observations": "Poster page 1 stripe on right straight. Boost, brake and throttle cues indicate travel up that straight and anticlockwise circulation. User copy reviewed in Validation/Circuits/Kingston.md.",
       "measurements": {},
-      "limitations": "Text and link review only. Route pixels not recovered. Direction, width and connections unresolved.",
+      "limitations": "Schematic only. Same operator provenance. No surveyed scale or operational date.",
       "rights": "Reference only. No asset rights inferred.",
       "confidence": "medium",
-      "lineage": "hyperdrive.racing"
+      "lineage": "hyperdrive.racing",
+      "supports": [
+        "Kingston · Indoor Sprint"
+      ]
     },
     "hyper-sydney.sprint": {
       "reference": "https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200",
@@ -4323,18 +4329,21 @@
     },
     "hyperdrive.indoor-plan": {
       "reference": "https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png",
-      "kind": "map lead",
+      "kind": "operator illustration",
       "coverage": "Kingston, TAS",
       "configuration": "Indoor Sprint",
       "captured_or_published": null,
       "accessed": "2026-12-30",
       "reviewed": "2026-12-30",
-      "observations": "Operator links a dedicated indoor illustration.",
+      "observations": "Full isolated loop, central paired hairpins and detached pit rectangle. No visible pit connectors. User copy reviewed in Validation/Circuits/Kingston.md.",
       "measurements": {},
-      "limitations": "Link only. Pixels and date unverified. Exclude Combined.",
+      "limitations": "Schematic only. Same operator provenance. No surveyed scale or operational date.",
       "rights": "Reference only. No reuse of media authorised.",
-      "confidence": "low",
-      "lineage": "hyperdrive.racing"
+      "confidence": "medium",
+      "lineage": "hyperdrive.racing",
+      "supports": [
+        "Kingston · Indoor Sprint"
+      ]
     },
     "hi-voltage.visit": {
       "reference": "https://www.youtube.com/watch?v=DrnW0BGnqT0",
@@ -4365,6 +4374,27 @@
       "rights": "Reference only. No reuse of media authorised.",
       "confidence": "low",
       "lineage": "Deadweight Industries Community"
+    },
+    "hyperdrive.trace": {
+      "reference": "Validation/Circuits/Kingston.md",
+      "kind": "trace record",
+      "coverage": "Kingston, TAS",
+      "configuration": "Indoor Sprint",
+      "captured_or_published": null,
+      "accessed": "2026-12-30",
+      "reviewed": "2026-12-30",
+      "observations": "Dedicated operator plan and guide. Lower stripe to right edge, inner return, paired hairpins, diagonal and left edge back to stripe.",
+      "measurements": {
+        "direction": "ACW",
+        "stripe_x_px": 613
+      },
+      "limitations": "Schematic only. Same operator provenance. No surveyed scale or operational date.",
+      "rights": "Reference only. No reuse of media authorised.",
+      "confidence": "medium",
+      "lineage": "hyperdrive.racing",
+      "supports": [
+        "Kingston · Indoor Sprint"
+      ]
     }
   },
   "models": {
@@ -5221,6 +5251,27 @@
         "power-kart.profile"
       ],
       "model_source": "Sources/RacingCore/PowerKart.swift"
+    },
+    "Kingston · Indoor Sprint": {
+      "basis": "image estimate",
+      "uncertainty": "Nominal scale. Width, radii, timing, grid and building approximate. Pit joins, grade and fleet unmeasured.",
+      "environment": "indoor",
+      "status": "provisional",
+      "era": null,
+      "frame": "1024 × 694 operator diagram, upper left origin. Poster rotated clockwise. See Validation/Circuits/Kingston.md.",
+      "display": "Indoor map estimate · Width approximate",
+      "evidence": {
+        "sequence": "hyperdrive.trace",
+        "connections": "hyperdrive.trace",
+        "closure": "hyperdrive.trace",
+        "centreline": "hyperdrive.trace",
+        "direction": "hyperdrive.guide",
+        "length": "hyperdrive.sprint"
+      },
+      "leads": [
+        "hyperdrive.indoor-plan"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift"
     }
   },
   "retired_models": {

@@ -108,7 +108,7 @@ extension ConsumerTests {
         XCTAssertEqual(EventTrack.kart(.auscarts).consumerTitle,"Port Melbourne")
         XCTAssertEqual(EventTrack.world(.powerKart).consumerTitle,"Canberra")
         XCTAssertEqual(EventTrack.world(.nuriootpa).consumerTitle,"Nuriootpa")
-        XCTAssertEqual(Set(GameFeatures.candidates.map(EventTrack.publicLabel)).count,4)
+        XCTAssertEqual(Set(GameFeatures.candidates.map(EventTrack.publicLabel)).count,5)
         XCTAssertEqual(EventTrack.kart(.hindmarsh).name,"P1 Hindmarsh")
     }
 }

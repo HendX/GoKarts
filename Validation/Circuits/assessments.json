@@ -977,10 +977,11 @@
           "hyperdrive.1",
           "hyperdrive.sprint",
           "hyperdrive.guide",
-          "hyperdrive.indoor-plan"
+          "hyperdrive.indoor-plan",
+          "hyperdrive.trace"
         ],
-        "next": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
-        "request": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
+        "next": "Check two consecutive indoor-only Sprint laps, stripe width and pit split.",
+        "request": "Indoor Sprint onboard and clear width at stripe. Maps received.",
         "accuracy_pct": null,
         "coverage_pct": null,
         "confidence": "unassessed",
@@ -989,37 +990,6 @@
             "layout": "Combined indoor and outdoor",
             "scope": "Tourism listing describes a bridge and more than 550 m combined. No exact length.",
             "source": "https://www.spiritoftasmania.com.au/things-to-do/hyperdrive-kart-racing/",
-            "direction": null,
-            "length_m": null
-          }
-        ]
-      },
-      {
-        "layout": "Indoor Sprint",
-        "status": "research in progress",
-        "sources": [
-          "hyperdrive.1",
-          "hyperdrive.sprint",
-          "hyperdrive.guide",
-          "hyperdrive.indoor-plan"
-        ],
-        "next": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
-        "request": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Indoor Sprint",
-            "scope": "Separate indoor electric wet-day circuit. Exclude the combined route and drawbridge.",
-            "source": "https://hyperdrive.racing/",
-            "direction": null,
-            "length_m": 250
-          },
-          {
-            "layout": "Indoor Sprint",
-            "scope": "Operator indoor poster identifies a timing line and esses. Text alone cannot locate them.",
-            "source": "https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf",
             "direction": null,
             "length_m": null
           }
@@ -9280,6 +9250,198 @@
           "model_minus_reference_m": 0.0,
           "delta_pct": 0.0,
           "source": "power-kart.coach"
+        }
+      ]
+    },
+    "Kingston · Indoor Sprint": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Nominal scale. Width, radii, timing, grid and building approximate. Pit joins, grade and fleet unmeasured.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": "hyperdrive.guide",
+          "sequence": "LLRRRLLLLLL",
+          "closure_m": 0.3497,
+          "nominal_m": 250.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 26.75,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "hyperdrive.trace",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "hyperdrive.trace",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "hyperdrive.trace",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "direction": {
+                "source": "hyperdrive.guide",
+                "confidence": "medium",
+                "interpretation": "operator illustration",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "grid",
+              "branches"
+            ],
+            "coverage_pct": 66.67,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "hyperdrive.trace",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {
+              "length": {
+                "source": "hyperdrive.sprint",
+                "confidence": "medium",
+                "interpretation": "venue listing",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [],
+            "coverage_pct": 100.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "hyperdrive.indoor-plan"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift",
+      "venue": "hyperdrive",
+      "configuration": "Indoor Sprint",
+      "source_ids": [
+        "hyperdrive.1",
+        "hyperdrive.sprint",
+        "hyperdrive.guide",
+        "hyperdrive.indoor-plan",
+        "hyperdrive.trace"
+      ],
+      "request": "Indoor Sprint onboard and clear width at stripe. Maps received.",
+      "last_geometry_verification": null,
+      "next": "Check two consecutive indoor-only Sprint laps, stripe width and pit split.",
+      "official_direction": "ACW",
+      "nominal_comparison_only": {
+        "reference_m": 250,
+        "model_minus_reference_m": 0.0,
+        "delta_pct": 0.0
+      },
+      "event_comparisons_only": [
+        {
+          "scope": "Separate indoor electric wet-day circuit. Exclude the combined route and drawbridge.",
+          "direction": null,
+          "reference_m": 250,
+          "model_minus_reference_m": 0.0,
+          "delta_pct": 0.0,
+          "source": "hyperdrive.sprint"
         }
       ]
     }

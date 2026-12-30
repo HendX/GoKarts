@@ -3160,28 +3160,30 @@
         {
           "name": "Indoor Sprint",
           "reference_m": 250,
-          "direction": null,
-          "game": null,
+          "direction": "ACW",
+          "game": "Kingston · Indoor Sprint",
           "timing_reference": null,
-          "availability": "unbuilt",
-          "reconstruction": "research in progress",
-          "last_geometry_verification": null
+          "availability": "normal",
+          "reconstruction": "provisional",
+          "last_geometry_verification": null,
+          "audit_model": "Kingston · Indoor Sprint"
         }
       ],
       "sources": [
         "https://www.spiritoftasmania.com.au/things-to-do/hyperdrive-kart-racing/",
         "https://hyperdrive.racing/",
         "https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf",
-        "https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png"
+        "https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png",
+        "Validation/Circuits/Kingston.md"
       ],
       "imagery": null,
       "elevation": null,
       "surveyed_edges": null,
-      "implementation": "research",
-      "geometry": null,
-      "environment": null,
-      "confidence": "published details only",
-      "next": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
+      "implementation": "modelled",
+      "geometry": "Operator plan and guide",
+      "environment": "Estimated indoor hall",
+      "confidence": "Provisional",
+      "next": "Check two consecutive indoor-only Sprint laps, stripe width and pit split.",
       "priority": 1,
       "width_m": null,
       "straight_width_m": null,
@@ -3193,10 +3195,11 @@
         "hyperdrive.1",
         "hyperdrive.sprint",
         "hyperdrive.guide",
-        "hyperdrive.indoor-plan"
+        "hyperdrive.indoor-plan",
+        "hyperdrive.trace"
       ],
       "last_audit": "2026-12-30",
-      "request": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
+      "request": "Indoor Sprint onboard and clear width at stripe. Maps received.",
       "observations": [
         {
           "layout": "Combined indoor and outdoor",

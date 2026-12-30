@@ -1,0 +1,14 @@
+# Kingston · Indoor Sprint · 30 December 2026
+
+Reviewed two user-supplied copies of the operator material. Both share provenance. Reference only. Neither is packaged.
+
+* [Indoor plan](https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png) supplied as JPEG SHA256 d3aae852cdfd463958b447b5555d927b1e203c9e6135d47c83dd3cc599eec92d. Use 1024 × 694 image pixels from upper left. The isolated four-bay pit rectangle has no visible connection.
+* [Indoor guide](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf) SHA256 30b7aefcdba3fb71bec1fa5fb75aaa5a58109b2db136de7d56948d4a32938e85. Render page 1 at 1200 px width. The boost instruction at the stripe leads to the braking zone on top, then full throttle, boost exit and esses. Travel up the right straight, not down. Rotate clockwise onto the JPEG using corresponding outline extrema. Poster y 53–795 maps to x 1016–180, x 54–658 maps to y 7–687. Stripe y 411 maps to x 613. No geographic bearing inferred.
+* Follow the lower straight east in image coordinates, climb the right edge, turn back at the upper right, run left on the inner straight, climb into the paired hairpins, exit up the short neck, follow the diagonal to the left edge and rejoin the same lower straight. No crossover. The two illustrations differ slightly in the upper right bulb. Trace the dedicated plan there. Corner grouping is for game coaching only.
+* [Sprint listing](https://hyperdrive.racing/) nominal 250 m constrains overall scale. Grey straight spans approximately 100 px on both axes (y 580–679 and x 909–1008). Estimate one constant width. No physical survey, measured timing beam, pit joins, real grid, grade, fleet performance or current condition verification. Use generic indoor presentation and electric physics. Exclude Combined, reverse and any inferred pit route.
+
+## Model checks
+
+Scale from the fitted path is 0.06555 m/px. Applied 6.5 m for roughly 100 px of grey ribbon. This excludes the drawn outlines. Eleven coaching zones include a shallow transition in the neck. This is not an operator turn count. A tight first fit folded the inner offset near station 67 m. The revised upper-right arc passes the test for positive forward steps on both rail faces. The test also checks the order and proximity of 12 image anchors against the export. All checks reuse the source, so they give no independent accuracy credit.
+
+Reproduce with the release test build and `bash Tools/Validation/run.sh CircuitReview .build/king/out`. Compare kingston.csv, kingston-scale.txt, sequences.csv and routes.csv (routes-After.csv in the register). Run `bash Tools/Validation/run.sh Traffic --kingston --long` with and without `--holdout`. [Recorded finishes](kingston-races.csv) cover a moving review pilot and three opponents on three difficulties. Contact counters may include both participants.

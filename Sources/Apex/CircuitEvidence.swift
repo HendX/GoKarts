@@ -45,6 +45,7 @@ extension EventTrack {
         "X Karts · Junior": .prototype,
         "Mallala Kartdrome": .prototype,
         "Power Kart Raceway · Canberra": .estimate("Map estimate · Width and venue approximate"),
+        "Kingston · Indoor Sprint": .estimate("Indoor map estimate · Width approximate"),
     ]
     static let disputedRoutes: Set<String> = []
 }

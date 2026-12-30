@@ -4,11 +4,11 @@
 
 ## First priority · indoor coverage by state
 
-Four playable indoor venues cover SA and VIC plus the ACT. Target one new venue in each of the following states. Earlier requests below are secondary. Double-click [Collect Indoor Maps.command](Collect%20Indoor%20Maps.command) on Mac to fetch the Kingston and Moore Park reference files. Put any footage in `LocalReferences/`. The folder is ignored by Git. Collect only material available for reference use.
+Five provisional indoor venues cover SA, VIC and TAS plus the ACT. Prioritise QLD, NSW and WA. Earlier requests below are secondary. Double-click [Collect Indoor Maps.command](Collect%20Indoor%20Maps.command) on Mac to fetch the Kingston and Moore Park reference files. Put any footage in `LocalReferences/`. The folder is ignored by Git. Collect only material available for reference use.
 
 |State|First reference|What would resolve the route|
 |---|---|---|
-|TAS · Kingston|[Indoor plan](https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png) or [guide](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf)|250 m indoor Sprint laps with timing stripe visible. Exclude Combined and the drawbridge.|
+|TAS · Kingston · playable|Received [indoor plan](https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png) and [guide](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf)|250 m indoor Sprint laps with timing stripe visible. Exclude Combined and the drawbridge.|
 |QLD · Oxley|[February 2025 helmet lap](https://www.youtube.com/watch?v=T6plb6gcCv8)|Check standard layout against the [Brisbane adult track](https://www.gameoverbrisbane.com.au/go-karts) with an elevated view or dated plan. Keep Gold Coast separate.|
 |NSW · Moore Park|[Sprint plan](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200)|Dated Sprint lap matching this diagram. If unavailable, [Bankstown footage](https://www.youtube.com/watch?v=BvfMV7iANhU) is a separate candidate.|
 |WA · Belmont|[Hi Voltage visit](https://www.youtube.com/watch?v=DrnW0BGnqT0)|Only useful for tracing if it includes an uninterrupted adult lap. Otherwise seek a photo of the current layout board and an adult onboard.|
@@ -68,7 +68,7 @@ Update to request 2 · The official Holden Hill diagram is now inspected and tra
 
 SA and Victoria have playable indoor options, plus ACT. For the four remaining states keep separate identities for each operating configuration. No new playable admissions.
 
-* TAS · Kingston Indoor Sprint. [Operator](https://hyperdrive.racing/) distinguishes the 250 m indoor loop. [Guide](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf) text mentions the line and esses. Obtain diagram pixels and a matching lap, excluding the drawbridge.
+* TAS · Kingston Indoor Sprint. [Operator](https://hyperdrive.racing/) distinguishes the 250 m indoor loop. [Guide](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf) text mentions the line and esses. Both drawings received. Seek only a matching indoor lap, excluding the drawbridge.
 * NSW · Moore Park. [Sprint map link](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200) from [operator](https://hyperkarting.com.au/). Need inspectable artwork and a matching dated traversal. Main length does not apply.
 * QLD · [Game Over](https://www.gameovergc.com.au/go-karts) confirms the electric fleet and 200 m length. Need a current adult plan, stripe location and traversal.
 * WA · [Belmont](https://hivoltageentertainment.com.au/go-karts/). The venue dimensions do not establish the route. Seek adult plan, lap direction and confirmation of junior bypasses.

@@ -59,8 +59,8 @@ import simd
                 }
             }
         }
-        if CommandLine.arguments.contains("--canberra") || CommandLine.arguments.contains("--pooraka") || CommandLine.arguments.contains("--pooraka-audit") || CommandLine.arguments.contains("--adelaide-rentals") || CommandLine.arguments.contains("--north") || CommandLine.arguments.contains("--mallala") {
-            let sites: [(String,EventTrack)] = CommandLine.arguments.contains("--canberra") ? [("Canberra",.world(.powerKart))] : CommandLine.arguments.contains("--mallala") ? [
+        if CommandLine.arguments.contains("--kingston") || CommandLine.arguments.contains("--canberra") || CommandLine.arguments.contains("--pooraka") || CommandLine.arguments.contains("--pooraka-audit") || CommandLine.arguments.contains("--adelaide-rentals") || CommandLine.arguments.contains("--north") || CommandLine.arguments.contains("--mallala") {
+            let sites: [(String,EventTrack)] = CommandLine.arguments.contains("--kingston") ? [("Kingston",.world(.kingston))] : CommandLine.arguments.contains("--canberra") ? [("Canberra",.world(.powerKart))] : CommandLine.arguments.contains("--mallala") ? [
                 ("Mallala",.world(.mallala))] : CommandLine.arguments.contains("--north") ? [
                 ("Holden",.world(.ozEkarts)),
                 ("Championship",.world(.bolivar)),

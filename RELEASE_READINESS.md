@@ -1,8 +1,12 @@
-# Consumer release decision · 0.44.1 (103)
+# Consumer release decision · 0.45.0 (104)
 
 30 December 2026 · **Hold distribution on all platforms.** [Plan](RELEASE_ROADMAP.md) · [Device evidence](PLATFORM_COMPATIBILITY.md) · [Outstanding issues](KNOWN_ISSUES.md)
 
-## Local changes after 103
+## Kingston · 104
+
+[Indoor Sprint](Validation/Circuits/Kingston.md) brings the consumer roster to five provisional venues and layouts, plus the separate Elizabeth South offline study. National development inventory now contains ten provisional sites with fifteen layouts, plus that study. No verified layouts. The full site includes outdoor karting, but this configuration is indoor only. Check current operation, onboard alignment, rights and device performance before distribution.
+
+## Earlier work · 103
 
 [GP preview](Validation/ProductionEvent/GP.md) adds a third event preset. No venue admissions changed. Four provisional consumer venues plus one offline study remain selectable, each with one layout. Research inventory covers ten offline sites and fifteen layouts including the study. Zero verified. Do not add lab, reverse or alternate layouts to the launch venue count. Prioritise the Thomastown operator map, Kingston indoor plan, Moore Park Sprint, Belmont and Gold Coast, then resolve the NT gap. Require evidence before admission.
 

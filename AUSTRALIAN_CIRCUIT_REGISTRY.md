@@ -4,9 +4,9 @@
 
 **Development inventory.** Normal and playable below describe the research build. The narrower [consumer roster and validation gates](Validation/Release/README.md) govern distribution.
 
-65 discovered sites across eight jurisdictions. 42 have a source observation linked to a named layout. 14 have game models, 10 are accessible offline and 0 are verified.
+65 discovered sites across eight jurisdictions. 42 have a source observation linked to a named layout. 15 have game models, 11 are accessible offline and 0 are verified.
 
-76 registered layouts include 21 game models. 9 sites have 14 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
+76 registered layouts include 22 game models. 10 sites have 15 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
 
 ### National maturity
 
@@ -19,10 +19,10 @@
 |NT|2|1|0|0|0|0|0|0|0|0|
 |QLD|11|8|0|0|0|0|0|0|0|1|
 |SA|13|13|4|7|12|12|0|0|0|5|
-|TAS|5|1|0|0|0|0|0|0|0|1|
+|TAS|5|1|1|1|1|1|0|0|0|0|
 |VIC|12|11|1|1|1|1|0|0|0|1|
 |WA|8|6|0|0|0|0|0|0|0|1|
-|Australia|65|50|6|9|14|14|0|0|0|11|
+|Australia|65|50|7|10|15|15|0|0|0|10|
 
 |Category|Known|Researched|Topology|Playable sites|Layouts|Provisional|Developing|Verified|High fidelity|Blocked|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -32,7 +32,7 @@
 |indoor electric|4|4|2|2|2|2|0|0|0|1|
 |indoor electric rental|7|7|1|1|1|1|0|0|0|3|
 |indoor rental|1|1|0|0|0|0|0|0|0|0|
-|mixed electric rental|1|1|0|0|0|0|0|0|0|1|
+|mixed electric rental|1|1|1|1|1|1|0|0|0|0|
 |mixed rental|1|1|0|0|0|0|0|0|0|1|
 |multi-level indoor combustion|1|1|0|0|0|0|0|0|0|0|
 |multi-level indoor electric|5|5|0|0|0|0|0|0|0|1|
@@ -40,7 +40,7 @@
 |outdoor rental|5|4|0|3|5|5|0|0|0|1|
 |outdoor rental and club use|1|1|0|0|0|0|0|0|0|0|
 |outdoor rental and competition|1|1|0|0|0|0|0|0|0|1|
-|Australia|65|50|6|9|14|14|0|0|0|11|
+|Australia|65|50|7|10|15|15|0|0|0|10|
 
 Discovery set checked through 30 December 2026. Coverage is incomplete. Listed means the venue has an operator, club or event listing. Verify opening and layout eligibility before relying on it. Closed-unspecified leaves the duration unresolved. A dash or JSON null means unknown. Coordinates are reference anchors in latitude, longitude order. No imagery is embedded. The linked records support venue and distance claims. Route labels can be game names or descriptive shorthand.
 
@@ -92,7 +92,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |TAS|Archerville, Turners Marsh [ref 1](https://www.kartingtas.net.au/clubs/)|competition|listed|Club 775 CW|3 · unbuilt|
 |TAS|Briant Park, Smithton [ref 1](https://www.kartingtas.net.au/clubs/)|competition|listed|Club 755 ACW|3 · unbuilt|
 |TAS|Hardings Group Burnie Kart Centre, Highclere [ref 1](https://www.kartingtas.net.au/clubs/)|competition|listed|Club 770 CW|3 · unbuilt|
-|TAS|Hyperdrive Kart Racing, Kingston [ref 1](https://www.spiritoftasmania.com.au/things-to-do/hyperdrive-kart-racing/) [ref 2](https://hyperdrive.racing/) [ref 3](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf) [ref 4](https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png)|mixed electric rental|listed|Combined indoor and outdoor —, Indoor Sprint 250|1 · unbuilt|
+|TAS|Hyperdrive Kart Racing, Kingston [ref 1](https://www.spiritoftasmania.com.au/things-to-do/hyperdrive-kart-racing/) [ref 2](https://hyperdrive.racing/) [ref 3](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf) [ref 4](https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png) [ref 5](Validation/Circuits/Kingston.md)|mixed electric rental|listed|Combined indoor and outdoor —, Indoor Sprint 250 ACW|1 · normal, unbuilt|
 |VIC|Albury Wodonga Kart Club, Wodonga [ref 1](https://www.kartingvic.net.au/wp-content/uploads/2026/01/2026-PinkPlate-Albury-Wodonga-SuppRegs-2026.pdf#page=1) [ref 2](https://www.kartingvic.net.au/wp-content/uploads/2026/10/2026-GoldenPowerSeries-RND7-AlburyWodongaKartClub.pdf#page=1)|competition|listed|Wodonga Karting Complex 1007 CW|2 · unbuilt|
 |VIC|Auscarts, Port Melbourne [ref 1](https://www.auscarts.com.au/track/)|indoor combustion|listed|Indoor 450 Operator turn order (inferred)|1 · normal|
 |VIC|Eastern Lions Kart Club, Hilldene [ref 1](https://www.kartingvic.net.au/easternlions/)|competition|listed|Hume International Raceway 1064 CW / ACW|2 · unbuilt|
@@ -140,6 +140,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |The Bend Kartdrome · Challenge|normal · provisional|680|680|0|679.95|11|69|
 |X Karts · Adult|lab only · insufficient evidence|350|350|0|349.97|10|33|
 |X Karts · Junior|lab only · insufficient evidence|220|220|0|219.97|8|33|
+|Kingston · Indoor Sprint|normal · provisional|250|250|0|249.98|11|0|
 |Auscarts Port Melbourne|normal · provisional|450|450|0|449.94|12|0|
 
 ## Configuration evidence
@@ -258,7 +259,7 @@ These observations keep conflicting figures and event directions separate. A mis
 * **OZ EKARTS** · Confirm T8 clear width, fleet bumper dimensions and timing stripe against the current configuration.
 * **X Karts** · Verify both lap traces, relative orientation, junior speed setting, gates and timing marks.
 * **Mallala Kartdrome** · Trace the infield, check the transition onto the back straight and register the return, grid, timing beam and kerbs against a dated lap.
-* **Hyperdrive Kart Racing** · Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.
+* **Hyperdrive Kart Racing** · Check two consecutive indoor-only Sprint laps, stripe width and pit split.
 * **Power Kart Raceway** · Confirm Storm variant and clear stripe width, pit joins and adult fleet acceleration.
 * **Hyper Karting Sydney** · Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.
 * **Hi Voltage Entertainment** · Check DrnW0BGnqT0 for an uninterrupted adult lap. Match a dated plan and resolve junior bypasses.

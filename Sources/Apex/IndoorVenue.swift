@@ -19,6 +19,7 @@ final class IndoorVenue {
             typealias Scheme = (String,Int,Int,Int,Int,Int)
             let s: Scheme
             switch t.worldCircuit {
+            case .kingston: s = ("KINGSTON",0xb51e59,0x61efe7,0x535364,0x221c34,41)
             case .powerKart: s = ("CANBERRA",0x087c46,0x94e47e,0xc4c3bc,0x352e2c,43)
             case .ozEkarts: s = ("HOLDEN HILL",0x5338ab,0x20efd5,0x454158,0x222237,37)
             case .volt: s = ("VOLT",0x1478bc,0x87f5ee,0x87949c,0x193e55,12)

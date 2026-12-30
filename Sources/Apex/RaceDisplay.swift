@@ -22,6 +22,7 @@ extension EventTrack {
         case "P1 Hindmarsh": "Hindmarsh"
         case "Auscarts Port Melbourne": "Port Melbourne"
         case "OZ EKARTS · Holden Hill · Indoor": "Holden Hill"
+        case "Kingston · Indoor Sprint": "Kingston"
         case "Power Kart Raceway · Canberra": "Canberra"
         case "Nuriootpa · Robinson Park": "Nuriootpa"
         default: key

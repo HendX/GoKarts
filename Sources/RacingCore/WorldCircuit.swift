@@ -37,6 +37,7 @@ public enum WorldCircuit: String, CaseIterable {
 
     case mallala = "Mallala Kartdrome"
 
+    case kingston = "Kingston · Indoor Sprint"
     case powerKart = "Power Kart Raceway · Canberra"
 
     public var southern: Bool { self == .bolivar || self == .bolivarClassic }
@@ -44,6 +45,7 @@ public enum WorldCircuit: String, CaseIterable {
 
     private var venue: (sign: String, location: String, metres: Float, width: Float, kart: Vehicle, indoor: Bool) {
         switch self {
+        case .kingston: ("KINGSTON", "Kingston, Tasmania", 250, 6.5, .electric, true)
         case .powerKart: ("POWER KART", "Griffith, ACT", 320, 5.0, .electric, true)
         case .mallala: ("MALLALA", "Mallala, South Australia", 790, 8, .rt8, false)
         case .ozEkarts: ("OZ EKARTS", "Holden Hill, South Australia", 188, 2.85, .electric, true)
@@ -139,7 +141,7 @@ public enum WorldCircuit: String, CaseIterable {
                      (-16,34,9),(-35,34,8),(-35,0,11)]
         case .bolivar, .bolivarClassic:
             nodes = Self.southernPlan(extended:self == .bolivar)
-        case .powerKart: preconditionFailure("Use the Canberra map")
+        case .kingston, .powerKart: preconditionFailure("Use the dedicated indoor map")
         case .pooraka: preconditionFailure("Use the mapped Pooraka centreline")
         case .kartmania:
             nodes = [(80,0,23),(80,49,16),(46,49,11),(41,23,9),(18,23,9),
@@ -256,6 +258,30 @@ enum HoldenHill {
             [V(759,382),V(759,362),V(749,350),V(734,350),V(719,350),V(710,362),V(710,382)],
             [V(710,468),V(710,504),V(694,527),V(664,527)],
             [V(477,527),V(442,527),V(422,505),V(422,471)]
+        ]
+        return bends.enumerated().map { MappedTurn("Turn "+String($0.offset+1),$0.element) }
+    }()
+}
+
+// Validation/Circuits/Kingston.md. Centre of the grey ribbon in plan pixels.
+// Poster stripe projects onto the lower straight. No connection to the pit box.
+enum KingstonSprint {
+    static let beam = V(613,630)
+    static let turns: [MappedTurn] = {
+        let bends: [[V]] = [
+            [V(884,630), V(925,630), V(959,596), V(959,555)],
+            [V(959,138), V(959,97), V(927,65), V(887,65),
+             V(870,65), V(857,65), V(843,65), V(810,65), V(783,92), V(783,125),
+             V(783,162), V(817,173), V(817,235)],
+            [V(817,350), V(817,431), V(751,496), V(670,496)],
+            [V(455,496), V(414,496), V(380,463), V(380,422)],
+            [V(380,302), V(380,209), V(522,209), V(522,301)],
+            [V(522,301), V(522,378), V(648,381), V(660,302)],
+            [V(660,302), V(665,266), V(634,237), V(634,186)],
+            [V(634,138), V(634,98), V(600,65), V(560,65)],
+            [V(420,65), V(400,65), V(382,72), V(368,86)],
+            [V(259,194), V(245,208), V(238,226), V(238,246)],
+            [V(238,555), V(238,596), V(271,630), V(312,630)]
         ]
         return bends.enumerated().map { MappedTurn("Turn "+String($0.offset+1),$0.element) }
     }()

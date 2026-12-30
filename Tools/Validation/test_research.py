@@ -1,5 +1,6 @@
 """Run with python3 -B Tools/Validation/test_research.py."""
 import csv
+import math
 import json
 import re
 import unittest
@@ -13,6 +14,28 @@ class PolicyTests(unittest.TestCase):
         self.sources = raw['sources']
         self.models = raw['models']
         self.retired = raw['retired_models']
+
+    def test_kingston_plan_order_and_rail_clearance(self):
+        # Compare the actual game export with selected points in the supplied
+        # illustration. This guards trace drift, not real-world accuracy.
+        scale = float((audit.DATA/'kingston-scale.txt').read_text())
+        with (audit.DATA/'kingston.csv').open() as f:
+            rows = [{k:float(v) for k,v in row.items()} for row in csv.DictReader(f)]
+        points = [(613+r['x']/scale,630-r['y']/scale) for r in rows]
+        previous = -1
+        for anchor in [(613,630),(959,340),(887,65),(817,310),(600,496),
+                       (380,350),(450,231),(592,361),(634,150),(505,65),
+                       (238,350),(395,630)]:
+            i = min(range(len(rows)), key=lambda j:math.dist(points[j],anchor))
+            self.assertLess(math.dist(points[i],anchor),10,anchor)
+            self.assertGreater(i,previous)
+            previous = i
+        for side in (-1,1):
+            edge = [(r['x']-side*r['forward_y']*r['width']/2,
+                     r['y']+side*r['forward_x']*r['width']/2) for r in rows]
+            for i,r in enumerate(rows):
+                dx,dy = (edge[i][j]-edge[i-1][j] for j in (0,1))
+                self.assertGreater(dx*r['forward_x']+dy*r['forward_y'],0,r['station'])
 
     def test_every_output_current(self):
         for path, text in audit.build().items():

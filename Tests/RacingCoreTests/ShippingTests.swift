@@ -18,7 +18,7 @@ final class ShippingTests: XCTestCase {
     @MainActor func testIndoorGarageAndHeldButtons() {
         let s = Session.mainMenu(storage:nil,features:.shipping)
         s.chooseMeeting()
-        XCTAssertEqual(s.trackSites.count,5)
+        XCTAssertEqual(s.trackSites.count,6)
         for site in s.trackSites {
             XCTAssertEqual(site.environment,"Indoor")
             s.pickTrack(site)
@@ -91,7 +91,7 @@ extension ShippingTests {
             scene.weatherTime = 19
             XCTAssertEqual(scene.frame(1.6).railLeft.x,night.railLeft.x,accuracy:0.00001)
         }
-        XCTAssertEqual(palettes.count,5)
+        XCTAssertEqual(palettes.count,6)
     }
 
     func testPortableRaceCountdownAndFrameRates() {
@@ -167,7 +167,7 @@ extension ShippingTests {
         XCTAssertNil(EventTrack.onlineChoice(study.name,reverse:false))
         XCTAssertFalse(GameFeatures(edition:.venue).admitsOffline(study))
         XCTAssertTrue(GameFeatures.candidates.isSubset(of:eligible))
-        XCTAssertEqual(GameFeatures.candidates.count,4)
+        XCTAssertEqual(GameFeatures.candidates.count,5)
         XCTAssertFalse(EventTrack.all.contains { GameFeatures.shipping.admits($0,reverse:true) })
         for (name,reverse) in [("Monarto · B Track",false),("P1 Hindmarsh",true),("Auscarts Port Melbourne",true),("Pro Karts Pooraka",false),("Drift City · Onboard study",false)] {
             let saved = SavedKartEvent(mode:.race,circuitName:name,vehicle:.electric,reversed:reverse,

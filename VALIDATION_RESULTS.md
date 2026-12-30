@@ -818,3 +818,9 @@ Holden Hill is the only changed route width. See Validation/Circuits/HoldenHill.
 ## 30 December · Custom event and Port Melbourne branch review
 
 [Custom review and telemetry](Validation/ProductionEvent/Custom.md). Targeted XCTest executed 101 cases with one Metal draw skip, zero failures. All 27 rule combinations covered. All twelve research tests and the generated report check passed. Compared fresh route, sequence and two-level study exports. Re-ran Hindmarsh and Port Melbourne diagnostics. Native and portable Swift vector comparisons passed on Mac. Both iOS SDK builds and the Mac release executable linked. Local archive checks passed on all three packages. ConsumerReview ran Time Trial and Quick Race on five options. Earlier failing synthetic GP runs now finish. The remaining contact rate warrants human review.
+
+## 0.45.0 · Kingston Indoor Sprint
+
+[Sources and scope](Validation/Circuits/Kingston.md). Provisional forward loop only. 45 Swift release tests in WorldRaceTests, ShippingTests, CircuitAdmissionTests, CatalogueReturnTests, ConsumerTests and RaceMeetingTests passed. 13 research tests passed. The rail regression failed on the earlier tight bulb and passed after smoothing. First six three-lap races gave 56 participant impact counts. Using 6.5 m plan width, close-hairpin traffic and the revised trace gave 26 on the same seeds. Six further seeds across three difficulties gave 85 counts in 18 races. All 96 kart entries completed 750 m. This is software pilot evidence only.
+
+Inspected generated cockpit previews and shipping picker captures at 1000 × 700 and 3840 × 2160. Mobile simulator and unsigned device packages linked and passed archive integrity checks. No device or human driving validation. Request an indoor-only lap and measured clear width before refining scale.

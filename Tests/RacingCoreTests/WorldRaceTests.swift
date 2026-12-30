@@ -60,7 +60,7 @@ final class WorldRaceTests: XCTestCase {
                        .lonato:1200,.leMans:1384,.wackersdorf:1190,.asum:1234,.bahrain:1414,.trackhouse:1126.54,
                        .canary:600,.queenstown:293,.granja:1015,.killarney:1000,.nuriootpa:502,.portElliot:430,
                        .pooraka:393,.kartmania:600,.ozEkarts:188,.bolivar:982,.bolivarClassic:760,
-                       .xkarts:350,.xkartsJunior:220,.mallala:790,.powerKart:320]
+                       .xkarts:350,.xkartsJunior:220,.mallala:790,.powerKart:320,.kingston:250]
         XCTAssertEqual(Set(weights.keys),Set(WorldCircuit.allCases))
         for (site,expected) in weights {
             for reverse in [false,true] {
@@ -73,7 +73,7 @@ final class WorldRaceTests: XCTestCase {
                 XCTAssertTrue(try XCTUnwrap(laps.last).clean,track.name)
                 XCTAssertEqual(laps.last?.apexTimes.count,track.corners.count,track.name)
                 XCTAssertEqual(item.environment,site == .kartmania ? "Hybrid" : track.venue.label)
-                XCTAssertEqual(item.fleet,[.volt,.canary,.queenstown,.ozEkarts,.xkartsJunior,.powerKart].contains(site) ? "Electric" : "Petrol")
+                XCTAssertEqual(item.fleet,[.volt,.canary,.queenstown,.ozEkarts,.xkartsJunior,.powerKart,.kingston].contains(site) ? "Electric" : "Petrol")
             }
         }
     }

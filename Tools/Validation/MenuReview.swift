@@ -138,7 +138,7 @@ private final class SilentReviewOutput: GameAudioOutput {
         if CommandLine.arguments.contains("--indoor") {
             s.chooseMode(.race)
             s.filterCircuits(.australia)
-            for (name,route) in [("melbourne",EventTrack.kart(.auscarts)),("elizabeth",.deck(.driftCity)),("holden",.world(.ozEkarts)),("canberra",.world(.powerKart))] {
+            for (name,route) in [("melbourne",EventTrack.kart(.auscarts)),("elizabeth",.deck(.driftCity)),("holden",.world(.ozEkarts)),("canberra",.world(.powerKart)),("kingston",.world(.kingston))] {
                 s.pickTrack(route)
                 precondition(s.eventTrack == route)
                 try capture(name)

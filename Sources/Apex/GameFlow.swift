@@ -20,7 +20,7 @@ struct GameFeatures {
     // Compare against coverage.json in ShippingTests before admitting additions.
     static let candidates: Set<String> = [
         "P1 Hindmarsh", "Auscarts Port Melbourne", "Power Kart Raceway · Canberra",
-        "OZ EKARTS · Holden Hill · Indoor"
+        "OZ EKARTS · Holden Hill · Indoor", "Kingston · Indoor Sprint"
     ]
     var electricOnly: Bool { edition == .consumer }
     func kart(for track: EventTrack) -> Vehicle { electricOnly ? .electric : track.recommended }
@@ -104,8 +104,8 @@ enum EventTrack: Hashable {
     private static let northern: [WorldCircuit] = [.ozEkarts,.bolivar,.bolivarClassic,.xkarts,.xkartsJunior,.mallala]
     static let all: [Self] = [.kart(.hindmarsh),.kart(.auscarts),.kart(.fortWayne)]
         + KartLayout.allCases.map(Self.layout) + DeckRoute.allCases.filter { $0 != .driftCity }.map(Self.deck)
-        + WorldCircuit.allCases.filter { !northern.contains($0) && $0 != .powerKart }.map(Self.world)
-        + [.deck(.driftCity)] + northern.map(Self.world) + [.world(.powerKart)]
+        + WorldCircuit.allCases.filter { !northern.contains($0) && $0 != .powerKart && $0 != .kingston }.map(Self.world)
+        + [.deck(.driftCity)] + northern.map(Self.world) + [.world(.powerKart),.world(.kingston)]
     var name: String {
         switch self {
         case .world(let circuit): return circuit.rawValue
@@ -132,7 +132,7 @@ enum EventTrack: Hashable {
     }
     func directionName(reverse: Bool) -> String {
         if self == .world(.ozEkarts) { return "Clockwise" }
-        if self == .world(.powerKart) { return "Anticlockwise" }
+        if self == .world(.kingston) || self == .world(.powerKart) { return "Anticlockwise" }
         if self == .world(.mallala) { return reverse ? "Custom reverse" : "Clockwise" }
         if isMonarto { return reverse ? "Anticlockwise" : "Clockwise" }
         if case .world(let route) = self, route.southern { return reverse ? "Clockwise" : "Anticlockwise" }
@@ -146,6 +146,7 @@ enum EventTrack: Hashable {
              .kart(.hindmarsh), .world(.nuriootpa), .world(.portElliot): "SA"
         case .kart(.auscarts): "VIC"
         case .world(.powerKart): "ACT"
+        case .world(.kingston): "TAS"
         case .layout(let layout) where layout.venue == .monarto || layout.venue == .theBend: "SA"
         default: nil
         }
