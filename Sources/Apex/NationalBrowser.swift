@@ -15,7 +15,7 @@ enum NationalFacet: String, CaseIterable {
             if site.isMonarto || site == .world(.nuriootpa) { return ["Club"] }
             if case .world(let world) = site, world.southern { return ["Club"] }
             switch site {
-            case .world(.kingston), .world(.powerKart), .kart(.hindmarsh), .kart(.auscarts), .deck(.driftCity),
+            case .world(.oxley), .world(.kingston), .world(.powerKart), .kart(.hindmarsh), .kart(.auscarts), .deck(.driftCity),
                  .world(.portElliot), .world(.pooraka), .world(.kartmania), .world(.ozEkarts): return ["Rental"]
             case .layout(let l) where l.venue == .theBend: return ["Rental"]
             case .world(let w) where w.evanston: return ["Rental"]
@@ -28,7 +28,7 @@ enum NationalFacet: String, CaseIterable {
         case .power:
             // Only classify identified fleets. Club engine eligibility varies by meeting.
             switch site {
-            case .world(.kingston), .world(.powerKart), .kart(.hindmarsh), .world(.ozEkarts), .deck(.driftCity): return ["Electric"]
+            case .world(.oxley), .world(.kingston), .world(.powerKart), .kart(.hindmarsh), .world(.ozEkarts), .deck(.driftCity): return ["Electric"]
             case .kart(.auscarts), .world(.pooraka): return ["Petrol"]
             case .layout(let l) where l.venue == .theBend: return ["Petrol"]
             default: return []

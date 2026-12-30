@@ -4290,7 +4290,7 @@
       "captured_or_published": null,
       "accessed": "2026-12-30",
       "reviewed": "2026-12-30",
-      "observations": "Operator lists separate adult, junior and mini electric tracks.",
+      "observations": "Electric fleet. Page contradicts itself on separate versus shared adult and junior routes. No separate map assumed.",
       "measurements": {},
       "limitations": "No centreline, lengths or interconnections established.",
       "rights": "Reference only. No reuse of media authorised.",
@@ -4410,6 +4410,60 @@
       "lineage": "hyperdrive.racing",
       "supports": [
         "Kingston · Indoor Sprint"
+      ]
+    },
+    "gameover-oxley.new": {
+      "reference": "https://cdn.prod.website-files.com/64d18f855dbe51e56bee9900/6a4f1d26b1fb2e80853b58b4_Game-Over-Brisbane-Oxley-New-Track_Layout-May-2026.png",
+      "kind": "map lead",
+      "coverage": "Oxley QLD",
+      "configuration": "May 2026 diagram",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Operator link names May 2026 replacement. Original URL identified, supplied copy inspected separately.",
+      "measurements": {},
+      "limitations": "Same operator lineage. No surveyed dimensions or direction.",
+      "rights": "Reference only.",
+      "confidence": "medium",
+      "lineage": "gameoverbrisbane.com.au",
+      "supports": [
+        "Oxley · May 2026 · Custom clockwise"
+      ]
+    },
+    "gameover-oxley.trace": {
+      "reference": "Validation/Circuits/Oxley.md",
+      "kind": "trace record",
+      "coverage": "Oxley QLD",
+      "configuration": "May 2026 diagram",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "User diagram from Brisbane site. Five returns, offset and closed top arc. No direction arrow or scale.",
+      "measurements": {},
+      "limitations": "Same operator lineage. No surveyed dimensions or direction.",
+      "rights": "Reference only.",
+      "confidence": "medium",
+      "lineage": "gameoverbrisbane.com.au",
+      "supports": [
+        "Oxley · May 2026 · Custom clockwise"
+      ]
+    },
+    "gameover-oxley.kart": {
+      "reference": "Validation/Circuits/Oxley.md#kart",
+      "kind": "product illustration",
+      "coverage": "Oxley QLD",
+      "configuration": "May 2026 diagram",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Advertised 17 hp 48 V three-phase induction kart. No governor data.",
+      "measurements": {},
+      "limitations": "Same operator lineage. No surveyed dimensions or direction.",
+      "rights": "Reference only.",
+      "confidence": "medium",
+      "lineage": "gameoverbrisbane.com.au",
+      "supports": [
+        "Oxley · May 2026 · Custom clockwise"
       ]
     }
   },
@@ -5286,6 +5340,26 @@
       },
       "leads": [
         "hyperdrive.indoor-plan"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift"
+    },
+    "Oxley · May 2026 · Custom clockwise": {
+      "basis": "image estimate",
+      "uncertainty": "Custom clockwise. Unknown direction, timing, width, scale and hall. Earlier helmet lap excluded.",
+      "environment": "indoor",
+      "status": "provisional",
+      "era": null,
+      "frame": "1215 x 1280 operator diagram via user. Upper left origin. See Validation/Circuits/Oxley.md.",
+      "display": "Map estimate · Custom clockwise",
+      "evidence": {
+        "sequence": "gameover-oxley.trace",
+        "connections": "gameover-oxley.trace",
+        "closure": "gameover-oxley.trace",
+        "centreline": "gameover-oxley.trace"
+      },
+      "leads": [
+        "gameover-oxley.new",
+        "gameover-oxley.kart"
       ],
       "model_source": "Sources/RacingCore/WorldCircuit.swift"
     }

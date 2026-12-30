@@ -71,7 +71,9 @@ enum Launcher {
 struct Apex: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var playActivity = PlayActivity()
-    @State private var session = Session.mainMenu(storage:.standard,features:.shipping)
+    @State private var session = Session.mainMenu(storage:.standard,features:
+        Bundle.main.object(forInfoDictionaryKey:"EmuInternalCircuitReview") as? Bool == true
+            ? GameFeatures(edition:.circuitPreview) : .shipping)
     @State private var secondWindow = SecondPlayerWindow()
     var body: some SwiftUI.Scene {
         Window("Emu Karts",id:"main") {

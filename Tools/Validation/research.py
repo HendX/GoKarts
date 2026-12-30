@@ -192,7 +192,7 @@ def keyed(file):
 
 def check_inventory(models, rows, turns):
     require({(n,r) for n in models for r in ('false','true')
-             if r == 'false' or n not in ('Nuriootpa · Robinson Park','Power Kart Raceway · Canberra','OZ EKARTS · Holden Hill · Indoor','Kingston · Indoor Sprint',DRIFT)} == rows.keys() == turns.keys(), 'Incomplete inventory')
+             if r == 'false' or n not in ('Nuriootpa · Robinson Park','Power Kart Raceway · Canberra','OZ EKARTS · Holden Hill · Indoor','Kingston · Indoor Sprint','Oxley · May 2026 · Custom clockwise',DRIFT)} == rows.keys() == turns.keys(), 'Incomplete inventory')
     for (name, rev), row in rows.items():
         zones = turns[name,rev]
         signs = zones['model_turns']
@@ -206,6 +206,9 @@ def check_inventory(models, rows, turns):
                     'Check Port Melbourne turn order and unsupported pit bypass')
         if name == 'OZ EKARTS · Holden Hill · Indoor':
             require(signs=='RRLLRRRLRR' and row['pit_path_samples']=='0', 'Check Holden Hill stripe, turns and access')
+        if name == 'Oxley · May 2026 · Custom clockwise':
+            require(signs=='LRRRRLRRLR' and row['pit_path_samples']=='0',
+                    'Check Oxley offset, five returns and unobserved pit access')
         if name == 'Kingston · Indoor Sprint':
             require(signs=='LLRRRLLLLLL' and row['pit_path_samples']=='0',
                     'Check Kingston guide order and detached pit zone')

@@ -2,6 +2,25 @@ import XCTest
 @testable import Apex
 
 final class ShippingTests: XCTestCase {
+    @MainActor func testOxleyIsAnOfflinePreviewOnly() {
+        let route = EventTrack.world(.oxley)
+        XCTAssertFalse(GameFeatures.shipping.admitsOffline(route))
+        XCTAssertNil(EventTrack.onlineChoice(route.name,reverse:false))
+        let s = Session.mainMenu(storage:nil,features:GameFeatures(edition:.circuitPreview))
+        XCTAssertFalse(s.features.admitsOffline(route,reverse:true))
+        for mode in [GameMode.race,.trial] {
+            s.chooseMode(mode)
+            XCTAssertTrue(s.trackSites.contains(route))
+            s.pickTrack(route)
+            s.enterGarage()
+            XCTAssertEqual(s.eventTrack,route)
+            XCTAssertEqual(s.selectedVehicle,.electric)
+            XCTAssertEqual(s.previewCircuit.worldCircuit,.oxley)
+            s.menuBack()
+            s.menuBack()
+        }
+    }
+
     func testShowroomChangesWithoutJumping() {
         let start = Date()
         var move = ShowroomMove(origin:HomeShot.trial.camera,target:.trial,began:start)

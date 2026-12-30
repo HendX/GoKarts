@@ -101,10 +101,10 @@ public struct Circuit {
     // The generic indoor venue is shared by different buildings. Use the
     // published ACT floor material with the existing concrete preset. Its
     // coefficient is a transfer estimate, not a Canberra measurement.
-    public var surface: KartSurface { worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? .concrete : venue.surface }
+    public var surface: KartSurface { worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? .concrete : venue.surface }
     // Use the Hindmarsh rental handling baseline until we have measured
     // Elizabeth tyre data. Keep the sealed floor material for rendering.
-    var dryGrip: Float { worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? surface.grip : venue.grip }
+    var dryGrip: Float { worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? surface.grip : venue.grip }
     public var grip: Float { dryGrip*scenario.surfaceGrip }
     var geographicScale: Float = 1
     public var terrain: TerrainGrid? = nil
@@ -215,7 +215,7 @@ public struct Circuit {
     }
 
     public func hasKerb(at station: Float,side: Float) -> Bool {
-        if worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts { return false }
+        if worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts { return false }
         if worldCircuit?.southern == true { return southernKerb(station,side:side) }
         if !mappedKerbs.isEmpty { return mappedEdge(at:station) & (side>0 ? 1 : 2) != 0 }
         guard siteFrame != nil else { return hasKerb(at:station) }
@@ -337,7 +337,11 @@ public struct Circuit {
     }
 
     public init(world: WorldCircuit) {
-        if world == .kingston {
+        if world == .oxley {
+            self.init(mappedVenue:.indoor,turns:OxleyPlan.turns,grid:OxleyPlan.grid,
+                      metres:world.metres,width:world.width,planNorth:V(0,-1),sampleSpacing:0.35)
+            worldCircuit = world
+        } else if world == .kingston {
             self.init(mappedVenue:.indoor,turns:KingstonSprint.turns,grid:KingstonSprint.beam,
                       metres:world.metres,width:world.width,planNorth:V(0,-1),sampleSpacing:0.35)
             worldCircuit = world

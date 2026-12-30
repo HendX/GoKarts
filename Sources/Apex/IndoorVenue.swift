@@ -20,6 +20,7 @@ final class IndoorVenue {
             let s: Scheme
             switch t.worldCircuit {
             case .kingston: s = ("KINGSTON",0xb51e59,0x61efe7,0x535364,0x221c34,41)
+            case .oxley: s = ("OXLEY",0xedac15,0xb195ff,0x333345,0x221c34,47)
             case .powerKart: s = ("CANBERRA",0x087c46,0x94e47e,0xc4c3bc,0x352e2c,43)
             case .ozEkarts: s = ("HOLDEN HILL",0x5338ab,0x20efd5,0x454158,0x222237,37)
             case .volt: s = ("VOLT",0x1478bc,0x87f5ee,0x87949c,0x193e55,12)

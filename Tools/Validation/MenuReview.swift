@@ -13,7 +13,7 @@ private final class SilentReviewOutput: GameAudioOutput {
     @MainActor static func main() throws {
         let dir = URL(fileURLWithPath:CommandLine.arguments[1])
         try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
-        let s = Session.mainMenu(storage:nil,features:CommandLine.arguments.contains("--shipping") ? .shipping : .development)
+        let s = Session.mainMenu(storage:nil,features:CommandLine.arguments.contains("--oxley") ? GameFeatures(edition:.circuitPreview) : CommandLine.arguments.contains("--shipping") ? .shipping : .development)
         s.nav.showPadHints = true
         let padOnly = CommandLine.arguments.contains("--stick")
         let rigOnly = CommandLine.arguments.contains("--rig")
@@ -22,7 +22,7 @@ private final class SilentReviewOutput: GameAudioOutput {
         let layout = CommandLine.arguments.contains("--layout")
         let catalogue = CommandLine.arguments.contains("--catalogue")
         let rentals = CommandLine.arguments.contains("--rentals")
-        let selectedSizes = CommandLine.arguments.dropFirst(2).filter { $0 != "--custom" && $0 != "--gp" && $0 != "--timed" && $0 != "--meeting" && $0 != "--paused" && $0 != "--indoor" && $0 != "--consumer" && $0 != "--shipping" && $0 != "--canberra" && $0 != "--national" && $0 != "--circuit-lab" && $0 != "--mallala" && $0 != "--north" && $0 != "--rentals" && $0 != "--stick" && $0 != "--rig" && $0 != "--room" && $0 != "--layout" && $0 != "--results" && $0 != "--catalogue" }
+        let selectedSizes = CommandLine.arguments.dropFirst(2).filter { $0 != "--oxley" && $0 != "--custom" && $0 != "--gp" && $0 != "--timed" && $0 != "--meeting" && $0 != "--paused" && $0 != "--indoor" && $0 != "--consumer" && $0 != "--shipping" && $0 != "--canberra" && $0 != "--national" && $0 != "--circuit-lab" && $0 != "--mallala" && $0 != "--north" && $0 != "--rentals" && $0 != "--stick" && $0 != "--rig" && $0 != "--room" && $0 != "--layout" && $0 != "--results" && $0 != "--catalogue" }
         let sizes: [(String,CGFloat,CGFloat,CGFloat)] = [
             ("small",1000,700,1),("tv",3840,2160,1),("wide",3440,1440,1),
             ("hd",1920,1080,1),("retina",1920,1080,2),("qhd",2560,1440,1)]
@@ -138,6 +138,12 @@ private final class SilentReviewOutput: GameAudioOutput {
         if CommandLine.arguments.contains("--indoor") {
             s.chooseMode(.race)
             s.filterCircuits(.australia)
+            if s.features.edition == .circuitPreview {
+                s.pickTrack(.world(.oxley))
+                precondition(s.eventTrack == .world(.oxley))
+                try capture("oxley")
+                return
+            }
             for (name,route) in [("melbourne",EventTrack.kart(.auscarts)),("elizabeth",.deck(.driftCity)),("holden",.world(.ozEkarts)),("canberra",.world(.powerKart)),("kingston",.world(.kingston))] {
                 s.pickTrack(route)
                 precondition(s.eventTrack == route)

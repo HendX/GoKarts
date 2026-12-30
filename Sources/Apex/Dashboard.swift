@@ -477,7 +477,7 @@ struct CircuitTile: View {
     let focused: Bool
     var compact = false
     private static let maps = Dictionary(uniqueKeysWithValues:EventTrack.all
-        .filter { GameFeatures.shipping.admitsOffline($0) }
+        .filter { GameFeatures(edition:.circuitPreview).admitsOffline($0) }
         .map { ($0,CircuitMapPlan($0.circuit(reverse:false,terrain:nil))) })
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -501,7 +501,7 @@ struct CircuitTile: View {
                 if let region = site.australianState {
                     Text(region).tracking(2).font(.caption.bold()).opacity(0.78)
                 }
-                Text(site.consumerTitle).font(.system(size:compact ? 16 : 23,weight:.black).italic())
+                Text(site == .world(.oxley) ? "Oxley" : site.consumerTitle).font(.system(size:compact ? 16 : 23,weight:.black).italic())
                 HStack(spacing:6) {
                     badge(site.environment,indoor ? "building.2.fill" : "sun.max.fill",indoor ? .cyan : .yellow)
                     badge(electric ? "Electric" : "Petrol",electric ? "bolt.fill" : "fuelpump.fill",electric ? .mint : .orange)

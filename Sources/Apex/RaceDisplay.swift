@@ -23,6 +23,7 @@ extension EventTrack {
         case "Auscarts Port Melbourne": "Port Melbourne"
         case "OZ EKARTS · Holden Hill · Indoor": "Holden Hill"
         case "Kingston · Indoor Sprint": "Kingston"
+        case "Oxley · May 2026 · Custom clockwise": "Oxley · Custom CW"
         case "Power Kart Raceway · Canberra": "Canberra"
         case "Nuriootpa · Robinson Park": "Nuriootpa"
         default: key

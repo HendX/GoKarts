@@ -4168,11 +4168,12 @@
           "name": "Adult",
           "reference_m": null,
           "direction": null,
-          "game": null,
+          "game": "Oxley · May 2026 · Custom clockwise",
           "timing_reference": null,
-          "availability": "unbuilt",
-          "reconstruction": "research in progress",
-          "last_geometry_verification": null
+          "availability": "normal",
+          "reconstruction": "provisional",
+          "last_geometry_verification": null,
+          "audit_model": "Oxley · May 2026 · Custom clockwise"
         },
         {
           "name": "Junior",
@@ -4198,16 +4199,19 @@
       "sources": [
         "https://www.gameoverbrisbane.com.au/go-karts",
         "https://www.gameoverbrisbane.com.au/contact-us",
-        "https://www.youtube.com/watch?v=T6plb6gcCv8"
+        "https://www.youtube.com/watch?v=T6plb6gcCv8",
+        "https://cdn.prod.website-files.com/64d18f855dbe51e56bee9900/6a4f1d26b1fb2e80853b58b4_Game-Over-Brisbane-Oxley-New-Track_Layout-May-2026.png",
+        "Validation/Circuits/Oxley.md",
+        "Validation/Circuits/Oxley.md#kart"
       ],
       "imagery": null,
       "elevation": null,
       "surveyed_edges": null,
-      "implementation": "research",
-      "geometry": null,
-      "environment": null,
-      "confidence": "published details only",
-      "next": "Helmet lap reviewed. Seek matching adult plan or elevated view linking the two column islands to the glass straight, plus a known span and stripe location.",
+      "implementation": "modelled",
+      "geometry": "Diagram trace",
+      "environment": "Generic indoor hall",
+      "confidence": "Map estimate",
+      "next": "Confirm direction and scale on May 2026 layout.",
       "priority": 1,
       "width_m": null,
       "straight_width_m": null,
@@ -4218,14 +4222,17 @@
       "evidence": [
         "gameover-oxley.1",
         "gameover-oxley.2",
-        "gameover-oxley.helmet"
+        "gameover-oxley.helmet",
+        "gameover-oxley.new",
+        "gameover-oxley.trace",
+        "gameover-oxley.kart"
       ],
       "last_audit": "2026-12-31",
-      "request": "Helmet lap reviewed. Seek matching adult plan or elevated view linking the two column islands to the glass straight, plus a known span and stripe location.",
+      "request": "Post-change onboard with stripe or marked plan, plus one known span.",
       "observations": [
         {
           "layout": "Adult",
-          "scope": "Operator lists separate adult, junior and mini electric tracks.",
+          "scope": "Electric fleet. Page contradicts itself on separate versus shared adult and junior routes. No separate map assumed.",
           "source": "https://www.gameoverbrisbane.com.au/go-karts",
           "direction": null,
           "length_m": null

@@ -1390,38 +1390,18 @@
     ],
     "gameover-oxley": [
       {
-        "layout": "Adult",
-        "status": "research in progress",
-        "sources": [
-          "gameover-oxley.1",
-          "gameover-oxley.2",
-          "gameover-oxley.helmet"
-        ],
-        "next": "Helmet lap reviewed. Seek matching adult plan or elevated view linking the two column islands to the glass straight, plus a known span and stripe location.",
-        "request": "Helmet lap reviewed. Seek matching adult plan or elevated view linking the two column islands to the glass straight, plus a known span and stripe location.",
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Adult",
-            "scope": "Operator lists separate adult, junior and mini electric tracks.",
-            "source": "https://www.gameoverbrisbane.com.au/go-karts",
-            "direction": null,
-            "length_m": null
-          }
-        ]
-      },
-      {
         "layout": "Junior",
         "status": "research in progress",
         "sources": [
           "gameover-oxley.1",
           "gameover-oxley.2",
-          "gameover-oxley.helmet"
+          "gameover-oxley.helmet",
+          "gameover-oxley.new",
+          "gameover-oxley.trace",
+          "gameover-oxley.kart"
         ],
-        "next": "Helmet lap reviewed. Seek matching adult plan or elevated view linking the two column islands to the glass straight, plus a known span and stripe location.",
-        "request": "Helmet lap reviewed. Seek matching adult plan or elevated view linking the two column islands to the glass straight, plus a known span and stripe location.",
+        "next": "Confirm direction and scale on May 2026 layout.",
+        "request": "Post-change onboard with stripe or marked plan, plus one known span.",
         "accuracy_pct": null,
         "coverage_pct": null,
         "confidence": "unassessed",
@@ -1433,10 +1413,13 @@
         "sources": [
           "gameover-oxley.1",
           "gameover-oxley.2",
-          "gameover-oxley.helmet"
+          "gameover-oxley.helmet",
+          "gameover-oxley.new",
+          "gameover-oxley.trace",
+          "gameover-oxley.kart"
         ],
-        "next": "Helmet lap reviewed. Seek matching adult plan or elevated view linking the two column islands to the glass straight, plus a known span and stripe location.",
-        "request": "Helmet lap reviewed. Seek matching adult plan or elevated view linking the two column islands to the glass straight, plus a known span and stripe location.",
+        "next": "Confirm direction and scale on May 2026 layout.",
+        "request": "Post-change onboard with stripe or marked plan, plus one known span.",
         "accuracy_pct": null,
         "coverage_pct": null,
         "confidence": "unassessed",
@@ -9444,6 +9427,176 @@
           "source": "hyperdrive.sprint"
         }
       ]
+    },
+    "Oxley · May 2026 · Custom clockwise": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Custom clockwise. Unknown direction, timing, width, scale and hall. Earlier helmet lap excluded.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": null,
+          "sequence": "LRRRRLRRLR",
+          "closure_m": 0.3497,
+          "nominal_m": 285.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 17.11,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "gameover-oxley.trace",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "gameover-oxley.trace",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "gameover-oxley.trace",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "direction",
+              "grid",
+              "branches"
+            ],
+            "coverage_pct": 50.0,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "gameover-oxley.trace",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "gameover-oxley.new",
+        "gameover-oxley.kart"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift",
+      "venue": "gameover-oxley",
+      "configuration": "Adult",
+      "source_ids": [
+        "gameover-oxley.1",
+        "gameover-oxley.2",
+        "gameover-oxley.helmet",
+        "gameover-oxley.new",
+        "gameover-oxley.trace",
+        "gameover-oxley.kart"
+      ],
+      "request": "Post-change onboard with stripe or marked plan, plus one known span.",
+      "last_geometry_verification": null,
+      "next": "Confirm direction and scale on May 2026 layout.",
+      "official_direction": null,
+      "event_comparisons_only": []
     }
   },
   "retired_models": {

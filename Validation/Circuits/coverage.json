@@ -3,13 +3,13 @@
     "identified": 65,
     "researched": 50,
     "topology_sites": 7,
-    "playable_sites": 10,
-    "playable_layouts": 15,
-    "provisional": 15,
+    "playable_sites": 11,
+    "playable_layouts": 16,
+    "provisional": 16,
     "developing": 0,
     "verified": 0,
     "high_fidelity": 0,
-    "blocked_sites": 10
+    "blocked_sites": 9
   },
   "state": {
     "ACT": {
@@ -52,13 +52,13 @@
       "identified": 11,
       "researched": 8,
       "topology_sites": 0,
-      "playable_sites": 0,
-      "playable_layouts": 0,
-      "provisional": 0,
+      "playable_sites": 1,
+      "playable_layouts": 1,
+      "provisional": 1,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 1
+      "blocked_sites": 0
     },
     "SA": {
       "identified": 13,
@@ -150,13 +150,13 @@
       "identified": 4,
       "researched": 4,
       "topology_sites": 2,
-      "playable_sites": 2,
-      "playable_layouts": 2,
-      "provisional": 2,
+      "playable_sites": 3,
+      "playable_layouts": 3,
+      "provisional": 3,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 1
+      "blocked_sites": 0
     },
     "indoor electric rental": {
       "identified": 7,
@@ -1732,14 +1732,14 @@
       "routes": [
         {
           "layout": "Adult",
-          "game": null,
-          "maturity": "research required",
+          "game": "Oxley · May 2026 · Custom clockwise",
+          "maturity": "provisional",
           "topology_supported": false,
-          "playable": false,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 17.11,
+          "confidence": "medium"
         },
         {
           "layout": "Junior",
@@ -1765,7 +1765,7 @@
         }
       ],
       "researched": true,
-      "blocked": true
+      "blocked": false
     }
   ]
 }

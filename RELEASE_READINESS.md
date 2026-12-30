@@ -2,6 +2,10 @@
 
 30 December 2026 · **Hold distribution on all platforms.** [Plan](RELEASE_ROADMAP.md) · [Device evidence](PLATFORM_COMPATIBILITY.md) · [Outstanding issues](KNOWN_ISSUES.md)
 
+## Oxley · 31 December · local Mac preview only
+
+The [May 2026 drawing](Validation/Circuits/Oxley.md) supports a provisional undirected loop. The Mac preview offers a custom clockwise drive alongside the five consumer candidates and separate offline study. Consumer count unchanged. Development now has eleven provisional venues and sixteen layouts plus the study. Unknown real direction blocks normal consumer eligibility. Do not distribute the review package. No change to the regular app identifier, signed store builds or pricing.
+
 ## Kingston · 104
 
 [Indoor Sprint](Validation/Circuits/Kingston.md) brings the consumer roster to five provisional venues and layouts, plus the separate Elizabeth South offline study. National development inventory now contains ten provisional sites with fifteen layouts, plus that study. No verified layouts. The full site includes outdoor karting, but this configuration is indoor only. Check current operation, onboard alignment, rights and device performance before distribution.

@@ -296,12 +296,12 @@ struct GameMenu: View {
                 }
                 if let location = s.eventTrack.locationLabel {
                     let region = location.hasPrefix(s.eventTrack.consumerTitle+", ") ? String(location.dropFirst(s.eventTrack.consumerTitle.count+2)) : location
-                    Text(region == "SA" ? "South Australia" : region).font(.headline).foregroundStyle(.cyan)
+                    Text(s.eventTrack == .world(.oxley) ? "Queensland" : region == "SA" ? "South Australia" : region).font(.headline).foregroundStyle(.cyan)
                 }
                 Text(s.eventTrack.consumerTitle).font(.system(size:39,weight:.black,design:.rounded).italic()).foregroundStyle(Color.racingCream)
                     .multilineTextAlignment(.trailing).lineLimit(2).minimumScaleFactor(0.75)
                 if s.eventTrack.admission != .study {
-                    Text("\(Int(circuit.length.rounded())) m   /   \(circuit.corners.count) turns")
+                    Text((s.eventTrack == .world(.oxley) ? "≈ " : "") + "\(Int(circuit.length.rounded())) m   /   \(circuit.corners.count) turns")
                         .font(.headline.monospacedDigit()).foregroundStyle(.white.opacity(0.88))
                 }
                 if let route = circuit.deckRoute {

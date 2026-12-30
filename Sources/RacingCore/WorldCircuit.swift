@@ -37,6 +37,7 @@ public enum WorldCircuit: String, CaseIterable {
 
     case mallala = "Mallala Kartdrome"
 
+    case oxley = "Oxley · May 2026 · Custom clockwise"
     case kingston = "Kingston · Indoor Sprint"
     case powerKart = "Power Kart Raceway · Canberra"
 
@@ -46,6 +47,7 @@ public enum WorldCircuit: String, CaseIterable {
     private var venue: (sign: String, location: String, metres: Float, width: Float, kart: Vehicle, indoor: Bool) {
         switch self {
         case .kingston: ("KINGSTON", "Kingston, Tasmania", 250, 6.5, .electric, true)
+        case .oxley: ("OXLEY", "Oxley, Queensland", 285, 5.3, .electric, true)
         case .powerKart: ("POWER KART", "Griffith, ACT", 320, 5.0, .electric, true)
         case .mallala: ("MALLALA", "Mallala, South Australia", 790, 8, .rt8, false)
         case .ozEkarts: ("OZ EKARTS", "Holden Hill, South Australia", 188, 2.85, .electric, true)
@@ -141,7 +143,7 @@ public enum WorldCircuit: String, CaseIterable {
                      (-16,34,9),(-35,34,8),(-35,0,11)]
         case .bolivar, .bolivarClassic:
             nodes = Self.southernPlan(extended:self == .bolivar)
-        case .kingston, .powerKart: preconditionFailure("Use the dedicated indoor map")
+        case .oxley, .kingston, .powerKart: preconditionFailure("Use the dedicated indoor map")
         case .pooraka: preconditionFailure("Use the mapped Pooraka centreline")
         case .kartmania:
             nodes = [(80,0,23),(80,49,16),(46,49,11),(41,23,9),(18,23,9),
@@ -282,6 +284,30 @@ enum KingstonSprint {
             [V(420,65), V(400,65), V(382,72), V(368,86)],
             [V(259,194), V(245,208), V(238,226), V(238,246)],
             [V(238,555), V(238,596), V(271,630), V(312,630)]
+        ]
+        return bends.enumerated().map { MappedTurn("Turn "+String($0.offset+1),$0.element) }
+    }()
+}
+
+// Diagram coordinates and custom grid only. See Validation/Circuits/Oxley.md.
+enum OxleyPlan {
+    static let grid = V(312,785)
+    static let turns: [MappedTurn] = {
+        let bends: [[V]] = [
+            [V(312,630),V(312,565),V(298,506),V(247,469)],
+            [V(247,469),V(204,438),V(205,410),V(205,290)],
+            [V(205,290),V(205,216),V(226,174),V(300,165)],
+            [V(300,165),V(521,138),V(811,108),V(977,147)],
+            [V(977,147),V(1037,161),V(1075,177),V(1075,227),
+             V(1075,287),V(1035,322),V(978,322)],
+            [V(735,322),V(659,322),V(659,435),V(735,435)],
+            [V(838,435),V(977,435),V(1042,509),V(1042,667)],
+            [V(1042,1018),V(1042,1095),V(1009,1128),V(942,1128),
+             V(867,1128),V(822,1093),V(822,1031)],
+            [V(822,837),V(822,693),V(832,592),V(710,592),
+             V(613,592),V(530,691),V(530,817)],
+            [V(530,922),V(530,1000),V(473,1067),V(400,1067),
+             V(338,1067),V(312,1031),V(312,968)]
         ]
         return bends.enumerated().map { MappedTurn("Turn "+String($0.offset+1),$0.element) }
     }()

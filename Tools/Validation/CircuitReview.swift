@@ -51,7 +51,7 @@ import simd
                     let kl = t.hasKerb(at:s,side:1), kr = t.hasKerb(at:s,side:-1)
                     if kl { l += 1 }
                     if kr { r += 1 }
-                    if t.worldCircuit == .kingston || t.worldCircuit == .ozEkarts || t.worldCircuit == .powerKart || t.worldCircuit == .nuriootpa || t.deckRoute == .driftCity {
+                    if t.worldCircuit == .oxley || t.worldCircuit == .kingston || t.worldCircuit == .ozEkarts || t.worldCircuit == .powerKart || t.worldCircuit == .nuriootpa || t.deckRoute == .driftCity {
                         var fields: [Float] = [s,a.point.x,a.point.y,a.forward.x,a.forward.y,width,z,turn/ds,kl ? 1 : 0,kr ? 1 : 0]
                         if faceColumns { fields += [t.barrierOffset(index:i,side:1),t.barrierOffset(index:i,side:-1)] }
                         trace += fields.map { String(format:"%.5f",$0) }.joined(separator:",")+"\n"
@@ -61,12 +61,16 @@ import simd
                     try save("holden.csv",trace)
                     try save("holden-scale.txt",String(frame.scale))
                 }
+                if t.worldCircuit == .oxley, let frame = t.siteFrame {
+                    try save("oxley.csv",trace)
+                    try save("oxley-scale.txt",String(frame.scale))
+                }
                 if t.worldCircuit == .kingston, let frame = t.siteFrame {
                     try save("kingston.csv",trace)
                     try save("kingston-scale.txt",String(frame.scale))
                 }
-                if (t.venue == .auscarts || t.worldCircuit == .kingston) && !reverse {
-                    let city = t.worldCircuit == .kingston ? "Kingston" : "Melbourne"
+                if (t.venue == .auscarts || t.worldCircuit == .oxley || t.worldCircuit == .kingston) && !reverse {
+                    let city = t.worldCircuit == .oxley ? "Oxley" : t.worldCircuit == .kingston ? "Kingston" : "Melbourne"
                     let course = Course(track:t,.electric,versus:.electric,previewOnly:true)
                     for metres in (t.worldCircuit == .kingston ? [200,120,0] : [25,10,0]) {
                         let s = t.length-Float(metres)

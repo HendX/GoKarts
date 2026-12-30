@@ -30,12 +30,33 @@ class PolicyTests(unittest.TestCase):
             self.assertLess(math.dist(points[i],anchor),10,anchor)
             self.assertGreater(i,previous)
             previous = i
+        self.check_rail_faces(rows)
+
+    def check_rail_faces(self,rows):
         for side in (-1,1):
             edge = [(r['x']-side*r['forward_y']*r['width']/2,
                      r['y']+side*r['forward_x']*r['width']/2) for r in rows]
             for i,r in enumerate(rows):
                 dx,dy = (edge[i][j]-edge[i-1][j] for j in (0,1))
                 self.assertGreater(dx*r['forward_x']+dy*r['forward_y'],0,r['station'])
+
+    def test_oxley_plan_is_custom_and_closed_without_rail_folds(self):
+        name = 'Oxley · May 2026 · Custom clockwise'
+        self.assertNotIn('direction',self.models[name]['evidence'])
+        self.assertNotIn('length',self.models[name]['evidence'])
+        scale = float((audit.DATA/'oxley-scale.txt').read_text())
+        with (audit.DATA/'oxley.csv').open() as f:
+            rows = [{k:float(v) for k,v in row.items()} for row in csv.DictReader(f)]
+        points = [(312-r['y']/scale,785-r['x']/scale) for r in rows]
+        previous = -1
+        for anchor in [(312,785),(205,300),(635,132),(1075,224),(815,322),
+                       (678,378),(815,435),(1042,795),(941,1128),(710,592),
+                       (530,850),(400,1067)]:
+            i = min(range(len(rows)), key=lambda j:math.dist(points[j],anchor))
+            self.assertLess(math.dist(points[i],anchor),10,anchor)
+            self.assertGreater(i,previous)
+            previous = i
+        self.check_rail_faces(rows)
 
     def test_every_output_current(self):
         for path, text in audit.build().items():

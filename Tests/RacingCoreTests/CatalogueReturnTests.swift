@@ -29,8 +29,8 @@ final class CatalogueReturnTests: XCTestCase {
         let s = Session.mainMenu(storage:nil)
         s.chooseMode(.race)
         s.filterCircuits(.australia)
-        XCTAssertEqual(s.catalogueSummary,"11 venues / 16 layouts")
-        XCTAssertEqual(s.nationalOptions(.state),["SA","VIC","ACT","TAS"])
+        XCTAssertEqual(s.catalogueSummary,"12 venues / 17 layouts")
+        XCTAssertEqual(s.nationalOptions(.state),["SA","VIC","ACT","QLD","TAS"])
         s.cycleNational(.state)
         s.cycleNational(.use)
         s.cycleNational(.setting)
@@ -97,8 +97,8 @@ final class CatalogueReturnTests: XCTestCase {
         XCTAssertEqual(s.trackSites,[.kart(.hindmarsh),.kart(.auscarts),.layout(.bendGP),
                                      .layout(.monartoA),.world(.nuriootpa),.world(.portElliot),
                                      .world(.pooraka),.world(.kartmania),.deck(.driftCity),
-                                     .world(.ozEkarts),.world(.bolivar),.world(.xkarts),.world(.mallala),.world(.powerKart),.world(.kingston)])
-        XCTAssertEqual(s.trackSites.map(\.routeCount).reduce(0,+),22)
+                                     .world(.ozEkarts),.world(.bolivar),.world(.xkarts),.world(.mallala),.world(.powerKart),.world(.kingston),.world(.oxley)])
+        XCTAssertEqual(s.trackSites.map(\.routeCount).reduce(0,+),23)
         s.pickTrack(.layout(.monartoD))
         s.reverseGrid = true
         s.browseSite(.layout(.bendGP))

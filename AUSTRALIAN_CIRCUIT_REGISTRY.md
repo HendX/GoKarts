@@ -4,9 +4,9 @@
 
 **Development inventory.** Normal and playable below describe the research build. The narrower [consumer roster and validation gates](Validation/Release/README.md) govern distribution.
 
-65 discovered sites across eight jurisdictions. 42 have a source observation linked to a named layout. 15 have game models, 11 are accessible offline and 0 are verified.
+65 discovered sites across eight jurisdictions. 42 have a source observation linked to a named layout. 16 have game models, 12 are accessible offline and 0 are verified.
 
-76 registered layouts include 22 game models. 10 sites have 15 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
+76 registered layouts include 23 game models. 11 sites have 16 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
 
 ### National maturity
 
@@ -17,19 +17,19 @@
 |ACT|2|2|1|1|1|1|0|0|0|0|
 |NSW|12|8|0|0|0|0|0|0|0|2|
 |NT|2|1|0|0|0|0|0|0|0|0|
-|QLD|11|8|0|0|0|0|0|0|0|1|
+|QLD|11|8|0|1|1|1|0|0|0|0|
 |SA|13|13|4|7|12|12|0|0|0|5|
 |TAS|5|1|1|1|1|1|0|0|0|0|
 |VIC|12|11|1|1|1|1|0|0|0|1|
 |WA|8|6|0|0|0|0|0|0|0|1|
-|Australia|65|50|7|10|15|15|0|0|0|10|
+|Australia|65|50|7|11|16|16|0|0|0|9|
 
 |Category|Known|Researched|Topology|Playable sites|Layouts|Provisional|Developing|Verified|High fidelity|Blocked|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |competition|32|20|2|2|5|5|0|0|0|2|
 |dirt competition|1|1|0|0|0|0|0|0|0|0|
 |indoor combustion|3|3|1|1|1|1|0|0|0|0|
-|indoor electric|4|4|2|2|2|2|0|0|0|1|
+|indoor electric|4|4|2|3|3|3|0|0|0|0|
 |indoor electric rental|7|7|1|1|1|1|0|0|0|3|
 |indoor rental|1|1|0|0|0|0|0|0|0|0|
 |mixed electric rental|1|1|1|1|1|1|0|0|0|0|
@@ -40,7 +40,7 @@
 |outdoor rental|5|4|0|3|5|5|0|0|0|1|
 |outdoor rental and club use|1|1|0|0|0|0|0|0|0|0|
 |outdoor rental and competition|1|1|0|0|0|0|0|0|0|1|
-|Australia|65|50|7|10|15|15|0|0|0|10|
+|Australia|65|50|7|11|16|16|0|0|0|9|
 
 Discovery set checked through 30 December 2026. Coverage is incomplete. Listed means the venue has an operator, club or event listing. Verify opening and layout eligibility before relying on it. Closed-unspecified leaves the duration unresolved. A dash or JSON null means unknown. Coordinates are reference anchors in latitude, longitude order. No imagery is embedded. The linked records support venue and distance claims. Route labels can be game names or descriptive shorthand.
 
@@ -67,7 +67,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |QLD|Bundaberg Kart Club, Branyan [ref 1](https://www.kartingqld.com.au/wp-content/uploads/BKC-Club-Champs-Round-3-2024.pdf#page=1)|competition|listed|Dromeside Raceway 767 CW|2 · unbuilt|
 |QLD|Cooloola Coast Kart Club, Glanmire [ref 1](https://www.kartingqld.com.au/wp-content/uploads/2025-Wide-Bay-Burnett-Cup-_-CCKC-Round-3-Supp-Regs.pdf#page=1) [ref 2](https://kartingqld.mymedia.delivery/wp-content/uploads/CCKC-Round-2-2026-Supp-Regs.pdf#page=1)|competition|listed|Competition 890 CW|2 · unbuilt|
 |QLD|Emerald Kart Club, Emerald [ref 1](https://www.kartingqld.com.au/wp-content/uploads/Emerald-Round-1-1.pdf#page=1) [ref 2](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Reg-_-June-2025.pdf#page=1) [ref 3](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-regs-March-2026.pdf#page=1) [ref 4](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Regs-May-2026.pdf#page=1)|competition|listed|Competition 1006 CW / ACW|2 · unbuilt|
-|QLD|Game Over Brisbane, Oxley [ref 1](https://www.gameoverbrisbane.com.au/go-karts) [ref 2](https://www.gameoverbrisbane.com.au/contact-us) [ref 3](https://www.youtube.com/watch?v=T6plb6gcCv8)|indoor electric|listed|Adult —, Junior —, Mini —|1 · unbuilt|
+|QLD|Game Over Brisbane, Oxley [ref 1](https://www.gameoverbrisbane.com.au/go-karts) [ref 2](https://www.gameoverbrisbane.com.au/contact-us) [ref 3](https://www.youtube.com/watch?v=T6plb6gcCv8) [ref 4](https://cdn.prod.website-files.com/64d18f855dbe51e56bee9900/6a4f1d26b1fb2e80853b58b4_Game-Over-Brisbane-Oxley-New-Track_Layout-May-2026.png) [ref 5](Validation/Circuits/Oxley.md) [ref 6](Validation/Circuits/Oxley.md#kart)|indoor electric|listed|Adult —, Junior —, Mini —|1 · normal, unbuilt|
 |QLD|Game Over Gold Coast, Gold Coast [ref 1](https://www.gameovergc.com.au/go-karts)|indoor electric|listed|Indoor 200|1 · unbuilt|
 |QLD|Ipswich Kart Club, Willowbank [ref 1](https://www.ipswichkartclub.org.au/site_files/5513/upload_files/IKC%20Club%20Handbook%20%282025%29.pdf?dl=1#page=5)|competition|listed|—|2 · research|
 |QLD|Pitstop Karting, Garbutt [ref 1](https://www.pitstopkarting.com.au/) [ref 2](https://racesimulator.com.au/pitstop-karting-90.html)|indoor rental|listed|Indoor circuit 200|2 · unbuilt|
@@ -121,6 +121,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |Layout|Scope|Reference m|Game m|Δ m|Chords m|Model turns|Pit samples|
 |---|---|---:|---:|---:|---:|---:|---:|
 |Power Kart Raceway · Canberra|normal · provisional|320|320|0|319.91|15|0|
+|Oxley · May 2026 · Custom clockwise|normal · provisional|—|285|—|284.98|10|0|
 |Drift City · Onboard study|offline study · partial|175|171.91|-3.0896|171.26|6|0|
 |Monarto · A Track|normal · provisional|1020|1020|0|1019.95|9|301|
 |Monarto · B Track|normal · provisional|840|840|0|839.97|8|321|
@@ -177,7 +178,7 @@ These observations keep conflicting figures and event directions separate. A mis
 |Emerald Kart Club|Competition|[June 2025 round 3](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Reg-_-June-2025.pdf#page=1)|ACW|1006|
 |Emerald Kart Club|Competition|[March 2026 round 1](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-regs-March-2026.pdf#page=1)|ACW|1006|
 |Emerald Kart Club|Competition|[May 2026 meeting](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Regs-May-2026.pdf#page=1)|CW|1006|
-|Game Over Brisbane|Adult|[Operator lists separate adult, junior and mini electric tracks.](https://www.gameoverbrisbane.com.au/go-karts)|—|—|
+|Game Over Brisbane|Adult|[Electric fleet. Page contradicts itself on separate versus shared adult and junior routes. No separate map assumed.](https://www.gameoverbrisbane.com.au/go-karts)|—|—|
 |Game Over Gold Coast|Indoor|[Operator confirms 200 m indoor electric track and OLT Superleggero fleet. Lap info lists adult and duo up to 14 laps, junior up to 10 or ten minutes. Count follows the leader. No course equivalence inferred.](https://www.gameovergc.com.au/go-karts)|—|200|
 |Pitstop Karting|Indoor circuit|[Published specification only. Powertrain unresolved.](https://www.pitstopkarting.com.au/)|—|200|
 |Sandy Creek Raceway|Race circuit|[April 2025 Junior Top Guns](https://www.kartingqld.com.au/wp-content/uploads/Warwick-Power-Republic-Junior-Top-Guns-2025.pdf#page=1)|ACW|997|
@@ -263,7 +264,7 @@ These observations keep conflicting figures and event directions separate. A mis
 * **Power Kart Raceway** · Confirm Storm variant and clear stripe width, pit joins and adult fleet acceleration.
 * **Hyper Karting Sydney** · Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.
 * **Hi Voltage Entertainment** · Check DrnW0BGnqT0 for an uninterrupted adult lap. Match a dated plan and resolve junior bypasses.
-* **Game Over Brisbane** · Helmet lap reviewed. Seek matching adult plan or elevated view linking the two column islands to the glass straight, plus a known span and stripe location.
+* **Game Over Brisbane** · Confirm direction and scale on May 2026 layout.
 * **Eastern Creek Karts** · Tie Long and Short to the private course. Establish the 2021 hire-loop connection and date current access separately.
 * **Ipswich Kart Club** · Register handbook variants to current site, confirm sanctioned distances and direction by meeting.
 * **Circuit Mark Webber** · Validate published relief over 18 m against dated ground data and check new works before fitting gradients.

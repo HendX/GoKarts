@@ -824,3 +824,9 @@ Holden Hill is the only changed route width. See Validation/Circuits/HoldenHill.
 [Sources and scope](Validation/Circuits/Kingston.md). Provisional forward loop only. 45 Swift release tests in WorldRaceTests, ShippingTests, CircuitAdmissionTests, CatalogueReturnTests, ConsumerTests and RaceMeetingTests passed. 13 research tests passed. The rail regression failed on the earlier tight bulb and passed after smoothing. First six three-lap races gave 56 participant impact counts. Using 6.5 m plan width, close-hairpin traffic and the revised trace gave 26 on the same seeds. Six further seeds across three difficulties gave 85 counts in 18 races. All 96 kart entries completed 750 m. This is software pilot evidence only.
 
 Inspected generated cockpit previews and shipping picker captures at 1000 × 700 and 3840 × 2160. Mobile simulator and unsigned device packages linked and passed archive integrity checks. No device or human driving validation. Request an indoor-only lap and measured clear width before refining scale.
+
+## Oxley · May 2026 diagram · 31 December 2026
+
+[Registration, source chronology and tests](Validation/Circuits/Oxley.md). Development admission only with explicitly custom clockwise direction. The standard consumer roster stays unchanged. Rejected an alternate shoulder and speed-planning trial after the clean lap regression failed. The restored model and new preview admission test passed the 46 selected tests in WorldRaceTests, ShippingTests, CircuitAdmissionTests, CatalogueReturnTests, ConsumerTests and RaceMeetingTests, plus 14 research checks. No physical Mac driving session or mobile validation of Oxley.
+
+Repeat the Traffic runs with --impacts to classify the 297 participant reports in 24 three-lap races. 284 are kart reports and 13 wall reports. These are not unique collisions. The opening 10 m and the approach at 110–120 m need close-racing review. Do not treat 96 finishes as a clean traffic pass.

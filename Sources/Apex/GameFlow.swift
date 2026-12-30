@@ -7,7 +7,7 @@ func clockText(_ t: Float) -> String {
 }
 
 struct GameFeatures {
-    enum Edition { case development, internalTest, consumer, venue }
+    enum Edition { case development, internalTest, circuitPreview, consumer, venue }
     let edition: Edition
     static let shipping = Self(edition:.consumer)
     static let development = Self(edition:.development)
@@ -22,7 +22,7 @@ struct GameFeatures {
         "P1 Hindmarsh", "Auscarts Port Melbourne", "Power Kart Raceway · Canberra",
         "OZ EKARTS · Holden Hill · Indoor", "Kingston · Indoor Sprint"
     ]
-    var electricOnly: Bool { edition == .consumer }
+    var electricOnly: Bool { edition == .consumer || edition == .circuitPreview }
     func kart(for track: EventTrack) -> Vehicle { electricOnly ? .electric : track.recommended }
     static let legacyRoutes: Set<String> = [
         "Nuriootpa · Robinson Park",
@@ -35,7 +35,8 @@ struct GameFeatures {
     // The user-supplied filmed loop is explicitly selectable offline.
     // Keep it outside candidate counts, online play, mastery and auto-resume.
     func admitsOffline(_ track: EventTrack, reverse: Bool = false) -> Bool {
-        if edition == .consumer && !reverse && track == .deck(.driftCity) && track.admission == .study {
+        if edition == .circuitPreview && track == .world(.oxley) { return !reverse && track.admission.released }
+        if electricOnly && !reverse && track == .deck(.driftCity) && track.admission == .study {
             return true
         }
         return admits(track,reverse:reverse)
@@ -104,8 +105,8 @@ enum EventTrack: Hashable {
     private static let northern: [WorldCircuit] = [.ozEkarts,.bolivar,.bolivarClassic,.xkarts,.xkartsJunior,.mallala]
     static let all: [Self] = [.kart(.hindmarsh),.kart(.auscarts),.kart(.fortWayne)]
         + KartLayout.allCases.map(Self.layout) + DeckRoute.allCases.filter { $0 != .driftCity }.map(Self.deck)
-        + WorldCircuit.allCases.filter { !northern.contains($0) && $0 != .powerKart && $0 != .kingston }.map(Self.world)
-        + [.deck(.driftCity)] + northern.map(Self.world) + [.world(.powerKart),.world(.kingston)]
+        + WorldCircuit.allCases.filter { !northern.contains($0) && $0 != .powerKart && $0 != .kingston && $0 != .oxley }.map(Self.world)
+        + [.deck(.driftCity)] + northern.map(Self.world) + [.world(.powerKart),.world(.kingston),.world(.oxley)]
     var name: String {
         switch self {
         case .world(let circuit): return circuit.rawValue
@@ -132,6 +133,7 @@ enum EventTrack: Hashable {
     }
     func directionName(reverse: Bool) -> String {
         if self == .world(.ozEkarts) { return "Clockwise" }
+        if self == .world(.oxley) { return "Custom clockwise" }
         if self == .world(.kingston) || self == .world(.powerKart) { return "Anticlockwise" }
         if self == .world(.mallala) { return reverse ? "Custom reverse" : "Clockwise" }
         if isMonarto { return reverse ? "Anticlockwise" : "Clockwise" }
@@ -147,6 +149,7 @@ enum EventTrack: Hashable {
         case .kart(.auscarts): "VIC"
         case .world(.powerKart): "ACT"
         case .world(.kingston): "TAS"
+        case .world(.oxley): "QLD"
         case .layout(let layout) where layout.venue == .monarto || layout.venue == .theBend: "SA"
         default: nil
         }
