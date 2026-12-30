@@ -1,7 +1,7 @@
 {
   "total": {
-    "identified": 64,
-    "researched": 49,
+    "identified": 65,
+    "researched": 50,
     "topology_sites": 6,
     "playable_sites": 9,
     "playable_layouts": 14,
@@ -9,7 +9,7 @@
     "developing": 0,
     "verified": 0,
     "high_fidelity": 0,
-    "blocked_sites": 6
+    "blocked_sites": 11
   },
   "state": {
     "ACT": {
@@ -34,7 +34,7 @@
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 0
+      "blocked_sites": 2
     },
     "NT": {
       "identified": 2,
@@ -49,8 +49,8 @@
       "blocked_sites": 0
     },
     "QLD": {
-      "identified": 10,
-      "researched": 7,
+      "identified": 11,
+      "researched": 8,
       "topology_sites": 0,
       "playable_sites": 0,
       "playable_layouts": 0,
@@ -58,7 +58,7 @@
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 0
+      "blocked_sites": 1
     },
     "SA": {
       "identified": 13,
@@ -82,7 +82,7 @@
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 0
+      "blocked_sites": 1
     },
     "VIC": {
       "identified": 12,
@@ -106,7 +106,7 @@
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 0
+      "blocked_sites": 1
     }
   },
   "category": {
@@ -147,8 +147,8 @@
       "blocked_sites": 0
     },
     "indoor electric": {
-      "identified": 3,
-      "researched": 3,
+      "identified": 4,
+      "researched": 4,
       "topology_sites": 2,
       "playable_sites": 2,
       "playable_layouts": 2,
@@ -156,7 +156,7 @@
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 0
+      "blocked_sites": 1
     },
     "indoor electric rental": {
       "identified": 7,
@@ -168,7 +168,7 @@
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 0
+      "blocked_sites": 3
     },
     "indoor rental": {
       "identified": 1,
@@ -192,7 +192,7 @@
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 0
+      "blocked_sites": 1
     },
     "mixed rental": {
       "identified": 1,
@@ -1401,7 +1401,7 @@
         }
       ],
       "researched": true,
-      "blocked": false
+      "blocked": true
     },
     {
       "id": "power-kart",
@@ -1461,7 +1461,7 @@
         }
       ],
       "researched": true,
-      "blocked": false
+      "blocked": true
     },
     {
       "id": "c1-speed",
@@ -1512,7 +1512,7 @@
         }
       ],
       "researched": true,
-      "blocked": false
+      "blocked": true
     },
     {
       "id": "hyper-docklands",
@@ -1683,7 +1683,7 @@
         }
       ],
       "researched": true,
-      "blocked": false
+      "blocked": true
     },
     {
       "id": "pitstop-garbutt",
@@ -1724,6 +1724,48 @@
       ],
       "researched": true,
       "blocked": false
+    },
+    {
+      "id": "gameover-oxley",
+      "state": "QLD",
+      "category": "indoor electric",
+      "routes": [
+        {
+          "layout": "Adult",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        },
+        {
+          "layout": "Junior",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        },
+        {
+          "layout": "Mini",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": true
     }
   ]
 }

@@ -976,10 +976,11 @@
         "sources": [
           "hyperdrive.1",
           "hyperdrive.sprint",
-          "hyperdrive.guide"
+          "hyperdrive.guide",
+          "hyperdrive.indoor-plan"
         ],
-        "next": "Inspect the Sprint poster geometry and align a continuous indoor lap at the stripe. Keep Combined separate.",
-        "request": null,
+        "next": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
+        "request": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
         "accuracy_pct": null,
         "coverage_pct": null,
         "confidence": "unassessed",
@@ -999,10 +1000,11 @@
         "sources": [
           "hyperdrive.1",
           "hyperdrive.sprint",
-          "hyperdrive.guide"
+          "hyperdrive.guide",
+          "hyperdrive.indoor-plan"
         ],
-        "next": "Inspect the Sprint poster geometry and align a continuous indoor lap at the stripe. Keep Combined separate.",
-        "request": null,
+        "next": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
+        "request": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
         "accuracy_pct": null,
         "coverage_pct": null,
         "confidence": "unassessed",
@@ -1054,10 +1056,11 @@
         "status": "research in progress",
         "sources": [
           "ep-bankstown.1",
-          "ep-bankstown.2"
+          "ep-bankstown.2",
+          "ep-bankstown.battles"
         ],
-        "next": "Find a complete Bankstown lap with grid and pit turnoff.",
-        "request": null,
+        "next": "Check BvfMV7iANhU for consecutive laps and pit split. Confirm current routing before use.",
+        "request": "Check BvfMV7iANhU for consecutive laps and pit split. Confirm current routing before use.",
         "accuracy_pct": null,
         "coverage_pct": null,
         "confidence": "unassessed",
@@ -1107,8 +1110,8 @@
           "hyper-sydney.3",
           "hyper-sydney.sprint"
         ],
-        "next": "Match the dated Sprint diagram to an onboard session. Establish independent length, direction and grade.",
-        "request": null,
+        "next": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
+        "request": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
         "accuracy_pct": null,
         "coverage_pct": null,
         "confidence": "unassessed",
@@ -1131,8 +1134,8 @@
           "hyper-sydney.3",
           "hyper-sydney.sprint"
         ],
-        "next": "Match the dated Sprint diagram to an onboard session. Establish independent length, direction and grade.",
-        "request": null,
+        "next": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
+        "request": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
         "accuracy_pct": null,
         "coverage_pct": null,
         "confidence": "unassessed",
@@ -1348,10 +1351,11 @@
         "status": "research in progress",
         "sources": [
           "hi-voltage.1",
-          "hi-voltage.2"
+          "hi-voltage.2",
+          "hi-voltage.visit"
         ],
-        "next": "Seek a dated plan and confirm junior routing against adult lap.",
-        "request": null,
+        "next": "Check DrnW0BGnqT0 for an uninterrupted adult lap. Match a dated plan and resolve junior bypasses.",
+        "request": "Check DrnW0BGnqT0 for an uninterrupted adult lap. Match a dated plan and resolve junior bypasses.",
         "accuracy_pct": null,
         "coverage_pct": null,
         "confidence": "unassessed",
@@ -1412,6 +1416,61 @@
             "length_m": null
           }
         ]
+      }
+    ],
+    "gameover-oxley": [
+      {
+        "layout": "Adult",
+        "status": "research in progress",
+        "sources": [
+          "gameover-oxley.1",
+          "gameover-oxley.2",
+          "gameover-oxley.helmet"
+        ],
+        "next": "Check T6plb6gcCv8 against the adult plan and a second stripe crossing. Verify route identity before tracing.",
+        "request": "Check T6plb6gcCv8 against the adult plan and a second stripe crossing. Verify route identity before tracing.",
+        "accuracy_pct": null,
+        "coverage_pct": null,
+        "confidence": "unassessed",
+        "observations": [
+          {
+            "layout": "Adult",
+            "scope": "Operator lists separate adult, junior and mini electric tracks.",
+            "source": "https://www.gameoverbrisbane.com.au/go-karts",
+            "direction": null,
+            "length_m": null
+          }
+        ]
+      },
+      {
+        "layout": "Junior",
+        "status": "research in progress",
+        "sources": [
+          "gameover-oxley.1",
+          "gameover-oxley.2",
+          "gameover-oxley.helmet"
+        ],
+        "next": "Check T6plb6gcCv8 against the adult plan and a second stripe crossing. Verify route identity before tracing.",
+        "request": "Check T6plb6gcCv8 against the adult plan and a second stripe crossing. Verify route identity before tracing.",
+        "accuracy_pct": null,
+        "coverage_pct": null,
+        "confidence": "unassessed",
+        "observations": []
+      },
+      {
+        "layout": "Mini",
+        "status": "research in progress",
+        "sources": [
+          "gameover-oxley.1",
+          "gameover-oxley.2",
+          "gameover-oxley.helmet"
+        ],
+        "next": "Check T6plb6gcCv8 against the adult plan and a second stripe crossing. Verify route identity before tracing.",
+        "request": "Check T6plb6gcCv8 against the adult plan and a second stripe crossing. Verify route identity before tracing.",
+        "accuracy_pct": null,
+        "coverage_pct": null,
+        "confidence": "unassessed",
+        "observations": []
       }
     ]
   },

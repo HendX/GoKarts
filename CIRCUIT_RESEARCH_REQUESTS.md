@@ -2,6 +2,21 @@
 
 30 December 2026 · Requests cover karting only. Research blocked where indicated. A dated image or clip for the named configuration is enough to reopen investigation. No need to research other venues. Preserve the source clock and tell us if a clip is mirrored, edited or from a different season.
 
+## First priority · indoor coverage by state
+
+Four playable indoor venues cover SA and VIC plus the ACT. Target one new venue in each of the following states. Earlier requests below are secondary. Double-click [Collect Indoor Maps.command](Collect%20Indoor%20Maps.command) on Mac to fetch the Kingston and Moore Park reference files. Put any footage in `LocalReferences/`. The folder is ignored by Git. Collect only material available for reference use.
+
+|State|First reference|What would resolve the route|
+|---|---|---|
+|TAS · Kingston|[Indoor plan](https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png) or [guide](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf)|250 m indoor Sprint laps with timing stripe visible. Exclude Combined and the drawbridge.|
+|QLD · Oxley|[February 2025 helmet lap](https://www.youtube.com/watch?v=T6plb6gcCv8)|Check standard layout against the [Brisbane adult track](https://www.gameoverbrisbane.com.au/go-karts) with an elevated view or dated plan. Keep Gold Coast separate.|
+|NSW · Moore Park|[Sprint plan](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200)|Dated Sprint lap matching this diagram. If unavailable, [Bankstown footage](https://www.youtube.com/watch?v=BvfMV7iANhU) is a separate candidate.|
+|WA · Belmont|[Hi Voltage visit](https://www.youtube.com/watch?v=DrnW0BGnqT0)|Only useful for tracing if it includes an uninterrupted adult lap. Otherwise seek a photo of the current layout board and an adult onboard.|
+
+Video links are metadata leads. No frames or map pixels inspected yet. Ideally supply two successive laps with the start line, date and configuration. A known clear width between barriers at the line is helpful if available. No need to crop or measure footage.
+
+## Other requests
+
 1. **Drift City, Elizabeth South · ONBOARD FULFILLED, OFFLINE STUDY ONLY** · [Local video inspected](Validation/Rentals/DriftCity.md) on 29 December 2026. The [seven-pass study](Validation/Rentals/drift-map.svg) now estimates camera travel on both levels. The lower arc moves substantially when the motion assumption changes. The filmed order is playable offline. An authentic reconstruction remains blocked. No other lap requested. The [operator](https://driftcity.com.au/karting/) and [FAQ](https://driftcity.com.au/go-karting-faqs/) give general features and approximate dimensions. The missing evidence is a two-level plan, or a clear elevated view connecting the shutter wall, common columns and both ramp ends with one known span. The opening before the stripe also needs operational confirmation. Keep the request parked.
 
 2. **OZ EKARTS, Holden Hill** · Diagram obtained and inspected. The new forward route follows the numbered map. The old conflicting model is retired. Onboard E1diHx1qdrQ inspected. Seek a current inside-to-outside rail dimension at T8, bumper width and timing beam position. No repeat map needed.

@@ -3171,7 +3171,8 @@
       "sources": [
         "https://www.spiritoftasmania.com.au/things-to-do/hyperdrive-kart-racing/",
         "https://hyperdrive.racing/",
-        "https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf"
+        "https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf",
+        "https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png"
       ],
       "imagery": null,
       "elevation": null,
@@ -3180,7 +3181,7 @@
       "geometry": null,
       "environment": null,
       "confidence": "published details only",
-      "next": "Inspect the Sprint poster geometry and align a continuous indoor lap at the stripe. Keep Combined separate.",
+      "next": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
       "priority": 1,
       "width_m": null,
       "straight_width_m": null,
@@ -3191,10 +3192,11 @@
       "evidence": [
         "hyperdrive.1",
         "hyperdrive.sprint",
-        "hyperdrive.guide"
+        "hyperdrive.guide",
+        "hyperdrive.indoor-plan"
       ],
       "last_audit": "2026-12-30",
-      "request": null,
+      "request": "Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.",
       "observations": [
         {
           "layout": "Combined indoor and outdoor",
@@ -3394,7 +3396,8 @@
       ],
       "sources": [
         "https://entertainmentpark.com.au/bankstown-aerodrome/e-karting-bankstown-aerodrome/",
-        "https://entertainmentpark.com.au/e-karting/"
+        "https://entertainmentpark.com.au/e-karting/",
+        "https://www.youtube.com/watch?v=BvfMV7iANhU"
       ],
       "imagery": null,
       "elevation": null,
@@ -3403,7 +3406,7 @@
       "geometry": null,
       "environment": null,
       "confidence": "published details only",
-      "next": "Find a complete Bankstown lap with grid and pit turnoff.",
+      "next": "Check BvfMV7iANhU for consecutive laps and pit split. Confirm current routing before use.",
       "priority": 2,
       "width_m": null,
       "straight_width_m": null,
@@ -3413,10 +3416,11 @@
       "source_note": "Bankstown area figure cannot establish route distance.",
       "evidence": [
         "ep-bankstown.1",
-        "ep-bankstown.2"
+        "ep-bankstown.2",
+        "ep-bankstown.battles"
       ],
       "last_audit": "2026-12-30",
-      "request": null,
+      "request": "Check BvfMV7iANhU for consecutive laps and pit split. Confirm current routing before use.",
       "observations": [
         {
           "layout": "Indoor circuit",
@@ -3529,7 +3533,7 @@
       "geometry": null,
       "environment": null,
       "confidence": "published details only",
-      "next": "Match the dated Sprint diagram to an onboard session. Establish independent length, direction and grade.",
+      "next": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
       "priority": 1,
       "width_m": null,
       "straight_width_m": null,
@@ -3544,7 +3548,7 @@
         "hyper-sydney.sprint"
       ],
       "last_audit": "2026-12-30",
-      "request": null,
+      "request": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
       "observations": [
         {
           "layout": "Main",
@@ -4000,7 +4004,8 @@
       ],
       "sources": [
         "https://hivoltageentertainment.com.au/go-karts/",
-        "https://hivoltageentertainment.com.au/contact-us/"
+        "https://hivoltageentertainment.com.au/contact-us/",
+        "https://www.youtube.com/watch?v=DrnW0BGnqT0"
       ],
       "imagery": null,
       "elevation": null,
@@ -4009,7 +4014,7 @@
       "geometry": null,
       "environment": null,
       "confidence": "published details only",
-      "next": "Seek a dated plan and confirm junior routing against adult lap.",
+      "next": "Check DrnW0BGnqT0 for an uninterrupted adult lap. Match a dated plan and resolve junior bypasses.",
       "priority": 1,
       "width_m": 7,
       "straight_width_m": null,
@@ -4019,10 +4024,11 @@
       "source_note": "Length lower bound. Width variation unknown.",
       "evidence": [
         "hi-voltage.1",
-        "hi-voltage.2"
+        "hi-voltage.2",
+        "hi-voltage.visit"
       ],
       "last_audit": "2026-12-30",
-      "request": null,
+      "request": "Check DrnW0BGnqT0 for an uninterrupted adult lap. Match a dated plan and resolve junior bypasses.",
       "observations": [
         {
           "layout": "Indoor circuit",
@@ -4140,6 +4146,84 @@
           "layout": "Standard",
           "scope": "Standard indoor course over 600 m. Lower bound only. Operator links a plan but its pixels were unavailable for inspection.",
           "source": "https://kartingmadness.com.au/go-karting-track/",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
+      "id": "gameover-oxley",
+      "state": "QLD",
+      "locality": "Oxley",
+      "venue": "Game Over Brisbane",
+      "type": "indoor electric",
+      "status": "listed",
+      "checked": "2026-12-30",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Adult",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Junior",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        },
+        {
+          "name": "Mini",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.gameoverbrisbane.com.au/go-karts",
+        "https://www.gameoverbrisbane.com.au/contact-us",
+        "https://www.youtube.com/watch?v=T6plb6gcCv8"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Check T6plb6gcCv8 against the adult plan and a second stripe crossing. Verify route identity before tracing.",
+      "priority": 1,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": null,
+      "evidence": [
+        "gameover-oxley.1",
+        "gameover-oxley.2",
+        "gameover-oxley.helmet"
+      ],
+      "last_audit": "2026-12-30",
+      "request": "Check T6plb6gcCv8 against the adult plan and a second stripe crossing. Verify route identity before tracing.",
+      "observations": [
+        {
+          "layout": "Adult",
+          "scope": "Operator lists separate adult, junior and mini electric tracks.",
+          "source": "https://www.gameoverbrisbane.com.au/go-karts",
           "direction": null,
           "length_m": null
         }

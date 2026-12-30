@@ -19,3 +19,6 @@ xcuserdata/
 /Validation/**/*.tgz
 /Validation/**/*.log
 /*.mov
+
+# Research-only maps and onboard footage
+/LocalReferences/

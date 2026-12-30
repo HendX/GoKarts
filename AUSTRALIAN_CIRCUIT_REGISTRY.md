@@ -4,9 +4,9 @@
 
 **Development inventory.** Normal and playable below describe the research build. The narrower [consumer roster and validation gates](Validation/Release/README.md) govern distribution.
 
-64 discovered sites across eight jurisdictions. 41 have a source observation linked to a named layout. 14 have game models, 10 are accessible offline and 0 are verified.
+65 discovered sites across eight jurisdictions. 42 have a source observation linked to a named layout. 14 have game models, 10 are accessible offline and 0 are verified.
 
-73 registered layouts include 21 game models. 9 sites have 14 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
+76 registered layouts include 21 game models. 9 sites have 14 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
 
 ### National maturity
 
@@ -15,24 +15,24 @@
 |State|Known|Researched|Topology|Playable sites|Layouts|Provisional|Developing|Verified|High fidelity|Blocked|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |ACT|2|2|1|1|1|1|0|0|0|0|
-|NSW|12|8|0|0|0|0|0|0|0|0|
+|NSW|12|8|0|0|0|0|0|0|0|2|
 |NT|2|1|0|0|0|0|0|0|0|0|
-|QLD|10|7|0|0|0|0|0|0|0|0|
+|QLD|11|8|0|0|0|0|0|0|0|1|
 |SA|13|13|4|7|12|12|0|0|0|5|
-|TAS|5|1|0|0|0|0|0|0|0|0|
+|TAS|5|1|0|0|0|0|0|0|0|1|
 |VIC|12|11|1|1|1|1|0|0|0|1|
-|WA|8|6|0|0|0|0|0|0|0|0|
-|Australia|64|49|6|9|14|14|0|0|0|6|
+|WA|8|6|0|0|0|0|0|0|0|1|
+|Australia|65|50|6|9|14|14|0|0|0|11|
 
 |Category|Known|Researched|Topology|Playable sites|Layouts|Provisional|Developing|Verified|High fidelity|Blocked|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |competition|32|20|2|2|5|5|0|0|0|2|
 |dirt competition|1|1|0|0|0|0|0|0|0|0|
 |indoor combustion|3|3|1|1|1|1|0|0|0|0|
-|indoor electric|3|3|2|2|2|2|0|0|0|0|
-|indoor electric rental|7|7|1|1|1|1|0|0|0|0|
+|indoor electric|4|4|2|2|2|2|0|0|0|1|
+|indoor electric rental|7|7|1|1|1|1|0|0|0|3|
 |indoor rental|1|1|0|0|0|0|0|0|0|0|
-|mixed electric rental|1|1|0|0|0|0|0|0|0|0|
+|mixed electric rental|1|1|0|0|0|0|0|0|0|1|
 |mixed rental|1|1|0|0|0|0|0|0|0|1|
 |multi-level indoor combustion|1|1|0|0|0|0|0|0|0|0|
 |multi-level indoor electric|5|5|0|0|0|0|0|0|0|1|
@@ -40,7 +40,7 @@
 |outdoor rental|5|4|0|3|5|5|0|0|0|1|
 |outdoor rental and club use|1|1|0|0|0|0|0|0|0|0|
 |outdoor rental and competition|1|1|0|0|0|0|0|0|0|1|
-|Australia|64|49|6|9|14|14|0|0|0|6|
+|Australia|65|50|6|9|14|14|0|0|0|11|
 
 Discovery set checked through 30 December 2026. Coverage is incomplete. Listed means the venue has an operator, club or event listing. Verify opening and layout eligibility before relying on it. Closed-unspecified leaves the duration unresolved. A dash or JSON null means unknown. Coordinates are reference anchors in latitude, longitude order. No imagery is embedded. The linked records support venue and distance claims. Route labels can be game names or descriptive shorthand.
 
@@ -52,7 +52,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |ACT|Power Kart Raceway, Griffith [ref 1](https://canberraexcursions.org.au/power-kart-raceway) [ref 2](https://powerkarts.com.au/track) [ref 3](Validation/Canberra/README.md) [ref 4](https://hercanberra.com.au/city/family-city/five-fun-and-covid-safe-family-nights-out/) [ref 5](https://coachhire.com.au/canberra/go-kart-canberra) [ref 6](https://hercanberra.com.au/city/roadtest-power-kart-raceway/) [ref 7](https://powerkarts.com.au/karting) [ref 8](Validation/Canberra/README.md#leaderboard-snapshot) [ref 9](Validation/Canberra/Video.md#onboard) [ref 10](Validation/Canberra/Video.md#garran) [ref 11](https://kart1.com/wp-content/uploads/2020/06/2020-OTL-STORM-EFD-KART-Technical-Data-Sheet.pdf) [ref 12](https://au.linkedin.com/company/power-kart-raceway)|indoor electric|listed|Numbered indoor course 320 ACW|1 · normal|
 |NSW|C1 Speed, Albion Park Rail [ref 1](https://www.c1speed.com.au/) [ref 2](https://www.c1speed.com.au/faq) [ref 3](https://www.c1speed.com.au/mini-track-and-karts)|indoor electric rental|listed|Main track —|2 · unbuilt|
 |NSW|Eastern Creek Karts, Eastern Creek [ref 1](https://easterncreekkarts.com.au/faqs/) [ref 2](https://sikc.com.au/about-us/) [ref 3](https://kansw.mymedia.delivery/wp-content/uploads/2026/01/2026-Greater-Sydney-March-7th.pdf#page=1) [ref 4](https://portal.kartingnsw.com.au/event_documents/Supplementary_Regulations_2022.05.22_Eastern_Creek_4SKANSW_FINAL.pdf#page=1)|outdoor rental and club use|listed|Long 1024 ACW (meeting), Short 849, Combined 1800|2 · unbuilt|
-|NSW|Entertainment Park Bankstown, Bankstown Aerodrome [ref 1](https://entertainmentpark.com.au/bankstown-aerodrome/e-karting-bankstown-aerodrome/) [ref 2](https://entertainmentpark.com.au/e-karting/)|indoor electric rental|listed|Indoor circuit —|2 · unbuilt|
+|NSW|Entertainment Park Bankstown, Bankstown Aerodrome [ref 1](https://entertainmentpark.com.au/bankstown-aerodrome/e-karting-bankstown-aerodrome/) [ref 2](https://entertainmentpark.com.au/e-karting/) [ref 3](https://www.youtube.com/watch?v=BvfMV7iANhU)|indoor electric rental|listed|Indoor circuit —|2 · unbuilt|
 |NSW|Entertainment Park Penrith, Jamisontown [ref 1](https://entertainmentpark.com.au/e-karting/) [ref 2](https://www.visitpenrith.com.au/things-to-do/family-fun/entertainment-park-penrith)|multi-level indoor electric|listed|Multi-level circuit —|2 · unbuilt|
 |NSW|Extreme Indoor Go Karting Sydney, Villawood [ref 1](https://extremegokartingsydney.com.au/tracks/) [ref 2](https://extremegokartingsydney.com.au/kids-party-packages) [ref 3](https://assets.cdn.filesafe.space/nlLhkKa0lHOqbW6JCo4s/media/680f022c33fee483fa431cdf.png) [ref 4](https://assets.cdn.filesafe.space/nlLhkKa0lHOqbW6JCo4s/media/67e0e29e7c85541941d0408f.png)|multi-level indoor combustion|listed|Extreme Track 2.0 500, Sprint Track 2.0 —|2 · unbuilt|
 |NSW|Grenfell Kart Club, Grenfell [ref 1](https://www.kartingnsw.com.au/our-clubs)|competition|listed|—|3 · research|
@@ -67,6 +67,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |QLD|Bundaberg Kart Club, Branyan [ref 1](https://www.kartingqld.com.au/wp-content/uploads/BKC-Club-Champs-Round-3-2024.pdf#page=1)|competition|listed|Dromeside Raceway 767 CW|2 · unbuilt|
 |QLD|Cooloola Coast Kart Club, Glanmire [ref 1](https://www.kartingqld.com.au/wp-content/uploads/2025-Wide-Bay-Burnett-Cup-_-CCKC-Round-3-Supp-Regs.pdf#page=1) [ref 2](https://kartingqld.mymedia.delivery/wp-content/uploads/CCKC-Round-2-2026-Supp-Regs.pdf#page=1)|competition|listed|Competition 890 CW|2 · unbuilt|
 |QLD|Emerald Kart Club, Emerald [ref 1](https://www.kartingqld.com.au/wp-content/uploads/Emerald-Round-1-1.pdf#page=1) [ref 2](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Reg-_-June-2025.pdf#page=1) [ref 3](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-regs-March-2026.pdf#page=1) [ref 4](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Regs-May-2026.pdf#page=1)|competition|listed|Competition 1006 CW / ACW|2 · unbuilt|
+|QLD|Game Over Brisbane, Oxley [ref 1](https://www.gameoverbrisbane.com.au/go-karts) [ref 2](https://www.gameoverbrisbane.com.au/contact-us) [ref 3](https://www.youtube.com/watch?v=T6plb6gcCv8)|indoor electric|listed|Adult —, Junior —, Mini —|1 · unbuilt|
 |QLD|Game Over Gold Coast, Gold Coast [ref 1](https://www.gameovergc.com.au/go-karts)|indoor electric|listed|Indoor 200|1 · unbuilt|
 |QLD|Ipswich Kart Club, Willowbank [ref 1](https://www.ipswichkartclub.org.au/site_files/5513/upload_files/IKC%20Club%20Handbook%20%282025%29.pdf?dl=1#page=5)|competition|listed|—|2 · research|
 |QLD|Pitstop Karting, Garbutt [ref 1](https://www.pitstopkarting.com.au/) [ref 2](https://racesimulator.com.au/pitstop-karting-90.html)|indoor rental|listed|Indoor circuit 200|2 · unbuilt|
@@ -91,7 +92,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |TAS|Archerville, Turners Marsh [ref 1](https://www.kartingtas.net.au/clubs/)|competition|listed|Club 775 CW|3 · unbuilt|
 |TAS|Briant Park, Smithton [ref 1](https://www.kartingtas.net.au/clubs/)|competition|listed|Club 755 ACW|3 · unbuilt|
 |TAS|Hardings Group Burnie Kart Centre, Highclere [ref 1](https://www.kartingtas.net.au/clubs/)|competition|listed|Club 770 CW|3 · unbuilt|
-|TAS|Hyperdrive Kart Racing, Kingston [ref 1](https://www.spiritoftasmania.com.au/things-to-do/hyperdrive-kart-racing/) [ref 2](https://hyperdrive.racing/) [ref 3](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf)|mixed electric rental|listed|Combined indoor and outdoor —, Indoor Sprint 250|1 · unbuilt|
+|TAS|Hyperdrive Kart Racing, Kingston [ref 1](https://www.spiritoftasmania.com.au/things-to-do/hyperdrive-kart-racing/) [ref 2](https://hyperdrive.racing/) [ref 3](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf) [ref 4](https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png)|mixed electric rental|listed|Combined indoor and outdoor —, Indoor Sprint 250|1 · unbuilt|
 |VIC|Albury Wodonga Kart Club, Wodonga [ref 1](https://www.kartingvic.net.au/wp-content/uploads/2026/01/2026-PinkPlate-Albury-Wodonga-SuppRegs-2026.pdf#page=1) [ref 2](https://www.kartingvic.net.au/wp-content/uploads/2026/10/2026-GoldenPowerSeries-RND7-AlburyWodongaKartClub.pdf#page=1)|competition|listed|Wodonga Karting Complex 1007 CW|2 · unbuilt|
 |VIC|Auscarts, Port Melbourne [ref 1](https://www.auscarts.com.au/track/)|indoor combustion|listed|Indoor 450 Operator turn order (inferred)|1 · normal|
 |VIC|Eastern Lions Kart Club, Hilldene [ref 1](https://www.kartingvic.net.au/easternlions/)|competition|listed|Hume International Raceway 1064 CW / ACW|2 · unbuilt|
@@ -108,7 +109,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |WA|Chris Wark Raceway, Davenport, Bunbury [ref 1](https://www.kartingwa.com.au/eventdocs/32464/BCKC-October-Supp-Regs.pdf#page=3) [ref 2](https://www.kartingwa.com.au/eventdocs/32013/BCKC-Western-Cup-Round-3-Supp-Regs.pdf#page=3) [ref 3](https://www.kartingwa.com.au/wp-content/uploads/2024/12/BCKC-Apr-Clubday.pdf#page=1) [ref 4](https://www.kartingwa.com.au/wp-content/uploads/2024/12/BCKC-Mar-Clubday.pdf#page=1)|competition|listed|Long Track 745 CW (meetings)|2 · unbuilt|
 |WA|Cockburn International Kartway, Henderson [ref 1](https://tigerkartclub.com.au/our-tracks/)|competition|listed|Main 1070 both|2 · unbuilt|
 |WA|Esperance Kart Klub, Myrup Road, Esperance [ref 1](https://www.kartingwa.com.au/wp-content/uploads/2025/03/WA-Karting-Series-Rd-4-Esperance.pdf#page=1) [ref 2](https://www.kartingwa.com.au/wp-content/uploads/2025/01/EKK-Aug-Clubday.pdf#page=1)|competition|listed|Race circuit 655 CW (meetings)|2 · unbuilt|
-|WA|Hi Voltage Entertainment, Belmont [ref 1](https://hivoltageentertainment.com.au/go-karts/) [ref 2](https://hivoltageentertainment.com.au/contact-us/)|indoor electric rental|listed|Indoor circuit —|1 · unbuilt|
+|WA|Hi Voltage Entertainment, Belmont [ref 1](https://hivoltageentertainment.com.au/go-karts/) [ref 2](https://hivoltageentertainment.com.au/contact-us/) [ref 3](https://www.youtube.com/watch?v=DrnW0BGnqT0)|indoor electric rental|listed|Indoor circuit —|1 · unbuilt|
 |WA|PowerPlay Bibra Lake, Bibra Lake [ref 1](https://www.powerplay.com.au/locations/bibra-lake) [ref 2](https://www.powerplay.com.au/race-and-play)|multi-level indoor electric|listed|Two-level course —|2 · unbuilt|
 |WA|PowerPlay Joondalup, Joondalup [ref 1](https://www.powerplay.com.au/locations/joondalup) [ref 2](https://www.powerplay.com.au/race-and-play)|multi-level indoor electric|listed|Two-level course —|2 · unbuilt|
 |WA|Wanneroo International Raceway, Neerabup [ref 1](https://tigerkartclub.com.au/our-tracks/)|competition|listed|Main 1025 both|2 · unbuilt|
@@ -175,6 +176,7 @@ These observations keep conflicting figures and event directions separate. A mis
 |Emerald Kart Club|Competition|[June 2025 round 3](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Reg-_-June-2025.pdf#page=1)|ACW|1006|
 |Emerald Kart Club|Competition|[March 2026 round 1](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-regs-March-2026.pdf#page=1)|ACW|1006|
 |Emerald Kart Club|Competition|[May 2026 meeting](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Regs-May-2026.pdf#page=1)|CW|1006|
+|Game Over Brisbane|Adult|[Operator lists separate adult, junior and mini electric tracks.](https://www.gameoverbrisbane.com.au/go-karts)|—|—|
 |Game Over Gold Coast|Indoor|[Operator confirms 200 m indoor electric track and OLT Superleggero fleet. Lap info lists adult and duo up to 14 laps, junior up to 10 or ten minutes. Count follows the leader. No course equivalence inferred.](https://www.gameovergc.com.au/go-karts)|—|200|
 |Pitstop Karting|Indoor circuit|[Published specification only. Powertrain unresolved.](https://www.pitstopkarting.com.au/)|—|200|
 |Sandy Creek Raceway|Race circuit|[April 2025 Junior Top Guns](https://www.kartingqld.com.au/wp-content/uploads/Warwick-Power-Republic-Junior-Top-Guns-2025.pdf#page=1)|ACW|997|
@@ -256,10 +258,11 @@ These observations keep conflicting figures and event directions separate. A mis
 * **OZ EKARTS** · Confirm T8 clear width, fleet bumper dimensions and timing stripe against the current configuration.
 * **X Karts** · Verify both lap traces, relative orientation, junior speed setting, gates and timing marks.
 * **Mallala Kartdrome** · Trace the infield, check the transition onto the back straight and register the return, grid, timing beam and kerbs against a dated lap.
-* **Hyperdrive Kart Racing** · Inspect the Sprint poster geometry and align a continuous indoor lap at the stripe. Keep Combined separate.
+* **Hyperdrive Kart Racing** · Obtain Track_Indoor-1024x694-2.png and a matching indoor-only lap with the stripe. Exclude the drawbridge.
 * **Power Kart Raceway** · Confirm Storm variant and clear stripe width, pit joins and adult fleet acceleration.
-* **Hyper Karting Sydney** · Match the dated Sprint diagram to an onboard session. Establish independent length, direction and grade.
-* **Hi Voltage Entertainment** · Seek a dated plan and confirm junior routing against adult lap.
+* **Hyper Karting Sydney** · Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.
+* **Hi Voltage Entertainment** · Check DrnW0BGnqT0 for an uninterrupted adult lap. Match a dated plan and resolve junior bypasses.
+* **Game Over Brisbane** · Check T6plb6gcCv8 against the adult plan and a second stripe crossing. Verify route identity before tracing.
 * **Eastern Creek Karts** · Tie Long and Short to the private course. Establish the 2021 hire-loop connection and date current access separately.
 * **Ipswich Kart Club** · Register handbook variants to current site, confirm sanctioned distances and direction by meeting.
 * **Circuit Mark Webber** · Validate published relief over 18 m against dated ground data and check new works before fitting gradients.
@@ -283,7 +286,7 @@ These observations keep conflicting figures and event directions separate. A mis
 * **Bundaberg Kart Club** · Confirm current route against the 2024 Dromeside configuration and locate timing line.
 * **Top End Dirt Karts** · Obtain dirt course boundaries, direction and surface reference independently of the sealed track.
 * **Entertainment Park Penrith** · Obtain level plans and match ramp landings to a dated lap.
-* **Entertainment Park Bankstown** · Find a complete Bankstown lap with grid and pit turnoff.
+* **Entertainment Park Bankstown** · Check BvfMV7iANhU for consecutive laps and pit split. Confirm current routing before use.
 * **C1 Speed** · Obtain independent plans of both courses and verify pit access.
 * **Hyper Karting Melbourne** · Obtain a Docklands plan and complete lap independent of Sydney.
 * **OZ-EKARTS Thomastown** · Obtain the linked Thomastown track-map.png and a matching adult lap with a width reference. Verify grid and direction.
