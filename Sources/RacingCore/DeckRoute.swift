@@ -9,10 +9,15 @@ public enum DeckRoute: String, CaseIterable {
     case wandsworth = "Wandsworth", nitro = "Nitro", space = "SpaceKart", combined = "Super Track"
     case edmonton = "Edmonton", warrington = "Warrington"
 
+    case bibraLake = "Bibra Lake", joondalup = "Joondalup", malaga = "Malaga"
+    public var isPerth: Bool { self == .bibraLake || self == .joondalup || self == .malaga }
     case driftCity = "Elizabeth South"
 
     public var venue: Venue {
         switch self {
+        case .bibraLake: .bibraLake
+        case .joondalup: .joondalup
+        case .malaga: .malaga
         case .driftCity: .driftCity
         case .wandsworth: .wandsworth
         case .nitro, .space, .combined: .stratford
@@ -23,6 +28,7 @@ public enum DeckRoute: String, CaseIterable {
     public var name: String { venue == .stratford ? venue.rawValue + " · " + rawValue : venue.rawValue }
     public var metres: Float {
         switch self {
+        case .bibraLake,.joondalup,.malaga: 200 // Operator family estimate only
         case .driftCity: DriftStudy.guide.distance.last!
         case .wandsworth: 181
         case .nitro: 191
@@ -34,7 +40,7 @@ public enum DeckRoute: String, CaseIterable {
     }
     public var width: Float {
         switch self {
-        case .driftCity: 5.75
+        case .bibraLake,.joondalup,.malaga,.driftCity: 5.75
         case .wandsworth: 5
         case .nitro, .combined: 4.5
         case .space: 5.5
@@ -46,6 +52,50 @@ public enum DeckRoute: String, CaseIterable {
     // Stratford's end hairpins open to connect the two modules.
     var plan: [(Float,Float,Float,String)] {
         switch self {
+        // Oblique WA drawings, in rectified diagram units. The local x axis
+        // follows the start stripe's outward normal. See PowerPlay.md.
+        case .bibraLake:
+            [(145,0,58,"Return"),
+             (145,122,58,"Return"),
+             (-465,122,168,"Bridge"),
+             (-465,-220,53,"Descent"),
+             (-235,-220,49,"Hook"),
+             (-235,-116,49,"Hook"),
+             (-392,-116,43,"Kink"),
+             (-392,-10,43,"Switch"),
+             (-550,-10,52,"Tunnel"),
+             (-550,164,70,"Tunnel"),
+             (-225,164,62,"Exit"),
+             (-225,0,49,"Home")]
+        case .joondalup:
+            [(95,0,110,"Offset"),
+             (227,-60,61,"Return"),
+             (227,107,59,"Return"),
+             (-267,107,157,"Bridge"),
+             (-267,-385,54,"Descent"),
+             (-94,-385,95,"Offset"),
+             (-20,-344,86,"Switch"),
+             (72,-344,48,"Hook"),
+             (72,-238,48,"Hook"),
+             (-134,-238,65,"Infield"),
+             (-134,-101,50,"Esses"),
+             (-349,-101,45,"Tunnel"),
+             (-349,155,66,"Tunnel"),
+             (-125,155,53,"Exit"),
+             (-125,0,48,"Home")]
+        case .malaga:
+            [(196,0,56,"Return"),
+             (196,120,56,"Return"),
+             (-232,120,136,"Climb"),
+             (-232,-247,92,"Bridge"),
+             (97,-247,56,"Hook"),
+             (97,-121,56,"Hook"),
+             (-169,-121,92,"Offset"),
+             (-268,-173,80,"Switch"),
+             (-352,-173,51,"Tunnel"),
+             (-352,165,73,"Tunnel"),
+             (-144,165,52,"Exit"),
+             (-144,0,43,"Home")]
         case .driftCity:
             preconditionFailure("Use the filmed guide via Circuit(deckRoute:)")
         case .wandsworth:
@@ -86,6 +136,9 @@ public enum DeckRoute: String, CaseIterable {
             return rise*t*t*(3-2*t)
         }
         switch self {
+        case .bibraLake: return deck(start:19,span:75,ramp:22,rise:3.2)
+        case .joondalup: return deck(start:23,span:68,ramp:22,rise:3.2)
+        case .malaga: return deck(start:23,span:71,ramp:22,rise:3.2)
         case .driftCity: preconditionFailure("Filmed study has its own sampled profile")
         case .wandsworth: return deck(start:62,span:82,ramp:24,rise:3.2)
         case .nitro: return deck(start:48,span:102,ramp:25,rise:3.2)

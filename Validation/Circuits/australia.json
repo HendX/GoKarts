@@ -3694,28 +3694,30 @@
         {
           "name": "Two-level course",
           "reference_m": null,
-          "direction": null,
-          "game": null,
+          "direction": "ACW",
+          "game": "Bibra Lake",
           "timing_reference": null,
-          "availability": "unbuilt",
-          "reconstruction": "research in progress",
-          "last_geometry_verification": null
+          "availability": "normal",
+          "reconstruction": "provisional",
+          "last_geometry_verification": null,
+          "audit_model": "Bibra Lake"
         }
       ],
       "sources": [
         "https://www.powerplay.com.au/locations/bibra-lake",
         "https://www.powerplay.com.au/race-and-play",
         "https://www.powerplay.com.au/locations",
-        "https://www.youtube.com/watch?v=GMn6TuVfaXg"
+        "https://www.youtube.com/watch?v=GMn6TuVfaXg",
+        "Validation/Circuits/PowerPlay.md#bibra-lake"
       ],
       "imagery": null,
       "elevation": null,
       "surveyed_edges": null,
-      "implementation": "research",
-      "geometry": null,
-      "environment": null,
-      "confidence": "published details only",
-      "next": "Match a Bibra Lake plan to an uncut lap, including both ramps, bridge order and timing line.",
+      "implementation": "modelled",
+      "geometry": "Diagram trace",
+      "environment": "Generic indoor hall",
+      "confidence": "Map estimate",
+      "next": "Check both ramps and underpass sequence against an uninterrupted adult lap at Bibra Lake.",
       "priority": 2,
       "width_m": null,
       "straight_width_m": null,
@@ -3727,7 +3729,8 @@
         "pp-bibra-lake.1",
         "pp-bibra-lake.2",
         "pp-bibra-lake.index",
-        "pp-bibra-lake.lap"
+        "pp-bibra-lake.lap",
+        "pp-bibra-lake.diagram"
       ],
       "last_audit": "2026-12-31",
       "request": null,
@@ -3737,6 +3740,13 @@
           "scope": "Operator-level description. No shared layout assumed.",
           "source": "https://www.powerplay.com.au/locations/bibra-lake",
           "direction": null,
+          "length_m": null
+        },
+        {
+          "layout": "Two-level course",
+          "scope": "Labelled map with chevrons and elevated outer run",
+          "source": "Validation/Circuits/PowerPlay.md#bibra-lake",
+          "direction": "ACW",
           "length_m": null
         }
       ]
@@ -3819,28 +3829,30 @@
         {
           "name": "Two-level course",
           "reference_m": null,
-          "direction": null,
-          "game": null,
+          "direction": "ACW",
+          "game": "Joondalup",
           "timing_reference": null,
-          "availability": "unbuilt",
-          "reconstruction": "research in progress",
-          "last_geometry_verification": null
+          "availability": "normal",
+          "reconstruction": "provisional",
+          "last_geometry_verification": null,
+          "audit_model": "Joondalup"
         }
       ],
       "sources": [
         "https://www.powerplay.com.au/locations/joondalup",
         "https://www.powerplay.com.au/race-and-play",
         "https://www.powerplay.com.au/locations",
-        "https://www.youtube.com/watch?v=yzcDFf7ewQc"
+        "https://www.youtube.com/watch?v=yzcDFf7ewQc",
+        "Validation/Circuits/PowerPlay.md#joondalup"
       ],
       "imagery": null,
       "elevation": null,
       "surveyed_edges": null,
-      "implementation": "research",
-      "geometry": null,
-      "environment": null,
-      "confidence": "published details only",
-      "next": "Match a Joondalup plan to an uncut lap, including both ramps, bridge order and timing line.",
+      "implementation": "modelled",
+      "geometry": "Diagram trace",
+      "environment": "Generic indoor hall",
+      "confidence": "Map estimate",
+      "next": "Check both ramps and underpass sequence against an uninterrupted adult lap at Joondalup.",
       "priority": 2,
       "width_m": null,
       "straight_width_m": null,
@@ -3852,7 +3864,8 @@
         "pp-joondalup.1",
         "pp-joondalup.2",
         "pp-joondalup.index",
-        "pp-joondalup.lap"
+        "pp-joondalup.lap",
+        "pp-joondalup.diagram"
       ],
       "last_audit": "2026-12-31",
       "request": null,
@@ -3862,6 +3875,13 @@
           "scope": "Operator-level description. No shared layout assumed.",
           "source": "https://www.powerplay.com.au/locations/joondalup",
           "direction": null,
+          "length_m": null
+        },
+        {
+          "layout": "Two-level course",
+          "scope": "Labelled map with chevrons and elevated outer run",
+          "source": "Validation/Circuits/PowerPlay.md#joondalup",
+          "direction": "ACW",
           "length_m": null
         }
       ]
@@ -4329,28 +4349,30 @@
         {
           "name": "Two-level course",
           "reference_m": null,
-          "direction": null,
-          "game": null,
+          "direction": "ACW",
+          "game": "Malaga",
           "timing_reference": null,
-          "availability": "unbuilt",
-          "reconstruction": "research in progress",
-          "last_geometry_verification": null
+          "availability": "normal",
+          "reconstruction": "provisional",
+          "last_geometry_verification": null,
+          "audit_model": "Malaga"
         }
       ],
       "sources": [
         "https://www.powerplay.com.au/locations/malaga",
         "https://www.powerplay.com.au/locations",
         "https://www.perthnow.com.au/lifestyle/start-your-engines-powerplay-indoor-go-karting-track-opens-in-welshpool-c-22050749",
-        "https://www.youtube.com/watch?v=BD65GGmbByo"
+        "https://www.youtube.com/watch?v=BD65GGmbByo",
+        "Validation/Circuits/PowerPlay.md#malaga"
       ],
       "imagery": null,
       "elevation": null,
       "surveyed_edges": null,
-      "implementation": "research",
-      "geometry": null,
-      "environment": null,
-      "confidence": "published details only",
-      "next": "Match a Malaga plan to an uncut lap, including both ramps, bridge order and timing line.",
+      "implementation": "modelled",
+      "geometry": "Diagram trace",
+      "environment": "Generic indoor hall",
+      "confidence": "Map estimate",
+      "next": "Check both ramps and underpass sequence against an uninterrupted adult lap at Malaga.",
       "priority": 2,
       "width_m": null,
       "straight_width_m": null,
@@ -4362,7 +4384,8 @@
         "pp-malaga.1",
         "pp-malaga.index",
         "pp-malaga.interview",
-        "pp-malaga.lap"
+        "pp-malaga.lap",
+        "pp-malaga.diagram"
       ],
       "last_audit": "2026-12-31",
       "request": null,
@@ -4379,6 +4402,13 @@
           "scope": "Designer compares Malaga with two bends upstairs.",
           "source": "https://www.perthnow.com.au/lifestyle/start-your-engines-powerplay-indoor-go-karting-track-opens-in-welshpool-c-22050749",
           "direction": null,
+          "length_m": null
+        },
+        {
+          "layout": "Two-level course",
+          "scope": "Labelled map with chevrons and elevated outer run",
+          "source": "Validation/Circuits/PowerPlay.md#malaga",
+          "direction": "ACW",
           "length_m": null
         }
       ]

@@ -298,6 +298,13 @@ extension Circuit {
             let s = gate+(section(gate).point.x-x)*approach
             return (s,P(x+approach*10,mapCenter.y+mapSpan.y/2-4,3.15))
         }
+        if deckRoute?.isPerth == true {
+            // Frame the climbing kart from inside the hall, below the roof.
+            let station: Float = deckRoute == .bibraLake ? 27 : 31
+            let camera = station-6.5
+            let point = section(camera).across(-1.35)
+            return (station,ground(point,height(at:point,station:camera)+1.85))
+        }
         if deckRoute == .driftCity {
             let station = isReversed ? length*0.14 : length*0.85
             let road = section(station)

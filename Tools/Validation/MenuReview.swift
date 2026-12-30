@@ -13,7 +13,8 @@ private final class SilentReviewOutput: GameAudioOutput {
     @MainActor static func main() throws {
         let dir = URL(fileURLWithPath:CommandLine.arguments[1])
         try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
-        let s = Session.mainMenu(storage:nil,features:CommandLine.arguments.contains("--oxley") ? GameFeatures(edition:.circuitPreview) : CommandLine.arguments.contains("--shipping") ? .shipping : .development)
+        let perth = CommandLine.arguments.contains("--perth")
+        let s = Session.mainMenu(storage:nil,features:perth || CommandLine.arguments.contains("--oxley") ? GameFeatures(edition:.circuitPreview) : CommandLine.arguments.contains("--shipping") ? .shipping : .development)
         s.nav.showPadHints = true
         let padOnly = CommandLine.arguments.contains("--stick")
         let rigOnly = CommandLine.arguments.contains("--rig")
@@ -22,7 +23,7 @@ private final class SilentReviewOutput: GameAudioOutput {
         let layout = CommandLine.arguments.contains("--layout")
         let catalogue = CommandLine.arguments.contains("--catalogue")
         let rentals = CommandLine.arguments.contains("--rentals")
-        let selectedSizes = CommandLine.arguments.dropFirst(2).filter { $0 != "--oxley" && $0 != "--custom" && $0 != "--gp" && $0 != "--timed" && $0 != "--meeting" && $0 != "--paused" && $0 != "--indoor" && $0 != "--consumer" && $0 != "--shipping" && $0 != "--canberra" && $0 != "--national" && $0 != "--circuit-lab" && $0 != "--mallala" && $0 != "--north" && $0 != "--rentals" && $0 != "--stick" && $0 != "--rig" && $0 != "--room" && $0 != "--layout" && $0 != "--results" && $0 != "--catalogue" }
+        let selectedSizes = CommandLine.arguments.dropFirst(2).filter { $0 != "--perth" && $0 != "--oxley" && $0 != "--custom" && $0 != "--gp" && $0 != "--timed" && $0 != "--meeting" && $0 != "--paused" && $0 != "--indoor" && $0 != "--consumer" && $0 != "--shipping" && $0 != "--canberra" && $0 != "--national" && $0 != "--circuit-lab" && $0 != "--mallala" && $0 != "--north" && $0 != "--rentals" && $0 != "--stick" && $0 != "--rig" && $0 != "--room" && $0 != "--layout" && $0 != "--results" && $0 != "--catalogue" }
         let sizes: [(String,CGFloat,CGFloat,CGFloat)] = [
             ("small",1000,700,1),("tv",3840,2160,1),("wide",3440,1440,1),
             ("hd",1920,1080,1),("retina",1920,1080,2),("qhd",2560,1440,1)]
@@ -61,8 +62,8 @@ private final class SilentReviewOutput: GameAudioOutput {
         if CommandLine.arguments.contains("--meeting") {
             try capture("home")
             let timed = CommandLine.arguments.contains("--timed")
-            let featured: EventTrack = CommandLine.arguments.contains("--oxley") ? .world(.oxley) : .kart(.hindmarsh)
-            let roster = timed ? [EventTrack.kart(.hindmarsh),.world(.powerKart)] :
+            let featured: EventTrack = perth ? .deck(.malaga) : CommandLine.arguments.contains("--oxley") ? .world(.oxley) : .kart(.hindmarsh)
+            let roster = perth ? EventTrack.all.filter { $0.isPerth } : timed ? [EventTrack.kart(.hindmarsh),.world(.powerKart)] :
                 EventTrack.all.filter { GameFeatures.shipping.admitsOffline($0) || $0 == featured }
             for track in roster {
                 s.chooseMeeting()
@@ -99,6 +100,25 @@ private final class SilentReviewOutput: GameAudioOutput {
             return
         }
         if CommandLine.arguments.contains("--paused") {
+            if perth {
+                for track in EventTrack.all.filter({ $0.isPerth }) {
+                    s.chooseMode(.trial)
+                    s.pickTrack(track)
+                    s.enterGarage()
+                    s.startEvent()
+                    precondition(s.drive.lap.track.name == track.name)
+                    let guide = SprintRace(s.drive.lap,difficulty:.sport,seed:78)
+                    for _ in 0..<10800 where s.drive.laps < 2 {
+                        s.advanceDrive(1/60,ReviewPilot.command(s.drive,guide,traffic:false),digital:false)
+                    }
+                    precondition(s.drive.laps == 2 && s.drive.lastTime != nil)
+                    print(track.name,s.drive.laps,s.drive.lastTime!)
+                    s.pauseMenu()
+                    try capture(track.name+"-trial")
+                    s.leaveEvent()
+                }
+                return
+            }
             for mode in [GameMode.trial,.race] {
                 s.chooseMode(mode)
                 s.pickTrack(.deck(.driftCity))
@@ -140,6 +160,14 @@ private final class SilentReviewOutput: GameAudioOutput {
         if CommandLine.arguments.contains("--indoor") {
             s.chooseMode(.race)
             s.filterCircuits(.australia)
+            if perth {
+                for track in EventTrack.all.filter({ $0.isPerth }) {
+                    s.pickTrack(track)
+                    precondition(s.eventTrack == track)
+                    try capture(track.name)
+                }
+                return
+            }
             if s.features.edition == .circuitPreview {
                 s.pickTrack(.world(.oxley))
                 precondition(s.eventTrack == .world(.oxley))

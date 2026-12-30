@@ -191,6 +191,12 @@ struct Scene {
                 pair = (Q(0.04,1,0.34,0),Q(0.38,1,0.035,0),Q(0.09,0.15,1,0),Q(0.35,0.05,1,0))
             default:
                 switch track.venue {
+                case .bibraLake:
+                    pair = (Q(0.4,1,0.01,0),Q(0.9,1,0.04,0),Q(0.04,0.2,1,0),Q(0.01,0.55,1,0))
+                case .joondalup:
+                    pair = (Q(0.01,0.86,0.44,0),Q(0.03,1,0.87,0),Q(1,0.48,0.01,0),Q(1,0.78,0.04,0))
+                case .malaga:
+                    pair = (Q(0.42,0.04,1,0),Q(0.76,0.03,1,0),Q(0.38,1,0.04,0),Q(0.79,1,0.03,0))
                 case .hindmarsh:
                     pair = (Q(0.01,1,0.57,0),Q(0.01,0.65,0.86,0),Q(1,0.22,0.015,0),Q(1,0.48,0.03,0))
                 case .auscarts:
@@ -225,7 +231,9 @@ struct Scene {
             frame.eye = Q(eye,2.15); frame.ahead = Q(ahead,0)
             frame.right = Q(right,aspect); frame.above = Q(cross(right,ahead),frame.above.w)
         } else if circuitPreview, let view = course.lap.track.rentalEntrance {
-            let axis = normalize(ground(pose.point,0.65)-view.eye)
+            let track = course.lap.track
+            let roadZ = track.deckRoute?.isPerth == true ? track.height(at:pose.point,station:pose.station) : 0
+            let axis = normalize(ground(pose.point,roadZ+0.65)-view.eye)
             let right = normalize(cross(axis,up))
             frame.eye = Q(view.eye,1.54); frame.ahead = Q(axis,0)
             frame.right = Q(right,aspect); frame.above = Q(cross(right,axis),frame.above.w)

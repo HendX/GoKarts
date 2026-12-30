@@ -2,6 +2,10 @@
 
 31 December 2026 · **Hold distribution on all platforms.** [Plan](RELEASE_ROADMAP.md) · [Device evidence](PLATFORM_COMPATIBILITY.md) · [Outstanding issues](KNOWN_ISSUES.md)
 
+## WA indoor review · 31 December
+
+[Three WA diagram estimates](Validation/Circuits/PowerPlay.md) join Oxley in the Mac Indoor Preview only. Consumer eligibility stays at five. The preview covers nine provisional venues plus a separate study. A human driving review and independent checks of direction, deck transitions, grid placement and width are pending.
+
 ## Custom event scoring · 105
 
 [Event review and test matrix](Validation/ProductionEvent/Scoring.md). Build 105 adds scoring choices and a separate event winner. The five-venue consumer roster and all distribution holds remain in force.

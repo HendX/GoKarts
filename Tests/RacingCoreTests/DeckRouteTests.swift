@@ -33,7 +33,7 @@ final class DeckRouteTests: XCTestCase {
             }
             XCTAssertEqual(measured,route.metres,accuracy:0.15,route.name)
             XCTAssertGreaterThan(crossings,0,route.name)
-            XCTAssertEqual(track.overpasses.count,(route == .warrington || route == .combined) ? 2 : 1,route.name)
+            XCTAssertEqual(track.overpasses.count,(route == .warrington || route == .combined || route.isPerth) ? 2 : 1,route.name)
             XCTAssertEqual(rise,route == .warrington ? 7 : route == .edmonton ? 3.6 : 3.2,accuracy:0.02)
             let publishedRaised: [DeckRoute:Float] = [.wandsworth:82,.nitro:102,.space:116,.combined:218]
             if let expected = publishedRaised[route] { XCTAssertEqual(elevated,expected,accuracy:1.6,route.name) }

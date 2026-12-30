@@ -4,9 +4,9 @@
 
 **Development inventory.** Normal and playable below describe the research build. The narrower [consumer roster and validation gates](Validation/Release/README.md) govern distribution.
 
-70 discovered sites across eight jurisdictions. 47 have a source observation linked to a named layout. 16 have game models, 12 are accessible offline and 0 are verified.
+70 discovered sites across eight jurisdictions. 47 have a source observation linked to a named layout. 19 have game models, 15 are accessible offline and 0 are verified.
 
-81 registered layouts include 23 game models. 11 sites have 16 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
+81 registered layouts include 26 game models. 14 sites have 19 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
 
 ### National maturity
 
@@ -21,8 +21,8 @@
 |SA|13|13|4|7|12|12|0|0|0|5|
 |TAS|5|1|1|1|1|1|0|0|0|0|
 |VIC|14|13|1|1|1|1|0|0|0|1|
-|WA|10|8|0|0|0|0|0|0|0|1|
-|Australia|70|55|7|11|16|16|0|0|0|9|
+|WA|10|8|3|3|3|3|0|0|0|1|
+|Australia|70|55|10|14|19|19|0|0|0|9|
 
 |Category|Known|Researched|Topology|Playable sites|Layouts|Provisional|Developing|Verified|High fidelity|Blocked|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -35,12 +35,12 @@
 |mixed electric rental|1|1|1|1|1|1|0|0|0|0|
 |mixed rental|1|1|0|0|0|0|0|0|0|1|
 |multi-level indoor combustion|1|1|0|0|0|0|0|0|0|0|
-|multi-level indoor electric|10|10|0|0|0|0|0|0|0|1|
+|multi-level indoor electric|10|10|3|3|3|3|0|0|0|1|
 |multi-level mixed rental|2|0|0|0|0|0|0|0|0|0|
 |outdoor rental|5|4|0|3|5|5|0|0|0|1|
 |outdoor rental and club use|1|1|0|0|0|0|0|0|0|0|
 |outdoor rental and competition|1|1|0|0|0|0|0|0|0|1|
-|Australia|70|55|7|11|16|16|0|0|0|9|
+|Australia|70|55|10|14|19|19|0|0|0|9|
 
 Discovery set checked through 30 December 2026. Coverage is incomplete. Listed means the venue has an operator, club or event listing. Verify opening and layout eligibility before relying on it. Closed-unspecified leaves the duration unresolved. A dash or JSON null means unknown. Coordinates are reference anchors in latitude, longitude order. No imagery is embedded. The linked records support venue and distance claims. Route labels can be game names or descriptive shorthand.
 
@@ -113,9 +113,9 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |WA|Cockburn International Kartway, Henderson [ref 1](https://tigerkartclub.com.au/our-tracks/)|competition|listed|Main 1070 both|2 · unbuilt|
 |WA|Esperance Kart Klub, Myrup Road, Esperance [ref 1](https://www.kartingwa.com.au/wp-content/uploads/2025/03/WA-Karting-Series-Rd-4-Esperance.pdf#page=1) [ref 2](https://www.kartingwa.com.au/wp-content/uploads/2025/01/EKK-Aug-Clubday.pdf#page=1)|competition|listed|Race circuit 655 CW (meetings)|2 · unbuilt|
 |WA|Hi Voltage Entertainment, Belmont [ref 1](https://hivoltageentertainment.com.au/go-karts/) [ref 2](https://hivoltageentertainment.com.au/contact-us/) [ref 3](https://www.youtube.com/watch?v=DrnW0BGnqT0)|indoor electric rental|listed|Indoor circuit —|1 · unbuilt|
-|WA|PowerPlay Bibra Lake, Bibra Lake [ref 1](https://www.powerplay.com.au/locations/bibra-lake) [ref 2](https://www.powerplay.com.au/race-and-play) [ref 3](https://www.powerplay.com.au/locations) [ref 4](https://www.youtube.com/watch?v=GMn6TuVfaXg)|multi-level indoor electric|listed|Two-level course —|2 · unbuilt|
-|WA|PowerPlay Joondalup, Joondalup [ref 1](https://www.powerplay.com.au/locations/joondalup) [ref 2](https://www.powerplay.com.au/race-and-play) [ref 3](https://www.powerplay.com.au/locations) [ref 4](https://www.youtube.com/watch?v=yzcDFf7ewQc)|multi-level indoor electric|listed|Two-level course —|2 · unbuilt|
-|WA|PowerPlay Malaga, Malaga [ref 1](https://www.powerplay.com.au/locations/malaga) [ref 2](https://www.powerplay.com.au/locations) [ref 3](https://www.perthnow.com.au/lifestyle/start-your-engines-powerplay-indoor-go-karting-track-opens-in-welshpool-c-22050749) [ref 4](https://www.youtube.com/watch?v=BD65GGmbByo)|multi-level indoor electric|listed|Two-level course —|2 · unbuilt|
+|WA|PowerPlay Bibra Lake, Bibra Lake [ref 1](https://www.powerplay.com.au/locations/bibra-lake) [ref 2](https://www.powerplay.com.au/race-and-play) [ref 3](https://www.powerplay.com.au/locations) [ref 4](https://www.youtube.com/watch?v=GMn6TuVfaXg) [ref 5](Validation/Circuits/PowerPlay.md#bibra-lake)|multi-level indoor electric|listed|Two-level course — ACW|2 · normal|
+|WA|PowerPlay Joondalup, Joondalup [ref 1](https://www.powerplay.com.au/locations/joondalup) [ref 2](https://www.powerplay.com.au/race-and-play) [ref 3](https://www.powerplay.com.au/locations) [ref 4](https://www.youtube.com/watch?v=yzcDFf7ewQc) [ref 5](Validation/Circuits/PowerPlay.md#joondalup)|multi-level indoor electric|listed|Two-level course — ACW|2 · normal|
+|WA|PowerPlay Malaga, Malaga [ref 1](https://www.powerplay.com.au/locations/malaga) [ref 2](https://www.powerplay.com.au/locations) [ref 3](https://www.perthnow.com.au/lifestyle/start-your-engines-powerplay-indoor-go-karting-track-opens-in-welshpool-c-22050749) [ref 4](https://www.youtube.com/watch?v=BD65GGmbByo) [ref 5](Validation/Circuits/PowerPlay.md#malaga)|multi-level indoor electric|listed|Two-level course — ACW|2 · normal|
 |WA|PowerPlay Welshpool, Welshpool [ref 1](https://www.powerplay.com.au/perth) [ref 2](https://www.powerplay.com.au/locations) [ref 3](https://www.perthnow.com.au/lifestyle/start-your-engines-powerplay-indoor-go-karting-track-opens-in-welshpool-c-22050749)|multi-level indoor electric|listed|Two-level course — CW|2 · unbuilt|
 |WA|Wanneroo International Raceway, Neerabup [ref 1](https://tigerkartclub.com.au/our-tracks/)|competition|listed|Main 1025 both|2 · unbuilt|
 
@@ -148,6 +148,9 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |X Karts · Junior|lab only · insufficient evidence|220|220|0|219.97|8|33|
 |Kingston · Indoor Sprint|normal · provisional|250|250|0|249.98|11|0|
 |Auscarts Port Melbourne|normal · provisional|450|450|0|449.94|12|0|
+|Bibra Lake|normal · provisional|—|200|—|199.39|9|0|
+|Joondalup|normal · provisional|—|200|—|199.38|12|0|
+|Malaga|normal · provisional|—|200|—|199.40|9|0|
 
 ## Configuration evidence
 
@@ -250,9 +253,12 @@ These observations keep conflicting figures and event directions separate. A mis
 |Esperance Kart Klub|Race circuit|[August club meeting, indexed](https://www.kartingwa.com.au/wp-content/uploads/2025/01/EKK-Aug-Clubday.pdf#page=1)|CW|655|
 |Hi Voltage Entertainment|Indoor circuit|[Length lower bound. Width variation unknown.](https://hivoltageentertainment.com.au/go-karts/)|—|—|
 |PowerPlay Bibra Lake|Two-level course|[Operator-level description. No shared layout assumed.](https://www.powerplay.com.au/locations/bibra-lake)|—|—|
+|PowerPlay Bibra Lake|Two-level course|[Labelled map with chevrons and elevated outer run](Validation/Circuits/PowerPlay.md#bibra-lake)|ACW|—|
 |PowerPlay Joondalup|Two-level course|[Operator-level description. No shared layout assumed.](https://www.powerplay.com.au/locations/joondalup)|—|—|
+|PowerPlay Joondalup|Two-level course|[Labelled map with chevrons and elevated outer run](Validation/Circuits/PowerPlay.md#joondalup)|ACW|—|
 |PowerPlay Malaga|Two-level course|[2/670 Marshall Rd, Malaga. Operator describes two levels with ramps.](https://www.powerplay.com.au/locations/malaga)|—|—|
 |PowerPlay Malaga|Two-level course|[Designer compares Malaga with two bends upstairs.](https://www.perthnow.com.au/lifestyle/start-your-engines-powerplay-indoor-go-karting-track-opens-in-welshpool-c-22050749)|—|—|
+|PowerPlay Malaga|Two-level course|[Labelled map with chevrons and elevated outer run](Validation/Circuits/PowerPlay.md#malaga)|ACW|—|
 |PowerPlay Welshpool|Two-level course|[Operator identifies 166 Welshpool Rd and two storeys with ramps and bridges. Crossing order unknown.](https://www.powerplay.com.au/perth)|—|—|
 |PowerPlay Welshpool|Two-level course|[The Proving Ground. Clockwise, nine corners with more rights, three upstairs and one banked bend.](https://www.perthnow.com.au/lifestyle/start-your-engines-powerplay-indoor-go-karting-track-opens-in-welshpool-c-22050749)|CW|—|
 
@@ -304,15 +310,15 @@ These observations keep conflicting figures and event directions separate. A mis
 * **C1 Speed** · Obtain independent plans of both courses and verify pit access.
 * **Hyper Karting Melbourne** · Obtain a Docklands plan and complete lap independent of Sydney.
 * **OZ-EKARTS Thomastown** · Obtain the linked Thomastown track-map.png and a matching adult lap with a width reference. Verify grid and direction.
-* **PowerPlay Bibra Lake** · Match a Bibra Lake plan to an uncut lap, including both ramps, bridge order and timing line.
+* **PowerPlay Bibra Lake** · Check both ramps and underpass sequence against an uninterrupted adult lap at Bibra Lake.
 * **PowerPlay Welshpool** · Match a Welshpool plan to an uncut lap, including both ramps, bridge order and timing line.
-* **PowerPlay Joondalup** · Match a Joondalup plan to an uncut lap, including both ramps, bridge order and timing line.
+* **PowerPlay Joondalup** · Check both ramps and underpass sequence against an uninterrupted adult lap at Joondalup.
 * **PowerPlay Moorabbin** · Match a Moorabbin plan to an uncut lap, including both ramps, bridge order and timing line.
 * **Extreme Indoor Go Karting Sydney** · Obtain separate dated laps through the two underpasses and Sprint bypass plus bridge length.
 * **Karting Madness Braybrook** · Match the distinctive upper-right return to a complete lap and measure one straight.
 * **Pitstop Karting** · Obtain a stripe-to-stripe lap and photo of grid and pit joins.
 * **Karting Madness Bayswater** · Inspect the Standard plan and match a dated crossing-to-crossing lap to its direction and barriers. Confirm scale with a known span.
-* **PowerPlay Malaga** · Match a Malaga plan to an uncut lap, including both ramps, bridge order and timing line.
+* **PowerPlay Malaga** · Check both ramps and underpass sequence against an uninterrupted adult lap at Malaga.
 * **PowerPlay Campbellfield** · Match a Campbellfield plan to an uncut lap, including both ramps, bridge order and timing line.
 * **PowerPlay Braybrook** · Match a Braybrook plan to an uncut lap, including both ramps, bridge order and timing line.
 * **PowerPlay Northmead** · Match a Northmead plan to an uncut lap, including both ramps, bridge order and timing line.

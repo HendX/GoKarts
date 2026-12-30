@@ -16,17 +16,18 @@ public enum Venue: String, CaseIterable {
     case saltpan = "Saltpan Kart Club", theBend = "The Bend Kartdrome", monarto = "Monarto"
     case wandsworth = "Gravity MAX Wandsworth", stratford = "Gravity MAX Stratford"
     case edmonton = "TeamSport Edmonton", warrington = "TeamSport Warrington"
+    case bibraLake = "Bibra Lake", joondalup = "Joondalup", malaga = "Malaga"
     case driftCity = "Drift City · Onboard study"
     public var deckRoutes: [DeckRoute] { DeckRoute.allCases.filter { $0.venue == self } }
     public var kartLayouts: [KartLayout] { KartLayout.allCases.filter { $0.venue == self } }
-    public var isIndoor: Bool { self == .indoor || self == .hindmarsh || self == .auscarts || self == .fortWayne || [.wandsworth,.stratford,.edmonton,.warrington,.driftCity].contains(self) }
+    public var isIndoor: Bool { self == .indoor || self == .hindmarsh || self == .auscarts || self == .fortWayne || [.wandsworth,.stratford,.edmonton,.warrington,.bibraLake,.joondalup,.malaga,.driftCity].contains(self) }
     public var label: String { isIndoor ? "Indoor" : "Outdoor" }
     // Estimated dry-surface grip relative to the tyre model.
     public var grip: Float { self == .driftCity ? KartSurface.concrete.grip : surface.grip }
     // Tangent polygon and fillet radii. P1 is in relative plan units until calibrated below.
     var layout: [(Float, Float, Float, String)] {
         switch self {
-        case .wandsworth,.stratford,.edmonton,.warrington,.driftCity: return deckRoutes[0].plan
+        case .wandsworth,.stratford,.edmonton,.warrington,.bibraLake,.joondalup,.malaga,.driftCity: return deckRoutes[0].plan
         case .theBend,.monarto: preconditionFailure("Use the aerial layout for this venue")
         case .auscarts: preconditionFailure("Use the illustrated Melbourne layout")
         case .fortWayne: return Self.rumblePlan
@@ -233,7 +234,7 @@ public struct Circuit {
         // Junior electric fleet is documented. Governor is a game estimate.
         if worldCircuit == .xkartsJunior { return 30/3.6*electricPower.speedFraction }
         if worldCircuit == .queenstown { return 40/3.6*electricPower.speedFraction }
-        return (worldCircuit == .volt || worldCircuit == .ozEkarts ? 35/3.6 : (venue == .hindmarsh || venue == .driftCity) ? 50/3.6 : vehicle.topSpeed)*electricPower.speedFraction
+        return (worldCircuit == .volt || worldCircuit == .ozEkarts ? 35/3.6 : (venue == .hindmarsh || venue == .driftCity || deckRoute?.isPerth == true) ? 50/3.6 : vehicle.topSpeed)*electricPower.speedFraction
     }
     public var count: Int { road.count }
     public func index(_ i: Int) -> Int { (i % count + count) % count }

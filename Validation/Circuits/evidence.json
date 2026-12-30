@@ -4750,6 +4750,60 @@
       "rights": "Reference only. No reuse of media authorised.",
       "confidence": "medium",
       "lineage": "www.powerplay.com.au"
+    },
+    "pp-bibra-lake.diagram": {
+      "reference": "Validation/Circuits/PowerPlay.md#bibra-lake",
+      "kind": "trace record",
+      "coverage": "Bibra Lake WA",
+      "configuration": "Two-level course",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Start (915,635), right return (1140,664), outer climb to broad upper bend (500,182), descend to (185,451), lower return (501,589), dogleg (395,476) to (473,375), shaded left hook below the elevated bend, exit via (760,424) and (711,496).",
+      "measurements": {},
+      "limitations": "Oblique illustration only. Scale, ramp limits, heights, track widths and access unmeasured.",
+      "rights": "Reference only.",
+      "confidence": "medium",
+      "lineage": "PowerPlay diagram via user 381b320c18964a73ffede45701636bfb0084d38d5bafa476a7372ed04a534f2d",
+      "supports": [
+        "Bibra Lake"
+      ]
+    },
+    "pp-joondalup.diagram": {
+      "reference": "Validation/Circuits/PowerPlay.md#joondalup",
+      "kind": "trace record",
+      "coverage": "Joondalup WA",
+      "configuration": "Two-level course",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Start (855,544), offset to right return (1103,660), climb to high curved elbow (657,167), descend to (221,596), offset lower return (614,734), jog through (416,597), (548,462), (505,393), beneath the high elbow and back via (719,343) and (691,416).",
+      "measurements": {},
+      "limitations": "Oblique illustration only. Scale, ramp limits, heights, track widths and access unmeasured.",
+      "rights": "Reference only.",
+      "confidence": "medium",
+      "lineage": "PowerPlay diagram via user 10b701e875282f2a8b05a960d9e2f79300d4346eeba1c0852985c6b057bb38f7",
+      "supports": [
+        "Joondalup"
+      ]
+    },
+    "pp-malaga.diagram": {
+      "reference": "Validation/Circuits/PowerPlay.md#malaga",
+      "kind": "trace record",
+      "coverage": "Malaga WA",
+      "configuration": "Two-level course",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Start (769,500), right return (1025,553), climb to (566,155), second upper turn (259,368), descend to lower return (696,650), slight offset to shaded lower hairpin beneath second upper turn, under first turn, exit at (656,310) via (630,400). Two upper corners match the interview.",
+      "measurements": {},
+      "limitations": "Oblique illustration only. Scale, ramp limits, heights, track widths and access unmeasured.",
+      "rights": "Reference only.",
+      "confidence": "medium",
+      "lineage": "PowerPlay diagram via user 55da698046529c6f2cd12969d4389e37cbe73e5edcff91bdd13b0e0221dc8788",
+      "supports": [
+        "Malaga"
+      ]
     }
   },
   "models": {
@@ -5647,6 +5701,69 @@
         "gameover-oxley.kart"
       ],
       "model_source": "Sources/RacingCore/WorldCircuit.swift"
+    },
+    "Bibra Lake": {
+      "basis": "image estimate",
+      "status": "provisional",
+      "era": null,
+      "environment": "stacked",
+      "frame": "Validation/Circuits/PowerPlay.md#bibra-lake",
+      "display": "Map estimate · Scale and ramps approximate",
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "evidence": {
+        "centreline": "pp-bibra-lake.diagram",
+        "direction": "pp-bibra-lake.diagram",
+        "sequence": "pp-bibra-lake.diagram",
+        "connections": "pp-bibra-lake.diagram",
+        "closure": "pp-bibra-lake.diagram",
+        "crossings": "pp-bibra-lake.diagram"
+      },
+      "leads": [
+        "pp-bibra-lake.lap"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift"
+    },
+    "Joondalup": {
+      "basis": "image estimate",
+      "status": "provisional",
+      "era": null,
+      "environment": "stacked",
+      "frame": "Validation/Circuits/PowerPlay.md#joondalup",
+      "display": "Map estimate · Scale and ramps approximate",
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "evidence": {
+        "centreline": "pp-joondalup.diagram",
+        "direction": "pp-joondalup.diagram",
+        "sequence": "pp-joondalup.diagram",
+        "connections": "pp-joondalup.diagram",
+        "closure": "pp-joondalup.diagram",
+        "crossings": "pp-joondalup.diagram"
+      },
+      "leads": [
+        "pp-joondalup.lap"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift"
+    },
+    "Malaga": {
+      "basis": "image estimate",
+      "status": "provisional",
+      "era": null,
+      "environment": "stacked",
+      "frame": "Validation/Circuits/PowerPlay.md#malaga",
+      "display": "Map estimate · Scale and ramps approximate",
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "evidence": {
+        "centreline": "pp-malaga.diagram",
+        "direction": "pp-malaga.diagram",
+        "sequence": "pp-malaga.diagram",
+        "connections": "pp-malaga.diagram",
+        "closure": "pp-malaga.diagram",
+        "crossings": "pp-malaga.diagram"
+      },
+      "leads": [
+        "pp-malaga.lap"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift"
     }
   },
   "retired_models": {

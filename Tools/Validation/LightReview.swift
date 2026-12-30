@@ -7,7 +7,23 @@ import RacingCore
     @MainActor static func main() throws {
         let directory = URL(fileURLWithPath:CommandLine.arguments[1])
         try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true)
-        for (name,route) in [("hindmarsh",EventTrack.kart(.hindmarsh)),("canberra",.world(.powerKart)),("melbourne",.kart(.auscarts)),("elizabeth",.deck(.driftCity)),("holden",.world(.ozEkarts))] {
+        let perth = CommandLine.arguments.contains("--perth")
+        let sites: [(String,EventTrack)] = perth ? EventTrack.all.filter { $0.isPerth }.map { ($0.name,$0) } : [("hindmarsh",EventTrack.kart(.hindmarsh)),("canberra",.world(.powerKart)),("melbourne",.kart(.auscarts)),("elizabeth",.deck(.driftCity)),("holden",.world(.ozEkarts))]
+        for (name,route) in sites {
+            if perth && CommandLine.arguments.contains("--bridges") {
+                let track = route.circuit(reverse:false,terrain:nil)
+                let course = Course(track:track,.electric,versus:.electric,previewOnly:true)
+                for station: Float in [29,55,82,126,163] {
+                    try autoreleasepool {
+                        var scene = Scene(course:course,pose:course.lap.pose(at:station),camera:.driver,guide:false,compare:false,motion:Motion())
+                        scene.nightLighting = CommandLine.arguments.contains("--night")
+                        let bitmap = NSBitmapImageRep(cgImage:scene.preview(960,540))
+                        let file = name+"-"+String(Int(station))+".png"
+                        try bitmap.representation(using:.png,properties:[:])!.write(to:directory.appendingPathComponent(file))
+                    }
+                }
+                continue
+            }
             if CommandLine.arguments.contains("--home") {
                 let track = route.circuit(reverse:false,terrain:nil)
                 let course = Course(track:track,.electric,versus:.electric,previewOnly:true)
@@ -25,7 +41,7 @@ import RacingCore
                 }
                 continue
             }
-            let s = Session.mainMenu(storage:nil,features:.shipping)
+            let s = Session.mainMenu(storage:nil,features:perth ? GameFeatures(edition:.circuitPreview) : .shipping)
             s.identity = DriverLook()
             s.chooseMode(.race)
             s.pickTrack(route)

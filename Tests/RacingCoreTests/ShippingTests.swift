@@ -2,6 +2,26 @@ import XCTest
 @testable import Apex
 
 final class ShippingTests: XCTestCase {
+    @MainActor func testPerthPreviewRoutes() {
+        let s = Session.mainMenu(storage:nil,features:GameFeatures(edition:.circuitPreview))
+        for track in [EventTrack.deck(.bibraLake),.deck(.joondalup),.deck(.malaga)] {
+            XCTAssertFalse(GameFeatures.shipping.admitsOffline(track))
+            XCTAssertNil(EventTrack.onlineChoice(track.name,reverse:false))
+            XCTAssertFalse(s.features.admitsOffline(track,reverse:true))
+            XCTAssertEqual(track.australianState,"WA")
+            for mode in [GameMode.trial,.race] {
+                s.chooseMode(mode)
+                XCTAssertTrue(s.trackSites.contains(track))
+                s.pickTrack(track)
+                s.enterGarage()
+                XCTAssertEqual(s.previewCircuit.name,track.name)
+                XCTAssertEqual(s.selectedVehicle,.electric)
+                s.menuBack()
+                s.menuBack()
+            }
+        }
+    }
+
     @MainActor func testOxleyIsAnOfflinePreviewOnly() {
         let route = EventTrack.world(.oxley)
         XCTAssertFalse(GameFeatures.shipping.admitsOffline(route))

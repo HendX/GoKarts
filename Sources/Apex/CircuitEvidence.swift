@@ -47,6 +47,9 @@ extension EventTrack {
         "Power Kart Raceway · Canberra": .estimate("Map estimate · Width and venue approximate"),
         "Kingston · Indoor Sprint": .estimate("Indoor map estimate · Width approximate"),
         "Oxley · May 2026 · Custom clockwise": .estimate("Map estimate · Custom clockwise"),
+        "Bibra Lake": .estimate("Map estimate · Scale and ramps approximate"),
+        "Joondalup": .estimate("Map estimate · Scale and ramps approximate"),
+        "Malaga": .estimate("Map estimate · Scale and ramps approximate"),
     ]
     static let disputedRoutes: Set<String> = []
 }

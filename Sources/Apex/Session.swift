@@ -480,7 +480,7 @@ enum Channel: String, CaseIterable {
         switch destination {
         case .theBend where self.track.venue != .theBend: recommended = .rt8
         case .monarto where self.track.venue != .monarto: recommended = .two
-        case .hindmarsh,.wandsworth,.stratford,.warrington,.driftCity: recommended = .electric
+        case .hindmarsh,.wandsworth,.stratford,.warrington,.bibraLake,.joondalup,.malaga,.driftCity: recommended = .electric
         case .edmonton: recommended = .four
         default: recommended = nil
         }

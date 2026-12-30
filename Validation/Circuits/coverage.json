@@ -2,10 +2,10 @@
   "total": {
     "identified": 70,
     "researched": 55,
-    "topology_sites": 7,
-    "playable_sites": 11,
-    "playable_layouts": 16,
-    "provisional": 16,
+    "topology_sites": 10,
+    "playable_sites": 14,
+    "playable_layouts": 19,
+    "provisional": 19,
     "developing": 0,
     "verified": 0,
     "high_fidelity": 0,
@@ -99,10 +99,10 @@
     "WA": {
       "identified": 10,
       "researched": 8,
-      "topology_sites": 0,
-      "playable_sites": 0,
-      "playable_layouts": 0,
-      "provisional": 0,
+      "topology_sites": 3,
+      "playable_sites": 3,
+      "playable_layouts": 3,
+      "provisional": 3,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
@@ -221,10 +221,10 @@
     "multi-level indoor electric": {
       "identified": 10,
       "researched": 10,
-      "topology_sites": 0,
-      "playable_sites": 0,
-      "playable_layouts": 0,
-      "provisional": 0,
+      "topology_sites": 3,
+      "playable_sites": 3,
+      "playable_layouts": 3,
+      "provisional": 3,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
@@ -1561,14 +1561,14 @@
       "routes": [
         {
           "layout": "Two-level course",
-          "game": null,
-          "maturity": "research required",
-          "topology_supported": false,
-          "playable": false,
+          "game": "Bibra Lake",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 22.74,
+          "confidence": "medium"
         }
       ],
       "researched": true,
@@ -1601,14 +1601,14 @@
       "routes": [
         {
           "layout": "Two-level course",
-          "game": null,
-          "maturity": "research required",
-          "topology_supported": false,
-          "playable": false,
+          "game": "Joondalup",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 22.74,
+          "confidence": "medium"
         }
       ],
       "researched": true,
@@ -1794,14 +1794,14 @@
       "routes": [
         {
           "layout": "Two-level course",
-          "game": null,
-          "maturity": "research required",
-          "topology_supported": false,
-          "playable": false,
+          "game": "Malaga",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 22.74,
+          "confidence": "medium"
         }
       ],
       "researched": true,

@@ -4,7 +4,7 @@
 
 Welshpool runs clockwise with nine reported bends, predominantly right turns. Three are upstairs and one bend is banked. Its location, bank angle, route order and exact lap distance are unknown. The article compares Malaga with two upstairs. Do not infer any other direction or transfer geometry between sites. The Welshpool tile filename refers to Campbellfield. Exclude it as route evidence. Keep PowerPlay Braybrook separate from Karting Madness.
 
-The following are links for private reference. Image contents and video continuity remain uninspected. For each map, match the timing line, approach to each ramp, upper deck turns, overpass and tunnel before assigning a direction or elevation. No physical pits or width inferred.
+The following are links for private reference. See the supplied drawings below for the later WA route evidence. Image contents and video continuity remain uninspected. For each map, match the timing line, approach to each ramp, upper deck turns, overpass and tunnel before assigning a direction or elevation. No physical pits or width inferred.
 
 |Venue|Operator tile|Video lead|
 |---|---|---|
@@ -16,3 +16,37 @@ The following are links for private reference. Image contents and video continui
 |[Campbellfield](https://www.powerplay.com.au/locations/campbellfield)|[Inspect](https://cdn.prod.website-files.com/5f1e7d70488481e3dc8617e3/68de15cb5838984f9434595e_68ddee5cae01de1e4b295fc4_DSC04768%20-%20Campellfield%20-%202%20-%20Site%20update%20-%20Locations%20Page%20-%20OCT25%20%281%29.jpg)|Need full lap|
 |[Braybrook](https://www.powerplay.com.au/locations/braybrook)|[Inspect](https://cdn.prod.website-files.com/5f1e7d70488481e3dc8617e3/69255b4ec6c21a022e4e13fa_DSC06364%20-%20Braybrook%20Locations%20Tile.jpg)|Need full lap|
 |[Northmead](https://www.powerplay.com.au/locations/northmead)|[Inspect](https://cdn.prod.website-files.com/5f1e7d70488481e3dc8617e3/6a0e6a98bd0536b73c516d56_go-karting-sydney-parramatta-powerplay-next-level-karting.jpg)|Need full lap|
+
+## Supplied route drawings · 31 December 2026
+
+The three venue names are printed diagonally. The supplied drawings supersede thumbnail leads. Their original issue dates and exact URLs are unknown. Upper left pixel origin, x right, y down. Follow chevrons from START towards the right end. The shaded return runs below the striped bridge. No physical pit connector can be traced. The blue pit area is excluded.
+
+Use (x + 1.7y, x − 1.7y)/2 as approximate ground axes along the start and its left normal. Elevated artwork projects upwards. Register the outer legs by continuing their straight approaches and use the striping and occlusion to identify the elevated interval. Rounded tangents and ramp transitions are estimates. [Operator FAQ](https://www.powerplay.com.au/powerplay-frequently-asked-questions) gives only family guidance around 200 m and typically 5.5–6 m wide. Use a nominal length and width, never as verification. Upper height is a clearance assumption.
+
+### Bibra Lake
+
+Image 1 SHA256 381b320c18964a73ffede45701636bfb0084d38d5bafa476a7372ed04a534f2d
+
+Start (915,635), right return (1140,664), outer climb to broad upper bend (500,182), descend to (185,451), lower return (501,589), dogleg (395,476) to (473,375), shaded left hook below the elevated bend, exit via (760,424) and (711,496).
+
+### Joondalup
+
+Image 2 SHA256 10b701e875282f2a8b05a960d9e2f79300d4346eeba1c0852985c6b057bb38f7
+
+Start (855,544), offset to right return (1103,660), climb to high curved elbow (657,167), descend to (221,596), offset lower return (614,734), jog through (416,597), (548,462), (505,393), beneath the high elbow and back via (719,343) and (691,416).
+
+### Malaga
+
+Image 3 SHA256 55da698046529c6f2cd12969d4389e37cbe73e5edcff91bdd13b0e0221dc8788
+
+Start (769,500), right return (1025,553), climb to (566,155), second upper turn (259,368), descend to lower return (696,650), slight offset to shaded lower hairpin beneath second upper turn, under first turn, exit at (656,310) via (630,400). Two upper corners match the interview.
+
+## Mac Indoor Preview
+
+Bibra Lake, Joondalup and Malaga join Oxley in the separate Mac preview. Open Time Trial, Quick Race or Race Event and scroll below Oxley. No reverse, online, production admission or pit geometry. The catalogue now contains 14 provisional research sites and 19 layouts, plus the separate Elizabeth South study. The preview contains nine provisional indoor venues plus that study. The five-site consumer list stays unchanged.
+
+Model details are in DeckRoute.swift. The timing stripe is station zero. The colours distinguish sites in game. The halls, 3.2 m rise and 22 m transitions are generic engineering choices. A game turn may group adjacent arcs. The final CSV diff adds only these three courses, preserving existing direction and turn records. The two projected centreline crossings per site have the elevated run first. The sample check rejects deck clearance of 2.5 m or less over intersecting lane widths. No independent dimensional accuracy is claimed.
+
+Run the release harnesses via Tools/Validation/run.sh after a release test build. Use CircuitReview for exports, MenuReview with an output folder and --perth --indoor small, --perth --paused small or --perth --meeting --custom small. Use LightReview with an output folder and --perth, adding --bridges or --night for driver or lighting checks. Traffic --perth --long exercises two seeds and three difficulties. ReviewPilot is software input.
+
+The baseline three-lap traffic sample had 95 impacts among 72 entries. Reserving room on the racing line, planning speed across the wheelbase and using the close-hairpin traffic policy brought the count to 42. All 72 entries finished. The default solo benchmark completed three clean laps per site. Contact in traffic remains a playtest item. No user driving, physical controller or GPU frame-time sign-off. Compare steering, bridge visibility and pace with an adult onboard before promotion.

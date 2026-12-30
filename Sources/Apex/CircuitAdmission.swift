@@ -26,13 +26,13 @@ enum CircuitAdmission: Equatable {
 
 extension EventTrack {
     var admission: CircuitAdmission { Self.researchIndex[name] ?? .prototype }
-    var allowsReverse: Bool { self != .world(.ozEkarts) && self != .world(.oxley) && self != .world(.kingston) && self != .world(.powerKart) && self != .world(.nuriootpa) && admission != .study }
+    var allowsReverse: Bool { !isPerth && self != .world(.ozEkarts) && self != .world(.oxley) && self != .world(.kingston) && self != .world(.powerKart) && self != .world(.nuriootpa) && admission != .study }
     var routeDisclosure: String {
         Self.disputedRoutes.contains(name) ? "Fictional route · Conflicts with route evidence" : admission.detail
     }
 
     static func onlineChoice(_ name: String, reverse: Bool) -> EventTrack? {
-        all.first { $0 != .world(.oxley) && !$0.isGP && $0.name == name && $0.admission.released &&
+        all.first { !$0.isPerth && $0 != .world(.oxley) && !$0.isGP && $0.name == name && $0.admission.released &&
             (!reverse || $0.allowsReverse) }
     }
 
@@ -55,7 +55,7 @@ extension EventTrack {
 extension Session {
     func permitsTrack(_ item: EventTrack) -> Bool {
         guard !item.isGP, EventTrack.all.contains(item) else { return false }
-        if eventMode == .online { return features.network && features.admits(item) }
+        if eventMode == .online { return features.network && features.admits(item) && EventTrack.onlineChoice(item.name,reverse:false) != nil }
         return features.admitsOffline(item) || (features.researchAccess && (item.admission == .study || circuitLab))
     }
 

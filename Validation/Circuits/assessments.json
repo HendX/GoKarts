@@ -1168,32 +1168,6 @@
         ]
       }
     ],
-    "pp-bibra-lake": [
-      {
-        "layout": "Two-level course",
-        "status": "research in progress",
-        "sources": [
-          "pp-bibra-lake.1",
-          "pp-bibra-lake.2",
-          "pp-bibra-lake.index",
-          "pp-bibra-lake.lap"
-        ],
-        "next": "Match a Bibra Lake plan to an uncut lap, including both ramps, bridge order and timing line.",
-        "request": null,
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Two-level course",
-            "scope": "Operator-level description. No shared layout assumed.",
-            "source": "https://www.powerplay.com.au/locations/bibra-lake",
-            "direction": null,
-            "length_m": null
-          }
-        ]
-      }
-    ],
     "pp-welshpool": [
       {
         "layout": "Two-level course",
@@ -1221,32 +1195,6 @@
             "scope": "The Proving Ground. Clockwise, nine corners with more rights, three upstairs and one banked bend.",
             "source": "https://www.perthnow.com.au/lifestyle/start-your-engines-powerplay-indoor-go-karting-track-opens-in-welshpool-c-22050749",
             "direction": "CW",
-            "length_m": null
-          }
-        ]
-      }
-    ],
-    "pp-joondalup": [
-      {
-        "layout": "Two-level course",
-        "status": "research in progress",
-        "sources": [
-          "pp-joondalup.1",
-          "pp-joondalup.2",
-          "pp-joondalup.index",
-          "pp-joondalup.lap"
-        ],
-        "next": "Match a Joondalup plan to an uncut lap, including both ramps, bridge order and timing line.",
-        "request": null,
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Two-level course",
-            "scope": "Operator-level description. No shared layout assumed.",
-            "source": "https://www.powerplay.com.au/locations/joondalup",
-            "direction": null,
             "length_m": null
           }
         ]
@@ -1462,39 +1410,6 @@
         "coverage_pct": null,
         "confidence": "unassessed",
         "observations": []
-      }
-    ],
-    "pp-malaga": [
-      {
-        "layout": "Two-level course",
-        "status": "research in progress",
-        "sources": [
-          "pp-malaga.1",
-          "pp-malaga.index",
-          "pp-malaga.interview",
-          "pp-malaga.lap"
-        ],
-        "next": "Match a Malaga plan to an uncut lap, including both ramps, bridge order and timing line.",
-        "request": null,
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Two-level course",
-            "scope": "2/670 Marshall Rd, Malaga. Operator describes two levels with ramps.",
-            "source": "https://www.powerplay.com.au/locations/malaga",
-            "direction": null,
-            "length_m": null
-          },
-          {
-            "layout": "Two-level course",
-            "scope": "Designer compares Malaga with two bends upstairs.",
-            "source": "https://www.perthnow.com.au/lifestyle/start-your-engines-powerplay-indoor-go-karting-track-opens-in-welshpool-c-22050749",
-            "direction": null,
-            "length_m": null
-          }
-        ]
       }
     ],
     "pp-campbellfield": [
@@ -9739,6 +9654,543 @@
       "last_geometry_verification": null,
       "next": "Confirm direction and scale on May 2026 layout.",
       "official_direction": null,
+      "event_comparisons_only": []
+    },
+    "Bibra Lake": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": "pp-bibra-lake.diagram",
+          "sequence": "LLLLRLRRL",
+          "closure_m": 0.5,
+          "nominal_m": 200.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 22.74,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "pp-bibra-lake.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "pp-bibra-lake.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "pp-bibra-lake.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "direction": {
+                "source": "pp-bibra-lake.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "crossings": {
+                "source": "pp-bibra-lake.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "grid",
+              "branches"
+            ],
+            "coverage_pct": 71.43,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "pp-bibra-lake.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "pp-bibra-lake.lap"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift",
+      "venue": "pp-bibra-lake",
+      "configuration": "Two-level course",
+      "source_ids": [
+        "pp-bibra-lake.1",
+        "pp-bibra-lake.2",
+        "pp-bibra-lake.index",
+        "pp-bibra-lake.lap",
+        "pp-bibra-lake.diagram"
+      ],
+      "request": null,
+      "last_geometry_verification": null,
+      "next": "Check both ramps and underpass sequence against an uninterrupted adult lap at Bibra Lake.",
+      "official_direction": "ACW",
+      "event_comparisons_only": []
+    },
+    "Joondalup": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": "pp-joondalup.diagram",
+          "sequence": "RLLLLRLRLRRL",
+          "closure_m": 0.5,
+          "nominal_m": 200.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 22.74,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "pp-joondalup.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "pp-joondalup.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "pp-joondalup.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "direction": {
+                "source": "pp-joondalup.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "crossings": {
+                "source": "pp-joondalup.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "grid",
+              "branches"
+            ],
+            "coverage_pct": 71.43,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "pp-joondalup.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "pp-joondalup.lap"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift",
+      "venue": "pp-joondalup",
+      "configuration": "Two-level course",
+      "source_ids": [
+        "pp-joondalup.1",
+        "pp-joondalup.2",
+        "pp-joondalup.index",
+        "pp-joondalup.lap",
+        "pp-joondalup.diagram"
+      ],
+      "request": null,
+      "last_geometry_verification": null,
+      "next": "Check both ramps and underpass sequence against an uninterrupted adult lap at Joondalup.",
+      "official_direction": "ACW",
+      "event_comparisons_only": []
+    },
+    "Malaga": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Width, scale, deck heights, grades, grid and hall estimated. Pit omitted.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": "pp-malaga.diagram",
+          "sequence": "LLLLLRRRL",
+          "closure_m": 0.5,
+          "nominal_m": 200.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 22.74,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "pp-malaga.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "pp-malaga.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "pp-malaga.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "direction": {
+                "source": "pp-malaga.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "crossings": {
+                "source": "pp-malaga.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "grid",
+              "branches"
+            ],
+            "coverage_pct": 71.43,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "pp-malaga.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "pp-malaga.lap"
+      ],
+      "model_source": "Sources/RacingCore/DeckRoute.swift",
+      "venue": "pp-malaga",
+      "configuration": "Two-level course",
+      "source_ids": [
+        "pp-malaga.1",
+        "pp-malaga.index",
+        "pp-malaga.interview",
+        "pp-malaga.lap",
+        "pp-malaga.diagram"
+      ],
+      "request": null,
+      "last_geometry_verification": null,
+      "next": "Check both ramps and underpass sequence against an uninterrupted adult lap at Malaga.",
+      "official_direction": "ACW",
       "event_comparisons_only": []
     }
   },

@@ -834,3 +834,9 @@ Repeat the Traffic runs with --impacts to classify the 297 participant reports i
 ## 31 December 2026 · Build 105
 
 [Event scoring and recovery](Validation/ProductionEvent/Scoring.md) covers three points profiles and 81 rule combinations. The first five consumer venues remain the acceptance set. Welshpool is a research lead only.
+
+## 31 December 2026 · WA local preview
+
+[PowerPlay trace and limitations](Validation/Circuits/PowerPlay.md). Three supplied diagrams added Bibra Lake, Joondalup and Malaga. Preview 6 → 9 real provisional venues. Research 11 → 14 with 16 → 19 layouts. Consumer 5 → 5. Elizabeth South remains separate.
+
+Release selection passed 36 tests. Research passed 15 including sampled bridge footprints. Six Time Trial laps finished (two per course). All 12 Custom sessions progressed through classification. In traffic, 72 three-lap races across Club, Sport and Pro, eight seeds per difficulty and three venues yielded 288 finishes. This includes 216 entries on six holdout seeds. Contacts still occur. An example is the Bibra Lake Custom qualifier in which just one kart set a valid lap. No claim of clean pack racing or measured accuracy. The camera review includes day, night, bridge and cockpit captures. Local review files are in dist/Perth review and excluded from source control.

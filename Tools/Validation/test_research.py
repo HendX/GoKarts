@@ -15,6 +15,34 @@ class PolicyTests(unittest.TestCase):
         self.models = raw['models']
         self.retired = raw['retired_models']
 
+    def test_perth_bridges(self):
+        # Regression against the three supplied drawings. The numerical
+        # clearance is an engineering check, not a measured venue height.
+        with (audit.DATA/'sequences.csv').open() as f:
+            sequences = list(csv.DictReader(f))
+        for name, order in [('Bibra Lake','LLLLRLRRL'), ('Joondalup','RLLLLRLRLRRL'), ('Malaga','LLLLLRRRL')]:
+            self.assertEqual([(r['reverse'],r['model_turns']) for r in sequences if r['name']==name],
+                             [('false',order)])
+            with (audit.DATA/(name+'.csv')).open() as f:
+                road = [tuple(float(r[k]) for k in ('x','y','height','width')) for r in csv.DictReader(f)]
+            self.assertEqual(len(road),400)
+            crossings = 0
+            for i,(x,y,z,w) in enumerate(road):
+                u,v,_,_ = road[(i+1)%len(road)]
+                for j in range(i+32,min(i+len(road)-31,len(road))):
+                    a,b,h,k = road[j]
+                    if math.hypot(x-a,y-b) >= (w+k)/2:
+                        continue
+                    self.assertGreater(abs(z-h),2.5,(name,i,j))
+                    c,d,_,_ = road[(j+1)%len(road)]
+                    def side(px,py,qx,qy,rx,ry):
+                        return (qx-px)*(ry-py)-(qy-py)*(rx-px)
+                    if (side(x,y,u,v,a,b)*side(x,y,u,v,c,d)<0 and
+                            side(a,b,c,d,x,y)*side(a,b,c,d,u,v)<0):
+                        self.assertGreater(z,h)
+                        crossings += 1
+            self.assertEqual(crossings,2,name)
+
     def test_kingston_plan_order_and_rail_clearance(self):
         # Compare the actual game export with selected points in the supplied
         # illustration. This guards trace drift, not real-world accuracy.
