@@ -219,11 +219,18 @@ struct RaceDebrief: View {
                 Text("Fastest clean lap sets the grid. Drivers without a time start at the back.")
                 Text(next+"  /  "+s.raceFormat.label).bold()
             } else {
-                HStack {
-                    Text(result == nil ? "Finishing" : table.complete ? "Overall results" : "Event standings")
+                if let winner = table.winner {
+                    HStack {
+                        Image(systemName:"trophy.fill").foregroundStyle(Color.racingOrange)
+                        Text("EVENT WINNER").font(.caption.bold()).tracking(1)
+                        Spacer()
+                        Text(race.entrants.first { $0.number == winner }?.name ?? "You")
+                            .font(.title.bold().italic())
+                    }.lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal,18).padding(.vertical,6)
+                        .foregroundStyle(Color.paddockGreen).background(Color.racingCream,in:RacePlate())
+                } else {
+                    Text(result == nil ? "Finishing" : table.complete ? "No classified finishers" : "Event standings")
                         .font(.title3.bold().italic())
-                    Spacer()
-                    if table.complete { Image(systemName:"trophy.fill").foregroundStyle(Color.racingOrange) }
                 }
                 ForEach(Array(table.standings.enumerated()),id:\.element) { rank,id in
                     HStack(spacing:8) {

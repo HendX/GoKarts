@@ -1192,6 +1192,29 @@
         ]
       }
     ],
+    "pp-welshpool": [
+      {
+        "layout": "Two-level course",
+        "status": "research in progress",
+        "sources": [
+          "pp-welshpool.1"
+        ],
+        "next": "Obtain both deck plans and a continuous onboard matching the ramps and bridge crossings.",
+        "request": null,
+        "accuracy_pct": null,
+        "coverage_pct": null,
+        "confidence": "unassessed",
+        "observations": [
+          {
+            "layout": "Two-level course",
+            "scope": "Operator identifies 166 Welshpool Rd and two storeys with ramps and bridges. Crossing order unknown.",
+            "source": "https://www.powerplay.com.au/perth",
+            "direction": null,
+            "length_m": null
+          }
+        ]
+      }
+    ],
     "pp-joondalup": [
       {
         "layout": "Two-level course",

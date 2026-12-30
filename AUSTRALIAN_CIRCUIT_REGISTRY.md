@@ -4,9 +4,9 @@
 
 **Development inventory.** Normal and playable below describe the research build. The narrower [consumer roster and validation gates](Validation/Release/README.md) govern distribution.
 
-65 discovered sites across eight jurisdictions. 42 have a source observation linked to a named layout. 16 have game models, 12 are accessible offline and 0 are verified.
+66 discovered sites across eight jurisdictions. 43 have a source observation linked to a named layout. 16 have game models, 12 are accessible offline and 0 are verified.
 
-76 registered layouts include 23 game models. 11 sites have 16 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
+77 registered layouts include 23 game models. 11 sites have 16 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
 
 ### National maturity
 
@@ -21,8 +21,8 @@
 |SA|13|13|4|7|12|12|0|0|0|5|
 |TAS|5|1|1|1|1|1|0|0|0|0|
 |VIC|12|11|1|1|1|1|0|0|0|1|
-|WA|8|6|0|0|0|0|0|0|0|1|
-|Australia|65|50|7|11|16|16|0|0|0|9|
+|WA|9|7|0|0|0|0|0|0|0|1|
+|Australia|66|51|7|11|16|16|0|0|0|9|
 
 |Category|Known|Researched|Topology|Playable sites|Layouts|Provisional|Developing|Verified|High fidelity|Blocked|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -35,12 +35,12 @@
 |mixed electric rental|1|1|1|1|1|1|0|0|0|0|
 |mixed rental|1|1|0|0|0|0|0|0|0|1|
 |multi-level indoor combustion|1|1|0|0|0|0|0|0|0|0|
-|multi-level indoor electric|5|5|0|0|0|0|0|0|0|1|
+|multi-level indoor electric|6|6|0|0|0|0|0|0|0|1|
 |multi-level mixed rental|2|0|0|0|0|0|0|0|0|0|
 |outdoor rental|5|4|0|3|5|5|0|0|0|1|
 |outdoor rental and club use|1|1|0|0|0|0|0|0|0|0|
 |outdoor rental and competition|1|1|0|0|0|0|0|0|0|1|
-|Australia|65|50|7|11|16|16|0|0|0|9|
+|Australia|66|51|7|11|16|16|0|0|0|9|
 
 Discovery set checked through 30 December 2026. Coverage is incomplete. Listed means the venue has an operator, club or event listing. Verify opening and layout eligibility before relying on it. Closed-unspecified leaves the duration unresolved. A dash or JSON null means unknown. Coordinates are reference anchors in latitude, longitude order. No imagery is embedded. The linked records support venue and distance claims. Route labels can be game names or descriptive shorthand.
 
@@ -112,6 +112,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |WA|Hi Voltage Entertainment, Belmont [ref 1](https://hivoltageentertainment.com.au/go-karts/) [ref 2](https://hivoltageentertainment.com.au/contact-us/) [ref 3](https://www.youtube.com/watch?v=DrnW0BGnqT0)|indoor electric rental|listed|Indoor circuit —|1 · unbuilt|
 |WA|PowerPlay Bibra Lake, Bibra Lake [ref 1](https://www.powerplay.com.au/locations/bibra-lake) [ref 2](https://www.powerplay.com.au/race-and-play)|multi-level indoor electric|listed|Two-level course —|2 · unbuilt|
 |WA|PowerPlay Joondalup, Joondalup [ref 1](https://www.powerplay.com.au/locations/joondalup) [ref 2](https://www.powerplay.com.au/race-and-play)|multi-level indoor electric|listed|Two-level course —|2 · unbuilt|
+|WA|PowerPlay Welshpool, Welshpool [ref 1](https://www.powerplay.com.au/perth)|multi-level indoor electric|listed|Two-level course —|2 · unbuilt|
 |WA|Wanneroo International Raceway, Neerabup [ref 1](https://tigerkartclub.com.au/our-tracks/)|competition|listed|Main 1025 both|2 · unbuilt|
 
 ## Model inventory and release status
@@ -243,6 +244,7 @@ These observations keep conflicting figures and event directions separate. A mis
 |Hi Voltage Entertainment|Indoor circuit|[Length lower bound. Width variation unknown.](https://hivoltageentertainment.com.au/go-karts/)|—|—|
 |PowerPlay Bibra Lake|Two-level course|[Operator-level description. No shared layout assumed.](https://www.powerplay.com.au/locations/bibra-lake)|—|—|
 |PowerPlay Joondalup|Two-level course|[Operator-level description. No shared layout assumed.](https://www.powerplay.com.au/locations/joondalup)|—|—|
+|PowerPlay Welshpool|Two-level course|[Operator identifies 166 Welshpool Rd and two storeys with ramps and bridges. Crossing order unknown.](https://www.powerplay.com.au/perth)|—|—|
 
 ## Research and development queue
 
@@ -293,6 +295,7 @@ These observations keep conflicting figures and event directions separate. A mis
 * **Hyper Karting Melbourne** · Obtain a Docklands plan and complete lap independent of Sydney.
 * **OZ-EKARTS Thomastown** · Obtain the linked Thomastown track-map.png and a matching adult lap with a width reference. Verify grid and direction.
 * **PowerPlay Bibra Lake** · Locate separate upper and lower plans at Bibra Lake and match ramps to a continuous lap.
+* **PowerPlay Welshpool** · Obtain both deck plans and a continuous onboard matching the ramps and bridge crossings.
 * **PowerPlay Joondalup** · Locate separate upper and lower plans at Joondalup and match ramps to a continuous lap.
 * **PowerPlay Moorabbin** · Locate separate upper and lower plans at Moorabbin and match ramps to a continuous lap.
 * **Extreme Indoor Go Karting Sydney** · Obtain separate dated laps through the two underpasses and Sprint bypass plus bridge length.

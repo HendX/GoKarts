@@ -56,13 +56,33 @@ public struct RaceMeeting: Equatable {
         public enum Finale: String, Codable, CaseIterable {
             case off = "Off", standard = "Normal", double = "Double"
         }
+        /// Generic game scoring options, independent of venue regulations.
+        public enum Scoring: String, Codable, CaseIterable {
+            case classic = "Classic", close = "Close", wins = "Wins"
+            public var awards: [Int] {
+                switch self {
+                case .classic: return [10,7,5,3]
+                case .close: return [5,4,3,2]
+                case .wins: return [12,6,3,1]
+                }
+            }
+        }
+        public var scoring: Scoring
         public var qualifier: Qualifier
         public var second: SecondGrid
         public var finale: Finale
-        public init(qualifier: Qualifier = .two, second: SecondGrid = .pair, finale: Finale = .standard) {
+        public init(qualifier: Qualifier = .two, second: SecondGrid = .pair, finale: Finale = .standard, scoring: Scoring = .classic) {
+            self.scoring = scoring
             self.qualifier = qualifier
             self.second = second
             self.finale = finale
+        }
+        public init(from decoder: Decoder) throws {
+            let fields = try decoder.container(keyedBy:CodingKeys.self)
+            self.init(qualifier:try fields.decode(Qualifier.self,forKey:.qualifier),
+                      second:try fields.decode(SecondGrid.self,forKey:.second),
+                      finale:try fields.decode(Finale.self,forKey:.finale),
+                      scoring:try fields.decodeIfPresent(Scoring.self,forKey:.scoring) ?? .classic)
         }
         public var summary: String {
             let grid = second == .previous ? "Keep heat 1 order" : second == .pair ? "Reverse the top two" : "Reverse all finishers"
@@ -75,13 +95,14 @@ public struct RaceMeeting: Equatable {
         var rounds = [Round("Heat 1",grid:.previous,kind:.heat),Round("Heat 2",grid:.reverse(4),kind:.heat)]
         switch preset {
         case .custom:
-            rounds[1] = Round("Heat 2",grid:rules.second.grid,kind:.heat)
+            rounds[0] = Round("Heat 1",grid:.previous,kind:.heat,points:rules.scoring.awards)
+            rounds[1] = Round("Heat 2",grid:rules.second.grid,kind:.heat,points:rules.scoring.awards)
             if rules.qualifier != .off {
                 rounds.insert(Round("Qualifying",grid:.previous,kind:.qualifying),at:0)
             }
             if rules.finale != .off {
                 let scale = rules.finale == .double ? 2 : 1
-                rounds.append(Round("Final",grid:.points,kind:.final,points:rounds[1].points.map { $0*scale }))
+                rounds.append(Round("Final",grid:.points,kind:.final,points:rules.scoring.awards.map { $0*scale }))
             }
         case .sprint: break
         case .cup: rounds.append(Round("Final",grid:.points,kind:.final))
@@ -101,7 +122,7 @@ public struct RaceMeeting: Equatable {
         public let grid: Grid
         public let points: [Int]
         public let kind: Kind
-        public init(_ title: String, grid: Grid, kind: Kind = .race, points: [Int] = [10,7,5,3]) {
+        public init(_ title: String, grid: Grid, kind: Kind = .race, points: [Int] = Rules.Scoring.classic.awards) {
             self.title = title
             self.grid = grid
             self.kind = kind
@@ -133,6 +154,19 @@ public struct RaceMeeting: Equatable {
         let order = Self.qualifyingGrid(drivers,validTimes:qualifyingTimes.mapValues { [$0] })
         results.append(order.filter { qualifyingTimes[$0] != nil })
         return true
+    }
+    public var pointsSummary: String {
+        let scoring = rounds.filter { !$0.points.isEmpty }
+        guard let first = scoring.first else { return "" }
+        let base = first.points.map(String.init).joined(separator:" / ")
+        if let last = scoring.last, last.points != first.points {
+            return "Heats  "+base+"    Final  "+last.points.map(String.init).joined(separator:" / ")
+        }
+        return "Points  "+base
+    }
+    public var winner: Int? {
+        guard complete, results.indices.contains(where: { rounds[$0].kind != .qualifying && !results[$0].isEmpty }) else { return nil }
+        return standings.first
     }
     public var standings: [Int] {
         drivers.sorted { a,b in

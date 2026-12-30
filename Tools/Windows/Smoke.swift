@@ -11,10 +11,10 @@ import Foundation
         precondition(gp.recordQualifying(round:0,best:[1:22,3:.nan,27:21]))
         precondition(gp.grid == [27,1,3,2])
         precondition(gp.record(round:1,finishers:[1,27]) && gp.standings == [1,27,3,2])
-        var custom = RaceMeeting.make(.custom,rules:.init(qualifier:.off,second:.pair,finale:.double))
+        var custom = RaceMeeting.make(.custom,rules:.init(qualifier:.off,second:.pair,finale:.double,scoring:.wins))
         precondition(custom.record(round:0,finishers:[27,1,2,3]) && custom.grid == [1,27,2,3])
         precondition(custom.record(round:1,finishers:[2,1,27,3]) && custom.grid == [2,27,1,3])
-        precondition(custom.record(round:2,finishers:[1,3,2,27]) && custom.scores[1] == 34)
+        precondition(custom.record(round:2,finishers:[1,3,2,27]) && custom.scores[1] == 36 && custom.winner == 1)
         let routes: [Circuit] = [Circuit(.hindmarsh), Circuit(world:.powerKart),
                                 Circuit(kartLayout:.monartoA), Circuit(world:.nuriootpa)]
         for (index,track) in routes.enumerated() {

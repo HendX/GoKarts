@@ -83,7 +83,8 @@ private struct GridMenu: View {
     @AppStorage("mobile.qualifier") private var qualifier = RaceMeeting.Rules.Qualifier.two
     @AppStorage("mobile.secondGrid") private var second = RaceMeeting.Rules.SecondGrid.pair
     @AppStorage("mobile.finale") private var finale = RaceMeeting.Rules.Finale.standard
-    private var rules: RaceMeeting.Rules { .init(qualifier:qualifier,second:second,finale:finale) }
+    @AppStorage("mobile.scoring") private var scoring = RaceMeeting.Rules.Scoring.classic
+    private var rules: RaceMeeting.Rules { .init(qualifier:qualifier,second:second,finale:finale,scoring:scoring) }
 
     private func ruleRow<T: CaseIterable & RawRepresentable & Hashable>(_ name: String,_ selection: Binding<T>) -> some View where T.RawValue == String {
         HStack {
@@ -155,6 +156,7 @@ private struct GridMenu: View {
                                 case .raceLength: if mode == .race { timed.toggle() }
                                 case .qualifying: if event && preset == .custom { cycle($qualifier) }
                                 case .secondGrid: if event && preset == .custom { cycle($second) }
+                                case .scoring: if event && preset == .custom { cycle($scoring) }
                                 case .finalPoints: if event && preset == .custom { cycle($finale) }
                                 case .preset:
                                     if event {
@@ -209,10 +211,12 @@ private struct GridMenu: View {
                                 if preset == .custom {
                                     ruleRow("Qualifying",$qualifier)
                                     ruleRow("Heat 2",$second)
+                                    ruleRow("Points",$scoring)
                                     ruleRow("Final",$finale)
+                                    Text(RaceMeeting.make(.custom,rules:rules).pointsSummary).font(.caption.bold()).foregroundStyle(Color.ice)
                                     Text(rules.summary).font(.caption.bold())
                                     if GCController.current?.extendedGamepad != nil {
-                                        Text("RS  ↑ Qualify    ← Grid    ↓ Final    → Laps / time").font(.caption.bold())
+                                        Text("RS  ↑ Qualify    ← Grid    ↓ Final    → Laps / time    View  Points").font(.caption.bold())
                                     }
                                 } else { Text(preset.rule).font(.caption.bold()) }
                             }
@@ -323,7 +327,13 @@ private struct Intermission: View {
                 if let meeting = session.meeting, session.phase == .finished {
                     Text(meeting.rounds[meeting.index].title).font(.headline)
                     if let result = session.result {
-                        Text(meeting.qualifying ? "Starting grid" : result.complete ? "Overall results" : "Event standings").bold()
+                        if let winner = result.winner {
+                            Label("Event winner  ·  "+(run.field?.entrants.first { $0.number == winner }?.name ?? "You"),systemImage:"trophy.fill")
+                                .font(.title2.bold().italic()).padding(.horizontal,18).padding(.vertical,6)
+                                .foregroundStyle(Color.paddockGreen).background(Color.racingCream,in:RacePlate())
+                        } else {
+                            Text(meeting.qualifying ? "Starting grid" : result.complete ? "No classified finishers" : "Event standings").bold()
+                        }
                         ForEach(meeting.qualifying ? result.grid : result.standings,id:\.self) { id in
                             HStack {
                                 Text(run.field?.entrants.first(where:{ $0.number == id })?.name ?? "You")

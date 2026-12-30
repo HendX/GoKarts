@@ -1,6 +1,6 @@
 #!/bin/bash
-# Assemble a local preview from an existing 0.45.0 asset bundle and the
-# release test binary. Leave the consumer application and its roster intact.
+# Assemble a local preview from an matching Mac asset bundle and the
+# release binary. Leave the consumer application and its roster intact.
 set -eu
 cd "$(dirname "$0")/../.."
 python3 -B Tools/Validation/research.py --check

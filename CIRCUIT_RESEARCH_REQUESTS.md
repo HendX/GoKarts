@@ -1,6 +1,6 @@
 # Outstanding reference requests
 
-30 December 2026 · Requests cover karting only. Research blocked where indicated. A dated image or clip for the named configuration is enough to reopen investigation. No need to research other venues. Preserve the source clock and tell us if a clip is mirrored, edited or from a different season.
+31 December 2026 · Requests cover karting only. Research blocked where indicated. A dated image or clip for the named configuration is enough to reopen investigation. No need to research other venues. Preserve the source clock and tell us if a clip is mirrored, edited or from a different season.
 
 ## First priority · indoor coverage by state
 
@@ -11,6 +11,7 @@ Five provisional indoor venues cover SA, VIC and TAS plus the ACT. Prioritise QL
 |TAS · Kingston · playable|Received [indoor plan](https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png) and [guide](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf)|250 m indoor Sprint laps with timing stripe visible. Exclude Combined and the drawbridge.|
 |QLD · Oxley · Mac preview|[May 2026 layout](https://www.gameoverbrisbane.com.au/go-karts) received. The [2025 lap](https://www.youtube.com/watch?v=T6plb6gcCv8) predates it.|One adult onboard of the new five-hairpin configuration starting before the stripe, or the new plan with arrows and stripe. One measured rail span for scale. No need to resend the old lap.|
 |NSW · Moore Park|[Sprint plan](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200)|Dated Sprint lap matching this diagram. If unavailable, [Bankstown footage](https://www.youtube.com/watch?v=BvfMV7iANhU) is a separate candidate.|
+|WA · Welshpool|[Operator](https://www.powerplay.com.au/perth) confirms two levels. [Opening clip](https://www.youtube.com/watch?v=g9ZwJnyYBC4) is a lead only.|A photo of both deck plans and one uncut adult lap showing each ramp, crossing and the same timing line twice.|
 |WA · Belmont|[Hi Voltage visit](https://www.youtube.com/watch?v=DrnW0BGnqT0)|Only useful for tracing if it includes an uninterrupted adult lap. Otherwise seek a photo of the current layout board and an adult onboard.|
 
 Oxley map, kart card, older onboard and Kingston drawings reviewed. Other video links remain leads. Ideally supply two successive laps with the start line, date and configuration. A known clear width between barriers at the line is helpful if available. No need to crop or measure footage.

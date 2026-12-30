@@ -1,6 +1,10 @@
-# Consumer release decision · 0.45.0 (104)
+# Consumer release decision · 0.45.1 (105)
 
-30 December 2026 · **Hold distribution on all platforms.** [Plan](RELEASE_ROADMAP.md) · [Device evidence](PLATFORM_COMPATIBILITY.md) · [Outstanding issues](KNOWN_ISSUES.md)
+31 December 2026 · **Hold distribution on all platforms.** [Plan](RELEASE_ROADMAP.md) · [Device evidence](PLATFORM_COMPATIBILITY.md) · [Outstanding issues](KNOWN_ISSUES.md)
+
+## Custom event scoring · 105
+
+[Event review and test matrix](Validation/ProductionEvent/Scoring.md). Build 105 adds scoring choices and a separate event winner. The five-venue consumer roster and all distribution holds remain in force.
 
 ## Oxley · 31 December · local Mac preview only
 

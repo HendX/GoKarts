@@ -61,19 +61,21 @@ private final class SilentReviewOutput: GameAudioOutput {
         if CommandLine.arguments.contains("--meeting") {
             try capture("home")
             let timed = CommandLine.arguments.contains("--timed")
+            let featured: EventTrack = CommandLine.arguments.contains("--oxley") ? .world(.oxley) : .kart(.hindmarsh)
             let roster = timed ? [EventTrack.kart(.hindmarsh),.world(.powerKart)] :
-                EventTrack.all.filter { GameFeatures.shipping.admitsOffline($0) }
+                EventTrack.all.filter { GameFeatures.shipping.admitsOffline($0) || $0 == featured }
             for track in roster {
                 s.chooseMeeting()
                 if CommandLine.arguments.contains("--custom") {
-                    s.configureMeeting(preset:.custom,rules:.init(qualifier:.three,second:.pair,finale:.double))
+                    s.configureMeeting(preset:.custom,rules:.init(qualifier:.three,second:.pair,finale:.double,scoring:.wins))
                 } else {
                     s.configureMeeting(preset:CommandLine.arguments.contains("--gp") ? .grandPrix : timed ? .sprint : .cup)
                 }
                 s.pickTrack(track)
                 s.enterGarage()
                 s.raceFormat = timed ? .minutes(1) : .laps(1)
-                if track == .kart(.hindmarsh) { try capture("event-setup") }
+                precondition(s.eventTrack == track)
+                if track == featured { try capture("event-setup") }
                 s.startEvent()
                 s.fieldSeed = 78
                 s.restartEvent()
@@ -89,7 +91,7 @@ private final class SilentReviewOutput: GameAudioOutput {
                     for i in 0..<1800 where s.classifiedMeeting == nil { s.tick(start+Double(i)/60,pollPad:false) }
                     guard let result = s.classifiedMeeting else { throw CaptureError.rendering }
                     print(result.qualifyingTimes,track.consumerTitle,round,finish,race.startingOrder,result.results[round],result.standings,result.scores)
-                    if track == .kart(.hindmarsh)  { try capture("result-"+String(round)) }
+                    if track == featured { try capture("result-"+String(round)) }
                     if !result.complete { s.activateMenuItem() }
                 }
                 s.leaveEvent()

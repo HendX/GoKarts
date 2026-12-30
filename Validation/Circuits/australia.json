@@ -3738,6 +3738,60 @@
       ]
     },
     {
+      "id": "pp-welshpool",
+      "state": "WA",
+      "locality": "Welshpool",
+      "venue": "PowerPlay Welshpool",
+      "type": "multi-level indoor electric",
+      "status": "listed",
+      "checked": "2026-12-31",
+      "anchor": null,
+      "layouts": [
+        {
+          "name": "Two-level course",
+          "reference_m": null,
+          "direction": null,
+          "game": null,
+          "timing_reference": null,
+          "availability": "unbuilt",
+          "reconstruction": "research in progress",
+          "last_geometry_verification": null
+        }
+      ],
+      "sources": [
+        "https://www.powerplay.com.au/perth"
+      ],
+      "imagery": null,
+      "elevation": null,
+      "surveyed_edges": null,
+      "implementation": "research",
+      "geometry": null,
+      "environment": null,
+      "confidence": "published details only",
+      "next": "Obtain both deck plans and a continuous onboard matching the ramps and bridge crossings.",
+      "priority": 2,
+      "width_m": null,
+      "straight_width_m": null,
+      "reference_capacity": null,
+      "magnetic_strips": null,
+      "reference_configurations": null,
+      "source_note": "Operator identifies 166 Welshpool Rd and two storeys with ramps and bridges. Crossing order unknown.",
+      "evidence": [
+        "pp-welshpool.1"
+      ],
+      "last_audit": "2026-12-31",
+      "request": null,
+      "observations": [
+        {
+          "layout": "Two-level course",
+          "scope": "Operator identifies 166 Welshpool Rd and two storeys with ramps and bridges. Crossing order unknown.",
+          "source": "https://www.powerplay.com.au/perth",
+          "direction": null,
+          "length_m": null
+        }
+      ]
+    },
+    {
       "id": "pp-joondalup",
       "state": "WA",
       "locality": "Joondalup",

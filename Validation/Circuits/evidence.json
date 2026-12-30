@@ -4465,6 +4465,21 @@
       "supports": [
         "Oxley · May 2026 · Custom clockwise"
       ]
+    },
+    "pp-welshpool.1": {
+      "reference": "https://www.powerplay.com.au/perth",
+      "kind": "venue listing",
+      "coverage": "Welshpool, WA",
+      "configuration": "Two-level course",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Operator identifies 166 Welshpool Rd and two storeys with ramps and bridges. Crossing order unknown.",
+      "measurements": {},
+      "limitations": "Indexed public text only. No inspected continuous lap or measured route boundaries.",
+      "rights": "Reference only. No reuse of media authorised.",
+      "confidence": "medium",
+      "lineage": "www.powerplay.com.au"
     }
   },
   "models": {

@@ -1,7 +1,7 @@
 {
   "total": {
-    "identified": 65,
-    "researched": 50,
+    "identified": 66,
+    "researched": 51,
     "topology_sites": 7,
     "playable_sites": 11,
     "playable_layouts": 16,
@@ -97,8 +97,8 @@
       "blocked_sites": 1
     },
     "WA": {
-      "identified": 8,
-      "researched": 6,
+      "identified": 9,
+      "researched": 7,
       "topology_sites": 0,
       "playable_sites": 0,
       "playable_layouts": 0,
@@ -219,8 +219,8 @@
       "blocked_sites": 0
     },
     "multi-level indoor electric": {
-      "identified": 5,
-      "researched": 5,
+      "identified": 6,
+      "researched": 6,
       "topology_sites": 0,
       "playable_sites": 0,
       "playable_layouts": 0,
@@ -1556,6 +1556,26 @@
     },
     {
       "id": "pp-bibra-lake",
+      "state": "WA",
+      "category": "multi-level indoor electric",
+      "routes": [
+        {
+          "layout": "Two-level course",
+          "game": null,
+          "maturity": "research required",
+          "topology_supported": false,
+          "playable": false,
+          "accuracy_pct": null,
+          "tested_pct": null,
+          "coverage_pct": null,
+          "confidence": null
+        }
+      ],
+      "researched": true,
+      "blocked": false
+    },
+    {
+      "id": "pp-welshpool",
       "state": "WA",
       "category": "multi-level indoor electric",
       "routes": [

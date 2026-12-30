@@ -830,3 +830,7 @@ Inspected generated cockpit previews and shipping picker captures at 1000 × 700
 [Registration, source chronology and tests](Validation/Circuits/Oxley.md). Development admission only with explicitly custom clockwise direction. The standard consumer roster stays unchanged. Rejected an alternate shoulder and speed-planning trial after the clean lap regression failed. The restored model and new preview admission test passed the 46 selected tests in WorldRaceTests, ShippingTests, CircuitAdmissionTests, CatalogueReturnTests, ConsumerTests and RaceMeetingTests, plus 14 research checks. No physical Mac driving session or mobile validation of Oxley.
 
 Repeat the Traffic runs with --impacts to classify the 297 participant reports in 24 three-lap races. 284 are kart reports and 13 wall reports. These are not unique collisions. The opening 10 m and the approach at 110–120 m need close-racing review. Do not treat 96 finishes as a clean traffic pass.
+
+## 31 December 2026 · Build 105
+
+[Event scoring and recovery](Validation/ProductionEvent/Scoring.md) covers three points profiles and 81 rule combinations. The first five consumer venues remain the acceptance set. Welshpool is a research lead only.

@@ -3,6 +3,42 @@ import RacingCore
 @testable import Apex
 
 final class RaceMeetingTests: XCTestCase {
+    func testSavedScoringAndCountback() throws {
+        let legacy = Data(#"{"qualifier":"2 laps","second":"Flip 2","finale":"Normal"}"#.utf8)
+        XCTAssertEqual(try JSONDecoder().decode(RaceMeeting.Rules.self,from:legacy),.init())
+        for scoring in RaceMeeting.Rules.Scoring.allCases {
+            let rules = RaceMeeting.Rules(finale:.double,scoring:scoring)
+            let saved = try JSONEncoder().encode(rules)
+            let restored = try JSONDecoder().decode(RaceMeeting.Rules.self,from:saved)
+            XCTAssertEqual(restored,rules)
+            var event = RaceMeeting.make(.custom,rules:restored)
+            XCTAssertTrue(event.recordQualifying(round:0,best:[1:12]))
+            XCTAssertTrue(event.record(round:1,finishers:[1,27,3]))
+            XCTAssertEqual(event.grid,[27,1,3,2])
+            XCTAssertTrue(event.record(round:2,finishers:[27,1,3]))
+            XCTAssertEqual(event.grid,[27,1,3,2])
+            XCTAssertNil(event.winner)
+            XCTAssertTrue(event.record(round:3,finishers:[1,27]))
+            XCTAssertEqual(event.scores[1],3*scoring.awards[0]+scoring.awards[1])
+            XCTAssertEqual(event.scores[2],0)
+            XCTAssertEqual(event.winner,1)
+        }
+        var gp = RaceMeeting.make(.grandPrix)
+        gp.recordQualifying(round:0,best:[27:14])
+        gp.record(round:1,finishers:[])
+        XCTAssertNil(gp.winner)
+    }
+
+    func testWinWeightingChangesTitleAndBreaksTieByLatestFinish() {
+        for scoring in RaceMeeting.Rules.Scoring.allCases {
+            var event = RaceMeeting.make(.custom,rules:.init(qualifier:.off,finale:.off,scoring:scoring))
+            XCTAssertTrue(event.record(round:0,finishers:[1,2,3,27]))
+            XCTAssertTrue(event.record(round:1,finishers:[27,2,3,1]))
+            XCTAssertEqual(event.scores[1],event.scores[27])
+            XCTAssertEqual(event.winner,scoring == .wins ? 27 : 2)
+        }
+    }
+
     func testGrandPrixGridAndRetry() {
         var meeting = RaceMeeting.make(.grandPrix)
         XCTAssertTrue(meeting.qualifying)
@@ -27,7 +63,7 @@ final class RaceMeetingTests: XCTestCase {
     func testRestoreOnlyAcceptedRounds() throws {
         let track = EventTrack.kart(.hindmarsh)
         for preset in RaceMeeting.Preset.allCases {
-            var m = RaceMeeting.make(preset)
+            var m = RaceMeeting.make(preset,rules:.init(finale:.double,scoring:.close))
             XCTAssertNil(MobileMeetingSave(m,track:track,difficulty:.club,laps:3,night:true))
             while !m.complete {
                 if m.qualifying { XCTAssertTrue(m.recordQualifying(round:m.index,best:[27:21,1:22])) }
@@ -47,28 +83,31 @@ final class RaceMeetingTests: XCTestCase {
         for q in RaceMeeting.Rules.Qualifier.allCases {
             for grid in RaceMeeting.Rules.SecondGrid.allCases {
                 for final in RaceMeeting.Rules.Finale.allCases {
-                    let rules = RaceMeeting.Rules(qualifier:q,second:grid,finale:final)
-                    var m = RaceMeeting.make(.custom,rules:rules)
-                    XCTAssertEqual(m.qualifyingLaps,q.laps)
-                    if q != .off {
-                        XCTAssertTrue(m.recordQualifying(round:0,best:[27:21,3:22]))
-                        XCTAssertEqual(m.grid,[27,3,2,1])
+                    for scoring in RaceMeeting.Rules.Scoring.allCases {
+                        let rules = RaceMeeting.Rules(qualifier:q,second:grid,finale:final,scoring:scoring)
+                        var m = RaceMeeting.make(.custom,rules:rules)
+                        XCTAssertEqual(m.qualifyingLaps,q.laps)
+                        if q != .off {
+                            XCTAssertTrue(m.recordQualifying(round:0,best:[27:21,3:22]))
+                            XCTAssertEqual(m.grid,[27,3,2,1])
+                        }
+                        XCTAssertEqual(m.rounds[m.index].kind,.heat)
+                        XCTAssertTrue(m.record(round:m.index,finishers:[1,2,27]))
+                        XCTAssertEqual(m.grid,grid == .previous ? [1,2,27,3] : grid == .pair ? [2,1,27,3] : [27,2,1,3])
+                        let save = try XCTUnwrap(MobileMeetingSave(m,track:.kart(.hindmarsh),difficulty:.club,laps:3,night:false,timed:true))
+                        XCTAssertEqual(save.timed,true)
+                        let bytes = try PropertyListEncoder().encode(save)
+                        XCTAssertEqual(try PropertyListDecoder().decode(MobileMeetingSave.self,from:bytes).restore(for:.kart(.hindmarsh)),m)
+                        XCTAssertTrue(m.record(round:m.index,finishers:[2,1,27,3]))
+                        if final != .off {
+                            XCTAssertEqual(m.grid,[2,1,27,3])
+                            XCTAssertTrue(m.record(round:m.index,finishers:[27,3,2,1]))
+                        }
+                        XCTAssertTrue(m.complete)
+                        let multiplier = final == .off ? 0 : final == .double ? 2 : 1
+                        XCTAssertEqual(m.scores[27],2*scoring.awards[2]+multiplier*scoring.awards[0])
+                        XCTAssertEqual(m.standings.first,final == .double ? 27 : 2)
                     }
-                    XCTAssertEqual(m.rounds[m.index].kind,.heat)
-                    XCTAssertTrue(m.record(round:m.index,finishers:[1,2,27]))
-                    XCTAssertEqual(m.grid,grid == .previous ? [1,2,27,3] : grid == .pair ? [2,1,27,3] : [27,2,1,3])
-                    let save = try XCTUnwrap(MobileMeetingSave(m,track:.kart(.hindmarsh),difficulty:.club,laps:3,night:false,timed:true))
-                    XCTAssertEqual(save.timed,true)
-                    let bytes = try PropertyListEncoder().encode(save)
-                    XCTAssertEqual(try PropertyListDecoder().decode(MobileMeetingSave.self,from:bytes).restore(for:.kart(.hindmarsh)),m)
-                    XCTAssertTrue(m.record(round:m.index,finishers:[2,1,27,3]))
-                    if final != .off {
-                        XCTAssertEqual(m.grid,[2,1,27,3])
-                        XCTAssertTrue(m.record(round:m.index,finishers:[27,3,2,1]))
-                    }
-                    XCTAssertTrue(m.complete)
-                    XCTAssertEqual(m.scores[27],final == .off ? 10 : final == .double ? 30 : 20)
-                    XCTAssertEqual(m.standings.first,final == .double ? 27 : 2)
                 }
             }
         }

@@ -22,7 +22,7 @@ The physical start gantry and overlay are both visible in some views. Validate m
 
 Port Melbourne pit bridge omitted and grade estimated. Faster raw pilot failed to finish. Elizabeth South is a filmed estimate with uncertain scale and ramp profiles.
 
-Race Event preview has no durable resume, qualifying session, pit release or formation laps. The 25-second post-player cutoff requires review for long timed laps. See [event evidence](Validation/ProductionEvent/README.md). Mobile event controls lack device sign-off.
+Race Event supports qualifying and mobile recovery between rounds. Desktop recovery, pit release and formation laps remain open. The 25-second post-player cutoff requires review for long timed laps. See [event evidence](Validation/ProductionEvent/README.md). Mobile event controls lack device sign-off.
 
 ## Emu Karts preview · 30 December 2026
 

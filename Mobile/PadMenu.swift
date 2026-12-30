@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Latch until release, including the button used to enter a new screen.
 struct PadMenu: ViewModifier {
-    enum Key: Hashable { case qualifying, secondGrid, finalPoints, raceLength, preset, resumeEvent, previous, next, mode, accept, back, shorter, longer, difficulty, studio, colourLeft, colourRight }
+    enum Key: Hashable { case scoring, qualifying, secondGrid, finalPoints, raceLength, preset, resumeEvent, previous, next, mode, accept, back, shorter, longer, difficulty, studio, colourLeft, colourRight }
     var editingLook = false
     let action: (Key) -> Void
     @Environment(\.scenePhase) private var phase
@@ -22,6 +22,7 @@ struct PadMenu: ViewModifier {
                 if abs(x) > 0.72 && abs(y) < 0.4 { keys.insert(x > 0 ? .raceLength : .secondGrid) }
                 if abs(y) > 0.72 && abs(x) < 0.4 { keys.insert(y > 0 ? .qualifying : .finalPoints) }
             }
+            if !editingLook && pad.buttonOptions?.isPressed == true { keys.insert(.scoring) }
             if !editingLook && pad.leftTrigger.isPressed { keys.insert(.previous) }
             if !editingLook && pad.rightTrigger.isPressed { keys.insert(.next) }
             if pad.dpad.up.isPressed { keys.insert(.previous) }

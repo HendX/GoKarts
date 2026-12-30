@@ -650,7 +650,7 @@ struct GameMenu: View {
                     Text(round.title).bold().italic()
                     Spacer()
                     Text(round.kind == .qualifying ? "\(meeting.qualifyingLaps) laps" : s.raceFormat.label)
-                    if round.points.first == 20 { Text("2×").bold() }
+                    if round.kind == .final && meeting.customRules?.finale == .double { Text("2×").bold() }
                 }.font(.system(size:small ? 16 : 19,weight:.semibold))
                     .padding(.horizontal,18).frame(height:small ? 36 : 41)
                     .foregroundStyle(i == 0 ? Color.paddockGreen : Color.racingCream)
@@ -665,6 +665,10 @@ struct GameMenu: View {
                     rules.second = $0
                     s.configureMeeting(preset:.custom,rules:rules)
                 }
+                garageChoices("Points",RaceMeeting.Rules.Scoring.allCases,rules.scoring,layout,label:{ $0.rawValue }) {
+                    rules.scoring = $0
+                    s.configureMeeting(preset:.custom,rules:rules)
+                }
                 garageChoices("Final",RaceMeeting.Rules.Finale.allCases,rules.finale,layout,label:{ $0.rawValue }) {
                     rules.finale = $0
                     s.configureMeeting(preset:.custom,rules:rules)
@@ -673,7 +677,7 @@ struct GameMenu: View {
             Text(meeting.customRules?.summary ?? meeting.preset?.rule ?? "")
                 .font(.system(size:small ? 15 : 17,weight:.semibold)).fixedSize(horizontal:false,vertical:true)
             if meeting.preset != .grandPrix {
-                Text("Points    10  /  7  /  5  /  3").bold().italic().foregroundStyle(Color.ice)
+                Text(meeting.pointsSummary).lineLimit(1).minimumScaleFactor(0.75).bold().italic().foregroundStyle(Color.ice)
             }
         }.padding(small ? 14 : 20).background(.black.opacity(0.76))
             .frame(maxWidth:small ? 420 : 490,maxHeight:.infinity,alignment:.topTrailing)
