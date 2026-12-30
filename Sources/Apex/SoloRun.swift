@@ -11,12 +11,12 @@ final class SoloRun {
     var camera = Camera.chase
     var guide = true
 
-    init(course: Course, racing: Bool, laps: Int, difficulty: RaceDifficulty, storage: UserDefaults?, grid: [Int]? = nil) {
+    init(course: Course, racing: Bool, laps: Int, difficulty: RaceDifficulty, storage: UserDefaults?, grid: [Int]? = nil, timed: Bool = false) {
         self.course = course
         let lap = course.lap
         var car: Drive
         if racing {
-            let race = SprintRace(lap,format:.laps(laps),difficulty:difficulty,grid:grid)
+            let race = SprintRace(lap,format:timed ? .minutes(laps) : .laps(laps),difficulty:difficulty,grid:grid)
             field = race
             car = Drive(lap)
             let box = lap.track.gridBox(race.startingOrder.firstIndex(of:27) ?? race.entrants.count)

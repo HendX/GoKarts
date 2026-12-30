@@ -9,7 +9,7 @@ Coverage / tested weight / accuracy use the [measurement contract](CIRCUIT_RESEA
 |Model|Basis and status|Base / reverse|Coverage / tested / accuracy|Floor|Model L/R|Principal gap|
 |---|---|---|---|---|---|---|
 |P1 Hindmarsh|image estimate · provisional|normal / custom only|33.77% / 0% / unknown|medium|LLLRRRLLLLRRL|Tyre islands and grid visible. Radii, widths, charging and pit path unmeasured.|
-|Auscarts Port Melbourne|image estimate · provisional|normal / custom only|29.39% / 0% / unknown|medium|LRRRLLLRRLLL|Forward order inferred from guide and illustration. No independent lap. Pit bridge missing, widths and grading estimated.|
+|Auscarts Port Melbourne|image estimate · provisional|normal / custom only|29.39% / 0% / unknown|medium|LRRRLLLRRLLL|Forward order inferred from guide and illustration. No independent lap. Pit path omitted until bridge connections are known. Widths and grading estimated.|
 |Rumble in Fort Wayne|manual approximation · requires revalidation|lab only / lab only|0% / 0% / unknown|unknown|LLLL|Oval assumptions lack a retained dated event boundary or infield plan.|
 |The Bend Kartdrome · Grand Prix|image estimate · provisional|normal / custom only|27.92% / 0% / unknown|low|RRLRLLRRLRLRRLLR|Per-route rescaling shifts common points. Access only partly traced. GP brochure differs by 1 m.|
 |The Bend Kartdrome · Sprint|image estimate · provisional|normal / custom only|27.92% / 0% / unknown|low|RRLRRR|Per-route rescaling shifts common points. Access only partly traced.|

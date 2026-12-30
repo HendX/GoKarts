@@ -201,6 +201,9 @@ def check_inventory(models, rows, turns):
                 and set(signs) <= {'L','R'} and stations==sorted(stations)
                 and 0 <= stations[0] < stations[-1] < float(row['target_m'])
                 and 0 < float(row['closure_step_m']) < 2.1, name+' invalid samples')
+        if name == 'Auscarts Port Melbourne':
+            require(row['pit_path_samples']=='0' and (rev=='true' or signs=='LRRRLLLRRLLL'),
+                    'Check Port Melbourne turn order and unsupported pit bypass')
         if name == 'OZ EKARTS · Holden Hill · Indoor':
             require(signs=='RRLLRRRLRR' and row['pit_path_samples']=='0', 'Check Holden Hill stripe, turns and access')
         if name == 'Power Kart Raceway · Canberra':

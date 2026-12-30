@@ -239,16 +239,22 @@ struct MobileMeetingSave: Codable {
     static let key = "apex.mobileMeeting.v1"
     let circuit: String
     let preset: RaceMeeting.Preset
+    let rules: RaceMeeting.Rules?
+    let timingLayout: String?
+    let timed: Bool?
     let results: [[Int]]
     let times: [Int:Float]
     let difficulty: RaceDifficulty
     let laps: Int
     let night: Bool
 
-    init?(_ meeting: RaceMeeting, track: EventTrack, difficulty: RaceDifficulty, laps: Int, night: Bool) {
+    init?(_ meeting: RaceMeeting, track: EventTrack, difficulty: RaceDifficulty, laps: Int, night: Bool, timed: Bool = false) {
         guard let preset = meeting.preset, !meeting.complete, meeting.index > 0 else { return nil }
         self.circuit = track.name
         self.preset = preset
+        self.timed = timed
+        self.rules = meeting.customRules
+        timingLayout = track == .kart(.auscarts) ? Circuit.melbourneRevision : nil
         self.results = meeting.results
         self.times = meeting.qualifyingTimes
         self.difficulty = difficulty
@@ -256,7 +262,9 @@ struct MobileMeetingSave: Codable {
         self.night = night
     }
     func restore(for track: EventTrack) -> RaceMeeting? {
-        var event = RaceMeeting.make(preset)
+        if track == .kart(.auscarts), timingLayout != Circuit.melbourneRevision { return nil }
+        guard (preset == .custom) == (rules != nil) else { return nil }
+        var event = RaceMeeting.make(preset,rules:rules ?? .init())
         guard track.name == circuit, GameFeatures.shipping.admitsOffline(track),
               (1...12).contains(laps), !results.isEmpty, results.count < event.rounds.count,
               times.values.allSatisfy({ $0.isFinite && $0 > 0 && $0 < 86400 }),
@@ -448,7 +456,7 @@ extension Session {
             return
         }
         pause()
-        raceEvent = eventMode?.isRace == true ? SprintRace(course.lap,withRivals:eventMode != .duel,format:meeting?.qualifying == true ? .laps(2) : raceFormat,difficulty:raceDifficulty,seed:fieldSeed,setup:retainedLab?.setup ?? FormulaSetup(),damage:formulaDamage,grid:meeting?.grid) : nil
+        raceEvent = eventMode?.isRace == true ? SprintRace(course.lap,withRivals:eventMode != .duel,format:meeting.flatMap { $0.qualifying ? .laps($0.qualifyingLaps) : nil } ?? raceFormat,difficulty:raceDifficulty,seed:fieldSeed,setup:retainedLab?.setup ?? FormulaSetup(),damage:formulaDamage,grid:meeting?.grid) : nil
         flagTime = nil
         resetDrive(gridPosition:raceEvent?.startingOrder.firstIndex(of:27))
         if eventMode == .trial, let saved = trial.storage?.string(forKey:"apex.trial.ghost"), let pace = Pace(rawValue:saved) {
@@ -578,9 +586,12 @@ extension Session {
 
     func configureMeeting(final: Bool) { configureMeeting(preset:final ? .cup : .sprint) }
 
-    func configureMeeting(preset: RaceMeeting.Preset) {
+    func configureMeeting(preset: RaceMeeting.Preset, rules: RaceMeeting.Rules? = nil) {
         guard eventMode == .race, menu.contains(.tracks) else { return }
-        meeting = .make(preset)
+        let key = "apex.eventRules.v1"
+        let saved = trial.storage?.data(forKey:key).flatMap { try? PropertyListDecoder().decode(RaceMeeting.Rules.self,from:$0) }
+        meeting = .make(preset,rules:rules ?? saved ?? .init())
+        if let rules, let data = try? PropertyListEncoder().encode(rules) { trial.storage?.set(data,forKey:key) }
         trial.storage?.set(preset.rawValue,forKey:"apex.meetingPreset")
     }
 

@@ -22,17 +22,19 @@ import RacingCore
         let scale = Float(CommandLine.arguments.dropFirst().first ?? "0.75") ?? 0.75
         let traffic = CommandLine.arguments.contains("--traffic")
         let gp = CommandLine.arguments.contains("--gp")
-        let event = gp || CommandLine.arguments.contains("--meeting")
-        print((event ? "round,player_grid,points," : "")+"layout,entrants,trial_kmh,static_mesh_MiB,"+(gp ? "session_s" : "one_lap_s")+",end_station_m,end_kmh,impacts")
+        let timed = CommandLine.arguments.contains("--timed")
+        let custom = CommandLine.arguments.contains("--custom")
+        let event = custom || gp || CommandLine.arguments.contains("--meeting")
+        print((event ? "round,player_grid,points," : "")+"layout,entrants,trial_kmh,static_mesh_MiB,"+(gp || custom ? "session_s" : "one_lap_s")+",end_station_m,end_kmh,impacts")
         var failed = false
         for track in EventTrack.all where GameFeatures.shipping.admitsOffline(track) {
             autoreleasepool {
                 let site: CircuitTerrainStore.Site = track.isMonarto ? .monarto : track == .world(.nuriootpa) ? .nuriootpa : .bend
                 let circuit = track.circuit(reverse:false,terrain:track.hasTerrain ? CircuitTerrainStore.bundledGrid(site) : nil)
                 let course = Course(track:circuit,.electric,versus:.electric)
-                var meeting = RaceMeeting.make(gp ? .grandPrix : .cup)
+                var meeting = RaceMeeting.make(custom ? .custom : gp ? .grandPrix : .cup,rules:.init(qualifier:.three,second:.pair,finale:.double))
                 for _ in 0..<(event ? meeting.rounds.count : 1) {
-                    let race = SoloRun(course:course,racing:true,laps:meeting.qualifying ? 2 : 1,difficulty:.club,storage:nil,grid:event ? meeting.grid : nil)
+                    let race = SoloRun(course:course,racing:true,laps:meeting.qualifying ? meeting.qualifyingLaps : 1,difficulty:.club,storage:nil,grid:event ? meeting.grid : nil,timed:timed && !meeting.qualifying)
                     let trial = SoloRun(course:course,racing:false,laps:1,difficulty:.club,storage:nil)
                     for _ in 0..<240 {
                         trial.advance(1/60,input:Controls(gas:0.5))
@@ -45,7 +47,7 @@ import RacingCore
                     // Conservative test driver, using normal stick processing and race contacts.
                     let lap = course.lap
                     let trace = CommandLine.arguments.contains("--trace")
-                    for tick in 0..<Int(60*max(150,lap.duration*3)) {
+                    for tick in 0..<Int(60*max(150,lap.duration*Float(max(3,meeting.qualifyingLaps*2)))) {
                         if trace && tick.isMultiple(of:120) {
                             let d = race.drive
                             let row = "\(track.name),\(meeting.index),\(tick/60),\(d.laps),\(d.pose.station),\(d.distanceRun),\(d.pose.kmh),\(d.impactCount),\(d.inPitLane)\n"
@@ -78,9 +80,10 @@ import RacingCore
                         for _ in 0..<130 where score == nil { score = race.resolveMeeting(meeting) }
                         guard let result = score else { fatalError("Unclassified round at "+track.name) }
                         if !result.complete {
-                            let save = MobileMeetingSave(result,track:track,difficulty:.club,laps:1,night:true)!
+                            let save = MobileMeetingSave(result,track:track,difficulty:.club,laps:1,night:true,timed:timed)!
                             let data = try! PropertyListEncoder().encode(save)
                             let decoded = try! PropertyListDecoder().decode(MobileMeetingSave.self,from:data)
+                            precondition(decoded.timed == timed)
                             meeting = decoded.restore(for:track)!
                             precondition(meeting == result)
                         } else { meeting = result }

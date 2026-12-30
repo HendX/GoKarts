@@ -43,6 +43,37 @@ final class RaceMeetingTests: XCTestCase {
         }
     }
 
+    func testAllCustomOrdersAndRecovery() throws {
+        for q in RaceMeeting.Rules.Qualifier.allCases {
+            for grid in RaceMeeting.Rules.SecondGrid.allCases {
+                for final in RaceMeeting.Rules.Finale.allCases {
+                    let rules = RaceMeeting.Rules(qualifier:q,second:grid,finale:final)
+                    var m = RaceMeeting.make(.custom,rules:rules)
+                    XCTAssertEqual(m.qualifyingLaps,q.laps)
+                    if q != .off {
+                        XCTAssertTrue(m.recordQualifying(round:0,best:[27:21,3:22]))
+                        XCTAssertEqual(m.grid,[27,3,2,1])
+                    }
+                    XCTAssertEqual(m.rounds[m.index].kind,.heat)
+                    XCTAssertTrue(m.record(round:m.index,finishers:[1,2,27]))
+                    XCTAssertEqual(m.grid,grid == .previous ? [1,2,27,3] : grid == .pair ? [2,1,27,3] : [27,2,1,3])
+                    let save = try XCTUnwrap(MobileMeetingSave(m,track:.kart(.hindmarsh),difficulty:.club,laps:3,night:false,timed:true))
+                    XCTAssertEqual(save.timed,true)
+                    let bytes = try PropertyListEncoder().encode(save)
+                    XCTAssertEqual(try PropertyListDecoder().decode(MobileMeetingSave.self,from:bytes).restore(for:.kart(.hindmarsh)),m)
+                    XCTAssertTrue(m.record(round:m.index,finishers:[2,1,27,3]))
+                    if final != .off {
+                        XCTAssertEqual(m.grid,[2,1,27,3])
+                        XCTAssertTrue(m.record(round:m.index,finishers:[27,3,2,1]))
+                    }
+                    XCTAssertTrue(m.complete)
+                    XCTAssertEqual(m.scores[27],final == .off ? 10 : final == .double ? 30 : 20)
+                    XCTAssertEqual(m.standings.first,final == .double ? 27 : 2)
+                }
+            }
+        }
+    }
+
     func testAdministration() {
         let seed = RaceMeeting.qualifyingGrid([3,2,1,27],validTimes:[1:[.nan,24],27:[25,24],2:[-1]])
         XCTAssertEqual(seed,[1,27,3,2])

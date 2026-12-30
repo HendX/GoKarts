@@ -329,7 +329,7 @@
         "observations": [
           {
             "layout": "Indoor",
-            "scope": "Operator confirms 200 m indoor electric track and OLT Superleggero fleet. Adult, junior and duo offerings.",
+            "scope": "Operator confirms 200 m indoor electric track and OLT Superleggero fleet. Lap info lists adult and duo up to 14 laps, junior up to 10 or ten minutes. Count follows the leader. No course equivalence inferred.",
             "source": "https://www.gameovergc.com.au/go-karts",
             "direction": null,
             "length_m": 200
@@ -1660,7 +1660,7 @@
       "status": "provisional",
       "basis": "image estimate",
       "era": null,
-      "uncertainty": "Forward order inferred from guide and illustration. No independent lap. Pit bridge missing, widths and grading estimated.",
+      "uncertainty": "Forward order inferred from guide and illustration. No independent lap. Pit path omitted until bridge connections are known. Widths and grading estimated.",
       "availability": "normal",
       "directions": {
         "base": {
@@ -1886,7 +1886,7 @@
       ],
       "request": "Dated onboard from the front straight through the pit bridge and back, with the pit entrance visible.",
       "last_geometry_verification": null,
-      "next": "Confirm the inferred forward order independently, pit bridge, clearances, grade and T6–7 width.",
+      "next": "Check forward order independently and locate both mouths of the omitted pit bridge, clearance, grade and T6–7 width.",
       "official_direction": "Operator turn order (inferred)",
       "nominal_comparison_only": {
         "reference_m": 450,

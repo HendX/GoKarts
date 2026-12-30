@@ -98,14 +98,14 @@ struct RaceDebrief: View {
                 let time = row.retired || (row.pending && s.classifiedMeeting != nil) ? "DNF" : row.finish.map(clockText) ?? "On track"
                 columns("P\(index+1)",row.name,String(order.laps(row)),time,order.gap(row))
                     .font(.system(size:type,weight:mine ? .bold : .semibold))
-                    .foregroundStyle(mine ? Color.acid : .white)
+                    .foregroundStyle(mine ? Color.paddockGreen : Color.racingCream)
                     .frame(height:dense ? (compact ? 34 : 43) : (compact ? 47 : 56))
-                    .background(mine ? Color.acid.opacity(0.12) : Color.white.opacity(index.isMultiple(of:2) ? 0.055 : 0))
-                    .overlay(alignment:.leading) { if mine { Color.acid.frame(width:4) } }
+                    .background(mine ? Color.racingCream : Color.paddockGreen.opacity(index.isMultiple(of:2) ? 0.69 : 0.42),in:RacePlate())
+                    .padding(.bottom,3)
                     .accessibilityElement(children:.ignore)
                     .accessibilityLabel("Position \(index+1), \(row.name), \(order.laps(row)) laps, \(time), \(order.gap(row))")
             }
-        }.background(Color.base.opacity(0.94))
+        }.background(Color.black.opacity(0.65))
     }
 
     @ViewBuilder private var cornerNotes: some View {
@@ -209,34 +209,54 @@ struct RaceDebrief: View {
     private func scorecard(_ meeting: RaceMeeting,_ race: SprintRace) -> some View {
         let result = s.classifiedMeeting
         let table = result ?? meeting
+        let next = meeting.rounds.dropFirst(meeting.index+1).first?.title ?? "Race"
         return VStack(alignment:.leading,spacing:compact ? 8 : 13) {
             if meeting.qualifying {
-                Text(result == nil ? "Provisional grid" : "Final grid").font(.title2.bold().italic()).foregroundStyle(Color.racingCream)
+                Text(result == nil ? "Provisional grid" : next+" grid").font(.title2.bold().italic()).foregroundStyle(Color.racingCream)
                 if result != nil, let slot = table.grid.firstIndex(of:27) {
                     Text("You start P"+String(slot+1)).font(.largeTitle.bold().italic()).foregroundStyle(Color.ice)
                 }
                 Text("Fastest clean lap sets the grid. Drivers without a time start at the back.")
-                Text("Final  /  "+s.raceFormat.label).bold()
+                Text(next+"  /  "+s.raceFormat.label).bold()
             } else {
-            Text(result == nil ? "Waiting for the field" : table.complete ? "Overall results" : "Event standings")
-                .font(.title3.bold()).foregroundStyle(Color.acid)
-            ForEach(table.standings,id:\.self) { id in
                 HStack {
-                    Text(race.entrants.first { $0.number == id }?.name ?? "You")
+                    Text(result == nil ? "Finishing" : table.complete ? "Overall results" : "Event standings")
+                        .font(.title3.bold().italic())
                     Spacer()
-                    Text(String(table.scores[id] ?? 0)+" pts")
-                    if result != nil, let slot = table.grid.firstIndex(of:id) {
-                        Text("Next P"+String(slot+1)).foregroundStyle(Color.ice)
-                    }
-                }.foregroundStyle(id == 27 ? Color.acid : .white)
-            }
-            if result == nil {
-                Text("25 s to finish after your race. DNF scores zero.").font(.caption)
-            } else if table.complete {
-                Text("Ties use the latest race result.").font(.caption)
-            }
+                    if table.complete { Image(systemName:"trophy.fill").foregroundStyle(Color.racingOrange) }
+                }
+                ForEach(Array(table.standings.enumerated()),id:\.element) { rank,id in
+                    HStack(spacing:8) {
+                        Text("P"+String(rank+1)).italic()
+                        Text(race.entrants.first { $0.number == id }?.name ?? "You").lineLimit(1)
+                        Spacer()
+                        if result != nil {
+                            Text("+"+String((table.scores[id] ?? 0)-(meeting.scores[id] ?? 0))).font(.caption.bold())
+                        }
+                        Text(String(table.scores[id] ?? 0)+" pts").bold()
+                        if result != nil, let slot = table.grid.firstIndex(of:id) {
+                            Text("→ P"+String(slot+1))
+                        }
+                    }.padding(.horizontal,12).frame(height:compact ? 32 : 40)
+                        .foregroundStyle(id == 27 ? Color.paddockGreen : Color.racingCream)
+                        .background(id == 27 ? Color.racingCream : Color.black.opacity(0.55),in:RacePlate())
+                }
+                Text(result == nil ? "25 s to finish after your race. DNF scores zero." :
+                     table.complete ? "Ties use the latest race result." : "Next grid   /   "+table.rounds[table.index].title)
+                    .font(.caption.bold())
             }
         }.font(.system(size:type,weight:.semibold).monospacedDigit()).padding(inset).background(Color.paddockGreen.opacity(0.86))
+    }
+
+    private func actionTitle(_ action: EventMenuAction) -> String {
+        if action == .nextRound, let meeting = s.meeting,
+           let next = meeting.rounds.dropFirst(meeting.index+1).first {
+            return "Start "+next.title.lowercased()
+        }
+        if action == .restart, s.raceEvent != nil {
+            return s.meeting.map { "Retry "+$0.rounds[$0.index].title.lowercased() } ?? "Race again"
+        }
+        return action.rawValue
     }
 
     private var actions: some View {
@@ -244,7 +264,7 @@ struct RaceDebrief: View {
             ForEach(s.eventMenuActions,id:\.self) { action in
                 let focused = s.selectedEventAction == action
                 Button { s.performEventAction(action) } label: {
-                    let title = action == .nextRound && s.meeting?.qualifying == true ? "Start final" : action == .restart && s.raceEvent != nil ? (s.meeting == nil ? "Race again" : s.meeting?.qualifying == true ? "Retry qualifying" : "Retry this race") : action.rawValue
+                    let title = actionTitle(action)
                     GridAction(name:title,icon:action.icon,height:compact ? 48 : 56,selected:focused)
                 }.buttonStyle(.plain).disabled(action == .nextRound && s.classifiedMeeting == nil).accessibilityAddTraits(focused ? .isSelected : [])
                     .onHover { if $0 { s.selectedEventAction = action } }

@@ -38,3 +38,7 @@ Previous package evidence applies to the earlier roster. Hold the new build for 
 ## Emu Karts preview · 30 December 2026
 
 Hold distribution. Indoor-only scope supersedes previous consumer counts. Local preview only. Recheck name availability, package identity, device performance and store assets before signing for distribution. [Preview evidence](Validation/Emu/README.md)
+
+### Post-103 custom preview
+
+[Latest event and circuit review](Validation/ProductionEvent/Custom.md). Hold remains. No new admissions. Port Melbourne now excludes the unsupported flat service road. Custom event setup and mobile timed races are implemented. No production signing, distribution, new name approval, physical mobile journey, live hardware test, Windows execution or Steam build. Retain the separate test and production commerce policies.

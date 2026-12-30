@@ -705,7 +705,7 @@
       "measurements": {
         "length_m": 450
       },
-      "limitations": "Inferred operating order, no compass bearing. Same lineage as old drawing. Current GIF and corner images unavailable in this review. No independent lap or survey. Retained nominal length is not a new measurement.",
+      "limitations": "Inferred operating order, no compass bearing. Same lineage as old drawing. Operator track page rechecked on 30 December. A pit bridge is described but the mouths, grade and vehicle path are not established. Exclude the procedural flat bypass on both directions. Current GIF and corner images unavailable in this review. No independent lap or survey. Retained nominal length is not a new measurement.",
       "rights": "Reference only. Reproduction rights not established.",
       "confidence": "medium",
       "lineage": "auscarts.www.auscarts.com.au",
@@ -1220,7 +1220,7 @@
       "captured_or_published": null,
       "accessed": "2026-12-30",
       "reviewed": "2026-12-30",
-      "observations": "Operator confirms 200 m indoor electric track and OLT Superleggero fleet. Adult, junior and duo offerings.",
+      "observations": "Operator confirms 200 m indoor electric track and OLT Superleggero fleet. Lap info lists adult and duo up to 14 laps, junior up to 10 or ten minutes. Count follows the leader. No course equivalence inferred.",
       "measurements": {
         "length_m": 200
       },
@@ -4331,7 +4331,7 @@
     },
     "Auscarts Port Melbourne": {
       "basis": "image estimate",
-      "uncertainty": "Forward order inferred from guide and illustration. No independent lap. Pit bridge missing, widths and grading estimated.",
+      "uncertainty": "Forward order inferred from guide and illustration. No independent lap. Pit path omitted until bridge connections are known. Widths and grading estimated.",
       "environment": "indoor",
       "status": "provisional",
       "era": null,

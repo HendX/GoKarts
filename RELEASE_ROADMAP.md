@@ -29,3 +29,5 @@ Time Trial, Quick Race and Race Event. Target 20 distinct legitimate Australian 
 ## Emu Karts preview · 30 December 2026
 
 Replace old store captures with approved Emu Karts screens after device QA. Review the offline Elizabeth exception before public distribution. [Preview evidence](Validation/Emu/README.md)
+
+[Custom event follow-up](Validation/ProductionEvent/Custom.md) adds 27 bounded combinations and timed mobile racing. Prioritise pit evidence, AI staging, configurable flag rules, desktop save recovery and actual input journeys before declaring event readiness.

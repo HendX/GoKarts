@@ -83,7 +83,11 @@ final class IndoorCircuitTests: XCTestCase {
             rotation += atan2(dot(left(a),b),dot(a,b))
         }
         XCTAssertGreaterThan(abs(rotation),.pi)
-        XCTAssertTrue(track.timingLayout.contains("layout2"))
+        XCTAssertEqual(track.timingLayout,track.name+".layout3")
+        for direction in [track,track.reversed()] {
+            XCTAssertNil(Lap(direction,.electric).pitLane)
+            XCTAssertNil(Lap(direction,.four).pitLane)
+        }
         let sweeper = corners[10]
         let flatRun = try XCTUnwrap(P1Benchmark(lap).drivenLaps(count:2,fullThrottle:(sweeper.start-8)...sweeper.end).last)
         XCTAssertTrue(flatRun.clean && flatRun.stayedOnRoad)

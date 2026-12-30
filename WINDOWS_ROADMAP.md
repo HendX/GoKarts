@@ -24,3 +24,7 @@ The portable core smoke now exercises reverse grids, points and standings as wel
 ### 30 December · Qualifying preview
 
 RacingCore smoke now asserts mixed valid and missing times, the resulting starting grid and final order. Native and PORTABLE_VECTORS both passed on Mac with a maximum numeric gap of 0.0000097 over eight driving runs. Repeat on Windows with Smoke.ps1. No Windows rendering, installer, wheel, purchase or Steam runtime evidence from this run.
+
+### Custom event check
+
+Shared smoke now checks a partial reversal, points-seeded final and double award. Both vector paths passed on Mac with maximum driving difference 0.0000097. Still needs a Windows toolchain and runtime.

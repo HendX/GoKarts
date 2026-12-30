@@ -61,6 +61,19 @@ import simd
                     try save("holden.csv",trace)
                     try save("holden-scale.txt",String(frame.scale))
                 }
+                if t.venue == .auscarts && !reverse {
+                    let course = Course(track:t,.electric,versus:.electric,previewOnly:true)
+                    for metres in [25,10,0] {
+                        let s = t.length-Float(metres)
+                        var scene = Scene(course:course,pose:course.lap.pose(at:s),camera:.driver,guide:true,compare:false,motion:course.lap.motion(at:s))
+                        for night in [false,true] {
+                            scene.nightLighting = night
+                            let bitmap = NSBitmapImageRep(cgImage:scene.preview(960,540))
+                            let file = root.appendingPathComponent("Melbourne-\(metres)-\(night).png")
+                            try bitmap.representation(using:.png,properties:[:])!.write(to:file)
+                        }
+                    }
+                }
                 if t.worldCircuit == .powerKart, let frame = t.siteFrame {
                     try save("canberra.csv",trace)
                     let origin = frame.point(PowerKart.rectify(.zero))

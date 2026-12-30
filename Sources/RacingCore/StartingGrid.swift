@@ -34,18 +34,55 @@ extension Circuit {
 /// A round is committed only on advance. A retry discards the preview score.
 public struct RaceMeeting: Equatable {
     public enum Preset: String, CaseIterable, Codable {
-        case sprint = "Sprint", cup = "Cup", grandPrix = "GP"
+        case sprint = "Sprint", cup = "Cup", grandPrix = "GP", custom = "Custom"
         public var rule: String {
             switch self {
             case .sprint: return "Reverse the finish order for heat 2. Most points wins."
             case .cup: return "Reverse heat 2. Points set the final grid and overall winner."
+            case .custom: return "Two heats. Choose the opening grid and final points."
             case .grandPrix: return "Two laps to qualify. Fastest clean lap takes pole."
             }
         }
     }
-    public static func make(_ preset: Preset) -> RaceMeeting {
+    public struct Rules: Codable, Equatable {
+        public enum Qualifier: String, Codable, CaseIterable {
+            case off = "Off", two = "2 laps", three = "3 laps"
+            public var laps: Int { self == .off ? 0 : self == .two ? 2 : 3 }
+        }
+        public enum SecondGrid: String, Codable, CaseIterable {
+            case previous = "Finish", pair = "Flip 2", reverse = "Flip all"
+            var grid: Grid { self == .previous ? .previous : .reverse(self == .pair ? 2 : 4) }
+        }
+        public enum Finale: String, Codable, CaseIterable {
+            case off = "Off", standard = "Normal", double = "Double"
+        }
+        public var qualifier: Qualifier
+        public var second: SecondGrid
+        public var finale: Finale
+        public init(qualifier: Qualifier = .two, second: SecondGrid = .pair, finale: Finale = .standard) {
+            self.qualifier = qualifier
+            self.second = second
+            self.finale = finale
+        }
+        public var summary: String {
+            let grid = second == .previous ? "Keep heat 1 order" : second == .pair ? "Reverse the top two" : "Reverse all finishers"
+            return grid+" for heat 2."+(finale == .off ? "" : " Points set the final grid.")
+        }
+    }
+    public private(set) var customRules: Rules?
+    public var qualifyingLaps: Int { qualifying ? customRules?.qualifier.laps ?? 2 : 0 }
+    public static func make(_ preset: Preset, rules: Rules = Rules()) -> RaceMeeting {
         var rounds = [Round("Heat 1",grid:.previous,kind:.heat),Round("Heat 2",grid:.reverse(4),kind:.heat)]
         switch preset {
+        case .custom:
+            rounds[1] = Round("Heat 2",grid:rules.second.grid,kind:.heat)
+            if rules.qualifier != .off {
+                rounds.insert(Round("Qualifying",grid:.previous,kind:.qualifying),at:0)
+            }
+            if rules.finale != .off {
+                let scale = rules.finale == .double ? 2 : 1
+                rounds.append(Round("Final",grid:.points,kind:.final,points:rounds[1].points.map { $0*scale }))
+            }
         case .sprint: break
         case .cup: rounds.append(Round("Final",grid:.points,kind:.final))
         case .grandPrix:
@@ -53,6 +90,7 @@ public struct RaceMeeting: Equatable {
         }
         var meeting = RaceMeeting(drivers:[3,2,1,27],rounds:rounds)
         meeting.preset = preset
+        if preset == .custom { meeting.customRules = rules }
         return meeting
     }
     public private(set) var preset: Preset?

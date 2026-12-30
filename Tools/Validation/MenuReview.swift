@@ -22,7 +22,7 @@ private final class SilentReviewOutput: GameAudioOutput {
         let layout = CommandLine.arguments.contains("--layout")
         let catalogue = CommandLine.arguments.contains("--catalogue")
         let rentals = CommandLine.arguments.contains("--rentals")
-        let selectedSizes = CommandLine.arguments.dropFirst(2).filter { $0 != "--gp" && $0 != "--timed" && $0 != "--meeting" && $0 != "--paused" && $0 != "--indoor" && $0 != "--consumer" && $0 != "--shipping" && $0 != "--canberra" && $0 != "--national" && $0 != "--circuit-lab" && $0 != "--mallala" && $0 != "--north" && $0 != "--rentals" && $0 != "--stick" && $0 != "--rig" && $0 != "--room" && $0 != "--layout" && $0 != "--results" && $0 != "--catalogue" }
+        let selectedSizes = CommandLine.arguments.dropFirst(2).filter { $0 != "--custom" && $0 != "--gp" && $0 != "--timed" && $0 != "--meeting" && $0 != "--paused" && $0 != "--indoor" && $0 != "--consumer" && $0 != "--shipping" && $0 != "--canberra" && $0 != "--national" && $0 != "--circuit-lab" && $0 != "--mallala" && $0 != "--north" && $0 != "--rentals" && $0 != "--stick" && $0 != "--rig" && $0 != "--room" && $0 != "--layout" && $0 != "--results" && $0 != "--catalogue" }
         let sizes: [(String,CGFloat,CGFloat,CGFloat)] = [
             ("small",1000,700,1),("tv",3840,2160,1),("wide",3440,1440,1),
             ("hd",1920,1080,1),("retina",1920,1080,2),("qhd",2560,1440,1)]
@@ -65,7 +65,11 @@ private final class SilentReviewOutput: GameAudioOutput {
                 EventTrack.all.filter { GameFeatures.shipping.admitsOffline($0) }
             for track in roster {
                 s.chooseMeeting()
-                s.configureMeeting(preset:CommandLine.arguments.contains("--gp") ? .grandPrix : timed ? .sprint : .cup)
+                if CommandLine.arguments.contains("--custom") {
+                    s.configureMeeting(preset:.custom,rules:.init(qualifier:.three,second:.pair,finale:.double))
+                } else {
+                    s.configureMeeting(preset:CommandLine.arguments.contains("--gp") ? .grandPrix : timed ? .sprint : .cup)
+                }
                 s.pickTrack(track)
                 s.enterGarage()
                 s.raceFormat = timed ? .minutes(1) : .laps(1)
@@ -75,7 +79,7 @@ private final class SilentReviewOutput: GameAudioOutput {
                 s.restartEvent()
                 for round in s.meeting!.rounds.indices {
                     guard s.meeting?.index == round, s.raceEvent?.startingOrder == s.meeting?.grid else { throw CaptureError.rendering }
-                    for _ in 0..<10800 where s.menu.isEmpty {
+                    for _ in 0..<18000 where s.menu.isEmpty {
                         guard let race = s.raceEvent else { throw CaptureError.rendering }
                         s.advanceDrive(1/60,ReviewPilot.command(s.drive,race),digital:false)
                     }
@@ -85,7 +89,7 @@ private final class SilentReviewOutput: GameAudioOutput {
                     for i in 0..<1800 where s.classifiedMeeting == nil { s.tick(start+Double(i)/60,pollPad:false) }
                     guard let result = s.classifiedMeeting else { throw CaptureError.rendering }
                     print(result.qualifyingTimes,track.consumerTitle,round,finish,race.startingOrder,result.results[round],result.standings,result.scores)
-                    if track == .kart(.hindmarsh) && (round != 1 || CommandLine.arguments.contains("--gp")) { try capture("result-"+String(round)) }
+                    if track == .kart(.hindmarsh)  { try capture("result-"+String(round)) }
                     if !result.complete { s.activateMenuItem() }
                 }
                 s.leaveEvent()

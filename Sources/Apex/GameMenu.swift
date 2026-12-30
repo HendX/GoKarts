@@ -556,7 +556,7 @@ struct GameMenu: View {
                 let on = selection == value
                 Button { choose(value) } label: {
                     HStack(spacing:4) {
-                        if on { Image(systemName:"checkmark").font(.system(size:12,weight:.black)) }
+                        if on && choices.count < 4 { Image(systemName:"checkmark").font(.system(size:12,weight:.black)) }
                         Text(label(value)).lineLimit(1).minimumScaleFactor(0.84)
                     }
                     .frame(maxWidth:.infinity,minHeight:compact ? 37 : 43)
@@ -634,6 +634,51 @@ struct GameMenu: View {
             }.clipped()
     }
 
+    private func meetingBoard(_ meeting: RaceMeeting,_ layout: MenuLayout) -> some View {
+        let small = layout.compact
+        return VStack(alignment:.leading,spacing:small ? 9 : 14) {
+            HStack {
+                Image(systemName:"flag.checkered")
+                Text("RACE ORDER").tracking(2)
+                Spacer()
+                Text(meeting.preset?.rawValue.uppercased() ?? "")
+            }.font(.headline.italic()).foregroundStyle(Color.racingCream)
+            ForEach(meeting.rounds.indices,id:\.self) { i in
+                let round = meeting.rounds[i]
+                HStack(spacing:12) {
+                    Text(String(format:"%02d",i+1)).foregroundStyle(i == 0 ? Color.paddockGreen : Color.racingOrange)
+                    Text(round.title).bold().italic()
+                    Spacer()
+                    Text(round.kind == .qualifying ? "\(meeting.qualifyingLaps) laps" : s.raceFormat.label)
+                    if round.points.first == 20 { Text("2×").bold() }
+                }.font(.system(size:small ? 16 : 19,weight:.semibold))
+                    .padding(.horizontal,18).frame(height:small ? 36 : 41)
+                    .foregroundStyle(i == 0 ? Color.paddockGreen : Color.racingCream)
+                    .background(i == 0 ? Color.racingCream : Color.paddockGreen,in:RacePlate())
+            }
+            if var rules = meeting.customRules {
+                garageChoices("Qualify",RaceMeeting.Rules.Qualifier.allCases,rules.qualifier,layout,label:{ $0.rawValue }) {
+                    rules.qualifier = $0
+                    s.configureMeeting(preset:.custom,rules:rules)
+                }
+                garageChoices("Heat 2",RaceMeeting.Rules.SecondGrid.allCases,rules.second,layout,label:{ $0.rawValue }) {
+                    rules.second = $0
+                    s.configureMeeting(preset:.custom,rules:rules)
+                }
+                garageChoices("Final",RaceMeeting.Rules.Finale.allCases,rules.finale,layout,label:{ $0.rawValue }) {
+                    rules.finale = $0
+                    s.configureMeeting(preset:.custom,rules:rules)
+                }
+            }
+            Text(meeting.customRules?.summary ?? meeting.preset?.rule ?? "")
+                .font(.system(size:small ? 15 : 17,weight:.semibold)).fixedSize(horizontal:false,vertical:true)
+            if meeting.preset != .grandPrix {
+                Text("Points    10  /  7  /  5  /  3").bold().italic().foregroundStyle(Color.ice)
+            }
+        }.padding(small ? 14 : 20).background(.black.opacity(0.76))
+            .frame(maxWidth:small ? 420 : 490,maxHeight:.infinity,alignment:.topTrailing)
+    }
+
     private func raceSetup(_ layout: MenuLayout) -> some View {
         HStack(spacing:layout.compact ? 24 : 36) {
             VStack(alignment:.leading,spacing:layout.compact ? 14 : 20) {
@@ -648,23 +693,7 @@ struct GameMenu: View {
                     .padPrimary().padPreferred()
             }.frame(width:layout.compact ? 395 : 460)
             Spacer()
-            if let meeting = s.meeting {
-                VStack(alignment:.trailing,spacing:10) {
-                    HStack(spacing:4) {
-                        ForEach(meeting.rounds.indices,id:\.self) { i in
-                            Text(meeting.rounds[i].title.uppercased())
-                                .font(.system(size:layout.compact ? 14 : 18,weight:.black).italic())
-                                .foregroundStyle(i == 0 ? Color.paddockGreen : Color.racingCream)
-                                .padding(.horizontal,18).frame(height:42)
-                                .background(i == 0 ? Color.racingCream : Color.paddockGreen,in:RacePlate())
-                        }
-                    }
-                    Text(meeting.preset?.rule ?? "").font(.headline).multilineTextAlignment(.trailing)
-                    Text(meeting.qualifying ? "Final  /  "+s.raceFormat.label : "Each race  /  "+s.raceFormat.label+"   •   10–7–5–3 pts")
-                        .font(.headline.italic()).foregroundStyle(Color.ice)
-                }.foregroundStyle(Color.racingCream).padding(16).background(.black.opacity(0.68))
-                    .fixedSize(horizontal:false,vertical:true).frame(maxHeight:.infinity,alignment:.topTrailing)
-            }
+            if let meeting = s.meeting { meetingBoard(meeting,layout) }
         }.frame(maxHeight:.infinity).padding(.bottom,32)
     }
 

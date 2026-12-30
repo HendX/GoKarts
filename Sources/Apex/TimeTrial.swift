@@ -8,9 +8,10 @@ extension TrackConditions {
 }
 
 extension Circuit {
+    static let melbourneRevision = ".layout3"
     // Ghost points and timed corner attempts belong to the layout they used.
     var timingLayout: String {
-        let course = worldCircuit == .ozEkarts ? name+".rails2" : venue == .driftCity ? name+".rental2" : grandPrix == .adelaideMoto || venue == .auscarts || worldCircuit == .nuriootpa || worldCircuit == .pooraka ? name+".layout2" : name
+        let course = venue == .auscarts ? name+Self.melbourneRevision : worldCircuit == .ozEkarts ? name+".rails2" : venue == .driftCity ? name+".rental2" : grandPrix == .adelaideMoto || worldCircuit == .nuriootpa || worldCircuit == .pooraka ? name+".layout2" : name
         let layout = venueTerrain != nil ? course+".layout2" : terrain != nil ? course+".terrain1" : venue == .hindmarsh ? name+".layout4" : course
         let surface = conditions.weather == .dry && conditions.tyres == .slick ? layout : layout+"."+conditions.weather.rawValue+"."+conditions.tyres.rawValue
         return conditions.timeOfDay == .day ? surface : surface+"."+conditions.timeOfDay.rawValue

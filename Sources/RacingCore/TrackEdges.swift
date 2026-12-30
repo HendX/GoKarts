@@ -34,7 +34,9 @@ struct TrackEdges {
     let pitLane: CircuitPitLane?
 
     init(_ track: Circuit) {
-        pitLane = track.grandPrix == nil && track.deckRoute != .driftCity && track.worldCircuit != .powerKart && track.worldCircuit != .ozEkarts ? CircuitPitLane(track) : nil
+        // The Port Melbourne guide identifies a bridge but neither connection.
+        // Keep the racing line closed to the synthetic flat service road.
+        pitLane = track.grandPrix == nil && track.venue != .auscarts && track.deckRoute != .driftCity && track.worldCircuit != .powerKart && track.worldCircuit != .ozEkarts ? CircuitPitLane(track) : nil
         for i in track.road.indices {
             let j = track.index(i+1)
             if distance(track.road[i].point,track.road[j].point) > 4*track.step { continue }

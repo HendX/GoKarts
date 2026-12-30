@@ -139,7 +139,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |The Bend Kartdrome · Challenge|normal · provisional|680|680|0|679.95|11|69|
 |X Karts · Adult|lab only · insufficient evidence|350|350|0|349.97|10|33|
 |X Karts · Junior|lab only · insufficient evidence|220|220|0|219.97|8|33|
-|Auscarts Port Melbourne|normal · provisional|450|450|0|449.94|12|45|
+|Auscarts Port Melbourne|normal · provisional|450|450|0|449.94|12|0|
 
 ## Configuration evidence
 
@@ -175,7 +175,7 @@ These observations keep conflicting figures and event directions separate. A mis
 |Emerald Kart Club|Competition|[June 2025 round 3](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Reg-_-June-2025.pdf#page=1)|ACW|1006|
 |Emerald Kart Club|Competition|[March 2026 round 1](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-regs-March-2026.pdf#page=1)|ACW|1006|
 |Emerald Kart Club|Competition|[May 2026 meeting](https://kartingqld.mymedia.delivery/wp-content/uploads/Emerald-Sup-Regs-May-2026.pdf#page=1)|CW|1006|
-|Game Over Gold Coast|Indoor|[Operator confirms 200 m indoor electric track and OLT Superleggero fleet. Adult, junior and duo offerings.](https://www.gameovergc.com.au/go-karts)|—|200|
+|Game Over Gold Coast|Indoor|[Operator confirms 200 m indoor electric track and OLT Superleggero fleet. Lap info lists adult and duo up to 14 laps, junior up to 10 or ten minutes. Count follows the leader. No course equivalence inferred.](https://www.gameovergc.com.au/go-karts)|—|200|
 |Pitstop Karting|Indoor circuit|[Published specification only. Powertrain unresolved.](https://www.pitstopkarting.com.au/)|—|200|
 |Sandy Creek Raceway|Race circuit|[April 2025 Junior Top Guns](https://www.kartingqld.com.au/wp-content/uploads/Warwick-Power-Republic-Junior-Top-Guns-2025.pdf#page=1)|ACW|997|
 |Sandy Creek Raceway|Race circuit|[August 2024](https://www.kartingqld.com.au/wp-content/uploads/Warwick-Sunday-11_08_2024.pdf#page=1)|CW|999|
@@ -247,7 +247,7 @@ These observations keep conflicting figures and event directions separate. A mis
 * **The Bend Kartdrome** · Resolve older 1,171 m vs game 1,172 m GP and rounded marketing length. Check route names, directions, islands, crossover and pit closures on an operator plan.
 * **Port Elliot Pits** · Confirm period of operation, dated southern skyline, bare-earth elevation and pit dimensions. Check two independent distances against a dated plan.
 * **P1 Entertainment** · Check local narrowing around the 5.5 m nominal width, lane dividers and lap beam against a current floor plan.
-* **Auscarts** · Confirm the inferred forward order independently, pit bridge, clearances, grade and T6–7 width.
+* **Auscarts** · Check forward order independently and locate both mouths of the omitted pit bridge, clearance, grade and T6–7 width.
 * **Pro Karts Pooraka** · Inspect raw OSM geometry for surface vs centreline, then check a permitted lap for direction, stripe location, distance and access behind the workshop.
 * **Kartmania** · Check the two portal tangents, turn order and banking against authorised operator geometry. Seek a separate wet route plan.
 * **Drift City** · [Onboard study](Validation/Rentals/DriftCity.md) available offline. Need both levels, shared columns, measured scale, ramp ends and bay confirmation for metric reconstruction.
