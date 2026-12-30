@@ -9,11 +9,11 @@ Five provisional indoor venues cover SA, VIC and TAS plus the ACT. Prioritise QL
 |State|First reference|What would resolve the route|
 |---|---|---|
 |TAS · Kingston · playable|Received [indoor plan](https://hyperdrive.racing/wp-content/uploads/2022/08/Track_Indoor-1024x694-2.png) and [guide](https://hyperdrive.racing/wp-content/uploads/2021/05/Hyperdrive-A2-Poster-Web.pdf)|250 m indoor Sprint laps with timing stripe visible. Exclude Combined and the drawbridge.|
-|QLD · Oxley|[February 2025 helmet lap](https://www.youtube.com/watch?v=T6plb6gcCv8)|Check standard layout against the [Brisbane adult track](https://www.gameoverbrisbane.com.au/go-karts) with an elevated view or dated plan. Keep Gold Coast separate.|
+|QLD · Oxley|Received and reviewed [February 2025 helmet lap](https://www.youtube.com/watch?v=T6plb6gcCv8)|Seek a matching overhead plan or elevated photo showing both islands and the glass straight on the [Brisbane adult track](https://www.gameoverbrisbane.com.au/go-karts) with an elevated view or dated plan. Keep Gold Coast separate.|
 |NSW · Moore Park|[Sprint plan](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200)|Dated Sprint lap matching this diagram. If unavailable, [Bankstown footage](https://www.youtube.com/watch?v=BvfMV7iANhU) is a separate candidate.|
 |WA · Belmont|[Hi Voltage visit](https://www.youtube.com/watch?v=DrnW0BGnqT0)|Only useful for tracing if it includes an uninterrupted adult lap. Otherwise seek a photo of the current layout board and an adult onboard.|
 
-Video links are metadata leads. No frames or map pixels inspected yet. Ideally supply two successive laps with the start line, date and configuration. A known clear width between barriers at the line is helpful if available. No need to crop or measure footage.
+Oxley onboard and Kingston drawings reviewed. Other video links remain leads. Ideally supply two successive laps with the start line, date and configuration. A known clear width between barriers at the line is helpful if available. No need to crop or measure footage.
 
 ## Other requests
 

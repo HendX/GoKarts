@@ -263,7 +263,7 @@ These observations keep conflicting figures and event directions separate. A mis
 * **Power Kart Raceway** · Confirm Storm variant and clear stripe width, pit joins and adult fleet acceleration.
 * **Hyper Karting Sydney** · Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.
 * **Hi Voltage Entertainment** · Check DrnW0BGnqT0 for an uninterrupted adult lap. Match a dated plan and resolve junior bypasses.
-* **Game Over Brisbane** · Check T6plb6gcCv8 against the adult plan and a second stripe crossing. Verify route identity before tracing.
+* **Game Over Brisbane** · Helmet lap reviewed. Seek matching adult plan or elevated view linking the two column islands to the glass straight, plus a known span and stripe location.
 * **Eastern Creek Karts** · Tie Long and Short to the private course. Establish the 2021 hire-loop connection and date current access separately.
 * **Ipswich Kart Club** · Register handbook variants to current site, confirm sanctioned distances and direction by meeting.
 * **Circuit Mark Webber** · Validate published relief over 18 m against dated ground data and check new works before fitting gradients.
