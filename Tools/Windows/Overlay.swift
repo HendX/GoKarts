@@ -331,7 +331,7 @@ final class Overlay {
                         option(i+1,GarageParts.parts[id],game.value(style))
                     } else if let channel = game.channelForPart(id) {
                         let colour = game.tint(channel)
-                        let chip = paint.colours.firstIndex(of:colour).map { paint.chips[$0] }
+                        let chip = (channel.palette?.names ?? paint.colours).firstIndex(of:colour).map { (channel.palette?.chips ?? paint.chips)[$0] }
                         option(i+1,GarageParts.parts[id],colour.capitalized,chip:chip)
                     }
                 }
@@ -339,10 +339,13 @@ final class Overlay {
                 let bottom = 138+(game.editorParts.count+1)*60+14
                 if let channel = game.editorPart.flatMap(game.channelForPart) {
                     let selected = game.tint(channel)
-                    for (i,colour) in paint.colours.enumerated() {
-                        let x = 80+i*88
-                        if selected == colour { box(x,bottom+55,80,43,cream,cut:9) }
-                        box(x+4,bottom+59,72,35,paint.chips[i],cut:7)
+                    let names = channel.palette?.names ?? paint.colours
+                    let chips = channel.palette?.chips ?? paint.chips
+                    let stride = 440/names.count
+                    for (i,colour) in names.enumerated() {
+                        let x = 80+i*stride
+                        if selected == colour { box(x,bottom+55,stride-8,43,cream,cut:9) }
+                        box(x+4,bottom+59,stride-16,35,chips[i],cut:7)
                     }
                 }
             } else if item == .details {

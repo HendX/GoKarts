@@ -254,8 +254,12 @@ extension CoreSmoke {
         let paint = try JSONDecoder().decode(PaintCatalogue.self,from:Data(contentsOf:root.appendingPathComponent("paint-v1.json")))
         let stream = try Data(contentsOf:root.appendingPathComponent("paint-v1.bin"),options:.mappedIfSafe)
         guard !paint.regions.isEmpty, paint.chips.count == paint.colours.count,
-              paint.regions.allSatisfy({ (0..<3).contains($0.part) && $0.defaults.count == kits.count &&
-                  $0.defaults.allSatisfy(paint.colours.contains) }) else { throw Failure("Invalid paint catalogue") }
+              paint.regions.allSatisfy({ region in
+                  let names = region.palette?.names ?? paint.colours
+                  return (0..<3).contains(region.part) && region.defaults.count == kits.count &&
+                      names.count == (region.palette?.chips ?? paint.chips).count &&
+                      region.defaults.allSatisfy(names.contains)
+              }) else { throw Failure("Invalid paint catalogue") }
         game.paint = paint
         game.configure(entries,kits)
         var installed = [-1,-1,-1]
@@ -393,7 +397,7 @@ extension CoreSmoke {
                         let before = test.displayedKit
                         test.act(.right)
                         precondition(test.displayedKit != before)
-                        try snap(test,830+page)
+                        try snap(test,[1:830,14:831,19:832][id]!)
                         test.act(.left)
                         precondition(test.displayedKit == before)
                     } else {
@@ -401,7 +405,13 @@ extension CoreSmoke {
                         let original = test.tint(channel)
                         test.act(.right)
                         precondition(test.tint(channel) != original && test.cockpit == channel.cockpit)
-                        try snap(test,810+paint.regions.firstIndex { $0.id == channel.id }!)
+                        let channelIndex = paint.regions.firstIndex { $0.id == channel.id }!
+                        try snap(test,channelIndex < 8 ? 810+channelIndex : 840+channelIndex)
+                        if let palette = channel.palette {
+                            for _ in palette.names.dropFirst() { test.act(.right) }
+                            precondition(test.tint(channel) == original)
+                            test.act(.right)
+                        }
                     }
                 }
                 test.act(.down)

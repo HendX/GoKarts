@@ -119,6 +119,13 @@ final class Weekend {
     private(set) var editorPages: [(String,[Int])] = []
     private(set) var editorPage = 0
     private(set) var editorRow = 0
+    // Keep the selected surface in view. Manual orbit remains available.
+    private var inspectionAngle: Float? {
+        guard editing else { return nil }
+        if editorParts.contains(13) { return -1.25 }
+        if editorPart == 12 { return .pi/2 }
+        return nil
+    }
     var editorParts: [Int] { editorPages[editorPage].1 }
     var editorPart: Int? { editorParts.indices.contains(editorRow-1) ? editorParts[editorRow-1] : nil }
     func channelForPart(_ id:Int) -> PaintCatalogue.Region? {
@@ -144,6 +151,7 @@ final class Weekend {
         else { discardDraft() }
     }
     private func editColour(_ action:Action, _ palette:PaintCatalogue) {
+        let previousAngle = inspectionAngle
         switch action {
         case .back: editing = false
         case .up,.down:
@@ -163,12 +171,13 @@ final class Weekend {
                 break
             }
             guard let channel = channelForPart(id) else { return }
-            let options = palette.colours
+            let options = channel.palette?.names ?? palette.colours
             guard let i = options.firstIndex(of:tint(channel)) else { return }
             let next = options[(i+options.count+(action == .left ? -1:1))%options.count]
             tints[channel.id] = next == channel.defaults[draft[channel.part]] ? nil : next
         default: return
         }
+        if let target = inspectionAngle, target != previousAngle { angle = target }
         cockpit = editing && editorPart.flatMap(channelForPart)?.cockpit == true
         mixer.trigger(action == .back ? .back : .browse)
     }
@@ -193,7 +202,7 @@ final class Weekend {
         }
         if let paint, let values = storage?.dictionary(forKey:"garage.paint.v1") as? [String:String] {
             for channel in paint.regions {
-                if let value = values[channel.id], paint.colours.contains(value) {
+                if let value = values[channel.id], (channel.palette?.names ?? paint.colours).contains(value) {
                     savedTints[channel.id] = value
                 }
             }
@@ -594,7 +603,7 @@ final class Weekend {
             editing = paint != nil
             editorRow = 0
             cockpit = false
-            angle = 2.3
+            angle = inspectionAngle ?? 2.3
         case .body,.helmet,.suit:
             cycleStyle(item,by:step)
         case .number:
@@ -655,7 +664,7 @@ final class Weekend {
         }
     }
     func advance(_ seconds: Float,_ input: Controls,digital: Bool, thumbstick: Bool = false) {
-        if page == .garage && !cockpit && items[focus] != .number { angle = (angle+min(seconds,0.1)*0.28).truncatingRemainder(dividingBy:2 * .pi) }
+        if page == .garage && !cockpit && items[focus] != .number && inspectionAngle == nil { angle = (angle+min(seconds,0.1)*0.28).truncatingRemainder(dividingBy:2 * .pi) }
         if page == .venues { updatePreview(seconds) }
         if preview { previewSeconds = (previewSeconds+min(0.1,seconds)).truncatingRemainder(dividingBy:sceneCourse.lap.track.length/8) }
         if page == .results && pending {

@@ -21,22 +21,45 @@ extension Export {
              look.tailoring!.rawValue,look.gloveDesign!.rawValue]
         }
         try JSONEncoder().encode(manifest).write(to:root.appendingPathComponent("garage.json"))
-        func chip(_ colour:ClubColour) -> UInt32 {
-            let c = colour.paint*255
+        func chip(_ paint:P) -> UInt32 {
+            let c = paint*255
             return 0xff000000 | UInt32(c.x) | (UInt32(c.y)<<8) | (UInt32(c.z)<<16)
         }
-        let swatches = looks.map { [chip($0.body),chip($0.secondary!),chip($0.pin!)] }
+        let swatches = looks.map { [chip($0.body.paint),chip($0.secondary!.paint),chip($0.pin!.paint)] }
         try JSONEncoder().encode(swatches).write(to:root.appendingPathComponent("swatches.json"))
         // Derive actual vertex colours from the production renderer, including
         // highlights and shadows. Never recolour by matching an RGB value.
         let colours = ClubColour.allCases.filter { $0.unlocked(0,owned:false) }
-        let channels = [(0,0),(9,0),(10,0),(4,2),(5,2),(6,1),(15,1),(7,1)]
-        var paints = PaintCatalogue(colours:colours.map(\.rawValue), chips:colours.map(chip),
+        let channels = [(0,0),(9,0),(10,0),(4,2),(5,2),(6,1),(15,1),(7,1),(13,2),(21,1),(12,0)]
+        // Preserve the original channel indices. A lens or wheel marker has
+        // its own colour vocabulary, independent of the unlockable paints.
+        func value(_ look:DriverLook,_ flow:StudioFlow) -> String {
+            switch flow.part {
+            case 13,21,12: return flow.item(look)
+            default: return look[keyPath:flow.channel].rawValue
+            }
+        }
+        func set(_ choice:String,_ flow:StudioFlow,_ look:inout DriverLook) {
+            switch flow.part {
+            case 12: look.board = NumberBoard(rawValue:choice)!
+            case 13: look.visor = VisorTint(rawValue:choice)!
+            case 21: look.binding = WheelBinding(rawValue:choice)!
+            default: look[keyPath:flow.channel] = ClubColour(rawValue:choice)!
+            }
+        }
+        var paints = PaintCatalogue(colours:colours.map(\.rawValue), chips:colours.map { chip($0.paint) },
             regions:channels.map { id,part in
                 var flow = StudioFlow(draft:looks[0])
                 flow.part = id
+                let palette: PaintCatalogue.Palette?
+                switch id {
+                case 12: palette = .init(names:NumberBoard.allCases.map(\.rawValue),chips:NumberBoard.allCases.map { chip($0.base) })
+                case 13: palette = .init(names:VisorTint.allCases.map(\.rawValue),chips:VisorTint.allCases.map { chip($0.lens) })
+                case 21: palette = .init(names:WheelBinding.allCases.map(\.rawValue),chips:WheelBinding.allCases.map { chip($0.ink) })
+                default: palette = nil
+                }
                 return .init(id:String(id),name:StudioFlow.parts[id],part:part,cockpit:flow.cockpit,
-                    defaults:looks.map { $0[keyPath:flow.channel].rawValue })
+                    defaults:looks.map { value($0,flow) },palette:palette)
             })
         var patches = [String:[UInt32]]()
         var files = Array(repeating:Data(),count:looks.count*3)
@@ -104,14 +127,15 @@ extension Export {
                         var flow = StudioFlow(draft:looks[i])
                         flow.part = id
                         let file = i*3+part
-                        let original = looks[i][keyPath:flow.channel]
-                        let testColour = colours.first { $0 != original }!
-                        edited[keyPath:flow.channel] = testColour
-                        for colour in colours where colour != original {
+                        let original = value(looks[i],flow)
+                        let choices = paints.regions[region].palette?.names ?? paints.colours
+                        let testColour = choices.first { $0 != original }!
+                        set(testColour,flow,&edited)
+                        for colour in choices where colour != original {
                             var variant = looks[i]
-                            variant[keyPath:flow.channel] = colour
+                            set(colour,flow,&variant)
                             let vertices = sample(course,drive,camera,step,variant)
-                            let key = paints.key(i,region,colour.rawValue)
+                            let key = paints.key(i,region,colour)
                             let runs = try vertices.withUnsafeBytes { bytes in
                                 try paints.diff(rebuilt,bytes,offset:files[file].count+4,
                                     ranges:[0..<boundary,boundary..<(boundary+garment.count),
@@ -149,6 +173,9 @@ extension Export {
         print("Verified mixed colours on \(looks.count) kits in both cameras at five steering positions")
         var stream = Data()
         for key in patches.keys.sorted() {
+            // A renderer-only setting can leave an empty mesh patch. Never
+            // publish a selector that cannot change the baked appearance.
+            guard patches[key]?.isEmpty == false else { throw NSError(domain:"Empty wardrobe patch "+key,code:1) }
             let start = stream.count
             patches[key]!.withUnsafeBytes { stream.append(contentsOf:$0) }
             paints.runs[key] = start..<stream.count
@@ -164,12 +191,17 @@ extension Export {
 // Portable paint metadata uses byte offsets into each ten-pose EKP stream.
 // A run adjusts RGB only. Geometry and material channels stay immutable.
 struct PaintCatalogue: Codable {
+    struct Palette: Codable {
+        let names: [String]
+        let chips: [UInt32]
+    }
     struct Region: Codable {
         let id: String
         let name: String
         let part: Int
         let cockpit: Bool
         let defaults: [String]
+        let palette: Palette?
     }
     let colours: [String]
     let chips: [UInt32]
