@@ -362,6 +362,8 @@ enum Channel: String, CaseIterable {
     var bumperLean: Float = 0
     var lookingBack = false
     var rearSide: Float = 1
+    var rearAim: Float = 0
+    private var rearRival: Int?
     var rearTurn: Float = 0
     @ObservationIgnored private var wheel: GCRacingWheel?
     @ObservationIgnored private var keys = Set<UInt16>()
@@ -990,7 +992,15 @@ enum Channel: String, CaseIterable {
         guard driving, playing, !settings, (menu.isEmpty || (eventMode == .online && menu == [.pause])), frameTime > 0 else { return }
         // Reverse the same continuous turn even when the button is tapped mid-sweep.
         // Latch one shoulder until fully forward, even across countersteer.
-        if lookingBack && rearTurn == 0 { rearSide = drive.checkSide }
+        if lookingBack {
+            let starting = rearTurn == 0
+            if starting { rearRival = nil; rearSide = drive.checkSide }
+            let target = SideTraffic.checkTarget(racingField,from:drive.pose,track:drive.lap.track,retain:rearRival)
+            rearRival = target?.number
+            let aim = target?.angle ?? 0
+            if starting && abs(aim) > 0.25 { rearSide = aim > 0 ? 1 : -1 }
+            rearAim = starting ? aim : lerp(rearAim,aim,1-exp(-frameTime*10))
+        }
         rearTurn = clamp(rearTurn + (lookingBack ? 1 : -1)*frameTime/0.16)
         let wasOutside = drive.outsideVenue
         weatherElapsed += frameTime

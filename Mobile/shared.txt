@@ -2,5 +2,5 @@ AcousticScreen AdelaideRentals Bodywork ChargingBay ControllerInput CircuitAdmis
 SoloRun
 DriverCollection
 RaceDisplay
-DrivingInstruments LapComparison TrialHUD RaceHeader
+DrivingInstruments LapComparison SideWarnings TrialHUD RaceHeader
 StartScreen

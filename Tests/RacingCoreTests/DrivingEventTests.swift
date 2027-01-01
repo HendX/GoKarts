@@ -13,6 +13,7 @@ final class DrivingEventTests: XCTestCase {
             let event = RaceMeeting.make(.grandPrix,opponents:7)
             var race = SprintRace(lap,format:.laps(2),grid:event.grid,qualifying:true)
             let pits = try XCTUnwrap(race.pits)
+            race.entrants.removeAll() // Isolate each slot from stationary queue members.
             for i in 0..<8 {
                 var d = Drive(lap)
                 d.stageInPit(pits.slot(i))
@@ -38,6 +39,82 @@ final class DrivingEventTests: XCTestCase {
             XCTAssertTrue(abandoned.missedReturn)
             XCTAssertNotNil(abandoned.playerFinish)
         }
+    }
+
+    func testMappedPitDepartureAndReturn() throws {
+        let circuits = [Circuit(world:.portElliot),Circuit(world:.nuriootpa)] +
+            Venue.monarto.kartLayouts.map { Circuit(kartLayout:$0) }
+        for base in circuits {
+            for reverse in [false,true] {
+                let track = reverse ? base.reversed() : base
+                let lap = Lap(track,track.worldCircuit == .portElliot ? .electric : .two)
+                if base.worldCircuit == .nuriootpa && reverse {
+                    XCTAssertNil(QualifyingPits(lap))
+                    continue
+                }
+                var race = SprintRace(lap,withRivals:false,qualifying:true)
+                let pits = try XCTUnwrap(race.pits)
+                for slot in 0..<8 {
+                    var d = Drive(lap)
+                    d.stageInPit(pits.slot(slot))
+                    d.startClock(awaitBeam:true)
+                    d.thumbstickSteering = true
+                    XCTAssertTrue(d.inPitLane)
+                    for _ in 0..<1800 {
+                        race.advancePlayer(&d,Controls(gas:1),dt:1/120,digital:false)
+                        if !d.inPitLane && track.delta(pits.exit,d.pose.station)>5 { break }
+                    }
+                    XCTAssertFalse(d.inPitLane)
+                    XCTAssertGreaterThan(track.delta(pits.exit,d.pose.station),5)
+                    XCTAssertEqual(d.impactCount,0)
+                    XCTAssertTrue(d.thumbstickSteering)
+                    XCTAssertNil(d.best)
+                }
+                var arrival = Drive(trialApproach:lap,at:pits.entry-14,speed:7)
+                for _ in 0..<900 {
+                    guard let input = pits.approach(arrival) else { break }
+                    arrival.advance(1/120,input,digital:false)
+                    if pits.returned(arrival) { break }
+                }
+                XCTAssertTrue(pits.returned(arrival))
+                XCTAssertEqual(arrival.impactCount,0)
+            }
+        }
+    }
+
+    func testPortElliotQueueStraddlesTimingLine() throws {
+        let lap = Lap(Circuit(world:.portElliot),.electric)
+        var race = SprintRace(lap,format:.laps(2),grid:[27,1,2,3,4,5,6,7],qualifying:true)
+        for _ in 0..<120*25 { race.advance(1/120) }
+        for car in race.entrants {
+            let drive = try XCTUnwrap(car.dynamics)
+            XCTAssertFalse(drive.inPitLane)
+            XCTAssertTrue(drive.awaitingTimingLine)
+            XCTAssertLessThan(car.distance,0)
+            XCTAssertEqual(car.gate,1)
+        }
+    }
+
+    func testMergeHoldAndRelease() throws {
+        let lap = Lap(Circuit(world:.portElliot),.electric)
+        var race = SprintRace(lap,grid:[27,1],qualifying:true)
+        let pits = try XCTUnwrap(race.pits)
+        var d = Drive(lap)
+        race.preparePlayer(&d)
+        let approaching = Drive(rolling:lap,at:pits.exit-9)
+        race.entrants[0].sync(approaching)
+        for _ in 0..<240 { race.advancePlayer(&d,Controls(gas:1),dt:1/120,digital:false) }
+        XCTAssertTrue(race.waitingForTraffic)
+        XCTAssertTrue(d.inPitLane)
+        XCTAssertFalse(d.inReverse)
+        race.entrants[0].sync(Drive(rolling:lap,at:pits.exit+12))
+        for _ in 0..<600 {
+            race.advancePlayer(&d,Controls(gas:1),dt:1/120,digital:false)
+            if !d.inPitLane { break }
+        }
+        XCTAssertFalse(race.waitingForTraffic)
+        XCTAssertFalse(d.inPitLane)
+        XCTAssertEqual(d.impactCount,0)
     }
 
     func testPitDropSurvivesSaveButDoesNotRewriteQualifyingTimes() throws {
@@ -118,7 +195,16 @@ final class DrivingEventTests: XCTestCase {
         for _ in 0..<4 { s.advanceDrive(0.04,Controls(),digital:false) }
         XCTAssertTrue(s.drivingScene.lookingBack)
         let rear = s.drivingScene.frame(1).ahead
-        XCTAssertLessThan(dot(V(rear.x,rear.y),s.pose.forward),-0.9)
+        // A rival can be alongside on this grid. Check the live bearing
+        // and verify the straight-back fallback independently.
+        let aim = s.rearAim
+        let facing = -s.pose.forward*cos(aim)+left(s.pose.forward)*sin(aim)
+        XCTAssertGreaterThan(dot(V(rear.x,rear.y),facing),0.98)
+        var clear = s.drivingScene
+        clear.racers = []
+        clear.rearAim = 0
+        let straight = clear.frame(1).ahead
+        XCTAssertLessThan(dot(V(straight.x,straight.y),s.pose.forward),-0.98)
         pad.back = false; input()
         XCTAssertFalse(s.lookingBack)
         for _ in 0..<4 { s.advanceDrive(0.04,Controls(),digital:false) }

@@ -202,6 +202,7 @@ struct Scene {
     var trackside = false
     var lookingBack = false
     var rearSide: Float = 1
+    var rearAim: Float = 0
     var rearTurn: Float = 0
     var gates: Mesh?
     var trainingLine: Mesh?
@@ -386,7 +387,8 @@ struct Scene {
             let h: Float = model == .formula ? 1.03 : 0.93
             let rear = pose.point-pose.forward*(model == .formula ? 1.9 : 0.65)
             let eye = ground(rear,course.lap.track.height(at:rear,station:pose.station)+h)
-            let ahead = normalize(ground(-pose.forward,-0.075)), right = normalize(cross(ahead,up))
+            let direction = -pose.forward*cos(rearAim)+left(pose.forward)*sin(rearAim)
+            let ahead = normalize(ground(direction,-0.075)), right = normalize(cross(ahead,up))
             frame.eye = Q(eye,1.6); frame.ahead = Q(ahead,0)
             frame.right = Q(right,aspect); frame.above = Q(cross(right,ahead),frame.above.w)
             // Overhead and map views would pass through the roof during a sweep.
@@ -396,7 +398,7 @@ struct Scene {
                 let from = V(front.ahead.x,front.ahead.y)
                 let base = length(from) > 0.001 ? normalize(from) : pose.forward
                 let correction = atan2(dot(left(base),pose.forward),dot(base,pose.forward))
-                let angle = t*(rearSide*Float.pi+correction)
+                let angle = t*(rearSide*Float.pi-rearAim+correction)
                 let heading = base*cos(angle)+left(base)*sin(angle)
                 let pitch = lerp(asin(clamp(front.ahead.z,-1,1)),asin(ahead.z),t)
                 let axis = ground(heading*cos(pitch),sin(pitch))
@@ -451,7 +453,7 @@ struct Scene {
         }
         if frame.above.w > 0 && frame.ahead.w == 0 && model != .formula {
             let track = course.lap.track
-            if nightLighting {
+            if nightLighting || appearance != nil || !racers.isEmpty {
                 withUnsafeMutableBytes(of:&frame.glow) { bytes in
                     let lamps = bytes.bindMemory(to:Q.self)
                     func add(_ p: Pose,_ colour: P,_ index: Int) {
@@ -459,7 +461,7 @@ struct Scene {
                         lamps[2*index] = Q(p.point.x,p.point.y,p.forward.x,p.forward.y)
                         lamps[2*index+1] = Q(z,colour.x,colour.y,colour.z)
                     }
-                    let glow = appearance?.glow ?? .amber
+                    let glow = appearance?.glow ?? (nightLighting || appearance != nil ? .amber : .off)
                     if glow != .off { add(pose,glow.light,0) }
                     // Spend the four floor lights on nearby karts. Preserve each
                     // driver's colour when a pass changes the nearest order.

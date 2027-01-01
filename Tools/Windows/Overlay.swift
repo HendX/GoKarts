@@ -628,5 +628,23 @@ final class Overlay {
             for j in 0..<12 { box(222+j*7,629+i*20,5,11,Float(j)<v*12 ? (i == 0 ? lime : orange) : 0xff453d3c) }
         }
         route(V(1145,589),1,run.mapCars,car)
+        if !game.chase {
+            let traffic = SideTraffic.sense(run.mapCars,from:car,velocity:d.velocity,vehicle:d.lap.vehicle,track:d.lap.track)
+            for signal in traffic.signals {
+                let centre = V(640,360)+signal.location(half:V(608,324))
+                let rgb = signal.colour
+                let ink: UInt32 = 0xff140000 | UInt32(rgb.x*255) | (UInt32(rgb.y*255)<<8)
+                let axis = V(cos(signal.bearing),sin(signal.bearing))
+                // Draw one oriented chevron in the native overlay buffer.
+                for y in -21...21 {
+                    for x in -21...21 where x*x+y*y <= 441 {
+                        let p = V(Float(x),Float(y))
+                        let across = abs(dot(p,V(-axis.y,axis.x)))
+                        let mark = across < 12 && abs(dot(p,axis)+across-6)<3.6
+                        pixels[(Int(centre.y)+y)*1280+Int(centre.x)+x] = mark ? ink : 0xbf000000
+                    }
+                }
+            }
+        }
     }
 }

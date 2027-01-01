@@ -15,6 +15,7 @@ def include(name,start=None,end=None,folder='Sources/Apex'):
     parts.append('// '+name+'.swift\n'+re.sub(r'^import .*$', '', source, flags=re.M))
 for name in ['EventTiming','RivalDriver','RivalTraffic','RivalRecovery','SprintExhaust','Effects','TrafficSound','AcousticScreen']:
     include(name)
+include('SideWarnings','struct SideTraffic','struct SideWarnings')
 include('Wardrobe','struct PaintCatalogue:', 'extension PaintCatalogue',folder='Tools/Windows/Scene')
 include('GameFlow','enum EventMenuAction:', 'extension WorldCircuit {')
 include('GameFlow','extension Circuit {\n    static let melbourneRevision', 'typealias MobileMeetingSave')

@@ -377,6 +377,10 @@ struct Instruments: View {
                     DrivingMap(course:run.course,pose:drive.pose,inPitLane:drive.inPitLane,cars:run.mapCars)
                         .frame(width:196,height:128).accessibilityLabel("Circuit map")
                 }.scaledRaceHUD(scale)
+            }.overlay {
+                if run.camera == .driver || run.camera == .balance {
+                    SideWarnings(scene:run.scene,velocity:drive.velocity,scale:scale)
+                }
             }
         }.font(.system(size:16)).foregroundStyle(.white)
         // The Metal view is noninteractive. Keep Back in the focus chain

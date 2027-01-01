@@ -809,6 +809,10 @@ private struct Instruments: View {
             let drive = run.drive
             let mirrored = session.mirrored
             ZStack(alignment:.topLeading) {
+                if run.camera == .driver || run.camera == .balance {
+                    SideWarnings(scene:run.scene,velocity:drive.velocity,scale:scale)
+                        .padding(.bottom,size*0.52)
+                }
                 SoloHeader(clock:clock,run:run,roundTitle:compact ? "" : session.meeting.map { $0.rounds[$0.index].title } ?? "")
                     .scaledRaceHUD(scale).padding(10).allowsHitTesting(false)
                 DrivingMap(course:run.course,pose:drive.pose,inPitLane:drive.inPitLane,cars:run.mapCars)

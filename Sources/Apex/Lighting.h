@@ -602,22 +602,6 @@ inline float3 surfaceLight(float4 paint,float4 attr,float2 uv,float3 face,float3
             float texture=.58f+.42f*field(xy*UV(4.f,7.f));
             float grazing=1-saturate(dot(n,v));
             result+=bounce*texture*ao*(.28f+.29f*grazing);
-            // A recessed strip along the impact belt. Bound the work to nearby
-            // floor fragments and reject the other floor of a stacked track.
-            for(int i=0;i<8;i+=2) {
-                float4 body=f.glow[i], lamp=f.glow[i+1];
-                if(dot(lamp.yzw,lamp.yzw)==0.f) break;
-                float2 d=p.xy-body.xy;
-                if(dot(d,d)>2.25f || abs(p.z-lamp.x)>.33f) continue;
-                float2 local=abs(UV(dot(d,body.zw),dot(d,UV(-body.w,body.z))));
-                // Nearest point on either recessed side rail, with wheel and skirt occlusion.
-                float lateral=local.y-.51f;
-                float beyond=max(local.x-.41f,0.f);
-                float pool=square(.0144f/(.0144f+lateral*lateral+beyond*beyond));
-                float skirt=1.f-smoothstep(.61f,.81f,local.y);
-                float wheel=1.f-.80f*smoothstep(.34f,.56f,local.x);
-                result+=lamp.yzw*(.48f*pool*skirt*wheel*(.70f+.30f*texture)*ao);
-            }
         } else if(!kart && kind!=19 && kind!=24 && kind<32) {
             // Low, two-sided bounce on vertical scenery.
             float rim=square(1-abs(dot(n,v)));
@@ -639,6 +623,30 @@ inline float3 surfaceLight(float4 paint,float4 attr,float2 uv,float3 face,float3
         float air=mix(.00030f,.00116f,smoothstep(0.f,.62f,cloud));
         float fog=(air+.005f*f.lighting.zenith.w+.0011f*cloud)*max(0.f,d-11.f);
         result=mix(result,linearRGB(f.lighting.horizon.xyz)*.91f,1-exp(-fog));
+    }
+    // The fitted lamps work under normal indoor lighting as well as night rails.
+    if(f.above.w>0 && f.ahead.w==0 && road && n.z>.7f) {
+        float texture=.58f+.42f*field(xy*UV(4.f,7.f));
+        // A recessed strip along the impact belt. Bound the work to nearby
+        // floor fragments and reject the other floor of a stacked track.
+        for(int i=0;i<8;i+=2) {
+            float4 body=f.glow[i], lamp=f.glow[i+1];
+            if(dot(lamp.yzw,lamp.yzw)==0.f) break;
+            float2 d=p.xy-body.xy;
+            if(dot(d,d)>2.25f || abs(p.z-lamp.x)>.33f) continue;
+            float alongBody=dot(d,body.zw);
+            float2 local=abs(UV(alongBody,dot(d,UV(-body.w,body.z))));
+            // Nearest point on either recessed side rail, with wheel and skirt occlusion.
+            float lateral=local.y-.63f;
+            float beyond=max(local.x-.41f,0.f);
+            float pool=square(.0529f/(.0529f+lateral*lateral+beyond*beyond));
+            float skirt=1.f-smoothstep(.73f,1.15f,local.y);
+            float wheel=1.f-.80f*smoothstep(.34f,.56f,local.x);
+            // Continue beneath the rear bumper so the strip reads from chase.
+            float tail=square(.088f/(.088f+square(alongBody+1.05f)+square(max(local.y-.43f,0.f))));
+            float spill=max(pool*skirt*wheel,tail*.74f)*(1-smoothstep(1.25f,1.49f,length(d)));
+            result+=lamp.yzw*((f.above.w>4 ? .92f : .61f)*spill*(.70f+.30f*texture)*ao);
+        }
     }
     return result;
 }
