@@ -458,7 +458,7 @@ private struct GridMenu: View {
 
     private func choices(_ size: CGSize, tight: Bool) -> some View {
         let list = items
-        let gap: CGFloat = tight ? 6 : 12
+        let gap: CGFloat = tight ? (page == .home ? 6 : 4) : 12
         let head: CGFloat = page == .home ? min(92,size.height*0.15) : tight ? 44 : 60
         let height = max(44,min(page == .home ? 74 : 60,(size.height-head-6)/CGFloat(list.count)-gap))
         return VStack(alignment:.leading,spacing:gap) {
@@ -486,32 +486,11 @@ private struct GridMenu: View {
 
     private func showcase(_ site: EventTrack, tight: Bool) -> some View {
         VStack(alignment:.leading,spacing:tight ? 6 : 14) {
-            Text((site.australianState ?? "Australia").uppercased()+"   /   "+site.environment.uppercased()+"   /   ELECTRIC")
-                .tracking(2).font(.system(size:tight ? 11 : 15,weight:.heavy)).foregroundStyle(Color.racingOrange)
-            HStack {
-                Text(site.consumerTitle).font(.raceHeading(tight ? 30 : 50))
-                    .lineLimit(1).minimumScaleFactor(0.55)
-                if event {
-                    Spacer(minLength:0)
-                    RouteOutline(track:site).id(site).frame(width:tight ? 52 : 96,height:tight ? 36 : 64)
-                }
-            }
-            if page == .rules || (page == .setup && event) {
-                let meeting = RaceMeeting.make(preset,rules:rules,opponents:eventGrid.opponents)
-                EventSchedule(meeting:meeting,format:timed ? .minutes(laps) : .laps(laps),size:tight ? 12 : 17)
-                Text(meeting.customRules?.summary ?? preset.rule)
-                    .font(.system(size:tight ? 12 : 16,weight:.semibold)).lineLimit(2).minimumScaleFactor(0.7)
-                if preset != .grandPrix {
-                    Text(meeting.pointsSummary).font(.system(size:tight ? 11 : 15,weight:.bold))
-                        .lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Color.ice)
-                }
-                Spacer(minLength:0)
-            } else {
-                RouteOutline(track:site).id(site).padding(tight ? 10 : 20)
-                    .frame(maxWidth:.infinity,maxHeight:.infinity)
-            }
+            SetupBriefing(track:site,size:tight ? 30 : 50,
+                          meeting:event ? RaceMeeting.make(preset,rules:rules,opponents:eventGrid.opponents) : nil,
+                          preset:preset,format:mode == .race ? RaceFormat.local(timed:timed,amount:laps) : nil)
             let done = page == .rules
-            let button = Item(done ? "Done" : "Start "+title,done ? "checkmark" : "flag.checkered") { _ in
+            let button = Item(done ? "Done" : RaceSetupField.launchTitle(title),done ? "checkmark" : "flag.checkered") { _ in
                 if done { back() } else { start() }
             }
             tile(button,active:padActive && session.gamepad != nil && focus == items.count,height:tight ? 46 : 62,large:true)
@@ -522,7 +501,7 @@ private struct GridMenu: View {
         GeometryReader { box in
             let tight = box.size.height < 490
             let inset: CGFloat = tight ? 10 : 30
-            let height = min(710,box.size.height-2*inset)
+            let height = min(710,box.size.height-2*inset-(tight && page != .home ? 24 : 0))
             Group {
                 if page == .circuits { VenueScreen(menu:browser,mode:title,inset:inset,safe:box.safeAreaInsets,send:venueAction) }
                 else {
@@ -602,6 +581,50 @@ struct MeetingEditor: DynamicProperty {
         case .second: second = change.second
         case .scoring: scoring = change.scoring
         case .finale: finale = change.finale
+        }
+    }
+}
+
+/// The route gets the available space unless the event schedule needs it.
+struct SetupBriefing: View {
+    let track: EventTrack
+    let size: CGFloat
+    let meeting: RaceMeeting?
+    let preset: RaceMeeting.Preset
+    let format: RaceFormat?
+
+    var body: some View {
+        VStack(alignment:.leading,spacing:size*0.22) {
+            HStack {
+                SetupVenueHeading(track:track,size:size)
+                Spacer(minLength:0)
+                if meeting != nil {
+                    // Scale the labels together with the miniature map.
+                    RouteOutline(track:track).id(track).frame(width:300,height:202.5)
+                        .scaleEffect(size/150).frame(width:size*2,height:size*1.35)
+                }
+            }
+            if let meeting, let format {
+                EventSchedule(meeting:meeting,format:format,size:max(12,size*0.37))
+                Text(meeting.customRules?.summary ?? preset.rule)
+                    .font(.system(size:max(12,size*0.36),weight:.semibold)).lineLimit(2).minimumScaleFactor(0.7)
+                if preset != .grandPrix {
+                    Text(meeting.pointsSummary).font(.system(size:max(11,size*0.34),weight:.bold))
+                        .lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Color.ice)
+                }
+                Spacer(minLength:0)
+            } else {
+                RouteOutline(track:track).id(track).padding(size*0.3)
+                    .frame(maxWidth:.infinity,maxHeight:.infinity)
+                if track.routeCount > 1 {
+                    Text(track.directionName(reverse:false)).foregroundStyle(Color.ice)
+                        .font(.raceHeading(size*0.42)).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+            if format?.timed == true {
+                Text(RaceFormat.timedHint).font(.system(size:max(12,size*0.36),weight:.semibold))
+                    .foregroundStyle(Color.muted).lineLimit(2)
+            }
         }
     }
 }

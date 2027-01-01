@@ -934,6 +934,21 @@ private struct StudioCamera: View, Animatable {
     }
 }
 
+/// Keep venue identity independent of the preview (live kart or circuit).
+struct SetupVenueHeading: View {
+    let track: EventTrack
+    let size: CGFloat
+
+    var body: some View {
+        VStack(alignment:.leading,spacing:size*0.1) {
+            Text([track.australianState ?? "Australia",track.environment,"Electric"].joined(separator:"   /   ").uppercased())
+                .tracking(size*0.042).font(.system(size:max(11,size*0.32),weight:.heavy))
+                .foregroundStyle(Color.racingOrange)
+            Text(track.consumerTitle).font(.raceHeading(size)).foregroundStyle(Color.racingCream)
+        }.lineLimit(1).minimumScaleFactor(0.58)
+    }
+}
+
 /// Mode configuration and Garage use one horizontal screen identity.
 struct MenuMasthead: View {
     let title: String

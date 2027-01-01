@@ -755,8 +755,7 @@ struct GameMenu: View {
     private func raceSetup(_ layout: MenuLayout) -> some View {
         HStack(spacing:layout.compact ? 24 : 36) {
             VStack(alignment:.leading,spacing:s.meeting != nil ? (layout.compact ? 9 : 14) : (layout.compact ? 14 : 20)) {
-                Text(s.eventTrack.consumerTitle).font(.raceHeading(38))
-                    .foregroundStyle(Color.racingCream).lineLimit(1).minimumScaleFactor(0.7)
+                SetupVenueHeading(track:s.eventTrack,size:layout.compact ? 30 : 38)
                 menuRow("Kart setup",s.selectedVehicle.rawValue,"wrench.and.screwdriver.fill") { s.menu.append(.kartSetup) }
                 if s.eventMode == .race {
                     startingGrid(layout)
@@ -766,7 +765,7 @@ struct GameMenu: View {
                 garageChoices("Lights",[false,true],s.nightLighting,layout,label:{ $0 ? "Night" : "Standard" }) {
                     s.nightLighting = $0
                 }
-                modeTile("Start "+s.modeTitle.lowercased(),"flag.checkered",66) { s.startEvent() }
+                modeTile(RaceSetupField.launchTitle(s.modeTitle),"flag.checkered",66) { s.startEvent() }
                     .padPrimary().padPreferred()
             }.frame(width:layout.compact ? 395 : 460).padPanel()
             Spacer()
@@ -844,7 +843,7 @@ struct GameMenu: View {
                         else { s.startEvent() }
                     } label: {
                         HStack(spacing:18) {
-                            Text(s.eventMode == .online ? "Use this setup" : "Start "+(s.modeTitle.lowercased()))
+                            Text(s.eventMode == .online ? "Use this setup" : RaceSetupField.launchTitle(s.modeTitle))
                             Image(systemName:"arrow.right")
                         }.font(.system(size:compact ? 17 : 20,weight:.bold))
                         .padding(.horizontal,26).frame(minHeight:compact ? 49 : 56)

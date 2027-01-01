@@ -196,6 +196,8 @@ struct RaceEntry {
 
 /// Presentation order shared by native and portable race configuration.
 enum RaceSetupField: String, CaseIterable {
+    static func launchTitle(_ mode: String) -> String { "Start "+mode.lowercased() }
+
     case format = "Race", length = "Length", skill = "AI skill", grid = "Grid"
 }
 

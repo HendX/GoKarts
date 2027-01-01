@@ -36,13 +36,19 @@ private struct TVPlateStyle: ButtonStyle {
 struct TVAction: View {
     let title: String
     var value: String = ""
+    var stepIcon: String? = nil
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
     @FocusState private var focused: Bool
 
     var body: some View {
         Button(action:action) {
-            RaceOptionLabel(title:title,value:value,height:78,active:focused)
+            if let stepIcon {
+                Image(systemName:stepIcon).font(.system(size:32,weight:.bold))
+                    .frame(maxWidth:.infinity,minHeight:78).raceTile(focused:focused,checks:117)
+            } else {
+                RaceOptionLabel(title:title,value:value,height:78,active:focused)
+            }
         }
         .buttonStyle(TVPlateStyle())
         .focusEffectDisabled()
@@ -180,30 +186,32 @@ struct GridMenu: View {
             }
             if selected != .trial {
                 let format = RaceFormat.local(timed:timed,amount:laps)
-                let fields = RaceSetupField.allCases
-                ForEach(Array(stride(from:0,to:fields.count,by:2)),id:\.self) { start in
-                    HStack {
-                        ForEach(fields.dropFirst(start).prefix(2),id:\.self) { field in
-                            switch field {
-                            case .format:
-                                TVAction(title:field.rawValue,value:RaceFormat.modeLabel(timed)) {
-                                    let next = format.selecting(timed:!timed)
-                                    timed = next.timed
-                                    laps = next.amount
-                                }
-                            case .length:
-                                TVAction(title:"−",value:format.label) { laps = format.adjusted(by:-1).amount }
-                                    .disabled(laps <= RaceFormat.lengths.lowerBound)
-                                TVAction(title:"+") { laps = format.adjusted(by:1).amount }
-                                    .disabled(laps >= RaceFormat.lengths.upperBound)
-                            case .skill:
-                                TVAction(title:field.rawValue,value:difficulty.rawValue) { difficulty = difficulty.nextOption }
-                            case .grid:
-                                TVAction(title:field.rawValue,value:(selected == .event ? eventGrid : quickGrid).label) {
-                                    if selected == .event { eventGrid = eventGrid.nextOption }
-                                    else { quickGrid = quickGrid.nextOption }
-                                }
-                            }
+                // Three equal-width tiles truncated the format before the value.
+                ForEach(RaceSetupField.allCases,id:\.self) { field in
+                    switch field {
+                    case .format:
+                        TVAction(title:field.rawValue,value:RaceFormat.modeLabel(timed)) {
+                            let next = format.selecting(timed:!timed)
+                            timed = next.timed
+                            laps = next.amount
+                        }
+                    case .length:
+                        HStack {
+                            TVAction(title:"Shorter race",stepIcon:"minus") { laps = format.adjusted(by:-1).amount }
+                                .frame(width:144).disabled(laps <= RaceFormat.lengths.lowerBound)
+                                .accessibilityLabel("Shorter race")
+                            Text(field.rawValue+"   "+format.label).font(.raceHeading(30))
+                                .lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth:.infinity)
+                            TVAction(title:"Longer race",stepIcon:"plus") { laps = format.adjusted(by:1).amount }
+                                .frame(width:144).disabled(laps >= RaceFormat.lengths.upperBound)
+                                .accessibilityLabel("Longer race")
+                        }
+                    case .skill:
+                        TVAction(title:field.rawValue,value:difficulty.rawValue) { difficulty = difficulty.nextOption }
+                    case .grid:
+                        TVAction(title:field.rawValue,value:(selected == .event ? eventGrid : quickGrid).label) {
+                            if selected == .event { eventGrid = eventGrid.nextOption }
+                            else { quickGrid = quickGrid.nextOption }
                         }
                     }
                 }
@@ -211,7 +219,7 @@ struct GridMenu: View {
                 TVAction(title:"Traffic",value:traffic.label) { traffic = traffic.nextOption }
             }
             TVAction(title:"Lights",value:session.nightLighting ? "Night" : "Standard") { session.toggleLights(trial:selected == .trial) }
-            TVAction(title:"Start "+selected.rawValue.lowercased()) {
+            TVAction(title:RaceSetupField.launchTitle(selected.rawValue)) {
                 session.start(track,mode:selected == .trial ? .trial : .race,laps:laps,difficulty:difficulty,
                               event:selected == .event,preset:preset,rules:rules,timed:timed,eventGrid:eventGrid)
             }.disabled(!session.canDrive).focused($startButton)
@@ -222,33 +230,14 @@ struct GridMenu: View {
         HStack(spacing:94) {
             VStack(alignment:.leading,spacing:15) {
                 MenuMasthead(title:screen == .rules ? "Event rules" : selected.rawValue,height:114)
-                actions
+                ScrollView(.vertical,showsIndicators:false) {
+                    VStack(spacing:12) { actions }.padding(.vertical,6)
+                }.scrollBounceBehavior(.basedOnSize)
             }.frame(width:700).focusSection()
             VStack(alignment:.leading,spacing:22) {
-                Group {
-                    HStack {
-                        Text(track.consumerTitle).font(.raceHeading(66)).minimumScaleFactor(0.65).lineLimit(1)
-                        if selected == .event && screen != .home {
-                            Spacer()
-                            RouteOutline(track:track).id(track).frame(width:150,height:90)
-                        }
-                    }
-                    if selected != .event || screen == .home {
-                        RouteOutline(track:track).id(track).frame(height:290)
-                    }
-                    Text((track.australianState ?? "")+"   /   Electric").bold()
-                    if track.routeCount > 1 {
-                        Text(track.directionName(reverse:false)).foregroundStyle(Color.ice)
-                    }
-                    if selected == .event && (screen == .setup || screen == .rules) {
-                        EventSchedule(meeting:event,format:timed ? .minutes(laps) : .laps(laps),size:29)
-                        Text(event.customRules?.summary ?? preset.rule).font(.system(size:28,weight:.semibold))
-                        if preset != .grandPrix {
-                            Text(event.pointsSummary).font(.system(size:25,weight:.bold))
-                                .lineLimit(1).minimumScaleFactor(0.72).foregroundStyle(Color.ice)
-                        }
-                    }
-                }
+                SetupBriefing(track:track,size:66,meeting:selected == .event ? event : nil,
+                              preset:preset,format:selected == .trial ? nil : RaceFormat.local(timed:timed,amount:laps))
+                    .frame(height:510)
                 if !session.canDrive {
                     Label("Connect a remote or gamepad",systemImage:"gamecontroller").foregroundStyle(Color.ice)
                 } else if session.usingRemote {
@@ -257,7 +246,7 @@ struct GridMenu: View {
                     Text("Left trigger  Brake     Right trigger  Accelerate").font(.system(size:28,weight:.medium))
                 }
             }.frame(maxWidth:.infinity,alignment:.leading)
-        }
+        }.padding(.vertical,62)
     }
 
     var body: some View {
