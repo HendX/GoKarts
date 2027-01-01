@@ -475,7 +475,8 @@ private struct GridMenu: View {
         GeometryReader { box in
             let tight = box.size.height < 490
             let inset: CGFloat = tight ? 10 : 30
-            let height = min(710,box.size.height-2*inset-(tight && page != .home ? 24 : 0))
+            let height = page == .circuits ? MenuViewport(size:box.size).browserHeight
+                : min(710,box.size.height-2*inset-(tight && page != .home ? 24 : 0))
             Group {
                 if page == .circuits { VenueScreen(menu:browser,mode:title,inset:inset,safe:box.safeAreaInsets,send:venueAction) }
                 else {

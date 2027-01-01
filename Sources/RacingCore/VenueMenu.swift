@@ -62,6 +62,20 @@ public struct VenueMenu {
         filter = nil
     }
 
+    public struct LayoutOption {
+        public let id, title: String
+        public let selected, focused: Bool
+    }
+
+    /// Keep focus separate from the chosen route as the player moves up to filters.
+    public var layoutOptions: [LayoutOption] {
+        let current = layout
+        return layouts.map { id in
+            LayoutOption(id:id,title:WorldCircuit(rawValue:id)?.routeLabel ?? id,
+                         selected:id == current,focused:choosingLayout && id == current)
+        }
+    }
+
     public var layouts: [String] { entries.first { $0.key == preview }?.layouts ?? [] }
     public var layout: String? { remembered[preview] ?? entries.first { $0.key == preview }?.layouts.first }
     private func matches(_ entry: VenueEntry, except: Filter? = nil) -> Bool {
@@ -134,5 +148,20 @@ public struct VenueMetrics {
         cardWidth = compact ? 232 : 210*scale
         cardHeight = compact ? 80 : 136*scale
         summaryWidth = max(0,width-2*inset)*0.41
+    }
+}
+
+extension WorldCircuit {
+    public var routeLabel: String {
+        switch self {
+        case .moorePark: "Main 2024"
+        case .mooreInfield: "Infield"
+        case .mooreSprint: "Sprint"
+        case .bolivar: "Championship"
+        case .bolivarClassic: "Classic"
+        case .xkarts: "Adult"
+        case .xkartsJunior: "Junior"
+        default: rawValue
+        }
     }
 }

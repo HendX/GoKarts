@@ -259,12 +259,14 @@ struct GridMenu: View {
                     .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
             }
             CircuitLivery(lowStripes:screen == .circuits).ignoresSafeArea()
-            switch screen {
-            case .home: home
-            case .circuits:
-                VenueScreen(menu:browser,mode:selected.rawValue,inset:36,safe:EdgeInsets(),direct:false,send:venueAction)
-                    .remoteSurface(confirm:{ venueAction(.confirm) },move:{ venueAction(.move($0,$1)) })
-            case .setup, .rules: setup
+            MenuForeground {
+                switch screen {
+                case .home: home
+                case .circuits:
+                    VenueScreen(menu:browser,mode:selected.rawValue,inset:36,safe:EdgeInsets(),direct:false,send:venueAction)
+                        .remoteSurface(confirm:{ venueAction(.confirm) },move:{ venueAction(.move($0,$1)) })
+                case .setup, .rules: setup
+                }
             }
         }.frame(maxWidth:.infinity,maxHeight:.infinity)
         .foregroundStyle(Color.racingCream)

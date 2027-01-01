@@ -132,18 +132,6 @@ extension WorldCircuit {
         if evanston { return [.xkarts,.xkartsJunior] }
         return [self]
     }
-    var routeLabel: String {
-        switch self {
-        case .moorePark: "Main 2024"
-        case .mooreInfield: "Infield"
-        case .mooreSprint: "Sprint"
-        case .bolivar: "Championship"
-        case .bolivarClassic: "Classic"
-        case .xkarts: "Adult"
-        case .xkartsJunior: "Junior"
-        default: rawValue
-        }
-    }
 }
 
 typealias EventTrack = CircuitID

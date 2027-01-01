@@ -464,7 +464,12 @@ final class Weekend {
             case .rules:
                 show(.setup)
                 focus = items.firstIndex(of:.rules) ?? 0
-            case .setup: if browser.entries.isEmpty { home() } else { show(.venues) }
+            case .setup:
+                if browser.entries.isEmpty { home() }
+                else {
+                    browser.restore(layout:layout)
+                    show(.venues)
+                }
             case .results: if !pending && mode == .event { show(.standings) } else if !pending { home() }
             case .standings: home()
             default: break

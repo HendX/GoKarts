@@ -138,7 +138,7 @@ final class Overlay {
             let x = 1032-205*n, active = menu.filter == f
             box(x,36,194,54,active ? cream : 0xc010100e,cut:12)
             let label = menu.choices[f] ?? f.allLabel
-            text(label+"  v",x+26,51,18,active ? green : cream)
+            text(label+"  v",x+26,51,18,active ? green : menu.choices[f] == nil ? cream : cyan)
         }
         text(venue.states.joined(separator:" / "),75,172,24,cyan)
         text(venue.title,72,211,50,cream)
@@ -149,8 +149,27 @@ final class Overlay {
         text((specs[layout] ?? "")+"   /   "+(previews[layout]?.badge ?? ""),74,279,20,cream)
         text(venue.settings.joined(separator:"   /   ")+"   /   "+venue.uses.joined(separator:" / "),74,311,18,cream)
         if venue.layouts.count > 1 {
-            box(70,344,437,54,menu.choosingLayout ? cream : 0xd5101510,cut:13)
-            text("<   "+layout.replacingOccurrences(of:" · ",with:" / ")+"   >",94,358,20,menu.choosingLayout ? green : cream)
+            let options = menu.layoutOptions
+            let stride = 480/options.count
+            for (index,option) in options.enumerated() {
+                let x = 70+index*stride
+                box(x,344,stride-5,54,option.focused ? cream : 0xd5101510,cut:12)
+                let ink = option.focused ? green : option.selected ? cyan : cream
+                // Fit against the actual atlas advance. The atlas is ASCII,
+                // so draw the selection tick separately from the title.
+                let advance = option.title.unicodeScalars.reduce(0) {
+                    $0 + (atlas[Int($1.value)]?.advance ?? 40)
+                }
+                let room = stride - (option.selected ? 52 : 30)
+                let size = min(20,40*room/max(1,advance))
+                text(option.title,x+stride/2+(option.selected ? 9 : 0),370-size/2,size,ink,center:true)
+                if option.selected {
+                    let tick = x+stride/2-advance*size/80-12
+                    for j in 0...5 { box(tick+j,369+j,4,4,ink) }
+                    for j in 0...11 { box(tick+5+j,374-j,4,4,ink) }
+                    box(x+6,394,stride-20,5,orange)
+                }
+            }
         }
         outline(layout,918,281,296,cream)
         text("PICK YOUR CIRCUIT",64,452,18,cream)

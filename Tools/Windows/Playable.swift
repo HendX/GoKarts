@@ -413,14 +413,33 @@ extension CoreSmoke {
                 test.browser.send(.preview(venue.key))
                 test.browser.send(.layout(key))
                 if i == 0 || i == 14 { try snap(test,90+i) }
-                if venue.layouts.count > 1 && key == venue.layouts.first {
+                if key == WorldCircuit.moorePark.rawValue {
                     // Exercise the same direction and Back route as a player.
                     test.act(.up); test.act(.right)
                     precondition(test.browser.choosingLayout && test.browser.layout == venue.layouts[1])
                     try snap(test,608)
+                    test.act(.confirm)
+                    precondition(test.page == .setup && test.layout == venue.layouts[1])
                     test.act(.back)
-                    precondition(test.page == .venues && !test.browser.choosingLayout)
-                    test.browser.send(.layout(key))
+                    precondition(test.page == .venues && !test.browser.choosingLayout && test.browser.layout == test.layout)
+                    try snap(test,609)
+                    test.act(.up); test.act(.up)
+                    precondition(test.browser.filter == .state)
+                    try snap(test,610)
+                    for _ in test.browser.options(.state) where test.browser.choices[.state] != "NSW" {
+                        test.act(.confirm)
+                    }
+                    precondition(test.browser.choices[.state] == "NSW" && test.browser.layout == test.layout)
+                    try snap(test,611)
+                    test.act(.back)
+                    precondition(test.page == .venues && test.browser.filter == nil)
+                    test.act(.confirm); test.act(.back)
+                    precondition(test.page == .venues && test.browser.choices[.state] == "NSW")
+                    try snap(test,612)
+                    for _ in test.browser.options(.state) where test.browser.choices[.state] != nil {
+                        test.browser.send(.cycle(.state,1))
+                    }
+                    test.browser.restore(layout:key)
                 }
                 test.act(.confirm)
                 precondition(test.layout == key && test.page == .setup)

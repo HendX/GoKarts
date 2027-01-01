@@ -169,6 +169,32 @@ struct VenueCounter: View {
     }
 }
 
+/// Size the interactive layer in logical points. A wide monitor can show
+/// more cards without magnifying controls. Leave full-resolution scenery alone.
+struct MenuViewport {
+    let size: CGSize
+    var scale: CGFloat { max(1,min(size.width/1920,size.height/1080)) }
+    var content: CGSize { CGSize(width:size.width/scale,height:size.height/scale) }
+    var browserHeight: CGFloat {
+        // The browser has no separate setup footer. Protect both 44pt rows
+        // before reserving top and bottom breathing room on a short phone.
+        let margin: CGFloat = size.height < 490 ? 10 : 30
+        return min(710,max(size.height-2*margin,min(300,size.height)))
+    }
+}
+
+struct MenuForeground<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    var body: some View {
+        GeometryReader { box in
+            let viewport = MenuViewport(size:box.size)
+            content()
+                .frame(width:viewport.content.width,height:viewport.content.height)
+                .scaleEffect(viewport.scale,anchor:.topLeading)
+        }
+    }
+}
+
 struct VenueFilterLabel: View {
     let filter: VenueMenu.Filter
     let value: String?
@@ -294,12 +320,10 @@ struct VenuePicker: View {
                             if circuit?.deckRoute != nil && !small { DeckPreview.legendView }
                             if menu.layouts.count > 1 {
                                 HStack(spacing:4) {
-                                    ForEach(menu.layouts,id:\.self) { key in
-                                        if let route = OfflineCircuits.library.first(where:{ $0.name == key }) {
-                                            VenueControl(direct:direct) { send(.layout(key)) } label: {
-                                                VenueLayoutLabel(name:OfflineCircuits.layoutName(route),selected:key == layout,
-                                                                 focused:key == layout && menu.choosingLayout,size:small ? 13 : 17*scale)
-                                            }
+                                    ForEach(menu.layoutOptions,id:\.id) { option in
+                                        VenueControl(direct:direct) { send(.layout(option.id)) } label: {
+                                            VenueLayoutLabel(name:option.title,selected:option.selected,
+                                                             focused:option.focused,size:small ? 13 : 17*scale)
                                         }
                                     }
                                 }

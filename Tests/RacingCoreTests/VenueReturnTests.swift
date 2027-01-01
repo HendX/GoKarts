@@ -42,3 +42,26 @@ final class VenueReturnTests: XCTestCase {
         }
     }
 }
+
+extension VenueReturnTests {
+    func testFocusDoesNotEraseLayoutSelection() {
+        var menu = OfflineCircuits.menu(.world(.moorePark))
+        menu.send(.move(0,-1))
+        menu.send(.move(1,0))
+        XCTAssertEqual(menu.layoutOptions.map(\.title),["Main 2024","Infield","Sprint"])
+        XCTAssertEqual(menu.layoutOptions.filter(\.focused).map(\.title),["Infield"])
+        menu.send(.move(0,-1))
+        XCTAssertFalse(menu.layoutOptions.contains(where:\.focused))
+        XCTAssertEqual(menu.layoutOptions.filter(\.selected).map(\.title),["Infield"])
+    }
+
+    func testForegroundUsesAvailableHeightAndWidth() {
+        let hd = MenuViewport(size:.init(width:1920,height:1080))
+        let uhd = MenuViewport(size:.init(width:3840,height:2160))
+        XCTAssertEqual(uhd.content,hd.content)
+        XCTAssertEqual(uhd.scale,2)
+        XCTAssertEqual(MenuViewport(size:.init(width:3440,height:1080)).scale,1)
+        XCTAssertEqual(MenuViewport(size:.init(width:568,height:320)).browserHeight,300)
+        XCTAssertEqual(MenuViewport(size:.init(width:844,height:390)).browserHeight,370)
+    }
+}
