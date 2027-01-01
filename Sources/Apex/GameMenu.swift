@@ -128,14 +128,8 @@ struct GameMenu: View {
     private func header(_ layout: MenuLayout) -> some View {
         HStack(spacing:24) {
             if s.features.electricOnly {
-                Button { s.menuBack() } label: {
-                    Image(nsImage:GridMark.wordmark).resizable().scaledToFit().frame(width:136,height:70)
-                        .rotationEffect(.degrees(-5))
-                }.buttonStyle(.plain).accessibilityLabel("Back").help("Back")
-                if page == .tracks || page == .vehicles || page == .pause {
-                    Text(s.modeTitle.uppercased()).tracking(1.5)
-                        .font(.raceHeading(15)).foregroundStyle(Color.racingCream)
-                }
+                MenuMasthead(title:page == .tracks || page == .vehicles || page == .pause ? s.modeTitle : "",
+                             height:70, back:{ s.menuBack() })
             } else { GridMark() }
             if !s.features.electricOnly && (page == .tracks || page == .vehicles) {
                 HStack(spacing:12) {

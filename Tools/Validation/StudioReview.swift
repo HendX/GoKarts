@@ -24,6 +24,13 @@ import RacingCore
                 let screen = DriverStudio(store:store,reviewCourse:c,reviewFlow:flow).frame(width:CGFloat(w),height:CGFloat(h))
                 try save(ImageRenderer(content:screen).cgImage!,name)
             }
+            flow.select(.details)
+            flow.send(.accept,count:0,owned:false)
+            for (name,w,h,part) in [("kart",1000,700,0),("helmet",1280,720,14),("handheld",568,320,14),("wheel-editor",1194,834,8),("suit",1920,1080,19)] {
+                flow.select(.part(part))
+                let screen = DriverStudio(store:store,reviewCourse:c,reviewFlow:flow).frame(width:CGFloat(w),height:CGFloat(h))
+                try save(ImageRenderer(content:screen).cgImage!,name)
+            }
             let car = Drive(c.lap)
             let timing = TimeTrial(car,pace:.solo)
             for step in -1...1 {

@@ -221,12 +221,10 @@ struct GridMenu: View {
     private var setup: some View {
         HStack(spacing:94) {
             VStack(alignment:.leading,spacing:15) {
-                Image("Wordmark").resizable().scaledToFit().frame(height:114)
+                MenuMasthead(title:screen == .rules ? "Event rules" : selected.rawValue,height:114)
                 actions
             }.frame(width:700).focusSection()
             VStack(alignment:.leading,spacing:22) {
-                Text(selected.rawValue.uppercased())
-                    .font(.headline.italic()).tracking(4).foregroundStyle(Color.racingOrange)
                 Group {
                     HStack {
                         Text(track.consumerTitle).font(.raceHeading(66)).minimumScaleFactor(0.65).lineLimit(1)

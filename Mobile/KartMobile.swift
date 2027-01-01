@@ -452,14 +452,8 @@ private struct GridMenu: View {
     }
 
     private func header(_ tight: Bool) -> some View {
-        Button(action:back) {
-            HStack(spacing:12) {
-                Image(systemName:"chevron.left").foregroundStyle(Color.racingOrange)
-                Text(page == .circuits ? title+"   /   Circuits" : page == .rules ? "Event rules" : title)
-                    .font(.raceHeading(tight ? 20 : 30))
-                Spacer()
-            }.frame(minHeight:44).contentShape(Rectangle())
-        }.buttonStyle(.plain).accessibilityHint("Go back")
+        MenuMasthead(title:page == .circuits ? title+" / Circuits" : page == .rules ? "Event rules" : title,
+                     height:tight ? 44 : 60,back:back)
     }
 
     private func choices(_ size: CGSize, tight: Bool) -> some View {

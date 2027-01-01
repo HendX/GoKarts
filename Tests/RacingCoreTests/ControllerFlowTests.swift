@@ -2,6 +2,52 @@ import XCTest
 @testable import Apex
 
 final class ControllerFlowTests: XCTestCase {
+    func testCustomiseListVisitsEveryPartAndKeepsDraft() {
+        var flow = StudioFlow(overview:true,entry:.details,draft:DriverLook())
+        func send(_ command: StudioCommand) {
+            XCTAssertEqual(flow.send(command,count:0,owned:false),.stay)
+        }
+        send(.accept)
+        var seen = Set<Int>()
+        for _ in StudioFlow.pages.indices {
+            XCTAssertEqual(flow.detailRow,.category)
+            let page = flow.page
+            for id in StudioFlow.pages[page].1 {
+                send(.move(0,1))
+                XCTAssertEqual(flow.activeRow,.part(id))
+                seen.insert(id)
+                let initial = flow.index, original = flow.draft
+                send(.move(1,0))
+                XCTAssertTrue(flow.index != initial || flow.draft != original)
+                send(.move(-1,0))
+                XCTAssertEqual(flow.index,initial)
+                XCTAssertEqual(flow.draft,original)
+                send(.accept)
+                XCTAssertTrue(flow.browsing)
+                send(.cancel)
+                XCTAssertEqual(flow.activeRow,.part(id))
+            }
+            send(.group(1))
+        }
+        XCTAssertEqual(seen,Set(StudioFlow.parts.indices))
+        send(.move(0,1))
+        send(.move(1,0))
+        send(.cancel)
+        XCTAssertTrue(flow.overview)
+        XCTAssertEqual(flow.draft.body,.blue)
+    }
+
+    func testLeavingLockedSwatchRetainsLastOwnedPaint() {
+        var flow = StudioFlow(overview:true,entry:.details,draft:DriverLook())
+        for action: StudioCommand in [.accept,.move(0,1),.move(-1,0)] {
+            flow.send(action,count:0,owned:false)
+        }
+        XCTAssertEqual(flow.draft.body,.lagoon)
+        flow.send(.move(0,1),count:0,owned:false)
+        XCTAssertEqual(flow.draft.body,.lime)
+        XCTAssertEqual(flow.activeRow,.part(1))
+    }
+
     func testGarageOverviewDraftAndBack() {
         let original = DriverLook(number:99)
         var flow = StudioFlow(overview:true,draft:original)
