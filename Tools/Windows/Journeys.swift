@@ -58,7 +58,16 @@ extension CoreSmoke {
             for frame in 0..<14400 {
                 if frame == 120 {
                     let pose = g.run.drive.pose.point
+                    let originalRun = g.run
                     g.suspend()
+                    precondition(g.items == [.resume,.settings,.restart,.home])
+                    press(.down,.confirm)
+                    precondition(g.page == .settings && g.settingsParent == .pause)
+                    press(.back)
+                    precondition(g.page == .pause && g.items[g.focus] == .settings)
+                    if id == 30 { capture(g,603) }
+                    press(.up)
+                    precondition(g.items[g.focus] == .resume && g.run === originalRun)
                     g.advance(0.1,Controls(gas:1),digital:false)
                     precondition(pose == g.run.drive.pose.point)
                     press(.confirm)

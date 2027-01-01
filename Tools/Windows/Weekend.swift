@@ -16,6 +16,17 @@ final class Weekend {
         case again = "Race again", configure = "Race setup"
         case resume = "Resume", restart = "Restart", home = "Main menu", points = "Standings", next = "Next heat"
     }
+    // Keep controller muscle memory intact when changing platforms. The
+    // adapter maps actions to its widgets, never to fixed row numbers.
+    private static let pauseItems: [Item] = EventMenuAction.pauseRows.map { action in
+        switch action {
+        case .resume: return .resume
+        case .settings: return .settings
+        case .restart: return .restart
+        case .exit: return .home
+        default: preconditionFailure("Unmapped pause action: \(action)")
+        }
+    }
     private static func item(_ field:RaceSetupField) -> Item {
         switch field {
         case .format: return .format
@@ -219,7 +230,7 @@ final class Weekend {
         case .rules: return RaceMeeting.Rules.Field.allCases.map(Self.option) + [.back]
         case .settings: return [.camera,.hud,.units,.audio,.back]
         case .audio: return [.volume,.kart,.opponents,.cues,.menu,.back]
-        case .pause: return [.resume,.restart,.settings,.home]
+        case .pause: return Self.pauseItems
         case .results: return mode == .event ? [.points] : [.again,.configure,.home]
         case .standings: return meeting?.complete == true ? [.home] : [.next,.home]
         case .driving: return []
@@ -315,7 +326,7 @@ final class Weekend {
             case .audio: show(.settings,3)
             case .settings:
                 if settingsParent == .home { returnHome(to:.settings) }
-                else { show(.pause,2) }
+                else { show(.pause,Self.pauseItems.firstIndex(of:.settings) ?? 0) }
             case .pause: show(.driving)
             case .garage: draft = equipped; returnHome(to:.garage)
             case .rules:
