@@ -24,7 +24,7 @@ final class IndoorTyreTests: XCTestCase {
             let local = V(dot(p-equipment,left(bend.forward)),dot(p-equipment,bend.forward))
             XCTAssertGreaterThan(length(simd_max(abs(local)-V(1.06,1.28),.zero)),r)
             if p.y < -2.5 {
-                for x: Float in [-32,-22] {
+                for x: Float in [HindmarshPitLane.entryX,HindmarshPitLane.exitX] {
                     XCTAssertGreaterThanOrEqual(abs(p.x-x),HindmarshPitLane.halfWidth+r)
                 }
             }

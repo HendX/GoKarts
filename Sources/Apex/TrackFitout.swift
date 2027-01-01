@@ -46,18 +46,19 @@ extension IndoorVenue {
         if p1 {
             // Raised island (existing pit geometry), double-sided numbered
             // chargers, fenced centre and rubber bumpers along the grid wall.
-            m.place(V(-27.3,-11.8),V(1,0))
+            let island = HindmarshPitLane.islandX
+            m.place(V(island-0.3,-11.8),V(1,0))
             railing(-6.6,6.6,0,0.18)
             for (i,y) in [Float(-7.4),-13.4,-18].enumerated() {
-                m.place(V(-26.38,y),V(-1,0))
+                m.place(V(Hindmarsh.chargerX,y),V(-1,0))
                 m.box(P(0,-0.247,1.02),P(0.46,0.046,0.34),ink)
                 m.word("0"+String(i+1),P(0,-0.272,1.01),0.181,white)
                 m.box(P(0,-0.275,0.88),P(0.32,0.02,0.034),cyan,22)
             }
-            for x: Float in [-29.4,-24.6] {
+            for x: Float in [island-2.4,island+2.4] {
                 m.place(V(x,-11.6))
                 m.box(P(0,0,0.191),P(0.084,16.28,0.019),cyan,22)
-                for y: Float in [-7.63,7.63] { bollard(P(x < -27 ? 0.22 : -0.22,y,0.18)) }
+                for y: Float in [-7.63,7.63] { bollard(P(x < island ? 0.22 : -0.22,y,0.18)) }
             }
             m.place()
             for i in 0..<20 {

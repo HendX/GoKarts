@@ -6,9 +6,9 @@ extension IndoorVenue {
         let m = mesh
         m.place()
         // A low cable trough joins each plinth on the protected apron.
-        m.box(P(-26.38,-11.65,0.23),P(0.27,15.9,0.10),graphite,12)
+        m.box(P(Hindmarsh.chargerX,-11.65,0.23),P(0.27,15.9,0.10),graphite,12)
         for y: Float in [-7.4,-13.4,-18] {
-            part(.charger,P(-26.38,y,0.18),face:V(-1,0),range:56,shadow:true) { c in
+            part(.charger,P(Hindmarsh.chargerX,y,0.18),face:V(-1,0),range:56,shadow:true) { c in
                 c.mould(P(0,0,0.12),P(0.9,0.66,0.24),graphite,0.15)
                 c.mould(P(0,0,0.88),P(0.76,0.47,1.46),rgb(0x494c4e),0.2)
                 c.mould(P(0,0,1.61),P(0.81,0.52,0.08),steel,0.13)
@@ -36,7 +36,7 @@ extension IndoorVenue {
                     c.tube(dock,P(0.56*side,0,0.94),0.044,steel,8)
                 }
             }
-            storageKart(P(-28.27,y,0.71))
+            storageKart(P(HindmarshPitLane.islandX-1.27,y,0.71))
         }
     }
 

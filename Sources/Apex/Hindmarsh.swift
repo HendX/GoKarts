@@ -27,13 +27,15 @@ enum Hindmarsh {
         default: return ""
         }
     }
-    static let perimeter: [V] = [V(27,-3.9),V(-17,-3.9),V(-17,-29),V(-38,-29),
-                                 V(-38,-3.9),V(-46,-3.9),V(-46,48),V(27,48)]
+    static let chargerX = HindmarshPitLane.islandX + 0.62
+    static let annexLeft = HindmarshPitLane.entryX - 6
+    static let perimeter: [V] = [V(27,-3.9),V(-17,-3.9),V(-17,-29),V(annexLeft,-29),
+                                 V(annexLeft,-3.9),V(-46,-3.9),V(-46,48),V(27,48)]
     static let concrete = rgb(0xa49f96)
     static let mapUp = normalize(V(0.79,-0.61))
 
     static let pits = HindmarshPitLane.path
-    static let pitMap = [V(pits.first!.point.x,0)] + pits.map(\.point) + [V(pits.last!.point.x,0)]
+    static let pitMap = [HindmarshPitLane.approach] + pits.map(\.point) + [V(pits.last!.point.x,0)]
 
 }
 
@@ -41,7 +43,9 @@ extension Mesh {
     func hindmarshFloor(_ track: Circuit,pit: CircuitPitLane,reversed: Bool) {
         let floor = Hindmarsh.concrete
         quad(P(-47,-3.9,-0.028),P(28,-3.9,-0.028),P(28,50,-0.028),P(-47,50,-0.028),floor*0.87,4)
-        quad(P(-38,-29,-0.028),P(-17,-29,-0.028),P(-17,-3.9,-0.028),P(-38,-3.9,-0.028),floor*0.87,4)
+        quad(P(Hindmarsh.annexLeft,-29,-0.028),P(-17,-29,-0.028),P(-17,-3.9,-0.028),P(Hindmarsh.annexLeft,-3.9,-0.028),floor*0.87,4)
+        let entry = HindmarshPitLane.entryX, exit = HindmarshPitLane.exitX
+        let island = HindmarshPitLane.islandX
         let pits = Hindmarsh.pits
         for (a,b) in zip(pits,pits.dropFirst()) {
             let l = left(a.forward)*HindmarshPitLane.halfWidth, r = left(b.forward)*HindmarshPitLane.halfWidth
@@ -56,7 +60,7 @@ extension Mesh {
             }
         }
         // Painted directional chevrons lead around the charging island.
-        for (x,sign): (Float,Float) in [(-32,-1),(-22,1)] {
+        for (x,sign): (Float,Float) in [(entry,-1),(exit,1)] {
             let d: Float = reversed ? -sign : sign
             for y: Float in [-7,-15] {
                 for wing: Float in [-1,1] {
@@ -67,8 +71,8 @@ extension Mesh {
             }
         }
         // Raised pit apron, hazard band and blue strip visible at pit release.
-        box(P(-27,-11.6,0.09),P(5.1,16.4,0.18),rgb(0x363a3c))
-        for x: Float in [-29.53,-24.47] {
+        box(P(island,-11.6,0.09),P(5.1,16.4,0.18),rgb(0x363a3c))
+        for x: Float in [island-2.53,island+2.53] {
             box(P(x,-11.6,0.074),P(0.09,16.4,0.035),rgb(0x56c8ce))
             for i in 0..<32 {
                 let y = -19.8+Float(i)*0.51
@@ -77,7 +81,7 @@ extension Mesh {
                      P(x+0.065,y+0.59,0.182),P(x-0.065,y+0.51,0.182),tint)
             }
         }
-        for (x,title) in [(Float(-32),reversed ? "EXIT" : "PIT IN"),(-22,reversed ? "PIT IN" : "EXIT")] {
+        for (x,title) in [(entry,reversed ? "EXIT" : "PIT IN"),(exit,reversed ? "PIT IN" : "EXIT")] {
             // A sign suspended above each mouth leaves the full gate width clear.
             place(V(x,-4.6),V(0,-1))
             for dx: Float in [-0.78,0.78] {
@@ -89,11 +93,15 @@ extension Mesh {
             if title == "EXIT" { word("MERGE",P(0,-0.056,2.62),0.26,white) }
             place()
         }
-        let exitX: Float = reversed ? -32 : -22
-        for i in 0..<12 {
-            for j in 0..<2 {
-                let tint = (i+j).isMultiple(of:2) ? rgb(0xc34137) : white
-                box(P(exitX-HindmarshPitLane.halfWidth+(Float(i)+0.5)*4.7/12,-4.45+Float(j)*0.39,0.008),P(4.7/12,0.39,0.009),tint)
+        // The onboard crosses a separate painted stripe at each mouth.
+        let cell = HindmarshPitLane.halfWidth / 6
+        for gate in [entry,exit] {
+            for i in 0..<12 {
+                for j in 0..<2 {
+                    let tint = (i+j).isMultiple(of:2) ? rgb(0xc34137) : white
+                    let x = gate + (Float(i)-5.5)*cell
+                    box(P(x,-4.45+Float(j)*cell,0.008),P(cell,cell,0.009),tint)
+                }
             }
         }
         // Wall-side row behind the belt after the finish, standing on edge.
@@ -190,7 +198,7 @@ extension Mesh {
             let c = track.corners[i], s = track.section(c.apex)
             panel(s.across(c.sign*(track.wallOffset+0.57)),track.section(c.start).forward)
         }
-        panel(V(-24.8,-4.8),V(0,1))
+        panel(V(HindmarshPitLane.islandX+2.2,-4.8),V(0,1))
         place()
     }
 }

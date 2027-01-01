@@ -47,7 +47,7 @@ final class HallInstances {
                     let h = eye.y+3.9
                     let a = h/(eye.y-p.y+radius), b = h/(eye.y-p.y-radius)
                     let l = p.x-radius-eye.x, r = p.x+radius-eye.x
-                    if eye.x+max(r*a,r*b) < -38 || eye.x+min(l*a,l*b) > -17 { return false }
+                    if eye.x+max(r*a,r*b) < Hindmarsh.annexLeft || eye.x+min(l*a,l*b) > -17 { return false }
                 }
             }
             return !clips.contains { dot(pose.origin,$0)<0 }

@@ -8,11 +8,16 @@ final class PitLaneTests: XCTestCase {
             let layout = Circuit(.hindmarsh)
             let lap = Lap(reversed ? layout.reversed() : layout,.electric)
             let pit = try XCTUnwrap(lap.pitLane)
-            var route = HindmarshPitLane.path.map(\.point)
+            var route = pit.path.map(\.point)
             if reversed { route.reverse() }
-            let entry = V(route[0].x,-0.8), exit = V(route.last!.x,-0.8)
+            // Start on the actual approach. Spawning at the pit mouth
+            // would miss a detached entrance or a rail across the fork.
+            let apex = try XCTUnwrap(layout.corners.last).apex
+            let fork = layout.section(apex).point
+            let merge = V(HindmarshPitLane.exitX,-0.8)
+            let entry = reversed ? merge : fork, exit = reversed ? fork : merge
             route.append(exit)
-            var pose = lap.pose(at:pit.gridStation(entry,track:lap.track))
+            var pose = lap.pose(at:reversed ? -merge.x : apex)
             pose.point = entry
             pose.forward = V(0,-1)
             var car = Drive(lap,start:pose,speed:3)
@@ -36,9 +41,29 @@ final class PitLaneTests: XCTestCase {
             XCTAssertFalse(car.wrongWay)
             XCTAssertFalse(car.touchedWall)
             XCTAssertEqual(car.laps,0)
-            XCTAssertLessThan(abs(car.distanceRun),13)
+            XCTAssertEqual(car.distanceRun,layout.length-apex+merge.x,accuracy:0.6)
             XCTAssertFalse(car.contactSectors.isEmpty)
             XCTAssertGreaterThan(car.elapsed,10)
+        }
+    }
+
+    func testEveryPitRailMeetsARetainedFace() throws {
+        let site = Circuit(.hindmarsh)
+        for track in [site,site.reversed()] {
+            let pit = try XCTUnwrap(Lap(track,.electric).pitLane)
+            var wall = Set<V>()
+            let side: Float = track.isReversed ? 1 : -1
+            for i in track.road.indices {
+                let a = track.barrierPoint(index:i,side:side)
+                let b = track.barrierPoint(index:i+1,side:side)
+                if !pit.opensFace(a,b,track:track,station:track.station(i)) {
+                    wall.insert(a)
+                    wall.insert(b)
+                }
+            }
+            let joins = try pit.rails.flatMap { [try XCTUnwrap($0.first),try XCTUnwrap($0.last)] }
+            XCTAssertEqual(Set(joins).count,4)
+            XCTAssertTrue(Set(joins).isSubset(of:wall))
         }
     }
 
@@ -81,11 +106,15 @@ final class PitLaneTests: XCTestCase {
     func testIslandAndMainWallBetweenOpeningsRetainContactFaces() throws {
         let lap = Lap(Circuit(.hindmarsh),.electric)
         let edges = lap.edges
-        for x: Float in [-32,-22] {
+        let entry = HindmarshPitLane.entryX, island = HindmarshPitLane.islandX
+        let bend = lap.track.section(lap.track.corners.last!.apex)
+        XCTAssertEqual(bend.point.x,entry,accuracy:0.05)
+        XCTAssertNil(edges.hit(from:bend.point,to:V(entry,-5),before:bend.forward,after:bend.forward,radius:0.7,halfLength:1.02))
+        for x: Float in [HindmarshPitLane.entryX,HindmarshPitLane.exitX] {
             XCTAssertNil(edges.hit(from:V(x,-2),to:V(x,-3.5),before:V(0,-1),after:V(0,-1),radius:0.7,halfLength:1.02))
         }
-        XCTAssertNotNil(edges.hit(from:V(-27,-1.5),to:V(-27,-3),before:V(0,-1),after:V(0,-1),radius:0.7,halfLength:1.02))
-        XCTAssertNotNil(edges.hit(from:V(-32,-11),to:V(-29.7,-11),before:V(1,0),after:V(1,0),radius:0.7,halfLength:1.02))
+        XCTAssertNotNil(edges.hit(from:V(island,-1.5),to:V(island,-3),before:V(0,-1),after:V(0,-1),radius:0.7,halfLength:1.02))
+        XCTAssertNotNil(edges.hit(from:V(entry,-11),to:V(entry+2.3,-11),before:V(1,0),after:V(1,0),radius:0.7,halfLength:1.02))
         XCTAssertNotNil(Lap(Circuit(.outdoor),.four).pitLane)
     }
 }

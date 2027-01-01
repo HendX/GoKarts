@@ -32,7 +32,7 @@ enum GraphicsReview {
                 pose.point = anchor.point
                 pose.forward = anchor.forward
                 if name == "Charging" {
-                    pose.point = V(-22,-18.5)
+                    pose.point = V(HindmarshPitLane.exitX,-18.5)
                     pose.forward = normalize(V(-0.44,1))
                 }
                 pose.speed = 0

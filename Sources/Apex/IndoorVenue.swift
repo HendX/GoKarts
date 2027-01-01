@@ -129,8 +129,8 @@ final class IndoorVenue {
         let m = mesh
         m.place()
         if p1 {
-            let bounds = [V(28,-3.9),V(-17,-3.9),V(-17,-29),V(-38,-29),
-                          V(-38,-3.9),V(-47,-3.9),V(-47,50),V(28,50)]
+            let bounds = [V(28,-3.9),V(-17,-3.9),V(-17,-29),V(Hindmarsh.annexLeft,-29),
+                          V(Hindmarsh.annexLeft,-3.9),V(-47,-3.9),V(-47,50),V(28,50)]
             for i in bounds.indices {
                 let a = bounds[i], b = bounds[(i+1)%bounds.count]
                 wall((a+b)/2,left(normalize(b-a)),distance(a,b),side:i)
