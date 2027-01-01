@@ -1,5 +1,13 @@
 # Programme log
 
+## Local 1.0 (155) · full preset journeys
+
+[Results and captures](Validation/Portable/rounds/README.md). Portable Race Event now presents the existing GP, Cup and Custom formats alongside Sprint. Apple and portable callers resolve session distance from the same rules. No changes to venue evidence, physics or product rights. No ScadBox limitation encountered. Continue with [current priorities](QUALITY_BACKLOG.md).
+
+## Local 1.0 (154) · event continuity
+
+[Host runs and screenshot](Validation/Portable/event/README.md). Shared the Apple checkpoint with the portable Sprint, protected unrelated saves, connected preference writes and added the standalone SwiftPM runner. SDK links passed for all Apple mobile variants. No hardware approval, catalogue changes or new ScadBox findings. Resume with [current priorities](QUALITY_BACKLOG.md).
+
 Start here when resuming. Use the latest priorities in [the roadmap](DEVELOPMENT_ROADMAP.md). Append actual changes here and record assumptions and evidence in the two linked ledgers. Pending rows have no implementation or sign-off in this programme.
 
 ## Resume after 0.44.1 (103) · 30 December 2026

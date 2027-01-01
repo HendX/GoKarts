@@ -1,5 +1,23 @@
 # Validation ledger
 
+## Build 105 · indoor preview across Apple targets
+
+[Indoor preview evidence](Validation/IndoorPreview/README.md). Mac release host passed 75 targeted tests and 16 research checks. Route, sequence, study and apron exports matched. Registry and deck checks passed. Local Mac preview re-signed and zip tested. Device and simulator SDK links for iOS and tvOS succeeded. Inspected flags, IDs and device families in all eight staged archives. No CoreSimulator connection or hardware run. No change to public eligibility, evidence grades or physics.
+
+## Build 105 · settings
+
+A Mac release run passed 107 selected tests including wheel navigation, steering calibration, pause, sound mixing and saved settings. A separate hosted controller test at 1000 × 700 entered Controls, Audio, Assists and Display in sequence and verified Back returned focus to the selected tile and then the home menu. The audio test checks independent menu and timing output with the kart channel silenced. All four arm64 device and simulator SDK link and archive checks passed for iOS and tvOS. No physical controller or listening session was involved.
+
+Reproduce the 24 Mac renders with `bash Tools/Validation/run.sh MenuReview .build/settings/screens --shipping --settings small tv wide` after building release tests. The initial focused selection lost contrast through inversion. The revision preserves the cream selection and adds an orange focus outline. See local `dist/RC review/Settings` for matched old and new screenshots. Check on a phone, a tablet and Apple TV before release, including steering response, settings persistence, audio balance and Back during pause.
+
+## 31 December · event recovery follow-up to build 105
+
+[Host telemetry](Validation/ProductionEvent/recovery.csv) covers Sprint, Cup, GP and Custom with one lap or one minute per race. Qualifying remains lap-based. Run MobileReview 0.75 --stick with --sprint, --meeting, --gp or --custom and repeat with --timed. The five eligible venues and separate offline study produced 48 completed events and 132 classified rounds. The shared checkpoint path reopened a UserDefaults suite and verified the entire meeting including grid, scores and results on 84 transitions. All 48 finals removed the matching save. This is same-process reload evidence. The synthetic pilot's frequent contacts at Port Melbourne warrant a separate human comparison.
+
+88 selected Mac release tests passed. Device and simulator SDK links and staged package checks passed for iOS and tvOS. CoreSimulator still returned connection refused (61). Mac fixture renders in dist/RC review/Event recovery show the player row and next grid in the TV layout. Final TV text was enlarged after reviewing the first pass.
+
+On hardware, press Back at the flag, disconnect and reconnect the pad, then terminate from results and resume after selecting a different circuit. Confirm final standings clear the resume entry. The single checkpoint is replaced by the next saved event. Termination before classification may lose the current round.
+
 ## 31 December · build 105 console and consumer review
 
 87 selected Mac release tests passed. ConsumerReview exercised Time Trial and Quick Race setup, pause, resume, restart and exit at five eligible venues and the isolated offline study, with relaunch for eligible sites. Four simulated event phases at each of six sites produced 24 classification rows. These tests run session logic without interactive driving. Mac ImageRenderer comparison shows direct electric setup replacing the sole-choice picker. The ad hoc Mac review app passed strict signature and ZIP checks. Eight isolated contact outputs showed no clipped PCM samples. Indoor playback was reviewed outside the game.
@@ -856,3 +874,84 @@ Release selection passed 36 tests and research passed 15. Ran both accuracy comm
 ## 31 December · PowerPlay deck and pit areas
 
 [Six profiles](Validation/Circuits/deck-review.svg) and [source review](Validation/Circuits/PowerPlay.md). The Malaga vertical adjustment preserves plan turns and radii, shifts two apex stations by at most 2 cm and changes planned lap time. Other five sampled exports and the offline study were unchanged. Release subset 37 passed, research 16 passed. Both reference accuracy commands rerun. Inspected rotating selector frames and driver views approaching crossings on all six circuits. Two software Time Trial laps per course. All 144 traffic entries finished three laps with 54 recorded impacts. Three WA custom meetings completed four sessions each. No human test, physical pit lane or verified ramp measurements.
+
+## Apple title, menu and trackside presentation
+
+Mac hosted-window samples showed the title clearing into the menu without replaying the credit. Offscreen menu renders covered Home, Bayswater Time Trial, Settings and Assists. The background uses staged racing-line playback. Reduced-detail cockpit renders confirmed the Bayswater edge marking stays visible and both directions of turn chevrons chase from the number outward, then dim together (320 ms per beat). Local captures are in .build/arc/{livegrid,combo,baygrid,sequence}.png and chevrons.gif.
+
+50 selected Swift tests passed. iOS and tvOS SDK cross-checks passed. Physical devices and live Metal animation still need review. CircuitReview matched the existing route geometry and sequences across 97 rows. Eight planned_s values differed from the stored baseline (Port Melbourne and PowerPlay). No timing baseline was replaced.
+
+## HUD typography, circuit previews and progressive arrows
+
+Shared Apple menu headings and instrument digits follow the italic menu lettering. The time trial panel pairs a cyan ghost with its target, moves the invalid flag next to the live time and uses the speedometer surface. Deck previews omit the apron and its legend, preserving race geometry. The earlier uniform arrow chase is superseded by per-turn cadence and phase, one lamp then both then dark.
+
+Local offscreen samples in .build/arc include racingHUD.png (seeded best and simulated contact), racingBibra.png (Mac circuit menu), and signs.gif (two simultaneous Hindmarsh board samples from the software renderer). The Mac Metal shader compiled, the shared iOS and tvOS views type-checked and 29 release ShippingTests and CatalogueReturnTests passed. Confirm at racing speed on physical devices.
+
+## Indoor light response and review bench
+
+The previous HDR scene and tone curve preserved highlights, but optical extraction used a red-only threshold and ran only while a braking kart was nearby. The current pass uses material membership, an exposure-dependent soft knee and RGB scatter at quarter resolution outside the history buffer. The two RGBA16F targets add about 1.5 MiB at 1920×1080 internal resolution compared with the former single-channel pair. The Performance profile evaluates at most two local strips per pixel, other profiles at most four. Existing fixture grid, rail falloff and brake state remain separate. The proxies approximate illumination and specular response using facing, height, distance and surface roughness. They do not ray trace intervening barriers. The nearest-source budget can change at camera cuts or crowded turns.
+
+Reference searches included [indoor circuit photography](https://aussiekarting.com.au/blog/best-go-kart-tracks-adelaide/) and [linear prismatic fittings](https://www.morelux.com/linear-highbay). These are visual references only. No survey, venue geometry, new art assets or calibrated luminance claims.
+
+After a native release test build, use `bash Tools/Validation/run.sh LightReview .build/light-review --bench`. Optional numerical gain arguments are `--exposure`, `--emission`, `--glare`, `--spill` and `--reflections` from 0 to 4, default 1. They control the reviewed emitters and local proxies. The software bench uses an isolated test arrangement with printed and illuminated lettering, cyan digits, sequential chevrons, a timing stripe, glossy and matte barriers, two concrete finishes and a kart. No player control or new venue.
+
+Fixed-clock Hindmarsh cockpit comparisons at 198 and 294 metres, night, 0.28 s, 880×480, are in .build/arc/comparison.png (old left, new right). Reduced the dashboard emission after the first comparison. At 1440×720, independently disabling glare, local diffuse spill and local specular in the bench changed 42,064 / 20,512 / 21,232 pixels respectively by more than three levels in at least one 8-bit RGB channel. These are functional differences, not quality scores. 55 release tests passed, one Metal device test skipped. Validate the Metal pipeline and cost with live telemetry, especially on mobile and TV. Review dynamic resolution, halo width, flicker, light leaking and shifts in proxy selection at speed before accepting for release.
+
+## Mac playtest 1.0 (138) — wall contact and ghost visibility
+
+The standard drive path steered the chassis toward the wall tangent during penetration correction. A 5° electric kart strike at 12 m/s on the indoor test straight changed heading to 4.144° with zero yaw rate in one 120 Hz tick. The same input now keeps 5° on that tick and generates −0.810 rad/s through bumper leverage. Speed after 300 ms rose from 11.023 to 11.362 m/s. Positional separation remains. Recovery was not added. Contact friction and normal impulse now account for their joint effect on rotation, including oblique kart pairs.
+
+Run `bash Tools/Validation/run.sh WallReview .build/contacts` after release tests. Two runs produced byte-identical CSV and 1/6 speed SVG overlays. Four kart classes × 1/6/12/18 m/s × 5/15/30/45/90° produced 2,726 contact samples with no negative energy loss. Maximum overlap before correction was 148 mm, close to one 18 m/s step. Existing edge sweep remains, without exact substep impact timing. Material values are estimates. Only Hindmarsh uses the local tyre/plastic split. Other tracks retain a generic response. No circuit geometry changed.
+
+Mac release test selection passed 134, skipped Metal and window-server checks, failed zero. Includes mirrored strikes at 30/60/144 Hz, rear and side shunts, barrier energy checks, unequal masses, kart traffic, indoor pace, pit and deck routes, Adelaide scrape, rumble and HUD. The sweep took 37 ms including file output on this host. No cross-platform performance claim. Software cockpit render inspected with ghost 3 m ahead at Hindmarsh. Mac playtest built and signature verified. Still check in-game feel, simultaneous pile-ups at segment joins, sustained scraping audio, wheel feedback and Metal visibility on hardware.
+
+## Mac playtest 1.0 (140) — garage, Holden Hill and reverse HUD
+
+Mac signature verified. 162 targeted release tests passed, 2 skipped (Metal device and window server). 18 research tests passed. Ran registry generation, research --check, CircuitReview, --p1-accuracy and --track-accuracy "Auscarts Port Melbourne". Compared 97 route rows. Accepted the Holden Hill width column and local face export only. Eight other planned lap times differ from the stored baseline and were left untouched. Sequences, apron and drift study compare equal. No new sites, alternate layouts or accuracy promotion.
+
+The paired inspection captures used SwiftUI ImageRenderer and the software scene renderer. StudioReview <folder> --offscreen now includes 20 captures, with compact, tablet, front and rear and individual options. Reviewed helmet framing, plate orientation, wrap, grid approach and reverse. Reverse uses an overlay and both instrument sizes passed the dimension test. The start test includes Holden Hill rival alignment and one second of rollout. Test the full field into T1 physically before sign-off.
+
+The Hindmarsh review used the local iJTRRbRw_NI clip at 310 s. Vented guards retained, with a tapered nose return and a longer joint into the battery lid. Protection fitment is independent of race number. Existing open-wheel geometry and physical envelopes retained. No new family replicas or licensed third-party art. Vinyl colours are sampled along body lofts. Finish adjusts the existing surface parameter. Confirm gloss and motion on Metal. No live purchase, controller, iOS, iPadOS, tvOS or Windows validation this cycle. Windows garage parity and TV remote interaction remain open.
+
+## Mac playtest 1.0 (141) · kart, driver and Garage
+
+Local arm64 playtest signed and checked with codesign --verify --strict. Version and build checked from the bundle and menu formatting code. The 208 selected release checks recorded 206 passes, no failures and two skips (Metal rendering and a second movable window). No desktop display or live hardware session was available. [Focused evidence and remaining gates](KART_DRIVER_GARAGE.md).
+
+Hindmarsh seeded cockpit race completed at 32.305 s, with 354 frames including countdown and the finish cut. All 354 sampled station, speed, steering, braking, lateral and contact rows matched between the isolated rival review and the cockpit run byte for byte. The initial pre-change recording used a random field. It does not establish a like-for-like handling result. Garage review includes 23 discrete controller-command states, four kit round trips, a four-wheel sweep review and a 200-frame isolated rival sequence. See Tools/Validation/HeroReview.swift and StudioReview.swift.
+
+Quick Race timed regression with eight drivers recorded lap 5 at 149.332 s with the flag down and lap 11 at 323.881 s with the flag shown. No premature finish reproduced. The ordinary lap-time message now identifies the completed lap. Position five in the timing fixture shows positions 3–7. The Holden Hill evidence and full-lap width comparison are in Validation/Circuits/HoldenHill.md. The playtest research gate and P1 and Port Melbourne comparison commands ran. No additional platform sign-off.
+
+## Mac 1.0 (142) · cockpit, Garage and stranded rivals
+
+Selected release suites ran 220 tests. 218 passed, no failures, Metal and the second window skipped on the headless host. See KART_DRIVER_GARAGE.md for the visual review.
+
+Reproduction from the Hindmarsh traffic report. Seed four stationary rivals 2.45 m apart at the turn 7 or turn 8 apex. Give the front kart a heading offset of π, ±1.57 or ±2.5 radians. Advance the existing traffic controller and contact solver for 1440 ticks at 120 Hz. In the initial four-contact probe the turn 8 −2.5 case ended with distances +2, 0, −2, −5 m relative to the apex. The same probe after recovery recorded +60, +76, +54, +69 m. The regression test uses standard contact settings and checks all ten combinations with every kart beyond the apex by at least 8 m. A separate test protects a passing player, the gate count and ordinary stationary queues.
+
+A local yellow advisory uses route distance, with 20–55 m of warning after 0.85 s of obstruction. The normal manoeuvre gets four seconds before marshal assistance. A clear section behind the queue can cost the rival places. There is no forward placement or automatic passed gate. If no safe section exists the rival waits and retries. HeroReview --queue produces a 12 s, 8 Hz, staged chase sequence with the actual caution view overlaid, showing the queue forming and clearing. It is not footage of the original incident. Physical playtesting of a populated Time Trial is still required.
+
+## Mac 1.0 (143) · Garage controller and driver review
+
+- Release selection in .build/arc/rc143/test.log ran 221 tests with zero failures. Two skipped for Metal and second-window support. StudioReview used synthetic inputs and offscreen SwiftUI rendering. Compare rc142/studio/step.mp4 and rc143/studio/step.mp4 for the old and new flows. Physical controller feel remains open.
+- Inspected 16 livery views and rendered all four team kits through restart. The simulated rival review sampled 200 frames at 10 Hz. The 354 seeded lap telemetry records in rc143/trace/motion.csv matched finalHero/motion.csv byte for byte.
+- Corrected the shared garment type declaration and a macOS-only wheel reference in the mobile prompt. Mobile/cross-check.sh iphoneos compiled the shader and linked the arm64 iOS 17 executable with SDK 27.3. Xcode Debug unsigned built with Scene.metal excluded on the command line and Swift macro sandbox disabled for the test. Xcode chose its unavailable Metal stub here, while the standalone check used the installed Metal toolchain. No project exclusions or signing changes. Verify the full target on device.
+
+## Mac 1.0 (144) · Cockpit, rig and Garage
+
+Evidence under .build/arc/rc144. The SwiftPM log stopped near the last suite. Running the same release XCTest bundle and selection directly completed 223 tests with zero failures and two skips (Metal device and second window). See recheck.log and focus.log.
+
+- HeroReview --race and --sweep captured the baseline and wheel revision with the same inputs. lap-comparison.mp4 contains 354 frames at 10 Hz. sweep-comparison.mp4 contains 64 at 24 Hz. The lap comparison predates the final visor pass. Before, after and final --matrix runs had byte-identical telemetry and a 32.305386 s finish. --matrix built all four cockpit meshes at each sample and captured day/night stills at samples 45 and 145 for each unit setting. D-cut sample 45 showed 19 km/h and 12 mph.
+- HeroReview --reach --onboard generated 96 frames in each view. --impact replayed simulated contact data at 60 Hz on an isolated rival. Peak pitch 0.05377 radians. --kits exercised eight profile round trips, restart and 32 final views. StudioReview --journey --binding and --offscreen exercised synthetic commands and the actual SwiftUI layout. Save intent used isolated in-memory state.
+- Software captures cannot establish real-time responsiveness, shader appearance or physical gamepad behaviour. Keep these quality gates open.
+
+### Focused Mac playtest · Version 1.0 (146)
+
+- Apple Silicon binary, strict codesign verification passed. Release selection in `.build/arc/rc145/wheel.log` ran 225 tests with 223 passes and two skips (Metal and window server).
+- StudioReview --journey --pad exercised Session.handlePad with synthetic button states, including a Talon wrap, Ice binding, steering preview and one in-memory save. All 15 final frames and command results matched the earlier run after correcting wheel Menu handling. Compare rc144 and rc145 binding/step.mp4 for the same 24-state Garage route. Compact capture inspected. No physical pad or wheel exercised.
+- HeroReview --driver-close captured a seeded rival from 5.5 to 10.5 seconds. 300 software-rendered frames per take at 60 samples/s, fixed camera. Original and modified motion.csv matched across all 354 player samples. In rc145/checkmotion/joints.csv both elbow angles stayed within 118.99–127.96 degrees, maximum head displacement between samples 7.85 mm. These are measurements of this clip only.
+
+### Cockpit and graphics review · rc147
+
+- `.build/arc/rc147/soft.log` ran 227 selected release tests with 225 passes, two skips (no Metal device or window server) and zero failures. The existing 103,896-sample reach sweep reported 1.351 mm maximum step, elbow angles 106.12–147.81 degrees and wrist bend up to 14.57 degrees. The separate 120 Hz reversal stress test ran 4,800 poses across four rims and both arms. Peak adjacent elbow travel fell from 24.97 mm to 7.67 mm under the same inputs. Peak bone length or grip error below 0.001 mm.
+- `HeroReview --hands` covers 5.5–8.5 seconds from the seeded lap. For parallel captures set HERO_HAND_SEGMENT to each integer 0 through 5 in a separate output directory, or omit for all 180 frames. Six final traces matched all 354 pre-change rows byte for byte. `cockpit.mp4` shows the matched 60 Hz comparison. Numerical continuity and rendered samples do not establish live frame pacing.
+- `HeroReview --liveries` captured four designs from four angles each. `--kits` checked eight kit round trips and restarts, 32 views. `StudioReview --offscreen` captured all part screens. See `garage/shop-14.png` for the side-on helmet selector and `garage/shop-1.png` for the wrap selector. Fine lines in the small pattern samples are coarser than the clipped mesh artwork. Still inspect on a physical display.
+- Local playtest Version 1.0 (147) passed strict codesign verification.

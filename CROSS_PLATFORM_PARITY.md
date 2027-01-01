@@ -1,0 +1,100 @@
+# Emu Karts parity register · local 1.0 (155)
+
+## Latest review
+
+[155 setup, qualifying and standings](Validation/Portable/rounds/README.md) supersede the Sprint-only finding.
+
+|System|Classification|Evidence and remaining work|
+|---|---|---|
+|Mac, Apple mobile and portable session distance|Unnecessary duplication removed|Shared qualifying override preserves lap or timed races. Verify the actual session journey on devices.|
+|Portable Race Event|Temporary implementation gap narrowed|All presets, custom options, qualifying HUD, classification, restart and grid restore exercised on host. Native Windows, lighting, responsive layout and pit departure parity remain open.|
+|Event input|Input-specific adaptation|Portable keyboard and controller commands use shared choices. Compare mapped focus, native touch and remote paths on hardware.|
+
+## Build 154
+
+[Event continuity](Validation/Portable/event/README.md) · [all target gates](PLATFORM_COMPATIBILITY.md)
+
+|System|Classification|Evidence and remaining work|
+|---|---|---|
+|Apple mobile and portable event saves|Unnecessary duplication avoided|Shared v1 classification and validation. Keep Apple admission and packaged Sprint availability separate. Mac native event save flow remains distinct.|
+|Portable Sprint and preferences|Regression fixed on host|Reopened grid, standings, settings, audio and camera tested. Check process death on Windows and account storage.|
+|Event options|Temporary implementation gap|Portable remains daytime Sprint only. Qualifying and other presets still need presentation and device tests.|
+
+## Build 153
+
+[Controller checks](Validation/Portable/controller/README.md) · [all target gates](PLATFORM_COMPATIBILITY.md)
+
+|System|Classification|Evidence and next check|
+|---|---|---|
+|Mac, mobile PadMenu and portable navigation|Unnecessary duplication reduced|Common axis lock and repeat deadlines. All five tested poll rates now give 13 moves over two seconds. Verify physical feel and first press after handoff.|
+|Touch and TV remote|Input-specific adaptation|Native gestures and TV focus remain separate from polled gamepad input. Verify paired controller and remote transitions.|
+|Windows and console controllers|Temporary implementation gap|Host replay passed. Native glyphs, physical reconnect, user switching and feedback require target validation. Xbox controller samples provide no Series X/S result.|
+
+## Build 152
+
+[1.0 (152) comparisons and logs](Validation/Portable/unified/README.md) supersede the earlier clock and race setup findings. CircuitID owns the factory. The Apple offline catalogue and map planner feed both export paths. No venue geometry or shipping eligibility changed.
+
+|System and platforms|Classification|Evidence and next check|
+|---|---|---|
+|Quick Race on Apple and portable|Unnecessary duplication reduced|Shared RaceSetupField order, length rules, labels and race clock. Verify defaults, focus restoration and timed restart on devices.|
+|Touch adjustment and TV focus|Input-specific adaptation|Separate decrease and increase targets use the same bounds. Check physical controller handoff and remote focus.|
+|Portable setup and HUD|Temporary implementation gap|[Setup](Validation/Portable/unified/setup.jpg) and [clock](Validation/Portable/unified/clock.jpg). Share preview and lighting controls, responsive layout and remaining HUD composition.|
+|Portable Race Event|Temporary implementation gap|Timed and lap Sprint tested. Add the remaining Apple formats and qualifying flow through the shared engine.|
+
+## Previous reviews
+
+The [indoor catalogue and Garage comparison](Validation/Portable/catalogue/README.md) supersedes earlier Windows single-venue and missing-Garage findings. VenueMenu drives filters, preview, layout selection and Back. Mac controller repeat and axis hysteresis now apply to keyboard and stick navigation. The Mac map orientation, offline status, artwork, garment meshes and eight team palettes feed the portable renderer. The HUD adds outlined plates, sector colours, a chequered marker and kart colours. Keep device-specific prompts. Close the remaining vertical versus tabbed Garage navigation, independent gloves, paint, wheel and model choices, browser legends, fixed scaling and race clock differences. Native Windows input and performance remain untested.
+
+
+[Portable comparison](Validation/Portable/weekend/README.md) · [Mac left, portable right](Validation/Portable/weekend/comparison.jpg). The playable Windows source kit now shares Apple menu art, race administration, timing data and effects. The separate portable overlay supports focus, setup, audio, pause, interval tower, sector review and results. Input-specific prompts are intentional. Missing Garage and venue browsing, reduced settings, fixed 16:9 overlay, separate menu layout and simplified results remain discrepancies. Native Windows execution is pending. Apple screen status below is unchanged.
+
+[Quick Race evidence](Validation/Portable/trial/README.md). Shared RaceResultsTable now supplies rank, name, laps, time and leader gap on all Apple targets. Phone, tablet and TV replace the single finish readout with provisional and settled standings. Retired drivers drop below active drivers on the shared tower. The lap clock is explicitly light. SettingsCategory owns order and icons. Phone and TV use the same category rows and option labels. Left/right adjusts values and vertical input moves focus. Audio direction clamps at bounds. Activation still cycles. Back returns to the category.
+
+Keep touch handedness, remote capabilities and native focus. Outstanding differences include Mac lap-by-lap review, Mac direct settings choices versus cycling, finish timeouts, wheel configuration and the smaller mobile option set. Verify phone and TV focus restoration and eight-row scrolling on hardware. Windows now uses the production geometry for a [one-lap 3D trial](Validation/Portable/scene/README.md). Cockpit and chase are available by keyboard or gamepad. The Windows adapter still has a diagnostic HUD, a single venue and no menu, event, garage or results parity. The host exercised steering and camera changes offscreen. Windows acceptance remains open.
+
+## Build 149
+
+[Event evidence and comparisons](Validation/Portable/events/README.md) extend the build 148 audit. RaceMeeting.Rules.Field owns the order, choices and draft changes for every editor. Mac retains direct choice rows. Phone, tablet and TV share MeetingEditor and the same stored values. EventSchedule and EventTable render across Apple targets. The desktop live classification still offers additional detail. MobileSession routes pause and result actions on phone, tablet and TV. Native TV focus and compact scrolling remain device acceptance gates.
+
+## Build 148 review scope
+
+Use the Mac offline catalogue with the same content gates as the reference. Preserve work on the hero kart, rig and cosmetics. This is a source audit plus host review. No iPhone, iPad, TV, Windows or console screenshot was obtained. No equivalent live before pair exists for the deleted mobile browsers. Re-run on devices before accepting visual parity.
+
+[Mac before and after](Validation/Portable/review/comparison.jpg) · [compact](Validation/Portable/review/picker-picker-568.jpg) · [NSW layouts](Validation/Portable/review/picker-layouts-568.jpg) · [tablet size](Validation/Portable/review/picker-picker-1194.jpg) · [wide controller layout](Validation/Portable/review/picker-picker-1920.jpg) · [portable diagnostic](Validation/Portable/review/picker-portable-568.jpg) · [Garage walkthrough](Validation/Portable/review/garage.mp4)
+
+Mac screenshots use MenuReview and the shipping feature configuration. The standalone harness shows Development build. The picker fixtures use ParityReview, SwiftUI ImageRenderer on macOS, still maps, zero safe insets and the production card stack outside the native scroll container. These show composition only. The video plays 15 scripted Garage states at two per second. It cannot verify input latency, live rendering or remote focus. Portable SVG uses a system font, flat route stroke and static cards. Map orientation differs from the spinning or fitted Apple diagram.
+
+## Screen register
+
+Phone and tablet share KartMobile unless noted. TV uses TVConsole. Mac uses GameMenu, Dashboard and PadNavigation. Windows has a headless navigation prototype and vector proof only for the circuit rows below. All other Windows presentation and every Switch 2 screen remain open. Each row needs the same data, selections, focus and safe-area captures on real targets. A common source alone does not close a row.
+
+|Screen|Mac baseline and divergence on phone, tablet and TV|Disposition and next acceptance gate|
+|---|---|---|
+|[Home](Validation/Portable/review/after-home-small.jpg)|Separate GridMenu roots and native TV focus. Different header, hint and action sizing|Unify title, mode cards, order and return focus. Keep distance scaling|
+|Mode choice|Mac mode launch and mobile mode state live in different routers|Share transition tests for Time Trial, Quick Race and Race Event, including Back|
+|Circuit|Shared VenueScreen on phone, tablet and TV replaces different workflows. Mac reuses summary, counter, filters, tiles and showcase with desktop header and focus|Partial. Align hero/header placement, PB, lock and premium metadata, scrolling and saved filters. Test notches and TV overscan|
+|Layout|One venue row for Moore Park. Mobile and TV can change layout before confirming. Mac uses existing route focus|Partial. Remove duplicate setup choices once controller return focus is verified. Check all three routes on device|
+|Kart selection|Garage model choice shares StudioFlow. Setup entries still differ|Keep content restrictions. Verify model, preview and equipped state after leaving each setup|
+|[Garage](Validation/Portable/review/studio-step-002.jpg)|TV now uses the same paintShop as Mac, phone and tablet. Single TV focus surface routes direction and Select|Partial. Verify remote Back, rotation, dirty prompt, focus contrast and accessibility traversal|
+|Kart customisation|Shared wrap, paint and model work area. Direct pick and controller Keep use different draft paths|Reconcile preview and undo, preserve equipped paint when cancelling|
+|Helmet|Shared model and design choices|Check crop and retained design on small screens with locked items|
+|Driver|Shared suit and glove categories. Text entry varies|Native text entry justified. Verify all categories remain visible and reachable|
+|Race number|Shared number state. Increment and digit edit use different inputs|Justified inputs. Compare 1, 99, cancel and restart persistence|
+|Race setup|Different option lists and CTA focus on each router|High priority. Share row definitions, defaults and timed/lap switching|
+|[Event setup](Validation/Portable/events/event-setup.jpg)|Shared schedule and rule definitions. Mobile uses a second page for custom choices|Partial. Keep the schedule visible and compare inline rules on larger layouts. Verify controller return focus|
+|[Settings](Validation/Portable/review/after-settings-small.jpg)|Desktop category pages and mobile RaceSettings differ in order and controls|Keep device-specific wheel/touch options only where supported. Share common groups and focus|
+|Loading|Platform hosts own loading and presentation timing|Measure selection to first frame and repeated confirmation. Use common status and reduced motion|
+|[Pause](Validation/Portable/review/after-pause-small.jpg)|Shared consumer pause order, GridAction visuals and mobile action dispatch|Partial. Check TV reconnect, focus, safe insets and remote Back|
+|HUD|Dashboard and two Instruments containers|Touch space justified. Compare tower, invalid lap, timing, speed and safe margins|
+|[Qualifying](Validation/Portable/events/result-0.jpg)|Shared grid order, rank and missing-time rows. Duplicate phone next positions removed|Partial. Verify pending classification, focus and player callout on device|
+|[Race results](Validation/Portable/events/result-1.jpg)|Shared event points and DNF rows. Desktop race classification still includes additional gaps and times|Open. Share full Quick Race classification and finish actions|
+|[Event standings](Validation/Portable/events/result-3.jpg)|Shared totals, earned points, next positions and winner. Mobile restores through a separate host|Partial. Verify resume and eight-driver readability on devices|
+|Progression|Shared collection data and reward screens. Storage and entry points need device checks|Verify earned and equipped items persist across suspend and restart|
+|Premium discovery|Shared Garage availability, different build gates|Keep offline restrictions. Unify locked preview and ownership labels|
+|Purchase|Platform transaction services and review modes vary|Native confirmation justified. Test cancel, pending, restore, revoked ownership and no accidental purchase|
+
+## Interaction and acceptance
+
+VenueMenu owns preview, filters, remembered layout and confirmation. The chosen race changes on confirmation. Left and right browse, Up enters layouts where offered and then filters, Down returns. Back leaves the active group before exiting. iOS switches home hints on actual pad actions and hides them on direct touch. Shoulder state cycling is implemented in the iOS and Xbox adapters. Mac keeps its established spatial navigator. TV uses native move events. Remaining differences include initial focus, shoulder shortcuts, hover, active-device prompts outside GridMenu and returning from setup. Never map preview to purchase.
+
+The next shared contract should cover mode, setup and results using ordered rows, stable action IDs, focus restoration, preview and disabled reasons. Keep native input, store sheets and safe insets in adapters. Use existing RacePlate, heading, timing, RaceMotion and audio cues. Test the same scripted actions on touch, pointer, pad, remote and supported wheels. Capture entry, changed selection, confirmation, cancel, reconnect and resume on every target. Check large text and reduced motion. Keep the 20-venue launch goal open. These probes cover 16 offline venues with 18 layouts, without changing circuit geometry.

@@ -1,5 +1,13 @@
 # Engineering decisions
 
+## 155 · one configured distance, one session override
+
+RaceFormat.session selects the current round length for Mac, Apple mobile and the portable runtime. Keep the configured race distance intact for saves and subsequent rounds. Use RaceMeeting.make, Rules.choices and Report for the schedule, editable rules and classification. The portable overlay owns raster placement and navigation bindings. It must never infer qualifying order from race position or calculate points from displayed ranks.
+
+## 154 · Race Event continuity
+
+Keep one local v1 checkpoint and reconstruct grids and scores through RaceMeeting.resume. Apple applies offline admission. The portable presenter accepts only packaged, supported daytime Sprint layouts. Preserve the existing storage key. The SwiftPM [portable runner](Tools/Validation/portable-package.sh) compiles the same generated gameplay sources in isolation from SwiftUI, Metal and Win32 for SDK testing. No second simulation or renderer. Evaluate Vulkan first against fixed Apple and portable reference frames once a target runtime is available.
+
 ## 1 · Physics Lab
 
 Use the game's actual Drive step in both interactive tools and batch experiments. Distinguish measurements from inferred values. The old paired tyre model cannot expose measured independent tyre forces or rolling slip. Label allocations and unavailable channels. Use SI units internally. Keep developer tools away from normal user settings, records, networking and wheel motor output. Preserve original captures and hashes.

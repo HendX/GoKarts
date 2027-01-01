@@ -1,5 +1,40 @@
 # Consumer release decision · 0.45.1 (105)
 
+## Local playtest 1.0 (155)
+
+[Race Event host evidence](Validation/Portable/rounds/README.md) closes the portable preset implementation gap. Native execution, real process restart, physical controller, performance, purchasing, licensing and storefront checks remain open. Distribution stays on hold.
+
+## Local playtest 1.0 (154)
+
+[Event recovery evidence](Validation/Portable/event/README.md) · [Target matrix](PLATFORM_COMPATIBILITY.md). Keep distribution on hold. Test forced termination immediately after classification, resumed grid and final cleanup on each device. Isolate local profiles and exercise failed writes before shipping.
+
+- Google Play phone, tablet and handheld are primary. Verify signed ARM64 bundle, native dependencies and [page-size compatibility](https://developer.android.com/guide/practices/page-sizes), app-private storage, process recreation, offline launch, billing, restore and revocation, privacy, ratings, licensing, localisation and store media. Validate TV launcher, remote-only use and viewing distance separately.
+- Steam Deck needs a clean install, first run without keyboard, glyphs, readability, sleep recovery and cloud save verification separately for Proton and native builds. No target submission or approval.
+- Apple, Windows and Steam can proceed on their own gates independently of Android and future console access.
+
+## Local playtest 1.0 (153)
+
+[Current platform matrix](PLATFORM_COMPATIBILITY.md) · [Navigation evidence](Validation/Portable/controller/README.md). Mac signature verified. SDK links and host tests passed. Physical controller, sustained graphics, storefront and installation checks remain open. Xbox Series X and S, PS5 and PS5 Pro join Switch 2 as independent future targets. Their approval and hardware gates do not block Apple or Windows releases.
+
+## Local playtest 1.0 (152) · separate from distribution
+
+[Evidence](Validation/Portable/unified/README.md). No new release approval.
+
+|Target|Current validation|Open gate|
+|---|---|---|
+|macOS|Signed playtest, offscreen UI and host tests|Windowed Metal race, frame pacing, purchases and distribution checks|
+|iPhone|Device and simulator SDK links|Compact touch journey, controller, GPU and thermal measurements|
+|iPad|Same iOS binary links|Tablet layout, controller handoff and hardware performance|
+|Apple TV|Device and simulator SDK links|Physical remote focus and TV gameplay|
+|Windows|Staged source kit, host software-rendered races|Native build, graphics, installation, controls, sound and saves|
+|Steam|No new client validation|Packaging, ownership and storefront integration|
+|Nintendo Switch 2|Host portability evidence only|Authorised access, target tools and hardware|
+
+## Earlier evidence
+
+[Windows indoor source kit](Validation/Portable/catalogue/README.md) passed host vector, lap, offscreen grid and mixed wardrobe tests. Native compilation, hardware, Steam and distribution are pending. Offline studies and unrestricted test cosmetics must stay in the development kit. Apple release evidence is unchanged.
+
+
 **Build 105 RC review — distribution held.** [Quality scorecard](RELEASE_SCORECARD.md) covers Mac, iPhone, iPad, Apple TV and Windows with Steam. The toolchain clears [Apple's published SDK floor](https://developer.apple.com/support/upcoming-requirements/requirement-20260428a/). Capture real device images per [screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications), including Apple TV. No brand, commerce or submission approval inferred.
 
 31 December 2026 · **Hold distribution on all platforms.** [Plan](RELEASE_ROADMAP.md) · [Device evidence](PLATFORM_COMPATIBILITY.md) · [Outstanding issues](KNOWN_ISSUES.md)
@@ -64,3 +99,47 @@ Hold distribution. Indoor-only scope supersedes previous consumer counts. Local 
 ### Post-103 custom preview
 
 [Latest event and circuit review](Validation/ProductionEvent/Custom.md). Hold remains. No new admissions. Port Melbourne now excludes the unsupported flat service road. Custom event setup and mobile timed races are implemented. No production signing, distribution, new name approval, physical mobile journey, live hardware test, Windows execution or Steam build. Retain the separate test and production commerce policies.
+
+## Cross-platform review · 1.0 (148) · local only
+
+Current cycle evidence only. Prior device logs do not validate this build. All distribution and certification gates remain open.
+
+|Target|Source and compilation|Simulator|Hardware and complete gameplay|Performance|Distribution / certification|
+|---|---|---|---|---|---|
+|macOS|Apple Silicon playtest packaged, strict local signature passed|N/A|Host tests and offscreen views. Live window and full race pending|CPU samples only|Local only / pending|
+|iPhone|Shared sources linked arm64 iOS 17 device and simulator|Service unavailable|Pending / pending|Unmeasured|Unsigned / pending|
+|iPad|Same universal iOS SDK link, tablet size fixture|Service unavailable|Pending / pending|Unmeasured|Unsigned / pending|
+|Apple TV|arm64 tvOS 17 device and simulator links|Service unavailable|Remote and controller pending / pending|Unmeasured|Unsigned / pending|
+|Windows|Portable subset built on Mac. Windows compilation pending|No VM|Pending / pending|Unmeasured|Pending / pending|
+|Steam|Windows harness only. Client integration pending|N/A|Pending / pending|Unmeasured|Pending / pending|
+|Switch 2|Portable design only. No approved toolchain|Unavailable|Pending / pending|Unmeasured|Access blocked / pending|
+
+Mobile/cross-check.sh linked Swift, C++ and Metal against all four 27.3 SDKs. Tools/Validation/apple_resources.py passed. This excludes signed Xcode archives, installs and storefront validation. The Mac selected regression suite ran 251 tests, 249 passed and two required Metal or a window server. [Host CPU samples](Validation/Portable/review/host.csv) measure 144 iterations per condition after 12 warmups. Hindmarsh with three opponents measured 2.19 ms median and 2.21 ms p95 for CPU preparation including 2.17 ms median mesh work. Static vertex bytes exclude textures and other allocations. No measured GPU time, total memory, resolution, presentation cadence or thermal data this cycle. Capture these on actual devices before adjusting quality profiles.
+
+See the [screen register](CROSS_PLATFORM_PARITY.md) and [Switch 2 gates](NINTENDO_ROADMAP.md). Preserve the current commercial hold pending on-device gameplay, content rights, accessibility, purchase restoration, platform lifecycle, performance and signing checks.
+
+## Local update · 1.0 (149)
+
+[Event validation](Validation/Portable/events/README.md). One Mac playtest packaged with strict local signature verification. Selected suite ran 266 tests with 264 passes and two skips for Metal and window server access. All four SDK links and apple_resources.py passed. iPhone and iPad share the iOS link. CoreSimulatorService refused connection. Apple hardware journeys, GPU data, distribution and certification remain open. Windows and Steam have host probe evidence only. Switch 2 still requires authorisation, toolchain and hardware. The target-by-target holds above remain in force.
+
+### Local 1.0 (150)
+
+[Evidence](Validation/Portable/trial/README.md). Distribution remains held.
+
+| Target | Evidence this iteration | Still required |
+|---|---|---|
+| macOS | Playtest signed and verified, offscreen race and settings, CPU profile | Interactive Metal, controllers and distribution testing |
+| iPhone | Device and simulator link | Touch and controller journeys, performance |
+| iPad | Same universal iOS link | Tablet layout and hardware testing |
+| Apple TV | Device and simulator link | Remote focus, gameplay and performance |
+| Windows | Source kit, Mac-hosted simulation and loop tests | Native compilation, input, rendering and complete gameplay |
+| Steam | No runtime validation | Client, overlay, input and distribution |
+| Switch 2 | Portable host checks only | Authorised access, toolchain, runtime and certification |
+
+### Windows 3D trial after local build 150
+
+The [3D host review](Validation/Portable/scene/README.md) demonstrates shared scene export and offscreen rendering on macOS. Windows WGL, desktop shader compilation, GDI overlay composition, XInput hardware, distribution, Steam and Nintendo runtime remain unverified. No Apple app sources changed. The existing signed Mac playtest remains 1.0 (150). Apple release gates are unchanged.
+
+### Interactive source kit after 150
+
+[Portable race evidence](Validation/Portable/weekend/README.md) extends host-only testing through Time Trial, timed Quick Race and a two-heat Race Event. No platform readiness promotion. Apple delivery binaries are unchanged. Windows still needs native compilation, gamepad, audio and GPU execution. Steam integration and Nintendo toolchain access remain unverified.

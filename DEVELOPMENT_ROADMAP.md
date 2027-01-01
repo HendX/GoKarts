@@ -1,5 +1,7 @@
 # Apex Kart Lab development programme
 
+Current commercial scope and iteration sequence follow [project instructions](AGENTS.md), [active backlog](QUALITY_BACKLOG.md) and [target gates](PLATFORM_COMPATIBILITY.md). Earlier release sections below are historical.
+
 The starting point is the local 0.38.1 (66) application with the Metal, outdoor, indoor and cockpit work included. HEAD at intake was 240f5fa, which predates that work. Preserve that distinction in comparisons. Keep native macOS and Metal.
 
 Read [progress](DEVELOPMENT_PROGRESS.md), [engineering decisions](TECHNICAL_DECISIONS.md) and [validation](VALIDATION_RESULTS.md) together. Use the current priorities below for subsequent passes. Each row states the existing system, the risk to investigate and the next acceptance test. Pending risks are hypotheses until measured.

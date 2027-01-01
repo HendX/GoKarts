@@ -1,6 +1,11 @@
 # Apex Kart Lab
 
-[Build 103 review](Validation/Presentation/README.md) · [Windows investigation](WINDOWS_ROADMAP.md). Choose speed units in Settings or mobile pause. Driver and Chase are the two driving views. Driving preferences include minimap visibility and cockpit comfort.
+[Build 103 review](Validation/Presentation/README.md) · [Windows investigation](WINDOWS_ROADMAP.md). Open **Settings** from the menu or pause screen.
+
+- **Controls** groups input settings by device. Select Gamepad for steering response and rumble on Mac, or USB axes for compatible wheel tuning. Touch and gamepad steering have separate responses on iPhone and iPad.
+- **Audio** balances your kart, opponents and race cues. Mac also has menu cues and a master output level. Reset mix restores the default balance and normal contact sounds.
+- **Assists** includes the racing line. Mac also offers lean, electric power and applicable ghost choices.
+- **Display** groups graphics, camera, cockpit movement and speed units. Mac adds HUD placement, size, minimap and driver field of view.
 
 [Driver studio, clean laps, listening comparisons and local purchase tests](Validation/Consumer/README.md). Open Driver studio on Home. Directional up/down selects the colour slot, left/right previews colours, bumpers adjust the number, X rotates, A equips available choices and B cancels. Use the pointer for typing and store actions.
 
@@ -64,7 +69,7 @@ Time Trial is highlighted on launch. Browse tracks, layouts and vehicles with th
 
 **Compare racing lines.** During a kart event, open **Pause → Assists → Compare racing lines**. The pilot drives the displayed guide, the centreline, a narrower guide and two apex shifts. Each run starts with fresh tyres and uses the event’s kart, power setting, surface, direction, elevation and weather. The highlighted time is the quickest average of two eligible flying laps. A quicker alternative is a reason to try a different line through the course. Measured driver traces and sector times would be needed to validate the result at the real venue.
 
-**Sound.** The stereo mix follows motor RPM and load, lateral tyre scrub, braking skid, kerbs, wind, wet asphalt, grass and barrier contact. Normal braking in the electric kart lets the motor note fall with road speed. A sliding rear axle adds a lower rubber scuff. Nearby rivals move across the stereo field. Indoor circuits have short reflections. Gear changes, race lights, sectors, laps and menu selections have distinct cues. Sound and volume preferences are saved in Settings.
+**Sound.** The stereo mix follows motor RPM and load, lateral tyre scrub, braking skid, kerbs, wind, wet asphalt, grass and barrier contact. Normal braking in the electric kart lets the motor note fall with road speed. A sliding rear axle adds a lower rubber scuff. Nearby rivals move across the stereo field. Indoor circuits have short reflections. Gear changes, race lights, sectors, laps and menu selections have distinct cues. Mix changes are saved under Settings → Audio.
 
 **Gamepad steering** is available in Settings before a session or from the pause menu. Low is the default. Very low gives finer control around the centre of the stick. Try **Circuit** if the last part of the stick travel is hard to hold on fast bends. It keeps Low’s initial sensitivity and timing, adds some steering midway and spreads the last few degrees of lock over more travel. All presets reach the same maximum steering at each speed. The kart’s wheel and driver follow the resulting rack angle. The Driver camera follows the chassis with a level horizon and a small sideways shift for deliberate kart lean. In Circuit and Overhead views, instruments sit above and below the road view.
 
@@ -74,7 +79,7 @@ Time Trial is highlighted on launch. Browse tracks, layouts and vehicles with th
 
 **Corner splits.** After each corner, the top-right timer briefly shows the time gained or lost from entry to exit against your clean personal best. The pause screen and race results rank up to three losses and mark the costliest turn on the map. The review uses the last completed clean comparison, or the current lap if it is your first comparison.
 
-**Assists.** Open Pause → Assists to switch the racing line and automatic kart lean. Auto-lean makes a brief outward shift on eligible corner entries and releases around the apex. Body cam shows the driver’s shoulders and helmet. At P1 it looks past the rental kart’s rear number plate. Manual lean overrides the assist. Electric rentals have three simulated controller maps. Training gives 55% motor output and 65% of the venue speed limit. Club gives 78% and 84%. Full uses the venue's normal output and limit. Apply a different power map with the labelled restart button. The field, guidance, ghosts and lap records then use that map. Existing electric records belong to Full. The map settings are simulator presets and can also be chosen under Settings → Assists before a session.
+**Assists.** Open Pause → Settings → Assists to switch the racing line and automatic kart lean. Auto-lean makes a brief outward shift on eligible corner entries and releases around the apex. Body cam shows the driver’s shoulders and helmet. At P1 it looks past the rental kart’s rear number plate. Manual lean overrides the assist. Electric rentals have three simulated controller maps. Training gives 55% motor output and 65% of the venue speed limit. Club gives 78% and 84%. Full uses the venue's normal output and limit. Apply a different power map with the labelled restart button. The field, guidance, ghosts and lap records then use that map. Existing electric records belong to Full. The map settings are simulator presets and can also be chosen under Settings → Assists before a session.
 
 The full-lap catalogue is karting only. Standalone Formula corner lessons remain separate.
 
@@ -88,7 +93,7 @@ The full-lap catalogue is karting only. Standalone Formula corner lessons remain
 
 - **Time Trial** and **Race** start on the grid at the selected circuit.
 - **Practice** opens the same track and vehicle selectors. Pause to open **Practice tools** for a single kart corner.
-- **Settings** holds controls and driving preferences. Coaching cues are suggestions. **L** hides them. Watching a demo, practising lean alone or using automatic steering in a pedals-only kart drill requires a separate choice.
+- **Settings** opens Controls, Audio, Assists and Display. Coaching cues are suggestions. **L** hides them. Watching a demo, practising lean alone or using automatic steering in a pedals-only kart drill requires a separate choice.
 
 A corner attempt ends with one tip. **Space** retries the same corner. Open **Details** for the comparison.
 

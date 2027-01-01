@@ -1,5 +1,18 @@
 # Player experience priorities
 
+## 155 · next acceptance checks
+
+1. Exercise event checkpoints after genuine process termination and account changes on signed Apple and native Windows builds. Include a custom event on a non-default layout, interrupted writes and switching to another venue before resuming.
+2. Compare qualifying starts and results across native hosts. Validate controller focus, clean versus invalid laps, pit departure where supported, restart and remaining standings differences at handheld and television sizes.
+3. Test sustained race pacing with eight karts on physical hardware. Run the shared headless executable with Android ARM64 and Linux toolchains when available.
+
+## 154 · previous priorities
+
+1. Interrupt after heat one and cold-start on physical Apple devices and native Windows. Check storage failures, profile isolation and resume with another layout selected. Test completion and stale saves.
+2. Align portable qualifying, event configuration and restart with the shared RaceMeeting definitions. Preserve the timed and lap Sprint regressions.
+3. Cross-build the portable runner for Android ARM64 and native Linux when available. Compare host vectors and grid restores before adding GPU adapters. Track device and store gates in the platform matrix.
+
+
 Updated 30 December 2026 after build 97. [Current issues](KNOWN_ISSUES.md) supersede the historical rows below. [Evidence](VALIDATION_RESULTS.md) · [site backlog](AUSTRALIAN_CIRCUIT_REGISTRY.md)
 
 ## Historical build 95 checks

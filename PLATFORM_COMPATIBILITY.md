@@ -1,14 +1,64 @@
-# Compatibility matrix · build 105
+# Platform readiness · local playtest cycle 155
+
+Update this matrix every cycle with evidence and unresolved gates. Status applies to the specific environment named. T means tested within the stated scope, I implemented without that runtime test, P partial, L planned, B blocked by a prerequisite. Host tests for shared code never confer T on a target. A tested build does not imply shipping approval.
+
+|Target|Compile|Render|Gameplay|Input|Menus|Audio|Performance|Storage|Commerce and services|Distribution|Certification|
+|---|---|---|---|---|---|---|---|---|---|---|---|
+|macOS arm64|T|P|P|P|P|P|P|P|P|P|L|
+|iPhone|T|I|I|P|P|I|L|I|P|P|L|
+|iPad|T|I|I|P|P|I|L|I|P|P|L|
+|Apple TV|T|I|I|P|P|I|L|P|P|P|L|
+|Windows|B|P|P|P|P|P|L|P|L|L|L|
+|Steam on Windows|B|P|P|P|P|P|L|P|L|L|L|
+|Android phone|B|L|L|L|L|L|L|L|L|L|L|
+|Android tablet|B|L|L|L|L|L|L|L|L|L|L|
+|Android handheld|B|L|L|L|L|L|L|L|L|L|L|
+|Android TV / Google TV|B|L|L|L|L|L|L|L|L|L|L|
+|Steam Deck via Proton|B|L|L|L|L|L|L|L|L|L|L|
+|Native SteamOS|B|L|L|L|L|L|L|L|L|L|L|
+|Switch 2 handheld|B|L|L|L|L|L|L|L|B|B|B|
+|Switch 2 docked|B|L|L|L|L|L|L|L|B|B|B|
+|Xbox Series X|B|L|L|L|L|L|L|L|B|B|B|
+|Xbox Series S|B|L|L|L|L|L|L|L|B|B|B|
+|PlayStation 5|B|L|L|L|L|L|L|L|B|B|B|
+|PS5 Pro|B|L|L|L|L|L|L|L|B|B|B|
+
+## Evidence and gates
+
+- [155 event journeys](Validation/Portable/rounds/README.md) cover all four presets with portable simulation on macOS, plus Apple regression tests and SDK links. Windows gameplay and menus remain partial pending target execution. No readiness grade change for any device or storefront.
+
+- [Event continuity and portable package](Validation/Portable/event/README.md). Host-only SwiftPM regression runner. No installed Swift cross SDK, adb or sdkmanager in this environment. Android needs a matching [Swift Android SDK and NDK](https://www.swift.org/documentation/articles/swift-sdk-for-android-getting-started.html), ARM64 packaging and an actual runtime. Exercise touch, controller handoff, TV focus and lifecycle separately. Profile memory, driver behaviour, thermals, battery and sustained frame times across GPU families.
+- Deck via Proton needs a runnable Windows build and Deck test environment. Native SteamOS needs a Linux compiler/runtime and its own graphics, storage and controller integration. Neither result transfers. Test [Valve compatibility criteria](https://partner.steamgames.com/doc/steamdeck/compat) on hardware.
+- [Prior input and build checks](Validation/Portable/controller/README.md) and [prior race comparisons](Validation/Portable/unified/README.md). Mac has local signing, host simulation, scripted input and offscreen UI. Require actual Metal play, audio listening, physical controllers and wheel, save recovery, purchase restoration and signed distribution testing. No shipping clearance.
+- Apple mobile T covers only arm64 SDK compile/link on device and simulator SDKs. iPad shares the iOS build. Validate compact touch, tablet windows and paired controller handoff separately. TV requires native focus, remote, TV distance, interruptions and durable storage checks. Packaging and purchase code still require end-to-end tests.
+- Windows P describes portable source and host probes only. Steam inherits that source scope, with no tested Steam integration. [Windows gates](WINDOWS_ROADMAP.md) require a Windows development environment, native build, driver, audio and XInput runs, install, then Steam-specific validation.
+- Console B requires verified owner access, authorised tools, private service environments and hardware for each family. None were available in this cycle. After access, prove compiler, runtime, redistribution and asset loading first. Then run a representative circuit and a full controller-only session before measuring each hardware profile and reviewing private submission requirements. [Nintendo gates](NINTENDO_ROADMAP.md) remain independent. Desktop Windows and an Xbox controller are not Xbox console evidence.
+
+## Shared implementation and adapter boundaries
+
+|Shared authority|Native boundary and acceptance|
+|---|---|
+|RacingCore, RaceMeeting, EventTiming and the shared circuit factory|Keep fixed-step gameplay independent of display cadence. Compare deterministic laps, contact traces and checkpoint exchange before accepting any runtime substitution.|
+|VenueMenu, RaceSetupField, ControllerInput and shared presentation assets|Map logical actions to active devices and localised glyphs at the edge. Test every mode, Garage, settings, locked previews, pause, results and Back without touch or pointer. Test reconnect and user handoff without accidental confirmation.|
+|Authored meshes, camera, materials, lighting intent and animation|Backend owns GPU resources, shader implementation, display and capability queries. Measure memory residency and CPU/GPU frame times per profile. Compare handheld and docked, Series S and X, PS5 and Pro independently. Test 4K TV readability independently of internal resolution. Target 16.67 ms at 60 Hz and 8.33 ms at 120 Hz where sustainable. Record p95/p99 pacing and steering latency before increasing effects.|
+|Simulation events, sound mix and feedback intent|Adapters own output devices, haptics, adaptive triggers, wheel and pedal support. Discover capabilities and verify neutral force and silent output on pause, disconnect, focus loss and suspend.|
+|Progression, achievement conditions, settings, checkpoint schema, inventory and product keys|Adapters bind active user, durable storage, cloud conflict handling, achievements or trophies and purchase verification. On user change pause, isolate saves, refresh rights and require fresh input. Test interrupted writes, offline restore and account switching. Never infer ownership across stores.|
+
+Swift remains authoritative. RacingCore imports Foundation and conditionally simd. PORTABLE_VECTORS exercises alternate vector maths on the host. It still needs the Swift compiler, standard library, ARC, Foundation, Codable and compatible linking. SwiftUI, Metal, GameController and system audio remain native dependencies outside the simulation. The portable kit still uses Swift source extraction and Apple-authored artwork. Verify supported toolchains privately before choosing a narrow C boundary or replacing any component. Keep simulation goldens as acceptance tests. No speculative language port or console API is required.
+
+## Historical compatibility checks through build 130
 
 Deployment targets are build settings. No minimum device has passed sustained play yet.
 
-|Target|Evidence this cycle|Open gate|
+|Target|Latest available evidence|Open gate|
 |---|---|---|
-|Apple Silicon Mac, macOS 14+|arm64 host release build, unpacked signature, P1 benchmarks, XCTest, SwiftUI previews at 1000×700 and 3840×2160|Launch in signed sandbox, Metal draw, window transitions, keyboard, mouse, controller, 4K TV and ultrawide|
+|Apple Silicon Mac, macOS 14+|130 Mac playtest, prior arm64 host release build, unpacked signature, P1 benchmarks, XCTest, SwiftUI previews at 1000×700 and 3840×2160|Launch in signed sandbox, Metal draw, window transitions, keyboard, mouse, controller, 4K TV and ultrawide|
 |iPhone, iOS 17+, Metal, landscape|arm64 device and Simulator SDK 27.3 links and resource checks only|Small and large phones, both rotations, safe areas, simultaneous touch input, sustained load and suspending|
 |iPad, iPadOS 17+, Metal, landscape|Same binary, family 2 in plist, tablet icon|Physical tablet, supported window sizing, graphics settings, controller and keyboard|
-|Apple TV, tvOS 17+|Device and simulator SDK links, family 3 packages, layered icon and shelf compiled. Mac layout study only|[TV run sheet](Mobile/README.md), paired controller, interruption, storage, sustained frame pacing and signed device install|
-|Windows|Mac portable vectors only|Native executable, graphics, sound and controls|
+|Apple TV, tvOS 17+|Device and simulator SDK links, family 3 packages, layered icon and shelf compiled. Mac layout study. Siri Remote driving implemented, SDK type-checked only|[TV run sheet](Mobile/README.md), physical remote and paired controller, interruption, storage, sustained frame pacing and signed device install|
+|Windows|[VM check](WINDOWS_ROADMAP.md) staged, 40 host comparisons, eight meshes and simulated XInput only|Native PowerShell run against same-revision reference, graphics, sound and controls|
+|Switch · future|[Public feasibility](NINTENDO_ROADMAP.md) only|Separate application, authorised toolchain, development hardware and full device testing|
+|Switch 2 · future|[Public access notice](https://developer.nintendo.com/web/development/home/developing-for-switch2) closed to new requests at review|Recheck access, then independently validate tools, hardware and journeys|
 |Steam|No depot tested|Separate store review, install, overlay and entitlements|
 |Xbox extended controller|Host control response and session tests only|Compare Monarto fast corrections and P1 braking, reconnect during play, restore menu focus|
 |MOZA R3 on Mac|No physical testing or compatibility promise|Confirm centre and pedal calibration, start at low gain, check force sign, capture output rate, sample age and clipping. Stop if oscillation occurs. Verify pause and focus loss drop force before longer tests.|
