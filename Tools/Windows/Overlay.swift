@@ -456,9 +456,10 @@ final class Overlay {
                 text(message,640,151,20,orange,center:true)
             }
         } else {
-            panel(28,28,238,60)
-            text("Best",54,43,22,0xffff75de)
-            text(clock(d.best),238,43,22,cream,right:true)
+            panel(28,28,238,90)
+            text("Lap "+String(d.laps+1),54,39,21,lime)
+            text("Best",54,72,22,0xffff75de)
+            text(clock(d.best),238,72,22,cream,right:true)
         }
         panel(926,28,326,104)
         for i in 0..<3 {
@@ -471,7 +472,7 @@ final class Overlay {
             box(x,64,86,4,color)
         }
         box(952,77,272,1,0x55404040)
-        text("LAP "+String(d.laps+1),956,94,15,cream)
+        if run.field != nil { text("LAP "+String(d.laps+1),956,94,15,cream) }
         text(clock(d.elapsed),1223,84,29,right:true)
         if !d.contactSectors.isEmpty {
             box(1059,94,25,19,0xffffffff)

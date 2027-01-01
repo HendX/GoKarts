@@ -219,7 +219,7 @@ private struct RacingOverlay: View {
     private var practiceHeader: some View {
         ZStack(alignment:.top) {
             HStack(alignment:.top,spacing:12) {
-                if lab == nil && s.drill == nil { LapComparison(trial:s.trial) }
+                if lab == nil && s.drill == nil { LapComparison(trial:s.trial,lap:s.drive.laps+1) }
                 Spacer(minLength:4)
                 timing
             }

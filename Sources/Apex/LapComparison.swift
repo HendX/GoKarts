@@ -54,8 +54,15 @@ private struct GhostMark: View {
 struct LapComparison: View {
     let trial: TimeTrial
     var driver = ""
+    var lap: Int?
     var body: some View {
         Grid(alignment:.leading,horizontalSpacing:12,verticalSpacing:3) {
+            if let lap {
+                GridRow {
+                    Text("Lap \(lap)").font(.raceHeading(18))
+                        .foregroundStyle(Color.acid).gridCellColumns(2)
+                }
+            }
             if !driver.isEmpty {
                 GridRow {
                     Text(driver).font(.raceHeading(23))
@@ -95,7 +102,6 @@ struct CurrentLapTiming: View {
                         .font(.raceTiming(16,weight:.bold))
                         .help("Time gained or lost against your fastest clean lap at this point on track.")
                 }
-                if !trial.race && trial.pace != .solo { Caption("Lap \(drive.laps+1)") }
                 if !trial.race && !drive.contactSectors.isEmpty { InvalidLapFlag() }
                 Text(clockText(finished ? drive.lastTime ?? drive.elapsed : drive.elapsed))
                     .font(.raceTiming(24))

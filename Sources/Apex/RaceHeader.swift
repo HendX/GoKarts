@@ -122,7 +122,7 @@ struct SoloHeader<Clock: ObservableObject>: View {
         } else {
             ZStack(alignment:.top) {
                 HStack(alignment:.top) {
-                    LapComparison(trial:run.timing)
+                    LapComparison(trial:run.timing,lap:drive.laps+1)
                     Spacer()
                     CurrentLapTiming(drive:drive,trial:run.timing)
                 }
