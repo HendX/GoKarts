@@ -250,9 +250,13 @@ final class Overlay {
             if game.preset != .custom { text(game.preset.rule,685,551,15,cream) }
             if game.timeLimit { text(RaceFormat.timedHint,685,618,18,cream) }
         } else if game.page == .setup {
-            text(game.venueName,762,190,40,cream)
-            let detail = game.venue?.layouts.count == 1 ? "Indoor" : game.layout.components(separatedBy:" · ").last!
-            text((game.venue?.states.first ?? "SA")+"   /   "+detail+"   /   Electric",765,248,19,cyan)
+            text(game.venueName,762,222,40,cream)
+            let detail = game.venue?.settings.first ?? ""
+            text([game.venue?.states.first ?? "Australia",detail,"Electric"].filter { !$0.isEmpty }.joined(separator:"   /   ").uppercased(),765,185,18,orange)
+            if let venue = game.venue, venue.layouts.count > 1 {
+                let variant = game.layout.components(separatedBy:" · ").last ?? game.layout
+                text(variant,765,275,18,cyan)
+            }
             route(V(928,439),1.65)
             if game.timeLimit {
                 box(704,615,469,46,0xe4111109,cut:11)
@@ -365,7 +369,7 @@ final class Overlay {
                 }
                 continue
             }
-            let title = item == .start && game.mode != .event ? "Start "+game.mode.rawValue.lowercased() : game.title(item)
+            let title = item == .start && game.mode != .event ? RaceSetupField.launchTitle(game.mode.rawValue) : game.title(item)
             text(title,x+36,y+17,24,ink)
             if let value = game.value(item) {
                 text("<  "+value+"  >",x+397,y+20,20,ink,right:true)

@@ -23,6 +23,8 @@ extension CoreSmoke {
         let prefs = UserDefaults(suiteName:suite)!
         defer { prefs.removePersistentDomain(forName:suite) }
         var g = Weekend(prefs)
+        // Follow the player route so setup reads the actual venue metadata.
+        g.configure(entries,[])
         func reopen(_ expected:RaceMeeting) throws -> Weekend {
             let reopened = Weekend(UserDefaults(suiteName:suite))
             reopened.configure(entries,[])
@@ -56,7 +58,12 @@ extension CoreSmoke {
         let options = Weekend(UserDefaults(suiteName:suite))
         precondition(options.hud && options.mixer.mix.kart == 0.9)
         capture(g,33)
-        press(.right,.back,.back,.down,.confirm,.down,.confirm)
+        press(.right,.back,.back,.down,.confirm)
+        precondition(g.page == .venues)
+        press(.confirm)
+        precondition(g.page == .setup && g.mode == .trial)
+        capture(g,601)
+        press(.down,.confirm)
         precondition(g.page == .driving && g.mode == .trial)
         g.suspend()
         press(.down,.confirm,.confirm,.right,.back,.back,.up,.confirm)
@@ -132,7 +139,10 @@ extension CoreSmoke {
         }
         try race(30)
         press(.back,.up,.confirm,.down,.confirm)
+        precondition(g.page == .venues)
+        press(.confirm)
         precondition(g.page == .setup && g.mode == .quick)
+        capture(g,602)
         press(.right,.down)
         precondition(g.timeLimit && g.length == 5)
         capture(g,39)
@@ -157,7 +167,9 @@ extension CoreSmoke {
         press(.down,.confirm)
         precondition(g.page == .setup && g.layout == finishedLayout && g.timeLimit && g.length == 1)
         capture(g,46)
-        press(.back,.down,.confirm)
+        press(.back,.back,.down,.confirm)
+        precondition(g.page == .venues)
+        press(.confirm)
         precondition(g.timeLimit && g.length == 1)
         press(.left,.down,.left,.left,.down,.down,.down,.down,.confirm)
         precondition(g.mode == .event && !g.timeLimit)
@@ -177,13 +189,17 @@ extension CoreSmoke {
         capture(g,62)
         press(.down,.confirm)
         precondition(g.page == .home && g.meeting == nil)
-        press(.up,.confirm,.up,.up,.up,.left,.down,.confirm)
+        press(.up,.confirm)
+        precondition(g.page == .venues)
+        press(.confirm,.up,.up,.up,.left,.down,.confirm)
         precondition(g.run.mapCars.count == 7)
         precondition(g.run.field?.tower(playerDistance:g.run.drive.distanceRun).count == 5)
         capture(g,70)
 
         // Repeat Sprint in timed mode, going through configuration and both grids.
         press(.back,.up,.confirm,.down,.confirm)
+        precondition(g.page == .venues)
+        press(.confirm)
         precondition(g.mode == .event && g.page == .setup)
         press(.right,.down,.left,.left,.left,.left,.down,.down,.down,.down,.confirm)
         precondition(g.timeLimit && g.length == 1)
