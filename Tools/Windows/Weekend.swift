@@ -6,7 +6,7 @@ final class Weekend {
     enum Mode: String, CaseIterable { case trial = "Time Trial", quick = "Quick Race", event = "Race Event" }
     enum Action { case up, down, left, right, confirm, back, camera, restart }
     enum Item: String {
-        case garage = "Garage", kit, body, helmet, suit, equip, number
+        case garage = "Garage", kit, body, helmet, suit, equip, number, discard = "Discard"
         case trial = "Time Trial", quick = "Quick Race", event = "Race Event", settings = "Settings"
         case preset = "Event", rules = "Event rules", qualifier, second, scoring, finale
         case start = "Start", grid, length, format, ai, traffic = "Traffic"
@@ -18,6 +18,15 @@ final class Weekend {
     }
     // Keep controller muscle memory intact when changing platforms. The
     // adapter maps actions to its widgets, never to fixed row numbers.
+    private static let finishItems: [(action:EventMenuAction,item:Item)] = EventMenuAction.quickFinish.map { action in
+        switch action {
+        case .restart: return (action,.again)
+        case .garage: return (action,.configure)
+        case .exit: return (action,.home)
+        default: preconditionFailure("Unmapped Quick Race action: \(action)")
+        }
+    }
+    private static let garageItems = GarageField.overview(field:garageItem,details:nil,discard:Item.discard)
     private static let pauseItems: [Item] = EventMenuAction.pauseRows.map { action in
         switch action {
         case .resume: return .resume
@@ -71,10 +80,13 @@ final class Weekend {
         return page == .settings
     }
     func title(_ item:Item) -> String {
+        if page == .results, let row = Self.finishItems.first(where:{ $0.item == item }) { return row.action.quickTitle }
         if let section = Self.sections.first(where:{ $0.item == item }) { return section.category.rawValue }
         if let field = GarageField.allCases.first(where:{ Self.garageItem($0) == item }) { return field.rawValue }
         if let field = ruleField(item) { return field.rawValue }
-        if item == .next, let title = meeting?.report?.nextTitle { return "Start "+title }
+        if page == .standings, let row = standingsItems.first(where:{ $0.item == item }) {
+            return row.action.title(in:beforeRound)
+        }
         if item == .points && run.qualifying { return "Starting grid" }
         if item == .start && mode == .event { return "Start "+plan.rounds[0].title }
         return RaceSetupField.allCases.first { Self.item($0) == item }?.rawValue ?? item.rawValue
@@ -86,6 +98,14 @@ final class Weekend {
     var venueName: String { venue?.title ?? "Hindmarsh" }
     var kits = [[String]]()
     var equipped = [0,0,0], draft = [0,0,0]
+    private var kitStart: [Int]?
+    var garageDirty: Bool { draft != equipped || draftNumber != equippedNumber }
+    private func discardDraft() {
+        draft = equipped
+        draftNumber = equippedNumber
+        kitStart = nil
+        returnHome(to:.garage)
+    }
     var displayedKit:[Int] { page == .garage ? draft : equipped }
     var draftNumber = 27, equippedNumber = 27
     var displayedNumber:Int { page == .garage ? draftNumber : equippedNumber }
@@ -140,6 +160,19 @@ final class Weekend {
     var rules = RaceMeeting.Rules()
     var plan: RaceMeeting { .make(preset,rules:rules,opponents:QuickGrid.allCases[grid].opponents) }
     var meeting: RaceMeeting?
+    // Classifying advances the meeting and awards points. Retry must begin
+    // with the original grid and totals, even after the final or qualifying.
+    private var beforeRound: RaceMeeting?
+    private var standingsItems: [(action:EventMenuAction,item:Item)] {
+        EventMenuAction.finishRows(quick:false,hasNext:meeting?.complete == false).map { action in
+            switch action {
+            case .nextRound: return (action,.next)
+            case .restart: return (action,.restart)
+            case .exit: return (action,.home)
+            default: preconditionFailure("Unmapped event action: \(action)")
+            }
+        }
+    }
     struct Resume {
         let save: LocalMeetingSave
         let event: RaceMeeting
@@ -235,7 +268,7 @@ final class Weekend {
         switch page {
         case .home: return [.trial,.quick,.event] + (checkpoint == nil ? [] : [.continueEvent]) + [.garage,.settings]
         case .venues: return []
-        case .garage: return GarageField.allCases.map(Self.garageItem)
+        case .garage: return Self.garageItems
         case .setup:
             if mode == .trial { return [.traffic,.start,.back] }
             var rows = RaceSetupField.allCases.map(Self.item)
@@ -251,8 +284,8 @@ final class Weekend {
         case .section(.assists): return [.back]
         case .section(.audio): return [.volume,.kart,.opponents,.cues,.menu,.back]
         case .pause: return Self.pauseItems
-        case .results: return mode == .event ? [.points] : [.again,.configure,.home]
-        case .standings: return meeting?.complete == true ? [.home] : [.next,.home]
+        case .results: return mode == .event ? [.points] : Self.finishItems.map(\.item)
+        case .standings: return standingsItems.map(\.item)
         case .driving: return []
         }
     }
@@ -312,11 +345,12 @@ final class Weekend {
         show(.home)
         focus = items.firstIndex(of:item) ?? 0
     }
-    func home() { meeting = nil; show(.home,Mode.allCases.firstIndex(of:mode)!) }
+    func home() { beforeRound = nil; meeting = nil; show(.home,Mode.allCases.firstIndex(of:mode)!) }
     func suspend() { if page == .driving { show(.pause); mixer.trigger(.pause) } }
     func start() {
         let size = QuickGrid.allCases[grid]
         if mode == .event && meeting == nil { meeting = plan }
+        beforeRound = meeting
         let format = RaceFormat.local(timed:timeLimit,amount:length).session(meeting)
         run = SoloRun(course:course,racing:mode != .trial,laps:format.amount,difficulty:RaceDifficulty.allCases[difficulty],
                       storage:nil,grid:meeting?.grid,timed:format.timed,quickGrid:size,traffic:TrialTraffic.allCases[traffic],qualifying:meeting?.qualifying == true)
@@ -349,7 +383,12 @@ final class Weekend {
                 if settingsParent == .home { returnHome(to:.settings) }
                 else { show(.pause,Self.pauseItems.firstIndex(of:.settings) ?? 0) }
             case .pause: show(.driving)
-            case .garage: draft = equipped; returnHome(to:.garage)
+            case .garage:
+                // Back on a dirty draft reveals the destructive action first.
+                if garageDirty && items[focus] != .discard {
+                    focus = items.firstIndex(of:.discard)!
+                    kitStart = nil
+                } else { discardDraft() }
             case .rules:
                 show(.setup)
                 focus = items.firstIndex(of:.rules) ?? 0
@@ -367,6 +406,7 @@ final class Weekend {
             return
         }
         if action == .up || action == .down {
+            kitStart = nil
             focus = (focus + rows.count + (action == .down ? 1 : -1)) % rows.count
             mixer.trigger(.browse)
             return
@@ -393,10 +433,13 @@ final class Weekend {
             start()
         case .garage:
             guard !kits.isEmpty else { return }
+            kitStart = nil
             draft = equipped; draftNumber = equippedNumber; cockpit = false; show(.garage)
         case .kit:
-            let index = (draft[0]+kits.count+step)%kits.count
-            draft = [index,index,index]
+            let start = kitStart ?? draft
+            kitStart = start
+            draft = GarageField.cycleKit(kits.indices.map { [$0,$0,$0] },start:start,current:draft,step:step)
+        case .discard: discardDraft()
         case .body,.helmet,.suit:
             let part = item == .body ? 0 : item == .helmet ? 2 : 1
             draft[part] = (draft[part]+kits.count+step)%kits.count
@@ -422,7 +465,10 @@ final class Weekend {
             guard let field = ruleField(item) else { return }
             rules = rules.choices(field).step(step)
             if let data = try? JSONEncoder().encode(rules) { storage?.set(data,forKey:"event.rules.v1") }
-        case .start,.again,.restart,.next: start()
+        case .restart:
+            if page == .standings { meeting = beforeRound }
+            start()
+        case .start,.again,.next: start()
         case .configure: show(.setup)
         case .points: show(.standings)
         case .home: home()

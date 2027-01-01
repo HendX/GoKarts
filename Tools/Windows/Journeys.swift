@@ -152,8 +152,11 @@ extension CoreSmoke {
         press(.left)
         precondition(g.reviewing == g.history.count-2 && g.focus == 0)
         capture(g,42)
+        let finishedLayout = g.layout
+        precondition(g.items.map(g.title) == EventMenuAction.quickFinish.map(\.quickTitle))
         press(.down,.confirm)
-        precondition(g.page == .setup && g.timeLimit && g.length == 1)
+        precondition(g.page == .setup && g.layout == finishedLayout && g.timeLimit && g.length == 1)
+        capture(g,46)
         press(.back,.down,.confirm)
         precondition(g.timeLimit && g.length == 1)
         press(.left,.down,.left,.left,.down,.down,.down,.down,.confirm)
@@ -172,7 +175,7 @@ extension CoreSmoke {
         precondition(g.meeting?.complete == true)
         precondition(LocalMeetingSave.load(from:prefs) == nil)
         capture(g,62)
-        press(.confirm)
+        press(.down,.confirm)
         precondition(g.page == .home && g.meeting == nil)
         press(.up,.confirm,.up,.up,.up,.left,.down,.confirm)
         precondition(g.run.mapCars.count == 7)
@@ -198,7 +201,7 @@ extension CoreSmoke {
         precondition(g.meeting?.complete == true)
         precondition(LocalMeetingSave.load(from:prefs) == nil)
         capture(g,142)
-        press(.confirm)
+        press(.down,.confirm)
         precondition(g.page == .home && !g.items.contains(.continueEvent))
         // Start each weekend from home, including a timed GP whose qualifying is lap-based.
         for (i,preset) in [RaceMeeting.Preset.grandPrix,.cup,.custom].enumerated() {
@@ -239,9 +242,14 @@ extension CoreSmoke {
                 }
                 if !after.complete { precondition(g.checkpoint?.event == after) }
                 capture(g,id+2)
+                if !after.complete {
+                    press(.down,.confirm)
+                    precondition(g.page == .driving && g.meeting == before)
+                    precondition(g.run.field?.startingOrder == before.grid && g.checkpoint?.event == after)
+                }
                 if after.complete {
                     precondition(LocalMeetingSave.load(from:prefs) == nil)
-                    press(.confirm)
+                    press(.down,.confirm)
                     precondition(g.page == .home)
                 } else {
                     g = try reopen(after)

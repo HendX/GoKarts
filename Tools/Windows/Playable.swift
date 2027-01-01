@@ -361,8 +361,13 @@ extension CoreSmoke {
             }
             test.act(.down); test.act(.confirm)
             precondition(test.equipped == [1,3,2] && test.displayedNumber == 28)
-            test.act(.confirm); test.act(.right); test.act(.back)
-            precondition(test.displayedKit == [1,3,2])
+            test.act(.confirm); test.act(.right); test.act(.left)
+            precondition(test.displayedKit == [1,3,2] && !test.garageDirty)
+            test.act(.right); test.act(.back)
+            precondition(test.page == .garage && test.items[test.focus] == .discard && test.garageDirty)
+            try snap(test,84)
+            test.act(.confirm)
+            precondition(test.page == .home && !test.garageDirty && test.displayedKit == [1,3,2])
             test.act(.up); test.act(.up); test.act(.confirm)
             precondition(test.page == .venues)
             for (i,key) in entries.flatMap(\.layouts).enumerated() {

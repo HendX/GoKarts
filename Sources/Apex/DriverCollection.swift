@@ -407,7 +407,7 @@ enum StudioCommand: Equatable {
 struct StudioFlow: Equatable {
     enum Entry: Hashable {
         case field(GarageField), details, discard, category, part(Int), name, unlocks, done
-        static let rows = GarageField.allCases.filter { $0 != .equip }.map(Entry.field) + [.details,.field(.equip),.discard]
+        static let rows = GarageField.overview(field:Entry.field,details:.details,discard:.discard)
         var title: String {
             switch self {
             case .field(let field): return field.rawValue
@@ -478,9 +478,8 @@ struct StudioFlow: Equatable {
         }
         switch activeRow {
         case .field(.kit), .part(18):
-            var options = TeamKit.allCases.map { $0.applying(to:start) }
-            if start.teamKit == nil { options.insert(start,at:0) }
-            draft = next(options,draft)
+            let options = TeamKit.allCases.map { $0.applying(to:start) }
+            draft = GarageField.cycleKit(options,start:start,current:draft,step:step)
         case .field(.body):
             let wrap = next(KartWrap.allCases,draft.wrap ?? .classic)
             draft.wrap = wrap == (start.wrap ?? .classic) ? start.wrap : wrap

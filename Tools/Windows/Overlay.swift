@@ -261,15 +261,19 @@ final class Overlay {
         }
         if game.page == .garage {
             let head = game.kits[game.draft[2]], suit = game.kits[game.draft[1]]
-            let status = game.draft == game.equipped && game.draftNumber == game.equippedNumber ? "Equipped" : "Preview"
+            let status = game.garageDirty ? "Preview" : "Equipped"
             let item = game.items[game.focus]
             let index = item == .helmet ? 2 : item == .suit ? 1 : 0
             if item == .number {
                 text("Rear plate",72,468,20,cream)
                 text(String(game.draftNumber),72,500,76,lime)
+            } else if item == .discard {
+                text(game.garageDirty ? "Discard changes?" : "Leave Garage",72,502,25,cream)
+                let saved = Set(game.equipped).count == 1 ? game.kits[game.equipped[0]][0] : "Custom"
+                text("Keep "+saved+"   #"+String(game.equippedNumber),72,545,19,lime)
             } else if item == .equip {
                 text("Save this combination?",72,474,26,cream)
-                text(pad ? "A   Equip       B   Discard" : "Enter   Equip       Esc   Discard",72,531,21,lime)
+                text(pad ? "A   Equip       B   Back" : "Enter   Equip       Esc   Back",72,531,21,lime)
             } else {
                 let field = item == .body ? 1 : item == .helmet ? 3 : item == .suit ? 4 : 0
                 for i in game.kits.indices {
@@ -288,10 +292,10 @@ final class Overlay {
                 }
             }
             box(53,637,485,44,0xed0d0c08,cut:10)
-            text(pad ? "Up / Down   Category     Left / Right   Part     B   Discard" :
-                "Up / Down   Category     Left / Right   Part     Esc   Discard",72,649,15,cream)
+            text(pad ? "Up / Down   Category     Left / Right   Part     B   Back" :
+                "Up / Down   Category     Left / Right   Part     Esc   Back",72,649,15,cream)
             box(582,583,617,96,0xe2121109,cut:22)
-            text(status+"    /    "+game.kits[game.draft[0]][0]+"   #"+String(game.draftNumber),620,594,23,lime)
+            text(status+"    /    "+(game.value(.kit) ?? "")+"   #"+String(game.draftNumber),620,594,23,lime)
             text(head[0]+" "+head[2]+" helmet   /   "+suit[0]+" "+suit[4]+" suit   /   "+suit[5]+" gloves",620,634,16,cream)
             text(pad ? "LB / RB   Rotate      Y   Camera" : "Q / E   Rotate      C   Camera",1180,101,18,cream,right:true)
         }
@@ -301,13 +305,13 @@ final class Overlay {
             let x = results ? 768 : 72
             let ink = on ? green : cream
             if game.page == .garage {
-                let top = 145+i*49
-                box(x,top,456,44,on ? cream : 0xd811100a,cut:11)
+                let top = 137+i*45
+                box(x,top,456,41,on ? cream : 0xd811100a,cut:11)
                 text(game.title(item),x+23,top+9,21,ink)
                 if let value = game.value(item) {
                     text("<   "+value+"   >",x+431,top+11,18,ink,right:true)
                 }
-                if on { box(x,top+41,445,4,orange) }
+                if on { box(x,top+38,445,4,orange) }
                 continue
             }
             if (game.page == .setup || game.page == .rules) && setupRow(game,item,y,on) { continue }

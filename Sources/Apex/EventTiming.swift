@@ -550,6 +550,18 @@ enum GarageField: String, CaseIterable {
     case kit = "Team kit", body = "Kart wrap", helmet = "Helmet", suit = "Suit & gloves"
     case number = "Race number", equip = "Equip"
 
+    static func overview<Row>(field: (Self) -> Row, details: Row?, discard: Row) -> [Row] {
+        allCases.filter { $0 != .equip }.map(field) + [details, field(.equip), discard].compactMap { $0 }
+    }
+
+    // A mixed draft is an extra stop on the kit dial. Returning to it must
+    // restore the exact parts, including colours inherited from the driver.
+    static func cycleKit<Look: Equatable>(_ options: [Look], start: Look, current: Look, step: Int) -> Look {
+        let choices = options.contains(start) ? options : [start] + options
+        let i = choices.firstIndex(of:current) ?? 0
+        return choices[(i + choices.count + step % choices.count) % choices.count]
+    }
+
     static func adjustedNumber(_ current: Int, by step: Int) -> Int {
         (current + 98 + step) % 99 + 1
     }
