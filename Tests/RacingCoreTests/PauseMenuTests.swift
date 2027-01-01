@@ -336,12 +336,14 @@ final class PauseMenuTests: XCTestCase {
     }
 
     func testIntermissionRowsAreReversibleAndBounded() {
+        XCTAssertEqual(EventMenuAction.finishRows(quick:true,hasNext:false).map(\.quickTitle),
+                       ["Race again","Race setup","Main Menu"])
         for (paused,next,expected): (Bool,Bool,[EventMenuAction]) in [
             (true,false,[.resume,.settings,.restart,.exit]),
-            (false,true,[.nextRound,.restart,.settings,.exit]),
-            (false,false,[.restart,.settings,.exit])
+            (false,true,[.nextRound,.restart,.exit]),
+            (false,false,[.restart,.exit])
         ] {
-            let rows = EventMenuAction.mobileRows(paused:paused,hasNext:next)
+            let rows = paused ? EventMenuAction.pauseRows : EventMenuAction.finishRows(quick:false,hasNext:next)
             XCTAssertEqual(rows,expected)
             XCTAssertEqual(rows.first?.moving(-1,in:rows),rows.first)
             XCTAssertEqual(rows.last?.moving(1,in:rows),rows.last)

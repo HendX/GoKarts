@@ -316,8 +316,11 @@ import RacingCore
         message = text
         phase = .failed
     }
-    func exit() {
+    // One-shot return route survives teardown of the race view, never a relaunch.
+    var reopenQuickSetup = false
+    func exit(toSetup: Bool = false) {
         guard !classifying else { return }
+        reopenQuickSetup = toSetup
         request = UUID()
         pause()
         pressure = false

@@ -83,10 +83,14 @@ enum EventMenuAction: String {
 
     static let pauseRows: [Self] = [.resume,.settings,.restart,.exit]
 
-    static func mobileRows(paused: Bool, hasNext: Bool) -> [Self] {
-        if paused { return pauseRows }
-        return (hasNext ? [.nextRound] : []) + [.restart,.settings,.exit]
+    static let quickFinish: [Self] = [.restart,.garage,.exit]
+
+    static func finishRows(quick: Bool, hasNext: Bool) -> [Self] {
+        if hasNext { return [.nextRound,.restart,.exit] }
+        return quick ? quickFinish : [.restart,.exit]
     }
+
+    var quickTitle: String { self == .restart ? "Race again" : rawValue }
 
     func moving(_ delta: Int, in rows: [Self]) -> Self {
         guard let i = rows.firstIndex(of:self) else { return rows.first ?? self }
@@ -607,10 +611,10 @@ extension Session {
     }
     var eventMenuActions: [EventMenuAction] {
         if eventMode == .online { return menu.last == .pause ? [.resume,.exit] : [.lobby,.exit] }
-        if menu.last == .finish, let meeting {
-            return meeting.index+1 < meeting.rounds.count ? [.nextRound,.restart,.exit] : [.restart,.exit]
+        guard menu.last == .pause else {
+            return EventMenuAction.finishRows(quick:raceEvent != nil && meeting == nil,
+                hasNext:meeting.map { $0.index+1 < $0.rounds.count } ?? false)
         }
-        guard menu.last == .pause else { return raceEvent == nil ? [.restart,.exit] : [.restart,.garage,.exit] }
         if features.electricOnly { return EventMenuAction.pauseRows }
         var actions: [EventMenuAction] = [.resume,.settings,.assists]
         if eventMode == .trial { actions.append(.ghosts) }

@@ -552,14 +552,26 @@ private struct GridMenu: View {
         .simultaneousGesture(DragGesture(minimumDistance:0).onChanged { _ in padActive = false })
         .modifier(PadMenu(horizontalNavigation:true,action:handle))
         .fullScreenCover(isPresented:$studio) { DriverStudio(store:ClubStore.shared,site:track) }
-        .onAppear { laps = RaceFormat.local(timed:timed,amount:laps).amount; if page == .home { focus = modeIndex } }
+        .onAppear {
+            laps = RaceFormat.local(timed:timed,amount:laps).amount
+            if session.reopenQuickSetup {
+                session.reopenQuickSetup = false
+                saved = GameMode.race.rawValue
+                open(.setup,at:0)
+            } else if page == .home { focus = modeIndex }
+        }
     }
 }
 
 #endif
 extension MobileSession {
     var intermissionRows: [EventMenuAction] {
-        EventMenuAction.mobileRows(paused:phase == .paused,hasNext:result?.complete == false)
+        phase == .paused ? EventMenuAction.pauseRows :
+            EventMenuAction.finishRows(quick:meeting == nil && quickResult != nil,hasNext:result?.complete == false)
+    }
+
+    func intermissionTitle(_ action: EventMenuAction) -> String {
+        phase == .finished && meeting == nil && quickResult != nil ? action.quickTitle : action.title(in:meeting)
     }
 
     func chooseIntermission(_ action: EventMenuAction, run: SoloRun) {
@@ -567,6 +579,7 @@ extension MobileSession {
         switch action {
         case .settings: settingsOpen = true
         case .resume: resume()
+        case .garage: exit(toSetup:true)
         case .nextRound: nextRace()
         case .restart: reset(run.course)
         case .exit: exit()
@@ -659,7 +672,7 @@ private struct Intermission: View {
             ForEach(rows,id:\.self) { row in
                 let focused = session.gamepad != nil && row == selected
                 Button { perform(row) } label: {
-                    GridAction(name:row.title(in:session.meeting),icon:row.icon,height:48,
+                    GridAction(name:session.intermissionTitle(row),icon:row.icon,height:48,
                                selected:focused,padConfirm:session.gamepad != nil)
                 }.buttonStyle(.plain).accessibilityAddTraits(focused ? .isSelected : [])
             }

@@ -196,7 +196,7 @@ struct RaceDebrief: View {
 
     private func actionTitle(_ action: EventMenuAction) -> String {
         if action == .nextRound && s.nextRoundQueued { return "Cancel auto-start" }
-        if action == .restart, s.raceEvent != nil, s.meeting == nil { return "Race again" }
+        if s.raceEvent != nil, s.meeting == nil { return action.quickTitle }
         return action.title(in:s.meeting)
     }
 

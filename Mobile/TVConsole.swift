@@ -280,7 +280,15 @@ struct GridMenu: View {
         }.frame(maxWidth:.infinity,maxHeight:.infinity)
         .foregroundStyle(Color.racingCream)
         .fullScreenCover(isPresented:$studio,onDismiss:{ homeFocus = .studio }) { DriverStudio(store:ClubStore.shared,site:track) }
-        .onAppear { laps = RaceFormat.local(timed:timed,amount:laps).amount }
+        .onAppear {
+            laps = RaceFormat.local(timed:timed,amount:laps).amount
+            if session.reopenQuickSetup {
+                session.reopenQuickSetup = false
+                selected = .race
+                screen = .setup
+                circuitButton = true
+            }
+        }
         .onExitCommand(perform:screen == .home ? nil : back)
     }
 }
@@ -297,7 +305,7 @@ struct Intermission: View {
                     if session.phase == .paused && session.usingRemote { RemoteGuide(tilt:session.usingTilt) }
                     ForEach(session.intermissionRows,id:\.self) { action in
                         Button { session.chooseIntermission(action,run:run) } label: {
-                            GridAction(name:action.title(in:session.meeting),icon:action.icon,height:90,
+                            GridAction(name:session.intermissionTitle(action),icon:action.icon,height:90,
                                        padConfirm:session.gamepad != nil && !session.usingRemote)
                         }.buttonStyle(TVPlateStyle()).focusEffectDisabled()
                             .disabled(!session.canDrive && [.resume,.restart,.nextRound].contains(action))
