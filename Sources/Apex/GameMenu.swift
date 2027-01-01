@@ -402,7 +402,7 @@ struct GameMenu: View {
             HStack {
                 ForEach(route.localRoutes.filter { s.permitsTrack(.world($0)) },id:\.self) { layout in
                     Button { s.pickTrack(.world(layout)); s.nav.focusPrimary() } label: {
-                        MenuOption(label:layout.routeLabel,selected:route == layout)
+                        VenueLayoutLabel(name:layout.routeLabel,selected:route == layout,size:15)
                     }.catalogueTarget(route == layout ? .route : nil)
                     .onMenuHighlight { if s.eventTrack != .world(layout) { s.pickTrack(.world(layout)) } }
                 }

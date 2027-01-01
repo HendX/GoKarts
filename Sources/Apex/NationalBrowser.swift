@@ -177,13 +177,48 @@ struct VenueFilterLabel: View {
     var body: some View {
         let label = filter.allLabel
         HStack(spacing:5) {
-            Text(value ?? label).lineLimit(1).minimumScaleFactor(0.68)
+            Text(value ?? label).font(.raceHeading(size)).lineLimit(1).minimumScaleFactor(0.68)
             Image(systemName:"chevron.right").font(.system(size:size*0.76,weight:.bold))
         }.font(.system(size:size,weight:.bold)).padding(.horizontal,size)
             .frame(minHeight:max(44,size*2.4))
             .foregroundStyle(focused ? Color.paddockGreen : value == nil ? Color.racingCream : Color.ice)
             .background(focused ? Color.racingCream : Color.black.opacity(0.65),in:RacePlate())
             .accessibilityLabel(filter.rawValue.capitalized+" filter, "+(value ?? "All"))
+    }
+}
+
+/// A remote owns a single native focus surface. Its child labels must stay
+/// full contrast without introducing a second set of focusable buttons.
+private struct VenueControl<Content: View>: View {
+    let direct: Bool
+    let action: () -> Void
+    @ViewBuilder let label: () -> Content
+
+    var body: some View {
+        if direct { Button(action:action,label:label) }
+        else { label() }
+    }
+}
+
+struct VenueLayoutLabel: View {
+    let name: String
+    let selected: Bool
+    var focused = false
+    let size: CGFloat
+
+    var body: some View {
+        HStack(spacing:3) {
+            if selected { Image(systemName:"checkmark").font(.system(size:size*0.75,weight:.heavy)) }
+            Text(name).font(.raceHeading(size)).lineLimit(1).minimumScaleFactor(0.65)
+        }
+        .padding(.horizontal,size*0.48)
+        .frame(maxWidth:.infinity,minHeight:max(44,size*2.4))
+        .foregroundStyle(focused ? Color.paddockGreen : selected ? Color.ice : Color.racingCream)
+        .background(focused ? Color.racingCream : Color.black.opacity(0.72),in:RacePlate())
+        .overlay(alignment:.bottom) {
+            if selected { Color.racingOrange.frame(height:4).padding(.horizontal,6) }
+        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -201,18 +236,22 @@ struct VenueScreen: View {
     @State private var loaded: (String,Circuit)?
     var body: some View {
         GeometryReader { box in
-            let size = max(14,min(26,box.size.width/57))
+            let size = max(14,min(28,box.size.width/58))
+            let logo = min(120,max(44,min(box.size.height*0.11,box.size.width*0.066)))
             VStack(spacing:4) {
                 HStack(spacing:4) {
-                    if direct {
-                    Button { send(.back) } label: {
-                        Image(systemName:"chevron.left").frame(width:44,height:44)
-                    }.accessibilityLabel("Back")
-                    }
-                    Text(mode.uppercased()).font(.raceHeading(size)).lineLimit(1).minimumScaleFactor(0.65)
+                    VenueControl(direct:direct) { send(.back) } label: {
+                        HStack(spacing:4) {
+                            if direct {
+                                Image(systemName:"chevron.left").font(.system(size:size,weight:.bold))
+                                    .foregroundStyle(Color.racingCream)
+                            }
+                            MenuMasthead(title:mode,height:logo)
+                        }.contentShape(Rectangle())
+                    }.accessibilityHint(direct ? "Back" : "").layoutPriority(1)
                     Spacer(minLength:0)
                     ForEach(menu.filters,id:\.self) { filter in
-                        Button { send(.cycle(filter,1)) } label: {
+                        VenueControl(direct:direct) { send(.cycle(filter,1)) } label: {
                             VenueFilterLabel(filter:filter,value:menu.choices[filter],focused:menu.filter == filter,size:size)
                         }
                     }
@@ -257,16 +296,10 @@ struct VenuePicker: View {
                                 HStack(spacing:4) {
                                     ForEach(menu.layouts,id:\.self) { key in
                                         if let route = OfflineCircuits.library.first(where:{ $0.name == key }) {
-                                            Button { send(.layout(key)) } label: {
-                                                Text(OfflineCircuits.layoutName(route)).font(.raceHeading(small ? 13 : 17*scale))
-                                                    .lineLimit(1).minimumScaleFactor(0.6)
-                                                    .frame(maxWidth:.infinity,minHeight:44)
-                                                    .foregroundStyle(key == layout ? Color.paddockGreen : Color.racingCream)
-                                                    .background(key == layout ? Color.racingCream : Color.black.opacity(0.65),in:RacePlate())
-                                                    .overlay(alignment:.bottom) {
-                                                        if key == layout && menu.choosingLayout { Color.orange.frame(height:4) }
-                                                    }
-                                            }.accessibilityAddTraits(key == layout ? .isSelected : [])
+                                            VenueControl(direct:direct) { send(.layout(key)) } label: {
+                                                VenueLayoutLabel(name:OfflineCircuits.layoutName(route),selected:key == layout,
+                                                                 focused:key == layout && menu.choosingLayout,size:small ? 13 : 17*scale)
+                                            }
                                         }
                                     }
                                 }
@@ -287,17 +320,28 @@ struct VenuePicker: View {
                                 ForEach(rows,id:\.key) { entry in
                                     if let route = OfflineCircuits.sites.first(where:{ $0.siteName == entry.key }) {
                                         let current = entry.key == menu.preview
-                                        Button { send(.preview(entry.key)) } label: {
+                                        VenueControl(direct:direct) { send(.preview(entry.key)) } label: {
                                             CircuitTile(site:current ? site : route,kart:.electric,focused:current && menu.filter == nil && !menu.choosingLayout,compact:small,large:!small && scale >= 1.45)
                                                 .frame(width:metrics.cardWidth,height:card)
-                                        }.accessibilityLabel(entry.title).id(entry.key)
+                                                .overlay(alignment:.bottom) {
+                                                    if current && (menu.filter != nil || menu.choosingLayout) {
+                                                        Color.racingOrange.frame(height:4).padding(.horizontal,10)
+                                                    }
+                                                }
+                                        }.accessibilityLabel(entry.title)
+                                            .accessibilityAddTraits(current ? .isSelected : []).id(entry.key)
                                     }
                                 }
                             }.padding(.leading,safe.leading+inset).padding(.trailing,safe.trailing+inset)
                     Group {
                         if snapshot {
                             GeometryReader { bounds in
-                                strip.fixedSize().frame(width:bounds.size.width,alignment:.leading).clipped()
+                                // Match the live strip's centred scroll anchor in static reviews.
+                                let stride = CGFloat(metrics.cardWidth)+8
+                                let total = CGFloat(rows.count)*stride-8+safe.leading+safe.trailing+2*inset
+                                let centre = safe.leading+inset+CGFloat(index)*stride+CGFloat(metrics.cardWidth)/2
+                                let shift = min(max(0,total-bounds.size.width),max(0,centre-bounds.size.width/2))
+                                strip.fixedSize().offset(x:-shift).frame(width:bounds.size.width,alignment:.leading).clipped()
                             }
                         } else {
                             ScrollViewReader { reader in
