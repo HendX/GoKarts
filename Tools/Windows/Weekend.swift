@@ -193,7 +193,7 @@ final class Weekend {
         mixer.trigger(action == .back ? .back : action == .confirm ? .confirm : .browse)
         switch browser.send(command) {
         case .exit:
-            browser = VenueMenu(browser.entries,layout:layout,choices:browser.choices)
+            browser.restore(layout:layout)
             home()
         case .select(let id): select(id); show(.setup)
         case .stay: break

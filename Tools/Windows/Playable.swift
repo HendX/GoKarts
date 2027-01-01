@@ -413,6 +413,15 @@ extension CoreSmoke {
                 test.browser.send(.preview(venue.key))
                 test.browser.send(.layout(key))
                 if i == 0 || i == 14 { try snap(test,90+i) }
+                if venue.layouts.count > 1 && key == venue.layouts.first {
+                    // Exercise the same direction and Back route as a player.
+                    test.act(.up); test.act(.right)
+                    precondition(test.browser.choosingLayout && test.browser.layout == venue.layouts[1])
+                    try snap(test,608)
+                    test.act(.back)
+                    precondition(test.page == .venues && !test.browser.choosingLayout)
+                    test.browser.send(.layout(key))
+                }
                 test.act(.confirm)
                 precondition(test.layout == key && test.page == .setup)
                 if i == 14 { try snap(test,109) }

@@ -8,7 +8,7 @@ extension View {
     // One native focus target routes Select and direction events to the
     // same reducer as touch and pad. Never poll a second set of edges.
     func remoteSurface(confirm:@escaping ()->Void,move:@escaping (Int,Int)->Void) -> some View {
-        self.disabled(true).overlay {
+        self.overlay {
             Button(action:confirm) { Color.clear.contentShape(Rectangle()) }
                 .buttonStyle(.plain).focusEffectDisabled()
                 .onMoveCommand { direction in
@@ -110,7 +110,7 @@ struct GridMenu: View {
         if case .select(let name) = browser.send(action) {
             saved = name
             screen = .setup
-            if session.canDrive { startButton = true }
+            if !editingCircuit && session.canDrive { startButton = true }
             else { circuitButton = true }
         }
     }
@@ -121,9 +121,9 @@ struct GridMenu: View {
         case .home: break
         case .circuits:
             if editingCircuit { screen = .setup; circuitButton = true }
-            else { screen = .home }
+            else { screen = .home; homeFocus = .mode(selected) }
         case .rules: screen = .setup; rulesButton = true
-        case .setup: editingCircuit = false; browser = OfflineCircuits.menu(track); screen = .circuits
+        case .setup: editingCircuit = false; browser.restore(layout:track.name); screen = .circuits
         }
     }
 
@@ -146,7 +146,7 @@ struct GridMenu: View {
                     if mode == .trial { session.restoreTrialLights() }
                     selected = mode
                     editingCircuit = false
-                    browser = OfflineCircuits.menu(track); screen = .circuits
+                    browser.restore(layout:track.name); screen = .circuits
                 }
             }
             if let save = session.checkpoint, let site = save.resumeTrack(features:.mobile),
@@ -172,7 +172,7 @@ struct GridMenu: View {
             }
             TVAction(title:"Done",action:back)
         case .setup:
-            TVAction(title:"Circuit",value:track.venueTitle) { editingCircuit = true; browser = OfflineCircuits.menu(track); screen = .circuits }
+            TVAction(title:"Circuit",value:track.venueTitle) { editingCircuit = true; browser.restore(layout:track.name); screen = .circuits }
                 .focused($circuitButton)
             if layouts.count > 1 {
                 TVAction(title:"Layout",value:layoutName) {

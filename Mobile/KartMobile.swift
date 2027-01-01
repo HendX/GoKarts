@@ -245,7 +245,7 @@ private struct GridMenu: View {
 
     private func browse(editing: Bool) {
         editingCircuit = editing
-        browser = OfflineCircuits.menu(track)
+        browser.restore(layout:track.name)
         open(.circuits)
     }
 

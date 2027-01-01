@@ -51,6 +51,17 @@ public struct VenueMenu {
             else { self.choices = [:] }
         }
     }
+    /// Returning from setup restores the committed route, not the last hovered card.
+    /// Retain compatible filters and each venue's remembered alternate layout.
+    public mutating func restore(layout id: String) {
+        guard let entry = entries.first(where: { $0.layouts.contains(id) }) else { return }
+        choices = choices.filter { entry.values($0.key).contains($0.value) }
+        preview = entry.key
+        remembered[preview] = id
+        choosingLayout = false
+        filter = nil
+    }
+
     public var layouts: [String] { entries.first { $0.key == preview }?.layouts ?? [] }
     public var layout: String? { remembered[preview] ?? entries.first { $0.key == preview }?.layouts.first }
     private func matches(_ entry: VenueEntry, except: Filter? = nil) -> Bool {
