@@ -1,4 +1,10 @@
-# Screen tour · 1.0 (175) with 158–174 comparisons
+# Screen tour · 1.0 (176) with 158–175 comparisons
+
+## Pack traffic and qualifying · 176
+
+The [viewer](index.html) opens on six rivals in five directions. Compare the [previous view](shots/small-pre176pack.jpg) and [current warnings](shots/small-radarpack.jpg). Nose to tail should retain one marker. The Mac and portable qualifying captures show three rivals back while the mobile and TV host fixtures stage four. These capture methods differ. The results shells still diverge.
+
+Run `bash Tools/Validation/run.sh PitReview .build/pits --pack --sessions` after release tests. Use `python3 Tools/Validation/compare_tour.py .build/pits --pits` for 19 views including the Mac provisional grid. Use StageReview twice for 67 repeat checks and 27 gallery checks. Portable setup adds pending frame 265. Build 175 flag, in lap and approach frames are archived because the new release gap changed traffic and the crossing relative to expiry (lap 9 to 10, best still 30.455).
 
 ## Pit lanes and cockpit · 175
 
@@ -24,9 +30,9 @@ Use StageReview with --input after the output path. The small window and phone p
 
 Run `bash Tools/Validation/run.sh CornerReview .build/turns` after release tests. Compare the same high-load window and XYZ camera bases. Each driven sequence contains 48 software frames at 24 fps. Keep real controller and GPU checks separate.
 
-Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 129 pairs.
+Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 133 pairs.
 
-The [manifest](screens.js) indexes 482 images at 179 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
+The [manifest](screens.js) indexes 494 images at 187 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
 
 ## Visual consistency matrix and acceptance rules
 

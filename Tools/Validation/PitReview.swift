@@ -23,6 +23,7 @@ import simd
                 let section = lap.track.section(pits.exit+offset)
                 race.entrants[0].dynamics = nil
                 race.entrants[0].pose.point = section.point
+                race.entrants[0].pose.forward = section.forward
                 race.entrants[0].pose.station = wrap(pits.exit+offset,lap.track.length)
                 race.entrants[0].pose.speed = 12
                 race.time = Float(tick)/120
@@ -40,29 +41,55 @@ import simd
         }
     }
 
-    static func session(_ course: Course) {
-        let meeting = RaceMeeting.make(.grandPrix,opponents:7)
-        let run = SoloRun(course:course,racing:true,laps:2,difficulty:.club,storage:nil,
-                          grid:meeting.grid,timed:false,qualifying:true)
+    @MainActor static func session(_ course: Course, timed: Bool = false, miss: Bool = false,
+                                   capture: URL? = nil) throws {
+        let rules = RaceMeeting.make(.custom,rules:.init(qualifier:.five),opponents:7)
+        let meeting = timed ? rules : RaceMeeting.make(.grandPrix,opponents:7)
+        let run = SoloRun(course:course,racing:true,laps:timed ? 5 : 2,difficulty:.club,storage:nil,
+                          grid:meeting.grid,timed:timed,qualifying:true)
         // The pilot outputs rack angles. The moving merge check covers sticks separately.
         run.drive.thumbstickSteering = false
         for _ in 0..<32400 {
             guard let field = run.field, field.playerFinish == nil else { break }
             let d = run.drive
-            let turn = field.returnBy != nil ? field.pits?.approach(d) : nil
+            let turn = !miss && field.returnBy != nil ? field.pits?.approach(d) : nil
             let command = d.inPitLane && d.awaitingTimingLine ? Controls(gas:1) :
-                turn ?? ReviewPilot.command(d,field,traffic:false,pace:0.70)
+                turn ?? ReviewPilot.command(d,field,traffic:false,pace:timed ? 0.86 : 0.70)
             run.advance(1/60,input:command)
         }
-        for _ in 0..<130 { if run.resolveMeeting(meeting) != nil { break } }
+        let prior = run.field!.returnProgress
+        if let capture {
+            let s = Session.mainMenu(storage:nil,features:.shipping)
+            s.chooseMeeting()
+            s.pickTrack(.kart(.hindmarsh))
+            s.enterGarage()
+            s.startEvent()
+            s.meeting = meeting
+            s.raceEvent = run.field
+            s.drive = run.drive
+            s.flagTime = run.field!.playerFinish
+            s.menu = [.finish]
+            let screen = Dashboard(session:s,preview:true).frame(width:1000,height:700).preferredColorScheme(.dark)
+            let image = NSBitmapImageRep(cgImage:ImageRenderer(content:screen).cgImage!)
+            try image.representation(using:.png,properties:[:])!.write(to:capture)
+        }
+        var score: RaceMeeting?
+        for _ in 0..<run.field!.settlementBatches {
+            score = run.resolveMeeting(meeting)
+            if score != nil { break }
+        }
+        precondition(score != nil)
+        print("Return progress",prior as Any,run.field!.returnProgress as Any)
         let field = run.field!
         print("Session",course.lap.track.length,field.playerFinish as Any,field.missedReturn,
               run.drive.best as Any,field.entrants.filter { $0.returned }.count)
-        precondition(field.playerFinish != nil && !field.missedReturn && run.drive.best != nil)
-        precondition(field.entrants.allSatisfy { $0.returned && $0.dynamics?.laps == 2 })
+        precondition(field.playerFinish != nil && field.missedReturn == miss && run.drive.best != nil)
+        precondition(field.entrants.allSatisfy { $0.returned && (timed || $0.dynamics?.laps == 2) })
     }
 
     @MainActor static func main() throws {
+        // Keep diagnostics visible if a later venue fails its assertions.
+        setbuf(stdout,nil)
         let output = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
         func save(_ scene: Scene,_ key: String,_ overlay: some View) throws {
@@ -72,6 +99,12 @@ import simd
             try image.representation(using:.png,properties:[:])!.write(to:output.appendingPathComponent(key+".png"))
         }
         let hall = Course(track:Circuit(.hindmarsh),.electric,versus:.electric,previewOnly:true)
+        if CommandLine.arguments.contains("--sessions") {
+            let reverse = Course(track:Circuit(.hindmarsh).reversed(),.electric,versus:.electric,previewOnly:true)
+            try session(hall,timed:true,capture:output.appendingPathComponent("pitcount.png"))
+            try session(reverse,timed:true)
+            for course in [hall,reverse] { try session(course,timed:true,miss:true) }
+        }
         var car = hall.lap.pose(at:0)
         car.point = hall.lap.track.section(0).point
         car.forward = hall.lap.track.section(0).forward
@@ -93,6 +126,22 @@ import simd
             }
             peer.pose = car
         }
+        if CommandLine.arguments.contains("--pack") {
+            // Two alongside and three behind. A sixth queues directly
+            // behind the central kart and must not obscure its warning.
+            for (key,offsets) in [("pack",[V(0,1.65),V(0,-1.65),V(-3,1.65),V(-3,-1.65),V(-3,0),V(-5.8,0)]),
+                                  ("train",[V(-2.5,0),V(-5.3,0.1)])] {
+                scene.racers = offsets.enumerated().map { i,offset in
+                    var pose = car
+                    pose.point += car.forward*offset.x+left(car.forward)*offset.y
+                    pose.station = wrap(car.station+offset.x,hall.lap.track.length)
+                    return RaceEntry(number:i+1,name:"Rival",paint:0xf28a39,pace:1,lane:0,
+                                     distance:offset.x,speed:pose.speed,pose:pose)
+                }
+                try save(scene,key,SideWarnings(scene:scene,velocity:car.forward*car.speed,scale:1))
+            }
+        }
+        if CommandLine.arguments.contains("--cockpit-only") { return }
         scene.racers = []
         scene = Scene(course:hall,pose:car,camera:.chase,guide:false,compare:false,motion:Motion(),running:true)
         scene.appearance = DriverLook(glow:.ice)
@@ -105,7 +154,7 @@ import simd
                                      ("monarto",Circuit(kartLayout:.monartoA),.two)] {
             let c = Course(track:track,vehicle,versus:vehicle,previewOnly:true)
             exerciseMerge(c.lap)
-            if CommandLine.arguments.contains("--sessions") { session(c) }
+            if CommandLine.arguments.contains("--sessions") { try session(c) }
             var race = SprintRace(c.lap,format:.laps(1),grid:[27,1],qualifying:true)
             race.countdown = 0
             let pits = race.pits!

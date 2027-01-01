@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 175
+# Platform readiness · local playtest cycle 176
+
+## Validation delta · 176
+
+Mac release suite rerun passed 565 with three skipped. The first run failed two assertions in one hosted Settings focus test. No fix claimed. Signed playtest menu 1.0 (176). Device and simulator SDK links for iOS and tvOS passed. Mobile and TV screens are host projections. Windows journeys on Mac TrialAdapter finished GP, Cup and Custom including checkpoint and restart checks. No native Windows, Steam, Android, handheld, console, store or certification evidence added.
 
 ## Validation delta · 175
 

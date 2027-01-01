@@ -1,4 +1,10 @@
-# Emu Karts parity register · local 1.0 (175)
+# Emu Karts parity register · local 1.0 (176)
+
+## Qualifying and pack traffic · 176
+
+* High shared session defect. A fixed 25 s wait and a separate mobile watchdog could classify a partial field. SprintRace now owns duration, batches, progress and fixed steps across Mac, mobile, TV and the portable adapter. Ordinary races retain 25 s. Compare pitcount in the tour. Mac exposes a provisional grid while mobile and TV show a map and portable a pending panel. Presentation parity remains open.
+* High merge risk. QualifyingPits includes stopped queues beyond the exit. ExitClearance requires 0.35 s clear after a conflict for both player and AI. Nine moving passes across three outdoor fixtures with stick demands −0.3, 0 and 0.3 cleared without impact. The fixture now aligns the passing kart with the road.
+* High HUD defect. Rear quarters disappeared in a pack when side slots were occupied. SideTraffic reserves marker space in viewport coordinates, prioritising urgent contacts and then nearer karts. Apple and Windows overlays consume it. Mac 1000 × 700 fixed views show three to five warnings and no change for coincident bearings. Native compact and moving-pack validation pending.
 
 ## Session and visibility review · 175
 

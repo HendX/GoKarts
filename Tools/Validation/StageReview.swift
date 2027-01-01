@@ -96,6 +96,16 @@ private struct TitleHost: View {
                 try capture("pass",FinishTitle(time:1.35))
                 try capture("settling",FinishTitle(time:2.68))
             }
+            if ["phone","tablet","tele"].contains(name) {
+                var field = SprintRace(Lap(circuit,.electric),opponents:7,qualifying:true)
+                for i in 0..<4 { field.entrants[i].returned = true }
+                try capture("pitcount",ZStack {
+                    Color.base
+                    CircuitLivery()
+                    SessionStageView(stage:.classifying("Qualifying"),track:track,circuit:circuit,
+                                     exit:{},preview:true,returnProgress:field.returnProgress)
+                })
+            }
             for (key,stage) in stages {
                 try capture(key,ZStack {
                     Color.base

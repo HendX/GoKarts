@@ -55,6 +55,8 @@ const screens = [
 ["Cockpit and chase", "radarside", "Alongside", ["small"]],
 ["Cockpit and chase", "radarquarter", "Right rear", ["small"]],
 ["Cockpit and chase", "radarfollowing", "Behind", ["small"]],
+["Pack traffic", "radarpack", "Six nearby karts", ["small"]],
+["Pack traffic", "radartrain", "Nose to tail", ["small"]],
 ["Cockpit and chase", "radarstraight", "Straight back", ["small"]],
 ["Cockpit and chase", "radartargeted", "Rival in view", ["small"]],
 ["Cockpit and chase", "radarday", "Indoor · Ice", ["small"]],
@@ -95,6 +97,7 @@ const screens = [
 ["Race Event", "qualifying", "Qualifying results", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Race Event", "resume", "Resume from home", ["port"]],
 ["Race Event", "classifying", "Heat 2 · pending", ["phone", "tablet", "tele"]],
+["Race Event", "pitcount", "Qualifying · rivals returning", ["small", "phone", "tablet", "tele", "port"]],
 ["Race Event", "heat", "First heat", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Race Event", "points", "Points after heat", ["port"]],
 ["Race Event", "second", "Second heat", ["mac", "small", "phone", "tablet", "tele", "port"]],
@@ -177,5 +180,10 @@ const screens = [
 ["Earlier sessions", "pre175radarquarter", "174 · Right rear", ["small"]],
 ["Earlier sessions", "pre175radarfollowing", "174 · Behind", ["small"]],
 ["Earlier sessions", "pre175radarday", "174 · Indoor · Ice", ["small"]],
-["Earlier sessions", "pre175radarnight", "174 · Night · Ice", ["small"]]
+["Earlier sessions", "pre175radarnight", "174 · Night · Ice", ["small"]],
+["Earlier sessions", "pre176pack", "175 · Six nearby karts", ["small"]],
+["Earlier sessions", "pre176train", "175 · Nose to tail", ["small"]],
+["Earlier sessions", "pre176inlap", "175 · Return to pits", ["port"]],
+["Earlier sessions", "pre176pitapproach", "175 · Pit entry approach", ["port"]],
+["Earlier sessions", "pre176qualflag", "175 · Qualifying · finish lap", ["port"]]
 ]

@@ -1,5 +1,9 @@
 # Player experience priorities
 
+## Follow-up · 176
+
+Stress repeated merges at full grid size on the remaining mapped directions. Capture moving pack crossings near the HUD spacing threshold on handheld hardware. Align provisional grid actions across the three results shells. Recheck intermittent Settings focus restoration under simultaneous build load.
+
 ## Follow-up · 175
 
 1. Check cold-launch A, reconnect and pit exit at full lock with a physical controller. Compare against the synthetic inactive-window reproduction and the three-axis moving traffic fixture.

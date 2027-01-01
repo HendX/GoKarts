@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## Session evidence · 176
+
+All seven rivals returned in four timed Hindmarsh trials (both directions with and without a player miss) and two-lap tests at Port Elliot, Nuriootpa and Monarto A. Fixed-camera warnings, merge holds and clearance passed on host. Controlled sessions do not establish universal recovery, live controller feel or sustained performance. Release gates unchanged.
+
 ## Session evidence · 175
 
 88 additional slot exits and 11 scripted approaches cleared without impacts. Nine moving merges held and resumed. Three complete eight-driver two-lap simulations returned all drivers. Mac controller activation reproduced and corrected with synthetic input. The tour checks 16 new software fixtures. Hardware steering, live glare, frame pacing and subjective ratings remain open. No demonstrated ScadBox issue.

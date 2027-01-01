@@ -1,5 +1,11 @@
 # Programme log
 
+## Local 1.0 (176) · Full qualifying returns
+
+Build 175 classified with rivals still driving. In a five-minute Hindmarsh run only one was back after 25 simulated seconds and the last arrived after 39.9. Shared fixed-step settlement now allows a flying lap plus the in lap. This is a safety ceiling based on lane grace. No false returns are recorded on timeout. The new merge timing changed the run, so elapsed times are not a speed comparison. Forward went from three to seven returned after player finish, reverse from one to seven. A missed return dropped the scripted player from first to fourth in both directions.
+
+[Screen tour](Validation/ScreenTour/README.md) includes paired pack views and provisional results. Verified the signed offline Mac build and menu label. No circuit geometry, catalogue, commercial or ScadBox changes.
+
 ## Local 1.0 (175) · Pit merges, cockpit awareness and startup
 
 Shared qualifying now uses existing Port Elliot and Monarto A–D lanes both ways, plus Nuriootpa forward with separate departure and arrival. No geometry, venue accuracy or catalogue changes. Each release checks queue spacing and approaching traffic. Guidance blends into driver steering over four metres, respecting stick demand. A projected station wrap in the Port Elliot queue previously credited three rivals an extra lap. All seven now cross the beam and complete both laps.
