@@ -1,5 +1,14 @@
 # Player experience priorities
 
+## Focused session register · 173
+
+|Severity / class|Screen, reproduction and cause|Resolution and next check|
+|---|---|---|
+|High · procedure|[Qualifying hold](Validation/ScreenTour/shots/port-releasehold.jpg), eight karts. The race engine still spawns on the grid and uses a common 1.5 s interval.|Add evidence-backed pit slots, safe merge and speed checks, eligible lap cutoff, in-lap routing, return deadline, missed-return penalties and grid impact. Validate stalled AI, no-time entries, 10 and 15 minutes and race formation before moving GP off two laps.|
+|High · navigation|[Custom](Validation/ScreenTour/shots/small-rules.jpg), 1000×700. Six choices truncated in one row.|Split on Mac. Verify physical pad focus between rows, remote cues, live qualifying rank and departure prompts on mobile.|
+|Medium · presentation|[Pause](Validation/ScreenTour/shots/small-pause.jpg), two completed laps. Ancillary panels displaced timing. Portable runtime strips TimeTrial.|Shared Apple summary, no empty instructions. Complete portable records, history, sectors and common masthead. Check tiny scroll and TV size with real input. An independent SoloRun pilot failed to complete a lap in the projection harness. Investigate the run-in separately. Populated layouts replay the Mac trace.|
+|Medium · camera|Hindmarsh sweep through the roof from elevated views in CornerReview.|Direct elevated and steady view. Playtest shoulder clearance, repeated taps, wheel and keyboard, and other adapters. Check head response, gaze saturation, rival checks, impacts and light spill at speed.|
+
 ## UI consistency register · 172
 
 |Severity / class|Screen, configuration and evidence|Cause → expected behaviour|Status and follow-up|

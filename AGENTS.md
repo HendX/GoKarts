@@ -21,6 +21,8 @@ Primary commercial targets are macOS, iPhone, iPad, Apple TV, Windows, Steam and
 
 Start each invocation with the latest [programme log](DEVELOPMENT_PROGRESS.md), [backlog](QUALITY_BACKLOG.md), unresolved issues and [scorecard](RELEASE_SCORECARD.md). Choose a small set of high-impact fixes, prioritising regressions and commercial blockers. Preserve Time Trial, Quick Race and Race Event as V1. Keep experimental modes gated. Inspect results and record comparable evidence, remaining risks and next priorities in existing records. Include sustained handheld thermal and battery checks when hardware permits. Retain the free starter and fair permanent unlocks. Obtain explicit approval before purchases, agreements, submissions, publication or major engine migrations.
 
+For timed qualifying verify the held start, first beam, expiry, fastest clean lap and following grid independently of physical pit return. Compare CornerReview driven frames indoors and outdoors for camera, driver and floor-light changes.
+
 When changing Race Event, test all RaceMeeting presets through the shared scripted journeys. Include a timed final after lap qualifying, a restart, the next grid after a checkpoint, a no-time entry and final cleanup. Keep player rank, points and next starting position distinct. A fresh preferences handle in one process cannot prove a cold restart.
 
 Reuse MenuMasthead for Apple mode and editor titles. Check detailed Garage changes with a custom starting outfit, locked colours and a return through Done. Use PoseReview --reversal for the fixed-camera rig comparison. For rival pose changes, compare StudioReview --attention and the portable adapter with EMU_GAZE_CHECK=1. Keep exported neck anchors and the scene reader version together.

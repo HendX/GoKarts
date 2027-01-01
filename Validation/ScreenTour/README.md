@@ -1,8 +1,16 @@
-# Screen tour · 1.0 (172) with 158–171 comparisons
+# Screen tour · 1.0 (173) with 158–172 comparisons
 
-Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 103 pairs.
+## Timing and qualifying · 173
 
-The [manifest](screens.js) indexes 426 images at 138 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
+[Previous pause](shots/small-pre173pause.jpg) → [lap summary](shots/small-pause.jpg). Mac consumer MenuReview --paused drives two Elizabeth South laps. Phone, tablet and TV are Mac-hosted projections with the same recorded drive states and no native controller. Empty state uses Hindmarsh. Portable frame 605 is one Hindmarsh lap. Compare timing hierarchy, not identical values. Archived pause images retain earlier fixture differences.
+
+[Custom rules](shots/small-rules.jpg) now split durations across two lines. The portable adapter cycles a single value. Frames 252, 606 and 263 show [five minutes](shots/port-qualclock.jpg), [held on grid](shots/port-releasehold.jpg) and [expiry](shots/port-qualflag.jpg) on scripted input. These are additional --portable-setup checks. The eight-kart double final remains enabled. Existing mobile rule images do not verify selecting timed qualifying.
+
+Run `bash Tools/Validation/run.sh CornerReview .build/turns` after release tests. Compare the same high-load window and XYZ camera bases. Each driven sequence contains 48 software frames at 24 fps. Keep real controller and GPU checks separate.
+
+Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 109 pairs.
+
+The [manifest](screens.js) indexes 442 images at 145 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
 
 ## Visual consistency matrix and acceptance rules
 

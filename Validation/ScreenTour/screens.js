@@ -19,6 +19,7 @@ const screens = [
 ["Start", "longerror", "Checkpoint error", ["phone", "tablet", "tele"]],
 ["Start", "hud", "Time Trial HUD", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Start", "pause", "Time Trial pause", ["mac", "small", "phone", "tablet", "tele", "port"]],
+["Start", "emptytrial", "Trial · before first lap", ["phone", "tablet", "tele"]],
 ["Focus preview", "focuspause", "TV projection · Settings on return", ["tele"]],
 ["Garage", "garage", "Team kit", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Garage", "number", "Race number", ["mac", "small", "phone", "tablet", "tele", "port"]],
@@ -63,6 +64,9 @@ const screens = [
 ["Race Event", "rulesreturn", "Done · focus restored", ["port"]],
 ["Race Event", "customsetup", "Custom · eight karts", ["port"]],
 ["Race Event", "customrules", "Custom · double final", ["port"]],
+["Race Event", "qualclock", "Five-minute qualifying", ["port"]],
+["Race Event", "releasehold", "Qualifying · release hold", ["port"]],
+["Race Event", "qualflag", "Qualifying · finish lap", ["port"]],
 ["Race Event", "live", "Qualifying summary", ["mac", "small"]],
 ["Race Event", "field", "Waiting for field", ["port"]],
 ["Race Event", "qualifying", "Qualifying results", ["mac", "small", "phone", "tablet", "tele", "port"]],
@@ -136,5 +140,8 @@ const screens = [
 ["Earlier Garage", "pre171helmetpaint", "Helmet paint · previous", ["port"]],
 ["Earlier Garage", "pre171gloves", "Gloves · previous", ["port"]],
 ["Earlier Garage", "pre172helmetpaint", "Before visor · helmetpaint", ["port"]],
-["Earlier Garage", "pre172helmet", "Before visor · helmet", ["port"]]
+["Earlier Garage", "pre172helmet", "Before visor · helmet", ["port"]],
+["Earlier sessions", "pre173pause", "Previous · pause", ["mac", "small", "phone", "tablet", "tele", "port"]],
+["Earlier sessions", "pre173rules", "Previous · rules", ["mac", "small", "port"]],
+["Earlier sessions", "pre173customrules", "Previous · customrules", ["port"]]
 ]

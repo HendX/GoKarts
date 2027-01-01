@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 172
+# Platform readiness · local playtest cycle 173
+
+## Session matrix update · 173
+
+Signed local Mac 1.0 (173), release tests and offscreen renders, iPhone/iPad and tvOS device and simulator SDK links, plus Mac-hosted Windows TrialAdapter journeys only. Apple layout projections omit native focus and device rendering. Windows native, Steam, Android, SteamOS, Switch 2, Xbox and PlayStation remain unverified this cycle. No change to distribution, certification or physical performance status.
 
 Update this matrix every cycle with evidence and unresolved gates. Status applies to the specific environment named. T means tested within the stated scope, I implemented without that runtime test, P partial, L planned, B blocked by a prerequisite. Host tests for shared code never confer T on a target. A tested build does not imply shipping approval.
 

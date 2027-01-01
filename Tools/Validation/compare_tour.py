@@ -73,7 +73,7 @@ def main():
         frames = (("layout",608),("filterfocus",610),("filtered",611),("returned",612))
         if args.portable_setup:
             frames = (("trial",601),("race",602),("timed",39),("event",615),("rules",616),("rulesreturn",617),
-                      ("customsetup",250),("customrules",251),
+                      ("customsetup",250),("customrules",251),("qualclock",252),("releasehold",606),("qualflag",263),("pause",605),
                       ("editpreview",613),("editcancel",614),("returnsetup",46))
         if args.portable_garage:
             frames = (("kart",810),("secondary",811),("accent",812),("helmetpaint",813),

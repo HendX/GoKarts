@@ -9,6 +9,12 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Trial · pause before and after','small','pre173pause','small','pause'],
+ ['Trial · lap data','phone','pause','mac','pause'],
+ ['Trial · no laps yet','tele','emptytrial','tele','pause'],
+ ['Trial · portable timing','port','pre173pause','port','pause'],
+ ['Qualifying · duration','small','rules','port','qualclock'],
+ ['Qualifying · hold to flag','port','releasehold','port','qualflag'],
  ['Helmet · visor added','port','pre172helmetpaint','port','helmetpaint'],
  ['Visor · camera','port','pre172helmet','port','visor'],
  ['Visor · two profiles','phone','visor','port','visor'],
@@ -170,6 +176,10 @@ const notes = {
  final:'Compare final race and overall results separately. Open Final standings to see the additional Windows step.'
 }
 notes.racepause = notes.pause
+notes.pause = 'Elizabeth South, two completed laps. Apple layout projections use the Mac drive trace. The portable capture has one Hindmarsh lap and session times only.'
+notes.releasehold = 'Eight karts on the grid. This tests the release clock only. Pit departure is outstanding.'
+notes.qualflag = 'The five-minute clock has expired. Finish the current lap.'
+notes.emptytrial = 'Hindmarsh with no saved or completed laps. No coaching or empty record rows.'
 notes.racehud = notes.hud
 const row = id => screens.find(s => s[1] === id)
 const path = (profile,id) => 'shots/'+profile+'-'+id+'.jpg'
@@ -309,7 +319,7 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('port','pre172helmetpaint','port','visor')
+} else openPair('small','pre173pause','small','pause')
 
 // Use the same manifest as the viewer and PDF. A missing image is never a pass.
 const header = document.createElement('tr')

@@ -1,4 +1,10 @@
-# Emu Karts parity register · local 1.0 (172)
+# Emu Karts parity register · local 1.0 (173)
+
+## Session evidence · 173
+
+TimeTrial owns recent laps. LapHighlights serves Mac, phone, tablet and TV. The portable adapter still omits stored PB and sectors. Compare [pause profiles](Validation/ScreenTour/index.html). Shared RaceMeeting and RaceFormat define duration, SprintRace meters departures and Drive waits for the beam. The portable run uses the generated Swift engine and translated lighting on a Mac. Its vehicle light inputs still need parity verification.
+
+The primary Mac pad drives the 160 ms rear transition. The shared Scene retains immediate rear framing for other callers, overhead/map and steady view. No new binding is implied. The camera projections differ deliberately to avoid intersecting warehouse roofs. The driver look channel and side-rail shading are shared source changes. Assess native backend output independently.
 
 ## Latest review
 

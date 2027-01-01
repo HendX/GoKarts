@@ -1,5 +1,13 @@
 # Programme log
 
+## Local 1.0 (173) · Timing, lighting and driver motion
+
+The [session tour](Validation/ScreenTour/README.md) covers the new pause board, Custom qualifying choices and portable release clock. The eight-kart adapter ran qualifying to 320.839 s, ten completed laps, two heats and a double-points final. GP and Cup completed with restart and checkpoint checks. Custom retains short lap options for compatibility. Staggered starts still use grid boxes. Physical release and pit returns remain open.
+
+The shared motion target blends track direction 3–14 m ahead with measured yaw and slip. Steering and physics are unchanged. The software replay compares 48 chase frames at 24 Hz per venue against 172. Mean absolute change in the look channel was 14.65° indoors and 5.56° outdoors with identical sampled stations and speeds. This measures the target motion, not perceived realism. Hindmarsh floor light is concentrated beside the side rails. Inspect output on real GPUs before final tuning.
+
+Mac SwiftPM release suite ran 559 tests, three skipped and zero failures before the final overhead camera guard. After the guard, all 24 DrivingEventTests passed. All five camera bases passed 11 samples at both venues. The corrected overhead and map midpoints clear the roof. The Mac playtest signature and menu readout were checked at 1.0 (173). A controller test now checks intermediate turn, reversal and return in addition to the endpoint. The map validation originally treated its projection flag as a direction component. Test XYZ only. No circuit geometry, commercial permissions or ScadBox findings changed.
+
 ## Local 1.0 (172) · Controller handoff and portable palettes
 
 [Tour](Validation/ScreenTour/README.md#input-handoff-and-wardrobe--172) has 426 captures at 138 stops. Apple touch actions seed controller focus, Settings preserves GridMenu and TV tracks setup and pause destinations. Host handoff scripts reset preferences between viewport runs after identifying shared fixture state. Eleven independent wardrobe regions checked across eight kits, two cameras and five steering angles. Preview camera keeps helmets and plates visible. Next verify native TV remote and controller handoff, then separate glove and suit styles.

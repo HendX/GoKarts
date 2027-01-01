@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## Session review · 173
+
+Hold. Two-lap pause comparisons and eight-kart timed qualifying improve readability and session coverage. No evidence yet for live TV navigation, native Windows lighting, sustained performance or complete pit procedures. [Motion comparisons and test limits](DEVELOPMENT_PROGRESS.md) are engineering evidence only. No subjective grade raised.
+
 **Hold distribution.** This assessment grades readiness of the available experience. Unacceptable means a blocking failure or missing deliverable. Functional but unfinished means a working path with important gaps. Good means convincing evidence in the tested context. Release quality requires the device, reliability and presentation gates to pass. Excellent additionally requires outstanding player feedback. No area has earned either of the last two grades yet.
 
 ## 172 · Handoff and inspection
