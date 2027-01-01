@@ -1,3 +1,4 @@
+import Optics
 import XCTest
 import Metal
 import RacingCore
@@ -79,12 +80,12 @@ final class RenderTests: XCTestCase {
 
     func testGPUVertexLayoutAndSky() {
         XCTAssertEqual(MemoryLayout<Vertex>.stride,48)
-        XCTAssertEqual(MemoryLayout<Frame>.stride,31*16)
+        XCTAssertEqual(MemoryLayout<Frame>.stride,41*16)
         XCTAssertEqual(MemoryLayout<TrackShadow>.stride,48)
         XCTAssertEqual(MemoryLayout<TrackParticles.Sprite>.stride,32)
         XCTAssertEqual(MemoryLayout<RubberTrails.Segment>.stride,64)
         XCTAssertEqual(SkyProbe.pixels.count,(512*256*4)/3)
-        XCTAssertTrue(SkyProbe.pixels.allSatisfy { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite && $0.w.isFinite })
+        XCTAssertTrue(SkyProbe.pixels.allSatisfy { unpackHalf($0.x).isFinite && unpackHalf($0.y).isFinite && unpackHalf($0.z).isFinite && unpackHalf($0.w).isFinite })
     }
 
     func testSkidTrailsFollowOnlyLoadedWheelAndStopOffRoad() {

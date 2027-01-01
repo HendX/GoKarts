@@ -1,3 +1,4 @@
+import Optics
 import RacingCore
 import simd
 
@@ -55,15 +56,24 @@ final class HallInstances {
 }
 
 extension Mesh {
-    func expandedHall(_ eye: P) -> Mesh {
+    func expandedHall(_ eye: P, seconds: Float = 0) -> Mesh {
         guard let batch = instances else { return self }
         let result = Mesh()
         let list = batch.visible([],eye:eye)
         result.vertices.reserveCapacity(list.count*vertices.count)
+        let hasRotor = vertices.contains { $0.normal.w == -7 }
         for pose in list {
             result.origin = pose.point
             result.forward = ground(pose.forward)
-            result.appendRigidBody(vertices)
+            if hasRotor {
+                var blades = vertices
+                for i in blades.indices where blades[i].normal.w == -7 {
+                    let p = blades[i].position
+                    let xz = fanBlade(V(p.x,p.z),V(pose.origin.x,pose.origin.y),seconds)
+                    blades[i].position = Q(xz.x,p.y,xz.y,p.w)
+                }
+                result.appendRigidBody(blades)
+            } else { result.appendRigidBody(vertices) }
         }
         result.hallCaster = hallCaster
         return result

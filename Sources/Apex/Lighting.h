@@ -14,13 +14,29 @@
 #define RGB(x,y,z) ((float3){x,y,z})
 #define UV(x,y) ((float2){x,y})
 struct OutdoorLighting { float4 sun, horizon, zenith, tint; };
-struct ViewState { float4 eye, right, above, ahead, contact, wheels, surface, grid, fixtures; OutdoorLighting lighting; float4 railLeft, railRight; float4 glow[8]; float4 brakes[8]; };
-static_assert(sizeof(ViewState)==31*sizeof(float4), "Check Swift Frame layout");
+struct ViewState { float4 eye, right, above, ahead, contact, wheels, surface, grid, fixtures; OutdoorLighting lighting; float4 railLeft, railRight; float4 glow[8]; float4 brakes[8]; float4 optics, bounce; float4 emitters[8]; };
+static_assert(sizeof(ViewState)==41*sizeof(float4), "Check Swift Frame layout");
 
 inline float hash21(float2 p) {
     float3 v=fract(p.xyx*RGB(.1031f,.1030f,.0973f));
     v+=dot(v,v.yzx+33.33f);
     return fract((v.x+v.y)*v.z);
+}
+// Wind travels in world space. Fade before subpixel flutter dominates.
+inline float3 canopy(float3 p,float seed,float4 eye,float seconds) {
+    float3 delta=p-eye.xyz;
+    float d=dot(delta,delta);
+    if(d>=6400.f) return p;
+    float phase=dot(p.xy,UV(.32f,.17f))-seconds*1.71f;
+    float bend=.057f*sin(phase)+.022f*sin(phase*.53f-seconds*.67f)
+              +.013f*sin(phase+seed*2.3f-seconds*3.56f);
+    return p+RGB(.86f,.49f,.14f)*(bend*(1.f-smoothstep(900.f,6400.f,d)));
+}
+// Large slow axial extractors. Turn the local impeller, leaving the cage fixed.
+inline float2 impeller(float2 p,float2 wall,float seconds) {
+    float k=fract(dot(wall,UV(.3571f,.7137f)));
+    float a=k*6.283185f+seconds*(4.1f+k*1.4f);
+    return p*cos(a)+UV(-p.y,p.x)*sin(a);
 }
 inline float field(float2 p) {
     float2 a=floor(p),u=p-a;
@@ -186,16 +202,104 @@ inline float3 brakeEcho(float3 p,float3 v,Finish s,VIEW f) {
     }
     return energy;
 }
-inline float lampEnergy(float3 c) { return clamp(c.r-2.f*max(c.g,c.b)-2.f,0.f,14.f); }
-inline float3 lampGlow(float energy) { return RGB(1,.026f,.008f)*energy; }
+// Only luminous materials enter the optical filter. Reflection and white
+// paint can also exceed display white, so brightness alone is insufficient.
+inline bool luminous(float k,float construction,VIEW f) {
+    return k==15 || k==22 || k==24 || k==25 || (k>=26 && k<30)
+        || (f.above.w>4 && ((k>=32 && k<64) || construction== -6));
+}
+inline float3 lampEnergy(float3 c,float exposure,bool brake) {
+    if(brake) return c*.42f;
+    float peak=max(c.r,max(c.g,c.b))*exposure;
+    float knee=smoothstep(.72f,1.9f,peak);
+    return c*(knee*min(1.f,9.f/max(peak,.01f))*.145f);
+}
 
 // Two non-red rail colours keep braking and start lights distinct.
 inline float3 railHue(VIEW f,float side) {
     return side<0 ? f.railRight.xyz : f.railLeft.xyz;
 }
+inline float arrowDrive(float kind,float seconds) {
+    float board=fract(kind)*64.f;
+    float period=.90f+.12f*fract(board*.371f);
+    float beat=fract(seconds/period+board*.618034f)*3.f;
+    float start=float(int(kind)%2);
+    return smoothstep(start,start+.10f,beat)*(1.f-smoothstep(1.90f,2.f,beat));
+}
+
+// Closest point on the emitting strip for irradiance. For the glint use
+// the point nearest the reflected view ray, with a roughness-dependent lobe.
+inline float3 localLight(float3 p,float3 v,Finish s,VIEW f) {
+    float3 sum=RGB(0,0,0);
+    float3 ray=reflect(-v,s.normal);
+    for(int i=0;i<int(f.bounce.y);i++) {
+        float4 source=f.emitters[i*2],axis=f.emitters[i*2+1];
+        float3 delta=source.xyz-p;
+        bool floorLamp=source.w==25, print=source.w>=32;
+        if(abs(delta.z)>1.88f || dot(delta,delta)>square(axis.z+3.f)) continue;
+        float3 along=RGB(axis.y,-axis.x,0);
+        float across=dot(delta,along);
+        float3 q=delta-along*clamp(across,-axis.z,axis.z);
+        float r2=dot(q,q);
+        if(r2>=9.f) continue;
+        float facing=floorLamp ? -delta.z : dot(delta.xy,axis.xy);
+        if(facing<-.09f) continue;
+        float fade=axis.w*square(1-r2/9.f)*smoothstep(-.09f,.16f,facing);
+        float3 energy=RGB(.63f,.84f,1.f);
+        if(print) energy=.42f*railHue(f,int(source.w)/4%2==0 ? -1.f : 1.f);
+        else if(!floorLamp) {
+            float pulse=arrowDrive(source.w,f.lighting.tint.w)+arrowDrive(source.w+1,f.lighting.tint.w);
+            float3 arrowTint=f.above.w>4 ? railHue(f,source.w<28 ? -1.f : 1.f) : RGB(.82f,.92f,1.f);
+            energy=energy*.27f+arrowTint*(.36f*pulse);
+        }
+        float diffuse=saturate(dot(q,s.normal)/sqrt(.04f+r2));
+        float a=dot(along,ray);
+        float u=clamp((across-a*dot(delta,ray))/max(.01f,1-a*a),-axis.z,axis.z);
+        float3 toLamp=delta-along*u;
+        float t=max(0.f,dot(toLamp,ray));
+        float3 miss=toLamp-ray*t;
+        float width=(print ? .52f : .17f)+t*s.rough*.42f;
+        float glint=square(saturate(1-dot(miss,miss)/square(width)))*square(1-s.rough);
+        sum+=energy*fade*(f.optics.w*(.035f+s.albedo)*(.12f+diffuse)*.39f/(.28f+r2)
+            +f.bounce.x*glint*.62f/(1+.55f*r2));
+    }
+    return sum*s.occlusion*f.optics.y;
+}
+
 inline float railLamp(float h,float aa) {
     float band=abs(h-.76f);
     return (1-smoothstep(.068f,.098f+aa,band))*.16f/(.16f+aa)+.36f*exp(-square(band/.21f));
+}
+
+// Inset strips on the front faces of the portal steel. The wall behind
+// the fixtures receives a softer lobe, with no light painted over signage.
+inline float3 bayLighting(float4 attr,float z,float kind,float footprint,VIEW f) {
+    int code=int(attr.z+.5f), pattern=code/4, bay=code%4;
+    bool column=kind==18 && attr.y<.2f;
+    float x=abs(attr.x), edge=column ? x : attr.y-x;
+    float rise=pattern==1 ? 2.4f : 1.45f;
+    float upright=abs(z-3.24f)-rise;
+    if(pattern==1) upright=max(upright,.14f-abs(z-3.24f));
+    float run=edge-.24f;
+    if(pattern==1) run=min(run,1.42f-edge);
+    if(pattern==2) run=min(run,x-.44f);
+    float sweep=(bay%2==0 ? f.railLeft.w : f.railRight.w)*(bay<2 ? 1.f : -1.f);
+    float blend=.15f+.13f*sweep;
+    float3 a=mix(f.railLeft.xyz,f.railRight.xyz,blend);
+    float3 b=mix(f.railRight.xyz,f.railLeft.xyz,blend);
+    if(pattern==2 && bay%2==1) { float3 tmp=a; a=b; b=tmp; }
+    float dz=abs(z-3.24f);
+    if(kind!=18) {
+        float wash=exp(-4.f*(edge+max(0.f,upright)));
+        float band=exp(-5.f*(dz+max(0.f,-run)));
+        return .22f*(a*wash+b*band);
+    }
+    float aa=clamp(footprint*.52f,.004f,.16f);
+    float distance=column ? (pattern==1 ? abs(x-.064f) : x) : dz;
+    float radius=column && pattern==1 ? .024f : .041f;
+    float mask=1.f-smoothstep(-aa,aa,column ? upright : -run);
+    float tube=(1.f-smoothstep(radius-aa,radius+aa,distance))*min(1.f,2.f*radius/aa);
+    return (column ? a : b)*mask*(.14f+1.55f*tube)*(.90f+.10f*sweep);
 }
 
 inline float3 surfaceLight(float4 paint,float4 attr,float2 uv,float3 face,float3 p,
@@ -204,8 +308,6 @@ inline float3 surfaceLight(float4 paint,float4 attr,float2 uv,float3 face,float3
     float3 v=normalize(f.eye.xyz-p);
     bool hall=f.above.w>0,road=attr.w== -1;
     if(kind==24 && hall && f.ahead.w==0) return paint.b>.8f ? RGB(5.6f,6.8f,8.f) : RGB(13.f,.165f,.038f);
-    if(kind==22) return linearRGB(paint.rgb)*1.55f;
-    if(kind==15) return RGB(2.8f,3.f,3.35f);
     if(attr.w== -2 || f.ahead.w==1 || kind<0) return linearRGB(paint.rgb)*.83f;
     float3 n=attr.w>0 && dot(attr.xyz,attr.xyz)>.00001f ? normalize(attr.xyz) : face;
     if(dot(n,v)<0) n=-n;
@@ -332,6 +434,17 @@ inline float3 surfaceLight(float4 paint,float4 attr,float2 uv,float3 face,float3
         base=mix(base,RGB(.51f,.54f,.56f),smear*rim*attr.x*.108f);
         rough=.48f;
         metal=.44f;
+    } else if(kind==30) {
+        // Wrapped grip. Millimetre-scale grain and a bonded seam follow the
+        // rotating rim. Filter the grain away before it starts to shimmer.
+        float close=1-smoothstep(.00065f,.0028f,footprint);
+        float grain=field(uv*460)-.5f;
+        float join=abs(uv.y-.080f);
+        float bead=1-smoothstep(.0005f,.0019f+footprint,join);
+        float rub=smoothstep(.58f,.96f,abs(cos(uv.x*6.545f)));
+        base*=1+.23f*grain*close-.34f*bead;
+        rough=.69f-.14f*rub+.11f*grain*close;
+        coat=.06f+.08f*rub;
     } else if(kind==20) {
         coat=.90f;
         rough=.16f;
@@ -429,15 +542,55 @@ inline float3 surfaceLight(float4 paint,float4 attr,float2 uv,float3 face,float3
     }
     Finish s={linearRGB(saturate(base)),n,clamp(rough,.16f,.97f),metal,ao,coat};
     float3 result=kind==19 ? s.albedo*.76f : illuminate(s,p,v,kind==10 ? mix(.55f,1.f,visibility) : visibility,env,f);
+    // A reflective substrate remains visible with power removed. The lens
+    // and the LED die use different colours and angular falloff.
+    if(kind==15 || kind==22 || (kind>=26 && kind<30)) {
+        bool arrow=kind>=26;
+        float3 hue=arrow && f.above.w>4 ? railHue(f,kind<28 ? -1.f : 1.f) : linearRGB(saturate(paint.rgb));
+        float drive=arrow ? arrowDrive(kind,f.lighting.tint.w) : 1.f;
+        float gain=arrow ? 3.45f : kind==15 ? 3.9f : 2.65f;
+        float diffuser=mix(arrow ? .63f : .76f,1.f,saturate(dot(n,v)));
+        if(kart && kind==22) gain=1.65f;
+        result=result*(arrow ? .065f : .23f)+hue*(f.optics.y*drive*gain*diffuser);
+        return result;
+    }
     if(f.above.w>4 && f.ahead.w==0) {
         result*=kind>=32 ? .87f : kind==19 ? .35f : kart ? .81f : .54f;
+        // Only the wall prints use material IDs 32–63. Keep the small stickers
+        // on the kart reflective and the dark ink on the sign dark.
+        if(kind>=32 && kind<64 && !kart) {
+            int strip=int(kind)-32;
+            float3 ink=s.albedo;
+            float peak=max(ink.r,max(ink.g,ink.b));
+            float chroma=peak-min(ink.r,min(ink.g,ink.b));
+            float3 hue=mix(railHue(f,-1.f),railHue(f,1.f),float(strip/4%2));
+            float3 paper=mix(RGB(1.f,1.f,1.f),hue,.65f);
+            result+=f.optics.y*ink*smoothstep(.015f,.12f,peak)*mix(paper*1.24f,RGB(1.65f,1.65f,1.65f),smoothstep(.08f,.48f,chroma));
+            // Resolve one continuous light tube around the entire print.
+            // The four UV tiles each have a 16-texel gutter on both sides.
+            float2 tile=(uv-.0625f)/.875f;
+            float x=float(strip%4)+tile.x;
+            float border=min(min(x,4.f-x),min(tile.y,1.f-tile.y));
+            float aa=clamp(footprint*.34f,.0015f,.08f);
+            float tube=1.f-smoothstep(.004f,.008f+aa,abs(border-.014f));
+            result+=f.optics.y*hue*(.49f*exp(-border*36.f)+tube*2.1f*.012f/(.012f+aa));
+        }
         if(kart && kind!=24) {
             // Broad overhead fill and coloured edge light on the fleet only.
             float edge=square(square(1.f-abs(dot(n,v))));
             result+=s.albedo*(.082f+.123f*saturate(n.z))*ao+
                 mix(railHue(f,-1.f),railHue(f,1.f),.5f+.5f*dot(n,f.right.xyz))*(.002f+.115f*edge);
         }
-        if(attr.w== -4) {
+        if(attr.w== -6) {
+            result+=f.optics.y*bayLighting(attr,p.z,kind,footprint,f);
+        } else if(attr.w== -5) {
+            // Keep the paint hue independent of the animated rails. Soften the
+            // centre into the full stripe as it approaches subpixel widths.
+            float blur=saturate(footprint/attr.y);
+            float core=mix(exp(-4.f*square(attr.x)),.44f,blur);
+            float3 dye=linearRGB(paint.rgb);
+            result+=(dye*(.32f+1.42f*core)+.08f*core*core)*ao;
+        } else if(attr.w== -4) {
             float aa=min(.35f,footprint*2.3f);
             float lamp=railLamp(attr.y,aa);
             result+=railHue(f,attr.x)*(.039f+1.85f*lamp)+RGB(.22f,.22f,.22f)*square(lamp);
@@ -469,6 +622,11 @@ inline float3 surfaceLight(float4 paint,float4 attr,float2 uv,float3 face,float3
             result+=fill*(.014f+.085f*rim)*saturate(1-n.z)*ao;
         }
     }
+    // Translucent white timing tiles. Keep tyre and chassis occlusion
+    // and leave the dark squares unlit for a readable chequer pattern.
+    if(kind==25 && hall && n.z>.7f) result+=RGB(1.48f,1.89f,2.3f)*ao*f.optics.y;
+    if(hall && d<21.f && f.bounce.y>0 && kind!=25)
+        result+=localLight(p,v,s,f)*(1-smoothstep(16.f,21.f,d));
     if(hall && road && n.z>.7f && f.brakes[1].w>0) result+=brakeEcho(p,v,s,f);
     if(!hall) {
         // Optical depth in metres. Dry air keeps about 36% contrast

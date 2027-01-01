@@ -1,3 +1,4 @@
+import Optics
 import RacingCore
 import simd
 
@@ -125,7 +126,7 @@ enum IndoorTyres {
                 let row = profile.indices.map { j -> Vertex in
                     let r = profile[j], a = profile[max(j-1,0)], b = profile[min(j+1,profile.count-1)]
                     let n = normalize(V(b.z-a.z,a.radius-b.radius))
-                    let uv = UInt32(Float16(u).bitPattern) | UInt32(Float16(r.v).bitPattern)<<16
+                    let uv = UInt32(halfBits(u)) | UInt32(halfBits(r.v))<<16
                     let point = ground(direction*r.radius,r.z)
                     return Vertex(position:Q(point,Float(bitPattern:uv)),color:Q(rubber*r.shade,14),
                                   normal:Q(ground(direction*n.x,n.y),0.08))

@@ -13,7 +13,9 @@ inline float4 readSky(texture2d<float> env,float2 uv,float rough) {
 typedef ViewState Frame;
 struct Vertex { float4 position, color, normal; };
 struct HallPose { float4 origin, axis; };
-inline Vertex placePart(Vertex v, constant HallPose &pose) {
+inline Vertex placePart(Vertex v, constant HallPose &pose,float4 eye,float seconds) {
+    if(v.normal.w == -7) v.position.xz=impeller(v.position.xz,pose.origin.xy,seconds);
+    if(v.normal.w == -3) v.position.xyz=canopy(v.position.xyz,v.normal.z,eye,seconds);
     if (pose.origin.w != 0) {
         float2x2 basis(pose.axis.xy,pose.axis.zw);
         v.position.xy = basis*v.position.xy;
@@ -33,7 +35,7 @@ struct Out {
 vertex Out project(uint id [[vertex_id]], device const Vertex *points [[buffer(0)]],
                    constant Frame &f [[buffer(1)]], constant uint *pedals [[buffer(2)]], constant float4 &lens [[buffer(3)]],
                    uint iid [[instance_id]], constant HallPose *parts [[buffer(5)]]) {
-    Vertex v = placePart(points[id],parts[iid]);
+    Vertex v = placePart(points[id],parts[iid],f.eye,f.lighting.tint.w);
     if (v.normal.w == -2 && pedals[0] > 0) {
         uint offset = (uint(v.normal.x) + pedals[0] - pedals[1]) % pedals[0];
         uint at = (offset + uint(v.normal.y)) % pedals[0];
@@ -48,11 +50,11 @@ vertex Out project(uint id [[vertex_id]], device const Vertex *points [[buffer(0
 }
 
 struct RoadReflection { float4 plane, finish; };
-struct MirrorOut { float4 clip [[position]]; float height; float4 tint; float3 world; float4 leaves; };
+struct MirrorOut { float4 clip [[position]]; float height; float4 tint [[flat]]; float3 world; float4 leaves; };
 vertex MirrorOut reflectScene(uint id [[vertex_id]],device const Vertex *points [[buffer(0)]],
                               constant Frame &f [[buffer(1)]],constant RoadReflection &road [[buffer(2)]],
                    uint iid [[instance_id]], constant HallPose *parts [[buffer(5)]]) {
-    Vertex v = placePart(points[id],parts[iid]);
+    Vertex v = placePart(points[id],parts[iid],f.eye,f.lighting.tint.w);
     float h = dot(float4(v.position.xyz,1),road.plane);
     float3 ray = v.position.xyz - 2*h*road.plane.xyz - f.eye.xyz;
     float z = dot(ray,f.ahead.xyz);
@@ -70,6 +72,13 @@ fragment float4 reflectionColor(MirrorOut pixel [[stage_in]],constant Frame &f [
     if (pixel.height < 0.055f || pixel.tint.w < 0) discard_fragment();
     if (f.above.w > 4 && pixel.leaves.w == -4)
         return float4(railHue(f,pixel.leaves.x)*(.05f+railLamp(pixel.leaves.y,.075f)),1);
+    float k=pixel.tint.w;
+    if(f.above.w>0 && k>=26 && k<30) {
+        float3 hue=f.above.w>4 ? railHue(f,k<28 ? -1.f : 1.f) : linearRGB(pixel.tint.rgb);
+        return float4(hue*(.035f+2.7f*arrowDrive(k,f.lighting.tint.w)*f.optics.y),1);
+    }
+    if(f.above.w>0 && (k==15 || k==22))
+        return float4(linearRGB(pixel.tint.rgb)*(k==15 ? 3.f : 2.f)*f.optics.y,1);
     float3 n=normalize(cross(dfdx(pixel.world),dfdy(pixel.world)));
     if(dot(n,f.eye.xyz-pixel.world)<0) n=-n;
     float sun=max(0.f,dot(n,f.lighting.sun.xyz))*f.lighting.sun.w;
@@ -82,9 +91,9 @@ float3 lightPosition(float3 world, constant TrackShadow &s) {
     return float3(dot(p,s.horizontal),dot(p,s.vertical),dot(p,s.depth));
 }
 struct ShadowPixel { float4 clip [[position]]; float4 attr; };
-vertex ShadowPixel projectShadow(uint i [[vertex_id]], device const Vertex *verts [[buffer(0)]], constant TrackShadow &s [[buffer(1)]],
+vertex ShadowPixel projectShadow(uint i [[vertex_id]], device const Vertex *verts [[buffer(0)]], constant TrackShadow &s [[buffer(1)]], constant float4 &wind [[buffer(2)]],
                    uint iid [[instance_id]], constant HallPose *parts [[buffer(5)]]) {
-    Vertex v = placePart(verts[i],parts[iid]);
+    Vertex v = placePart(verts[i],parts[iid],wind,wind.w);
     if (v.color.w < 0 || v.color.w == 3 || v.color.w == 8 || v.color.w == 15 || v.normal.w == -2) return {float4(2,2,2,1),float4(0)};
     return {float4(lightPosition(v.position.xyz,s),1),v.normal};
 }
@@ -164,7 +173,9 @@ fragment float4 paint(Out pixel [[stage_in]],constant Frame &f [[buffer(1)]],
                        (1-smoothstep(0.08f,0.40f,abs(aboveRoad)))*(1-smoothstep(28.0f,56.0f,d));
         rgb += weight*(echo.rgb-rgb*echo.a);
     }
-    return float4(rgb,pixel.dynamic);
+    // Negative alpha tags emissive pixels. Retain the dynamic mask for TAA.
+    float tag=pixel.color.w==24 ? -3.f : luminous(pixel.color.w,pixel.normal.w,f) ? -1.f-pixel.dynamic : pixel.dynamic;
+    return float4(rgb,tag);
 }
 vertex float4 skyVertex(uint i [[vertex_id]]) {
     return float4(i == 1 ? 3 : -1,i == 2 ? 3 : -1,1,1);
@@ -227,25 +238,28 @@ float ambientOcclusion(float2 uv,float2 texel,float3 center,depth2d<float> depth
 }
 // Filter visible HDR pixels only. Downsample after thresholding so a
 // small exposed diode survives even when the rest of its tile is dark.
-fragment float brakeExtract(float4 pixel [[position]],texture2d<float,access::read> src [[texture(0)]]) {
+fragment half4 lightExtract(constant float &exposure [[buffer(0)]],float4 pixel [[position]],texture2d<float,access::read> src [[texture(0)]]) {
     uint2 start=uint2(pixel.xy)*4;
-    float energy=0;
+    float3 energy=0;
     for(uint y=0;y<4;y++) for(uint x=0;x<4;x++) {
         uint2 p=start+uint2(x,y);
-        if(p.x<src.get_width() && p.y<src.get_height()) energy+=lampEnergy(src.read(p).rgb);
+        if(p.x<src.get_width() && p.y<src.get_height()) {
+            float4 value=src.read(p);
+            if(value.a<0) energy+=lampEnergy(value.rgb,exposure,value.a< -2.5f);
+        }
     }
-    return energy/16.f;
+    return half4(half3(energy/16.f),0);
 }
-fragment float brakeBlur(float4 pixel [[position]],texture2d<float,access::read> src [[texture(0)]],
+fragment half4 lightBlur(float4 pixel [[position]],texture2d<float,access::read> src [[texture(0)]],
                          constant int2 &axis [[buffer(0)]]) {
-    float energy=0, norm=0;
+    float3 energy=0; float norm=0;
     for(int i=-4;i<=4;i++) {
         int2 p=int2(pixel.xy)+axis*i;
         float k=glareWeight(i);
-        if(all(p>=0) && all(p<int2(src.get_width(),src.get_height()))) energy+=k*src.read(uint2(p)).r;
+        if(all(p>=0) && all(p<int2(src.get_width(),src.get_height()))) energy+=k*src.read(uint2(p)).rgb;
         norm+=k;
     }
-    return energy/norm;
+    return half4(half3(energy/norm),0);
 }
 fragment Output resolveFrame(float4 pixel [[position]],constant Frame &f [[buffer(1)]],
                              constant Resolve &params [[buffer(2)]],texture2d<float> scene [[texture(0)]],
@@ -268,6 +282,7 @@ fragment Output resolveFrame(float4 pixel [[position]],constant Frame &f [[buffe
     }
     float4 sample=scene.sample(linearSample,uv);
     float3 c=sample.rgb;
+    if(sample.a<0) sample.a=saturate(-sample.a-1.f);
     float viewDepth=metres(z);
     float3 p=cameraPoint(uv-params.jitter.xy*float2(.5,-.5),z,f);
     float ao=1;
@@ -317,11 +332,11 @@ fragment Output resolveFrame(float4 pixel [[position]],constant Frame &f [[buffe
     }
     // Optical scatter belongs to this exposure only, never the temporal history.
     float3 exposed=c;
-    if(f.brakes[1].w>0) {
+    if(f.optics.z>0 && f.above.w>0 && f.ahead.w==0) {
         float2 extent=float2(glare.get_width(),glare.get_height())*4;
-        exposed+=lampGlow(.42f*glare.sample(linearSample,uv/(texel*extent)).r);
+        exposed+=f.optics.z*glare.sample(linearSample,uv/(texel*extent)).rgb;
     }
-    return {float4(displayRGB(exposed*params.options.w),1),float4(c,viewDepth)};
+    return {float4(displayRGB(exposed*params.options.w*f.optics.x),1),float4(c,viewDepth)};
 }
 
 struct Particle { float4 centerRadius, tint; };

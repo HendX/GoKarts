@@ -7,6 +7,19 @@ final class Course {
     private(set) var startPanels = [Mesh]()
     private(set) var acoustics: HallAcoustics?
     private(set) var floorAssets = [Mesh]()
+    private(set) var ventilators = [P]()
+    func ventilation(at pose: Pose) -> V {
+        var output = V.zero
+        for fan in ventilators {
+            let d = V(fan.x,fan.y)-pose.point
+            let r2 = length_squared(d)
+            if r2 >= 36*36 { continue }
+            let pan = dot(d,left(pose.forward))/sqrt(r2+25)
+            let falloff = (1-r2/(36*36))/(1+r2/100)
+            output += V(1+pan*0.7,1-pan*0.7)*falloff
+        }
+        return simd_min(output,V(repeating:1))
+    }
     private(set) var hallAssets = [Mesh]()
     let lap: Lap
     lazy var mapPlan = CircuitMapPlan(lap.track,pit:lap.pitLane)
@@ -47,6 +60,37 @@ final class Course {
         screenFaces[driver] = (data,mesh)
         return mesh
     }
+    // Inspection needs driver placement and fitment, never the full venue.
+    init(studio track: Circuit, vehicle: Vehicle) {
+        lap = Lap(track,vehicle)
+        reference = lap
+    }
+    lazy var studioStage: Mesh = {
+        let mesh = Mesh(), pose = lap.pose(at:0)
+        mesh.place(pose.point,pose.forward)
+        mesh.origin.z = lap.track.height(at:pose.point,station:0)
+        let charcoal = rgb(0x252e34), edge = rgb(0x10181d)
+        for i in 0..<128 {
+            func radial(_ step: Int) -> P {
+                let a = Float(step)*Float.pi/64
+                return P(cos(a),sin(a),0)
+            }
+            let a = radial(i), b = radial(i+1)
+            func strip(_ r: Float,_ z: Float,_ r2: Float,_ z2: Float,_ c: P,_ material: Float = 0) {
+                mesh.quad(a*r+up*z,a*r2+up*z2,b*r2+up*z2,b*r+up*z,c,material)
+            }
+            mesh.tri(-up*0.003,a*1.32-up*0.003,b*1.32-up*0.003,charcoal)
+            strip(1.32,-0.003,1.35,-0.003,edge)
+            strip(1.35,-0.003,1.37,-0.003,i%32 < 22 ? rgb(0xff6726) : edge, i%32 < 22 ? 22 : 0)
+            strip(1.37,-0.003,1.47,-0.003,charcoal)
+            strip(1.47,-0.003,1.50,-0.055,edge)
+            strip(1.50,-0.055,6,-0.055,rgb(0x182327))
+            strip(6,-0.055,6.6,0.35,edge)
+            strip(6.6,0.35,6.6,0.39,rgb(0x0ca890),22)
+            strip(6.6,0.39,6.6,6,i%16 == 0 ? rgb(0x496264) : rgb(0x102529))
+        }
+        return mesh
+    }()
     lazy var kartShells = KartShellCache(portElliot:lap.track.worldCircuit == .portElliot)
     let runningLights = Mesh(), pausedLights = Mesh(), mapEdges = Mesh()
     let secondLine = Mesh(), roof = Mesh(), landscape = Mesh(), line = Mesh(), alternative = Mesh()
@@ -98,8 +142,11 @@ final class Course {
         if venue.isIndoor {
             let building = IndoorVenue(lap,mesh:roof)
             building.build(track)
+            let stripe = track.section(0)
+            roof.emitters.append(VenueEmitter(ground(stripe.point,0.045),25,ground(stripe.forward),track.width(at:0)/2))
             roof.driftUnderpass(site)
             hallAssets = building.assets
+            ventilators = building.ventilators
             startPanels = building.startPanels
             acoustics = HallAcoustics(building)
         } else {
@@ -144,16 +191,21 @@ struct Scene {
     var showroomVehicle: Vehicle?
     var showroom = false
     var studioRear: Bool?
+    var studioDetail: Float = 0
+    var studioOrbit: Float?
+    var studioProtection: WheelProtection?
     var hero = false
     // Home camera only. Azimuth, elevation, focal scale and aim height.
     var showroomShot: Q?
     var circuitPreview = false
+    var broadcastTime: Double?
     var trackside = false
     var lookingBack = false
     var gates: Mesh?
     var trainingLine: Mesh?
     var seatOffset: Float = 0
     var timingScreenData = TimingScreenData()
+    var lapElapsed: Float = 0
     var weatherTime: Float = 0
     var emission: WheelEmission?
     var nightLighting = false
@@ -181,10 +233,16 @@ struct Scene {
             let track = course.lap.track
             let pair: (Q,Q,Q,Q)
             switch track.worldCircuit {
+            case .bayswater:
+                pair = (Q(1,0.045,0.32,0),Q(0.72,0.045,1,0),Q(0.02,0.48,1,0),Q(0.04,0.94,0.82,0))
+            case .thomastown:
+                pair = (Q(0.02,0.94,0.86,0),Q(0.035,0.52,1,0),Q(1,0.29,0.035,0),Q(1,0.65,0.09,0))
             case .ozEkarts:
                 pair = (Q(1,0.31,0.015,0),Q(1,0.66,0.02,0),Q(0.02,0.24,1,0),Q(0.07,0.55,1,0))
             case .kingston:
                 pair = (Q(1,0.025,0.19,0),Q(1,0.15,0.45,0),Q(0.025,0.65,1,0),Q(0.02,1,0.72,0))
+            case .moorePark, .mooreInfield, .mooreSprint:
+                pair = (Q(0.01,0.36,1,0),Q(0.01,0.99,1,0),Q(0.68,0.01,0.85,0),Q(1,0.045,0.34,0))
             case .oxley:
                 pair = (Q(1,0.47,0.01,0),Q(1,0.81,0.06,0),Q(0.34,0.03,1,0),Q(0.68,0.09,1,0))
             case .powerKart:
@@ -214,6 +272,9 @@ struct Scene {
             let phase = weatherTime*(2*Float.pi/19)
             frame.railLeft = pair.0+(pair.1-pair.0)*(0.5-0.5*cos(phase))
             frame.railRight = pair.2+(pair.3-pair.2)*(0.5-0.5*cos(phase+1.1))
+            // Quadrature for the slow sweep along the hall, shared by both renderers.
+            frame.railLeft.w = cos(phase)
+            frame.railRight.w = sin(phase)
         }
         if !steadyView && (running || driverLens != nil) && camera == .driver && !lookingBack && !trackside && !showroom && !circuitPreview && model != .formula {
             let lateral = clamp(motion.lateral/12,-1,1)
@@ -223,7 +284,47 @@ struct Scene {
             let offset = right*(0.018*lateral)+ground(pose.forward)*(0.024*longitudinal)
             frame.eye += Q(offset+up*(0.32*motion.vibration+buzz-0.005*abs(longitudinal)),0)
         }
-        if trackside {
+        if let seconds = broadcastTime {
+            // Hold each gantry position for a full shot. Aim slightly left
+            // of the pack so it stays visible beside the menu tiles.
+            let lap = course.lap, track = lap.track
+            let shot = Int(seconds/6)
+            let mid = lapElapsed + Float(3-seconds.truncatingRemainder(dividingBy:6))*0.52
+            let centre = lap.pose(time:mid)
+            let normal = left(centre.forward)
+            let inside: Float = dot(track.mapCenter-centre.point,normal) >= 0 ? 1 : -1
+            let wide = shot.isMultiple(of:2)
+            let scale: Float = track.venue.isIndoor ? 1 : 2.6
+            var spot = centre.point + normal*(inside*scale*(wide ? 12 : 7))
+            var height: Float = scale*(wide ? 5.1 : 2.65)
+            // Keep fixed cameras inside the hall. At Hindmarsh the low
+            // infield shot can otherwise sit directly behind the lift.
+            if track.venue.isIndoor {
+                let extent = track.mapSpan*0.5
+                spot = simd_clamp(spot,track.mapCenter-extent,track.mapCenter+extent)
+                if track.venue == .hindmarsh, track.corners.count > 9 {
+                    let bay = track.section(track.corners[9].apex)
+                    let lift = bay.across(track.wallOffset+3.4)
+                    if distance(spot,lift) < 5 { height = 5.2 }
+                }
+            }
+            var station = centre.station
+            if track.deckRoute != nil {
+                // Keep the lens in the lane beneath bridges.
+                station = pose.station+6
+                spot = track.section(station).across(inside*track.width(at:station)*0.32)
+                height = 1.8
+            }
+            let eye = ground(spot,track.height(at:spot,station:station)+height)
+            let subject = ground(pose.point,track.height(at:pose.point,station:pose.station)+0.48)
+            let axis = normalize(subject-eye)
+            let ahead = normalize(axis-normalize(cross(axis,up))*min(0.48,aspect*0.23))
+            let right = normalize(cross(ahead,up))
+            frame.eye = Q(eye,wide ? 1.55 : 1.85)
+            frame.ahead = Q(ahead,0)
+            frame.right = Q(right,aspect)
+            frame.above = Q(cross(right,ahead),frame.above.w)
+        } else if trackside {
             let track = course.lap.track
             let span = track.venue.isIndoor ? Float(14) : 32
             let station = (floor(pose.station/span)+1)*span
@@ -298,17 +399,30 @@ struct Scene {
             frame.eye = Q(eye,zoom)
             frame.ahead = Q(axis,0); frame.right = Q(right,aspect)
             frame.above = Q(cross(right,axis),frame.above.w)
+        } else if showroom && camera == .driver && studioRear != nil {
+            // Keep the same hand positions as the race view, aimed at the hub.
+            let right = P(frame.right.x,frame.right.y,frame.right.z)
+            let aim = ground(pose.point,course.lap.track.height(at:pose.point,station:pose.station))
+                + ground(pose.forward)*KartSteeringPose.hub.y + up*KartSteeringPose.hub.z
+            let axis = normalize(aim-P(frame.eye.x,frame.eye.y,frame.eye.z))
+            frame.eye.w *= min(1.85,aspect*1.96)
+            frame.ahead = Q(axis,0)
+            frame.above = Q(normalize(cross(right,axis)),frame.above.w)
         } else if showroom {
             let size: Float = model == .formula ? 1.6 : 1
-            let center = ground(pose.point,course.lap.track.height(at:pose.point,station:pose.station)+0.52*size)
-            let along: Float = studioRear == true ? -4.7 : 3.7
-            let across: Float = studioRear == true ? 1.4 : 3.6
+            let aim: Float = 0.52 + 0.14*studioDetail + 0.12*max(0,studioDetail-1)
+            let center = ground(pose.point,course.lap.track.height(at:pose.point,station:pose.station)+aim*size)
+            let orbit = studioOrbit ?? (studioRear == true ? Float(1) : 0)
+            let angle = 0.772 + 2.08*orbit
+            let along: Float = studioRear == nil ? 3.7 : 5.16*cos(angle)
+            let across: Float = studioRear == nil ? 3.6 : 5.16*sin(angle)
             let eye = center+ground(pose.forward*along+left(pose.forward)*across,1.9)*size
             let ahead = normalize(center-eye), right = normalize(cross(ahead,up))
             // The garage reserves its left third for specifications.
             // Protect the entire kart on the taller indoor presentation.
             let garage = showroomVehicle != nil && !hero
-            let zoom: Float = studioRear != nil ? min(4.0,aspect*3.55) : hero ? 3.8 : garage ? min(4.6,aspect*(model == .formula ? 1.95 : 2.47)) : 4.3
+            let magnification: Float = 1.07 + 0.58*studioDetail + 1.01*max(0,studioDetail-1)
+            let zoom: Float = studioRear != nil ? magnification*min(4.0,aspect*3.55) : hero ? 3.8 : garage ? min(4.6,aspect*(model == .formula ? 1.95 : 2.47)) : 4.3
             let offset: Float = studioRear != nil ? 0 : hero ? 0.46 : garage ? 0.34 : 0
             let shift = right*distance(eye,center)*aspect*offset/zoom
             frame.eye = Q(eye-shift,zoom)
@@ -327,13 +441,17 @@ struct Scene {
                     }
                     let glow = appearance?.glow ?? .amber
                     if glow != .off { add(pose,glow.light,0) }
-                    for (i,car) in racers.prefix(3).enumerated() {
+                    // Spend the four floor lights on nearby karts. Preserve each
+                    // driver's colour when a pass changes the nearest order.
+                    let nearby = racers.sorted { distance_squared($0.pose.point,pose.point) < distance_squared($1.pose.point,pose.point) }
+                    for (slot,car) in nearby.prefix(glow == .off ? 4 : 3).enumerated() {
+                        let i = max(0,car.number-1)%3
                         let tint = i == 0 ? P(0.52,0.95,0.08) : i == 1 ? P(0.35,0.65,1) : P(1,0.15,0.42)
-                        add(car.pose,tint,i+(glow == .off ? 0 : 1))
+                        add(car.pose,tint,slot+(glow == .off ? 0 : 1))
                     }
                 }
             }
-            let central = track.venue == .hindmarsh && model == .electric
+            let central = WheelProtection.fitment(for:model,at:track) == .integrated
             let eye = V(frame.eye.x,frame.eye.y)
             var nearest = [Pose]()
             func collect(_ p: Pose) {
@@ -358,6 +476,9 @@ struct Scene {
                 }
             }
         }
+        if frame.above.w > 0 && frame.ahead.w == 0 {
+            if studioRear == nil { frame.selectEmitters(course.roof.emitters) }
+        }
         return frame
     }
     // The viewport owns one CPU staging array. Metal copies the finished
@@ -365,37 +486,40 @@ struct Scene {
     func vehicle(into mesh: Mesh = Mesh()) -> Mesh {
         mesh.vertices.removeAll(keepingCapacity:true)
         mesh.resetTransform()
-        let p1Rental = course.lap.track.venue == .hindmarsh && model == .electric
-        let defaultPaint = course.lap.track.worldCircuit == .powerKart ? rgb(0x09ad54) : course.lap.track.worldCircuit == .portElliot && model == .four ? rgb(0xbd5640) : (p1Rental ? rgb(0xc92c35) : lime)
+        let protection = studioProtection ?? WheelProtection.fitment(for:model,at:course.lap.track)
+        let defaultPaint = course.lap.track.worldCircuit == .powerKart ? rgb(0x09ad54) : course.lap.track.worldCircuit == .portElliot && model == .four ? rgb(0xbd5640) : (protection == .integrated ? rgb(0xc92c35) : lime)
         if !lookingBack {
             var displayed = pose
             if showroom { displayed.speed = 0 }
             mesh.buildVehicle(displayed,model,camera,motion,posture,rider,lean:lean,
-                          kartPaint:defaultPaint,livery:driverPaint,rentalNumber:p1Rental ? driverNumber : nil,raceNumber:driverNumber,shells:course.kartShells,appearance:appearance)
-            mesh.followSlope(course.lap.track,at:pose.point,station:pose.station)
+                          kartPaint:defaultPaint,livery:driverPaint,protection:protection,raceNumber:driverNumber,shells:course.kartShells,appearance:appearance,lapElapsed:lapElapsed)
+            if studioRear != nil {
+                let height = course.lap.track.height(at:pose.point,station:pose.station)
+                if height != 0 { for i in mesh.vertices.indices { mesh.vertices[i].position.z += height } }
+            } else { mesh.followSlope(course.lap.track,at:pose.point,station:pose.station) }
         }
         for car in racers where distance(car.pose.point,pose.point) < 100 || camera == .map {
             var m = car.motion ?? course.lap.motion(at:car.pose.station)
             if car.motion == nil { m.roadAngle = car.pose.input.steering*0.46 }
             let start = mesh.vertices.count
             mesh.resetTransform()
-            mesh.buildVehicle(car.pose,model,.chase,m,.neutral,Driver(m,model,.neutral,steering:column(car.pose,m)),livery:rgb(car.paint),rentalNumber:p1Rental ? car.number : nil, raceNumber:car.number,shells:course.kartShells)
+            mesh.buildVehicle(car.pose,model,.chase,m,.neutral,Driver(m,model,.neutral,steering:column(car.pose,m),attention:car.attention.active ? car.attention : nil),livery:rgb(car.paint),protection:protection, raceNumber:car.number,shells:course.kartShells)
             mesh.followSlope(course.lap.track,at:car.pose.point,station:car.pose.station,from:start)
         }
         if let ghost {
             let delta = ghost.point-pose.point
             let gap = length(delta)
-            let fade = clamp((gap-(model == .formula ? 3.4 : 1.45))/1.7)
+            let fade = clamp((gap-(model == .formula ? 3.4 : 1.45))/4)
             if fade > 0 && gap < 65 && (camera == .high || camera == .map || dot(delta,lookingBack ? -pose.forward : pose.forward) > 0) {
                 var m = course.lap.motion(at:ghost.station)
                 m.roadAngle = ghost.input.steering*0.46
                 let rival = Mesh()
-                rival.buildVehicle(ghost,model,.chase,m,.neutral,Driver(m,model,.neutral,steering:column(ghost,m)),rentalNumber:p1Rental ? 27 : nil,shells:course.kartShells)
+                rival.buildVehicle(ghost,model,.chase,m,.neutral,Driver(m,model,.neutral,steering:column(ghost,m)),protection:protection,shells:course.kartShells)
                 rival.followSlope(course.lap.track,at:ghost.point,station:ghost.station)
                 mesh.vertices.reserveCapacity(mesh.vertices.count+rival.vertices.count)
                 for var v in rival.vertices {
                     let light = (v.color.x+v.color.y+v.color.z)/3
-                    v.color = Q(cyan*(0.48+light*0.8)+white*light*0.25,-fade*0.75)
+                    v.color = Q(cyan*(0.48+light*0.8)+white*light*0.25,-fade*0.50)
                     mesh.vertices.append(v)
                 }
             }
@@ -419,13 +543,15 @@ struct Scene {
     }
 
     var staticMeshes: [Mesh] {
+        if showroom && studioRear != nil { return [course.studioStage] }
         var meshes = [course.landscape]+course.floorAssets
         if camera == .map && !course.mapEdges.vertices.isEmpty { meshes.append(course.mapEdges) }
         if !course.roof.vertices.isEmpty && (lookingBack || camera != .high && camera != .map) {
             meshes.append(course.roof)
             meshes += course.hallAssets
             if !course.runningLights.vertices.isEmpty {
-                meshes.append(running && (startLights ?? 0) == 0 ? course.runningLights : course.pausedLights)
+                let caution = racers.contains { $0.obstructs(pose,on:course.lap.track) }
+                meshes.append(running && !caution && (startLights ?? 0) == 0 ? course.runningLights : course.pausedLights)
             }
         }
         if (lookingBack || camera != .high && camera != .map),
@@ -499,11 +625,38 @@ final class MetalScene: MTKView {
         enableSetNeedsDisplay = true
     }
     required init(coder: NSCoder) { fatalError("Use init(_:)") }
+    #if DEBUG
+    private var reportStart: CFTimeInterval = 0
+    private var frames = 0
+    #endif
+
     override func draw(_ dirtyRect: NSRect) {
         // Let MTKView acquire and retire the drawable even though we use a
         // custom pass with an additional history attachment for presentation.
         guard let scene, currentRenderPassDescriptor != nil, let drawable = currentDrawable else { return }
-        _ = renderer.render(scene,to:drawable.texture,drawable:drawable)
+        let quality = RenderQuality.current
+        let scale = quality.macScale(width:drawable.texture.width,height:drawable.texture.height)
+        guard renderer.render(scene,to:drawable.texture,drawable:drawable,quality:quality,sceneScale:scale) else { return }
+        #if DEBUG
+        let now = CACurrentMediaTime()
+        if reportStart == 0 {
+            reportStart = now
+            NSLog("[Drive] Metal %@ · %@ · %.0f×%.0f pt · drawable %d×%d · scene %.0f%%",
+                  device?.name ?? "unknown",quality.rawValue,bounds.width,bounds.height,
+                  drawable.texture.width,drawable.texture.height,scale*100)
+        }
+        if scene.running && !scene.showroom && !scene.circuitPreview {
+            frames += 1
+            if now-reportStart >= 2 {
+                NSLog("[Drive] %.1f submitted fps · %@",Double(frames)/(now-reportStart),RenderTelemetry.shared.report)
+                reportStart = now
+                frames = 0
+            }
+        } else {
+            reportStart = now
+            frames = 0
+        }
+        #endif
     }
 }
 

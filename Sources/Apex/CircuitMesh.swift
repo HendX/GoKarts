@@ -1,3 +1,4 @@
+import Optics
 import Foundation
 import simd
 import RacingCore
@@ -11,6 +12,16 @@ private struct Random {
 }
 
 extension Circuit {
+    // Two facing shells must fit in the 0.29 m gap between the closest
+    // Bayswater returns. Depth extends away from the collision plane.
+    var flatRailDepth: Float {
+        switch worldCircuit {
+        case .bayswater: 0.14
+        case .ozEkarts: 0.19
+        default: 0.48
+        }
+    }
+
     // Projected rail height beside the fleet, see Validation/Canberra/Scale.md.
     var indoorRailHeight: Float {
         if venue == .hindmarsh { return 0.49 }
@@ -20,6 +31,14 @@ extension Circuit {
 }
 
 extension Mesh {
+    // Mark only the last paint quad. Keep its original material for daytime
+    // shading and carry a signed transverse coordinate for the night diffuser.
+    func edgeLightProfile(width: Float) {
+        for (i,x) in [Float(-1),1,1,1,-1,-1].enumerated() {
+            vertices[vertices.count-6+i].normal = Q(x,width,0,-5)
+        }
+    }
+
     func buildTrack(_ track: Circuit,groove: Lap) {
         defer {
             startingBoxes(track)
@@ -66,15 +85,27 @@ extension Mesh {
                 let side: Float = j == 0 || j >= 4 ? -1 : 1
                 let across = side*(holden ? track.barrierOffset(index:i+(next ? 1 : 0),side:side) : half)
                 let s = Float(i+(next ? 1 : 0))*track.step
-                vertices[index+j].position.w = Float(bitPattern:UInt32(Float16(s).bitPattern) | UInt32(Float16(half).bitPattern)<<16)
+                vertices[index+j].position.w = Float(bitPattern:UInt32(halfBits(s)) | UInt32(halfBits(half))<<16)
                 vertices[index+j].normal = Q(holden ? across-(next ? shiftB : shiftA) : lanes[j],across,indoor ? groove.samples[track.index(i+(next ? 1 : 0))].input.brake : curvature,-1)
             }
             for side: Float in [-1,1] {
                 let edge = side*w
                 if groove.pitLane?.opensFace(track.barrierPoint(index:i,side:side),track.barrierPoint(index:i+1,side:side),track:track,station:track.station(i)) == true { continue }
                 if rural { verge(track,i,side) }
+                if p1 && HindmarshPitLane.opensFace(a.across(edge),b.across(edge)) { continue }
+                // Paint the running edge before any venue-specific barrier exits.
+                // Holden Hill's two wall faces vary independently of road width.
+                let paintWidth: Float = track.worldCircuit == .nuriootpa ? 0.09 : 0.12
+                if holden {
+                    let u = side*track.barrierOffset(index:i,side:side)
+                    let v = side*track.barrierOffset(index:i+1,side:side)
+                    quad(ground(a.across(u),0.008),ground(a.across(u-side*paintWidth),0.008),
+                         ground(b.across(v-side*paintWidth),0.008),ground(b.across(v),0.008),house?.accent ?? white,16)
+                } else {
+                    strip(edge,edge-side*paintWidth,0.008,house?.accent ?? white,16)
+                }
+                if indoor { edgeLightProfile(width:paintWidth) }
                 if p1 {
-                    if HindmarshPitLane.opensFace(a.across(edge),b.across(edge)) { continue }
                     let block = Hindmarsh.hasBlock(a.point,side:track.isReversed ? -side : side)
                     hindmarshBarrier(a.across(edge),b.across(edge),left(a.forward)*side,left(b.forward)*side,
                                      block:block,redCap:block && (i/3).isMultiple(of:2),side:side)
@@ -91,7 +122,6 @@ extension Mesh {
                     continue
                 }
                 if track.worldCircuit == .nuriootpa {
-                    strip(edge,edge-side*0.09,0.008,white,16)
                     if track.hasKerb(at:track.station(i),side:side) {
                         let color = (i/2).isMultiple(of:2) ? rgb(0x788b9a) : rgb(0xd9d7c9)
                         ripple(track,i,side,color)
@@ -117,7 +147,6 @@ extension Mesh {
                                 height:0.235,depth:0.065,face:rubber,foot:graphite)
                     continue
                 }
-                if !holden { strip(edge,edge-side*0.12,0.008,house?.accent ?? white,16) }
                 if track.kartLayout != nil {
                     kartSiteEdge(track,i,side)
                     continue
@@ -153,7 +182,7 @@ extension Mesh {
                 } else {
                     color = (i/5)%2 == 0 ? venue?.barrierA ?? red : venue?.barrierB ?? white
                 }
-                barrierRail(q,r,left(a.forward)*side,left(b.forward)*side,height:track.indoorRailHeight,depth:track.worldCircuit == .ozEkarts ? 0.19 : 0.48,
+                barrierRail(q,r,left(a.forward)*side,left(b.forward)*side,height:track.indoorRailHeight,depth:track.flatRailDepth,
                             face:color,foot:canberra ? graphite : color*0.67,lightSide:indoor ? side : 0)
                 if track.worldCircuit == .ozEkarts {
                     // Recessed diffusers on the upper rail.
@@ -206,7 +235,7 @@ extension Mesh {
         for i in 0..<tiles {
             for j in 0..<rows {
                 box(P(-w+(Float(i)+0.5)*dx,(Float(j)-(rows == 2 ? 0.5 : 0))*dx,0.009),
-                    P(dx,dx,0.008),(i+j).isMultiple(of:2) ? white : ink)
+                    P(dx,dx,0.008),(i+j).isMultiple(of:2) ? white : ink,indoor && (i+j).isMultiple(of:2) ? 25 : 0)
             }
         }
         if p1 {
@@ -446,6 +475,13 @@ extension Mesh {
             let from = vertices.count
             let z: Float = 0.012
             let half = slot.width/2, nose = slot.length/2, stroke: Float = 0.09
+            if track.worldCircuit == .ozEkarts {
+                box(P(0,nose,z),P(slot.width,0.14,0.006),white)
+                for side: Float in [-1,1] {
+                    box(P(side*(half-0.06),nose-0.16,z),P(0.12,0.20,0.006),white)
+                }
+                continue
+            }
             box(P(0,nose,z),P(slot.width,stroke,0.006),white)
             for side: Float in [-1,1] {
                 box(P(side*(half-stroke/2),0,z),P(stroke,slot.length,0.006),white)

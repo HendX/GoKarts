@@ -119,17 +119,28 @@ extension Mesh {
             if track.deckRoute != nil { origin.z = track.height(at:pos,station:c.apex) }
             box(P(0,0,0.64),P(0.085,0.1,1.28),steel)
             box(P(0,0,1.12),P(1.58,0.12,0.78),ink)
-            box(P(0,-0.07,1.49),P(1.58,0.04,0.055),tint)
+            // Recessed smoked face, a folded lip and two retaining clips.
+            box(P(0,-0.065,1.12),P(1.52,0.012,0.69),rgb(0x111821),23)
+            box(P(0,-0.07,1.49),P(1.58,0.09,0.055),tint)
+            for side: Float in [-1,1] {
+                box(P(side*0.77,-0.07,1.12),P(0.034,0.05,0.71),steel,17)
+            }
             // The slanted glyph grid starts half a cell left and above
             // centre. Leave a gutter on both left and right turn boards.
             let halfCell: Float = 0.43/14
-            word(String(format:"%02d",c.number),P(0.375*c.sign+halfCell,-0.077,1.11-halfCell),0.43,white)
-            for x: Float in [-0.075,-0.345] {
+            word(String(format:"%02d",c.number),P(0.375*c.sign+halfCell,-0.077,1.11-halfCell),0.43,white,material:15)
+            // The arrow next to the number lights first in both directions.
+            // Both lamps carry the same board ID in the fractional part of
+            // the flat material attribute. No per-frame mesh updates.
+            let board = Float(c.number % 64)/64
+            emitters.append(VenueEmitter(world(P(0,-0.12,1.12)),(c.sign > 0 ? 26 : 28)+board,forward,0.63))
+            for (index,x) in [Float(-0.075),-0.345].enumerated() {
+                let lamp: Float = (c.sign > 0 ? 26 : 28) + Float(index) + board
                 let a = P(x*c.sign,-0.081,0.86)
                 let b = a+P(-0.22*c.sign,0,0.25), d = a+P(0,0,0.5)
                 let gap = P(-0.16*c.sign,0,0)
-                quad(a,b,b+gap,a+gap,tint)
-                quad(b,d,d+gap,b+gap,tint)
+                quad(a,b,b+gap,a+gap,tint,lamp)
+                quad(b,d,d+gap,b+gap,tint,lamp)
             }
         }
         place()

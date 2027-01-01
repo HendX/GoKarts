@@ -8,6 +8,7 @@ final class IndoorVenue {
     private(set) var startPanels = [Mesh]()
     func addStartPanel(_ panel: Mesh) { startPanels.append(panel) }
     enum Part: Hashable {
+        case fanCap, fanPhone, fanLean
         case fan, camera, power, exit, bollard, fire, chair, table, locker, tool, console, stair
         case charger, duct, sprinkler, airHandler, gate, spareTyre, drum, storedKart, connector, join, stagedElectric
     }
@@ -19,7 +20,10 @@ final class IndoorVenue {
             typealias Scheme = (String,Int,Int,Int,Int,Int)
             let s: Scheme
             switch t.worldCircuit {
+            case .thomastown: s = ("THOMASTOWN",0xc92465,0x44becf,0x545867,0x212735,63)
+            case .bayswater: s = ("BAYSWATER",0xde5825,0xf2c83a,0x9c5940,0x282833,67)
             case .kingston: s = ("KINGSTON",0xb51e59,0x61efe7,0x535364,0x221c34,41)
+            case .moorePark, .mooreSprint, .mooreInfield: s = ("MOORE PARK",0xb228c0,0x14d6f7,0x3a3846,0x242230,49)
             case .oxley: s = ("OXLEY",0xedac15,0xb195ff,0x333345,0x221c34,47)
             case .powerKart: s = ("CANBERRA",0x087c46,0x94e47e,0xc4c3bc,0x352e2c,43)
             case .ozEkarts: s = ("HOLDEN HILL",0x5338ab,0x20efd5,0x454158,0x222237,37)
@@ -58,6 +62,7 @@ final class IndoorVenue {
     let height: Float
     let p1: Bool
     private var nextDecal = 0
+    var ventilators: [P] { library[.fan]?.instances?.poses.map(\.point) ?? [] }
     private var library = [Part:Mesh]()
     private(set) var assets = [Mesh]()
     let pit: CircuitPitLane?
@@ -189,7 +194,16 @@ final class IndoorVenue {
         let pitch = width/Float(bays)
         let top: Float = p1 ? 7.2 : height
         let key = side*101+s.seed
-        var branded = false
+        // Night-only styling on existing steelwork. Long runs, paired
+        // uprights or split beams, with a four-bay colour progression.
+        let pattern: Int
+        switch site.worldCircuit {
+        case .bayswater,.kingston: pattern = 0
+        case .powerKart,.thomastown: pattern = 1
+        case .moorePark,.mooreInfield,.mooreSprint,.oxley: pattern = 2
+        default: pattern = s.seed % 3
+        }
+        var lastPrint = -3
         // Sight lines along the grid and back straight terminate at occupied
         // bays. Keep the P1 pit annex, long lift corner and shutter end distinct.
         let gallery: Int?
@@ -209,6 +223,7 @@ final class IndoorVenue {
         }
         for i in 0..<bays {
             let x = (Float(i)+0.5)*pitch-width/2
+            let light = Float(pattern*4+(i+key)%4)
             let pt = mid+V(outward.y,-outward.x)*x
             m.place(pt,outward)
             if let g = gallery, i>=g && i<g+3 {
@@ -218,13 +233,13 @@ final class IndoorVenue {
                 }
                 m.place(pt,outward)
                 m.box(P(0,0,(top+6.1)/2),P(pitch,0.21,top-6.1),s.wall,8)
-                column(-pitch/2,top)
+                column(-pitch/2,top,light:light)
                 continue
             }
             let gridWall = p1 && side == 0
             let tint = (gridWall ? rgb(0x525451) : s.wall)*(0.965+variation(i+key)*0.052)
-            m.box(P(0,0,1.57),P(pitch+0.01,0.21,3.36),tint,9)
-            m.box(P(0,0,(3.25+top)/2),P(pitch+0.01,0.21,top-3.25),tint*0.92,8)
+            m.box(P(0,0,1.57),P(pitch+0.01,0.21,3.36),tint,9,bayLight:light)
+            m.box(P(0,0,(3.25+top)/2),P(pitch+0.01,0.21,top-3.25),tint*0.92,8,bayLight:light)
             m.box(P(0,-0.12,0.40),P(pitch,0.10,0.83),rgb(0x535b60),9)
             if gridWall {
                 for j in 1...6 {
@@ -234,8 +249,8 @@ final class IndoorVenue {
                 m.box(P(0,-0.13,0.96),P(pitch,0.065,0.21),s.paint,18)
                 m.box(P(0,-0.125,1.15),P(pitch,0.06,0.044),s.accent)
             }
-            m.box(P(0,-0.14,3.24),P(pitch,0.09,0.105),s.steelwork,18)
-            column(-pitch/2,top)
+            m.box(P(0,-0.14,3.24),P(pitch,0.09,0.105),s.steelwork,18,bayLight:light)
+            column(-pitch/2,top,light:light)
             let phase = (i+key)%8
             let mural = p1 && side==7 && i>=bays-2
             let loading = p1 ? (side==7 && i==2 || side==5 && i==bays-2) : i==1 && side<2 || phase==3 && bays>10
@@ -261,12 +276,34 @@ final class IndoorVenue {
                 featureBay(pitch)
             } else if phase==0 || phase==5 {
                 wallBrand(pitch,number:side+1)
-            } else if !branded && nextDecal < 4 && pitch >= 5 {
+            } else if i-lastPrint >= 2 && nextDecal < (p1 ? 7 : 8) && pitch >= 5 {
                 // Only blank bays. Keep the venue lettering, exits and sight lines intact.
                 let offset = p1 ? 0 : site.venue == .driftCity ? 4 : site.worldCircuit == .powerKart ? 2 : 6
-                emuDecal(pitch,design:(nextDecal+offset)%8)
+                // The Hindmarsh mural already carries print 5.
+                let design = p1 && nextDecal >= 5 ? nextDecal+1 : (nextDecal+offset)%8
+                emuDecal(pitch,design:design)
                 nextDecal += 1
-                branded = true
+                lastPrint = i
+                // Dress only flat, clear bays. Keep pit access, neighbouring
+                // shutters, corners, mezzanine supports and the annex free.
+                let apron = pt-outward*1.55
+                if i > 0 && i+1 < bays && pitch >= 6 && site.deckRoute == nil &&
+                    site.venue != .fortWayne && (!p1 || pt.y > 5) &&
+                    free(apron,margin:3.4) {
+                    if nextDecal.isMultiple(of:2) {
+                        m.box(P(0,-1.37,0.11),P(4.84,2.39,0.22),graphite,18)
+                        railing(-2.35,2.35,-2.49,0.22)
+                        fence(-2.35,2.35,y:-2.48,base:0.22,top:1.33)
+                        spectators(P(0,-2.06,0.22),group:nextDecal)
+                        m.box(P(0,-2.56,0.54),P(4.7,0.08,0.56),s.paint,18)
+                        m.word("EMU KARTS",P(0,-2.61,0.54),0.36,white)
+                    } else {
+                        storageKart(P(-1.07,-1.49,0.53))
+                        toolChest(P(1.12,-0.68,0))
+                        for d: Float in [-1,1] { bollard(P(d*2.32,-2.6,0)) }
+                        m.box(P(0,-2.64,0.011),P(4.55,0.095,0.012),s.accent)
+                    }
+                }
             } else {
                 for d: Float in [-1,1] {
                     m.tube(P(-pitch*0.47*d,-0.21,1.28),P(pitch*0.47*d,-0.21,top-0.17),0.034,s.steelwork,6,material:18)

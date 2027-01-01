@@ -11,6 +11,14 @@ enum RenderQuality: String, CaseIterable {
     var hallDetail: Float { self == .performance ? 0.72 : self == .ultra ? 1.3 : 1 }
     var shadowSize: Int { self == .ultra ? 2048 : self == .balanced ? 1536 : 1024 }
     var scale: Float { self == .ultra ? 1 : self == .performance ? 0.68 : 0.88 }
+    #if os(macOS)
+    // Keep Balanced native through a 2560×1440 pixel budget. Larger
+    // Retina windows taper back to the previous scale, never below it.
+    func macScale(width: Int, height: Int) -> Float {
+        guard self == .balanced else { return scale }
+        return min(1,max(scale,sqrt(3_686_400 / Float(max(1,width*height)))))
+    }
+    #endif
     var taps: Float { self == .ultra ? 16 : self == .balanced ? 9 : 0 }
     var mirrorWidth: Float { self == .ultra ? 1440 : self == .balanced ? 960 : 512 }
 }
@@ -30,10 +38,12 @@ private final class RenderTargets {
     let quality: RenderQuality
     let size: V
     var next = 0
-    init?(_ gpu: MTLDevice, size: V, quality: RenderQuality) {
+    let requestedScale: Float
+    init?(_ gpu: MTLDevice, size: V, quality: RenderQuality, requestedScale: Float) {
+        self.requestedScale = requestedScale
         self.quality = quality
         self.size = size
-        let scale = max(quality.scale,min(1,960/size.x))
+        let scale = max(requestedScale,min(1,960/size.x))
         let w = max(1,Int((size.x*scale).rounded())), h = max(1,Int((size.y*scale).rounded()))
         func tex(_ format: MTLPixelFormat,_ width: Int,_ height: Int,_ name: String) -> MTLTexture? {
             let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:format,width:width,height:height,mipmapped:false)
@@ -44,8 +54,8 @@ private final class RenderTargets {
             return texture
         }
         let extent = quality.shadowSize
-        guard let ga = tex(.r16Float,(w+3)/4,(h+3)/4,"Brake radiance"),
-              let gb = tex(.r16Float,(w+3)/4,(h+3)/4,"Brake scatter"),
+        guard let ga = tex(.rgba16Float,(w+3)/4,(h+3)/4,"Emitter radiance"),
+              let gb = tex(.rgba16Float,(w+3)/4,(h+3)/4,"Lens scatter"),
               let color = tex(.rgba16Float,w,h,"Scene radiance"),
               let depth = tex(.depth32Float,w,h,"Camera depth"),
               let near = tex(.depth32Float,extent,extent,"Shadow • kart and kerbs"),
@@ -59,6 +69,17 @@ private final class RenderTargets {
         self.near = near
         self.far = far
         history = [a,b]
+    }
+}
+
+private enum RendererStartupError: LocalizedError {
+    case shaders, artwork, texture
+    var errorDescription: String? {
+        switch self {
+        case .shaders: "The game’s Metal shaders are missing or unreadable. Reinstall this build."
+        case .artwork: "The game’s track textures or wall artwork are missing or unreadable. Reinstall this build."
+        case .texture: "The graphics device couldn’t prepare the track textures. Close other apps and try again."
+        }
     }
 }
 
@@ -132,8 +153,9 @@ final class MetalRenderer {
 
     init(_ gpu: MTLDevice) throws {
         self.gpu = gpu
-#if os(iOS) || os(tvOS)
-        guard let library = gpu.makeDefaultLibrary() else { throw CocoaError(.fileReadUnknown) }
+// Xcode compiles Scene.metal into the app's default library on all three platforms.
+#if !SWIFT_PACKAGE
+        guard let library = gpu.makeDefaultLibrary() else { throw RendererStartupError.shaders }
 #else
         let resource = Bundle.main.url(forResource:"Scene",withExtension:"metal")
             ?? Bundle.module.url(forResource:"Scene",withExtension:"metal")!
@@ -148,7 +170,7 @@ final class MetalRenderer {
             library = try gpu.makeLibrary(source:source,options:nil)
         }
 #endif
-        guard let env = SkyProbe.texture(gpu) else { throw CocoaError(.fileReadTooLarge) }
+        guard let env = SkyProbe.texture(gpu) else { throw RendererStartupError.texture }
         probe = env
         func program(_ vs: String, _ fs: String, blend: Bool = false) throws -> MTLRenderPipelineState {
             let spec = MTLRenderPipelineDescriptor()
@@ -172,21 +194,22 @@ final class MetalRenderer {
         shadowPipeline = try gpu.makeRenderPipelineState(descriptor:shadowSpec)
         let post = MTLRenderPipelineDescriptor()
         post.vertexFunction = library.makeFunction(name:"skyVertex")
-        post.colorAttachments[0].pixelFormat = .r16Float
-        post.fragmentFunction = library.makeFunction(name:"brakeExtract")
+        post.colorAttachments[0].pixelFormat = .rgba16Float
+        post.fragmentFunction = library.makeFunction(name:"lightExtract")
         extract = try gpu.makeRenderPipelineState(descriptor:post)
-        post.fragmentFunction = library.makeFunction(name:"brakeBlur")
+        post.fragmentFunction = library.makeFunction(name:"lightBlur")
         blur = try gpu.makeRenderPipelineState(descriptor:post)
         post.fragmentFunction = library.makeFunction(name:"resolveFrame")
         post.colorAttachments[0].pixelFormat = .bgra8Unorm
         post.colorAttachments[1].pixelFormat = .rgba16Float
         resolve = try gpu.makeRenderPipelineState(descriptor:post)
-        guard let surfaces = SurfaceAtlas.shared?.texture(on:gpu) else { throw CocoaError(.fileReadCorruptFile) }
+        guard let atlas = SurfaceAtlas.shared else { throw RendererStartupError.artwork }
+        guard let surfaces = atlas.texture(on:gpu) else { throw RendererStartupError.texture }
         surfaceTextures = surfaces
         reflectionPipeline = try program("reflectScene","reflectionColor")
         let fallback = MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.bgra8Unorm,width:1,height:1,mipmapped:false)
         fallback.usage = .shaderRead
-        guard let empty = gpu.makeTexture(descriptor:fallback) else { throw CocoaError(.fileReadTooLarge) }
+        guard let empty = gpu.makeTexture(descriptor:fallback) else { throw RendererStartupError.texture }
         emptyReflection = empty
         pipeline = try program("project","paint")
         sky = try program("skyVertex","sky")
@@ -242,10 +265,12 @@ final class MetalRenderer {
     @discardableResult
     func render(_ scene: Scene,to output: MTLTexture,drawable: CAMetalDrawable? = nil,
                 quality: RenderQuality = .current, measure: ((String,Double) -> Void)? = nil,
-                split: Bool = false) -> Bool {
+                split: Bool = false, sceneScale: Float? = nil,
+                gpuTime: (@Sendable (Double) -> Void)? = nil) -> Bool {
         let size = V(Float(output.width),Float(output.height))
-        if targets?.size != size || targets?.quality != quality {
-            targets = RenderTargets(gpu,size:size,quality:quality)
+        let scale = sceneScale ?? quality.scale
+        if targets?.size != size || targets?.quality != quality || targets?.requestedScale != scale {
+            targets = RenderTargets(gpu,size:size,quality:quality,requestedScale:scale)
             resetHistory()
         }
         guard let targets, var command = queue.makeCommandBuffer() else { return false }
@@ -266,6 +291,7 @@ final class MetalRenderer {
             roofVisibility = RenderVisibility(scene.course.roof)
         }
         var frame = scene.frame(size.x/size.y)
+        if quality == .performance { frame.bounce.y = min(2,frame.bounce.y) }
         var sceneSize = V(Float(targets.color.width),Float(targets.color.height))
         let prior = previous ?? frame
         let valid = previous != nil && frame.ahead.w == 0 && prior.ahead.w == 0 &&
@@ -302,6 +328,8 @@ final class MetalRenderer {
                 caster.setRenderPipelineState(shadowPipeline)
                 caster.setDepthStencilState(depth)
                 caster.setDepthBias(0.000045,slopeScale:1.35,clamp:0.001)
+                var wind = Q(frame.eye.x,frame.eye.y,frame.eye.z,frame.lighting.tint.w)
+                caster.setVertexBytes(&wind,length:MemoryLayout<Q>.stride,index:2)
                 caster.setVertexBytes(&shadow,length:MemoryLayout<TrackShadow>.stride,index:1)
                 for (mesh,buffer) in draws where scene.castsShadow(mesh,kart:kart) {
                     caster.setVertexBuffer(buffer,offset:0,index:0)
@@ -375,17 +403,20 @@ final class MetalRenderer {
         }
         encoder.endEncoding()
         if split && !checkpoint("HDR scene") { return false }
-        if frame.brakes.1.w > 0 {
+        if frame.optics.z > 0 && frame.above.w > 0 && frame.ahead.w == 0 {
             for pass in 0..<3 {
                 let target = MTLRenderPassDescriptor()
                 target.colorAttachments[0].texture = pass == 1 ? targets.glowB : targets.glowA
                 target.colorAttachments[0].loadAction = .dontCare
                 target.colorAttachments[0].storeAction = .store
                 guard let stage = command.makeRenderCommandEncoder(descriptor:target) else { return false }
-                stage.label = ["Brake highlights","Horizontal scatter","Vertical scatter"][pass]
+                stage.label = ["Emitter highlights","Horizontal scatter","Vertical scatter"][pass]
                 stage.setRenderPipelineState(pass == 0 ? extract : blur)
                 stage.setFragmentTexture(pass == 0 ? targets.color : pass == 1 ? targets.glowA : targets.glowB,index:0)
-                if pass != 0 {
+                if pass == 0 {
+                    var gain = exposure * frame.optics.x
+                    stage.setFragmentBytes(&gain,length:MemoryLayout<Float>.stride,index:0)
+                } else {
                     var axis = pass == 1 ? SIMD2<Int32>(1,0) : SIMD2<Int32>(0,1)
                     stage.setFragmentBytes(&axis,length:MemoryLayout<SIMD2<Int32>>.stride,index:0)
                 }
@@ -421,7 +452,9 @@ final class MetalRenderer {
                 let mode = "Metal · \(gpu.name) · \(quality.rawValue) · \(targets.color.width)×\(targets.color.height) → \(output.width)×\(output.height)"
                 command.addCompletedHandler { buffer in
                     if buffer.status == .completed {
-                        RenderTelemetry.shared.record(buffer.gpuEndTime-buffer.gpuStartTime,mode:mode)
+                        let seconds = buffer.gpuEndTime-buffer.gpuStartTime
+                        RenderTelemetry.shared.record(seconds,mode:mode)
+                        gpuTime?(seconds)
                     }
                 }
             }

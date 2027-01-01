@@ -43,7 +43,11 @@ inline float4 readAtlas(const unsigned char *bytes,float2 uv,float freq,int laye
 }
 #include "../Apex/Lighting.h"
 
-void buildSky(simd_half4 *rgba, int width, int height) {
+float3 movingLeaf(float3 p,float seed,float4 eye,float seconds) { return canopy(p,seed,eye,seconds); }
+float2 fanBlade(float2 p,float2 wall,float seconds) { return impeller(p,wall,seconds); }
+
+void buildSky(simd_ushort4 *storage, int width, int height) {
+    auto rgba = reinterpret_cast<simd_half4 *>(storage);
     for(int y=0;y<height;y++) for(int x=0;x<width;x++) {
         float4 e=environmentTexel(UV((x+.5f)/width,(y+.5f)/height));
         *rgba++=__builtin_convertvector(e,simd_half4);
@@ -59,16 +63,18 @@ void buildSky(simd_half4 *rgba, int width, int height) {
 }
 
 void resolvePreview(unsigned int *pixels, const float *depth, const ReviewPixel *surface,
-                    const simd_float4 *view,const unsigned char *atlas, const simd_half4 *sky,
+                    const simd_float4 *view,const unsigned char *atlas, const simd_ushort4 *storage,
                     int width,int height) {
+    auto sky = reinterpret_cast<const simd_half4 *>(storage);
     ViewState f;
     memcpy(&f,view,sizeof(f));
     int w=(width+3)/4,h=(height+3)/4;
-    bool scatter=f.brakes[1].w>0;
-    std::vector<float> light(scatter?w*h:0),temp(light.size());
+    bool scatter=f.optics.z>0 && f.above.w>0 && f.ahead.w==0;
+    float exposure=f.optics.x*(f.above.w>0 ? 1.03f : 1+.09f*f.lighting.horizon.w);
+    std::vector<float3> light(scatter?w*h:0),temp(light.size());
     std::vector<float3> hdr(scatter?width*height:0);
     auto store=[&](int i,float3 c) {
-        c=displayRGB(c*(f.above.w>0 ? 1.03f : 1+.09f*f.lighting.horizon.w))*255.f+.5f;
+        c=displayRGB(c*exposure)*255.f+.5f;
         pixels[i]=unsigned(c.x)|(unsigned(c.y)<<8)|(unsigned(c.z)<<16)|0xff000000;
     };
     for(int y=0;y<height;y++) for(int x=0;x<width;x++){
@@ -101,13 +107,14 @@ void resolvePreview(unsigned int *pixels, const float *depth, const ReviewPixel 
         if(!scatter) store(i,c);
         else {
             hdr[i]=c;
-            light[(y/4)*w+x/4]+=lampEnergy(c)/16.f;
+            if(depth[i]>0 && luminous(surface[i].paint.w,surface[i].attribute.w,f))
+                light[(y/4)*w+x/4]+=lampEnergy(c,exposure,surface[i].paint.w==24)/16.f;
         }
     }
     if(!scatter) return;
     for(int axis=0;axis<2;axis++){
         for(int y=0;y<h;y++) for(int x=0;x<w;x++){
-            float sum=0,norm=0;
+            float3 sum=0; float norm=0;
             for(int j=-4;j<=4;j++){
                 int a=x+(axis?0:j), b=y+(axis?j:0);
                 float k=glareWeight(j);
@@ -122,8 +129,8 @@ void resolvePreview(unsigned int *pixels, const float *depth, const ReviewPixel 
     for(int y=0;y<height;y++) for(int x=0;x<width;x++){
         float a=(x+.5f)*.25f-.5f,b=(y+.5f)*.25f-.5f;
         int u=int(floor(a)),v=int(floor(b)),i=y*width+x;
-        float halo=mix(mix(tap(u,v),tap(u+1,v),a-u),mix(tap(u,v+1),tap(u+1,v+1),a-u),b-v);
-        store(i,hdr[i]+lampGlow(halo*.42f));
+        float3 halo=mix(mix(tap(u,v),tap(u+1,v),a-u),mix(tap(u,v+1),tap(u+1,v+1),a-u),b-v);
+        store(i,hdr[i]+halo*f.optics.z);
     }
 }
 bool branchMask(simd_float3 q) { return leafCoverage(q); }

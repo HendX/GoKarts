@@ -2,8 +2,8 @@ import Optics
 import Metal
 
 enum SkyProbe {
-    static let pixels: [SIMD4<Float16>] = {
-        var data = [SIMD4<Float16>](repeating:.zero,count:512*256*4/3)
+    static let pixels: [SIMD4<UInt16>] = {
+        var data = [SIMD4<UInt16>](repeating:.zero,count:512*256*4/3)
         buildSky(&data,512,256)
         return data
     }()

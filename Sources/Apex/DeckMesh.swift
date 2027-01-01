@@ -1,3 +1,4 @@
+import Optics
 import RacingCore
 import simd
 
@@ -29,16 +30,17 @@ extension Mesh {
     private func pitApron(_ apron: PitApron) {
         let length = distance(apron.a,apron.b)
         place((apron.a+apron.b)/2,normalize(apron.b-apron.a))
-        box(P(0,0,-0.12),P(2*apron.halfWidth,length,0.24),rgb(0x493575))
+        box(P(0,0,-0.12),P(2*apron.halfWidth,length,0.24),rgb(0x363a3c))
         for side: Float in [-1,1] {
-            box(P(side*(apron.halfWidth-0.14),0,0.005),P(0.11,length-0.18,0.01),rgb(0xcfb2ff))
-            box(P(0,side*(length/2-0.14),0.005),P(2*apron.halfWidth-0.26,0.11,0.01),rgb(0xcfb2ff))
+            box(P(side*(apron.halfWidth-0.14),0,0.005),P(0.11,length-0.18,0.01),rgb(0xd1d0c3))
+            box(P(0,side*(length/2-0.14),0.005),P(2*apron.halfWidth-0.26,0.11,0.01),rgb(0xd1d0c3))
         }
         place()
     }
 
     func multilevelTrack(_ track: Circuit, route: DeckRoute,groove: Lap) {
         indoorSlab(groove)
+        let edgePaint = IndoorVenue.Style(track).accent
         if let apron = PitApron(route) { pitApron(apron) }
         // Sample the actual curved ribbon, including the 30 cm fascia.
         // The straight tangent at a crossing misses oblique and parallel runs.
@@ -98,7 +100,7 @@ extension Mesh {
                 let across: Float = k == 0 || k >= 4 ? -half : half
                 let station = Float(i+(next ? 1 : 0))*track.step
                 let input = groove.samples[groove.track.isReversed ? track.index(-idx) : idx].input
-                vertices[first+k].position.w = Float(bitPattern:UInt32(Float16(station).bitPattern) | UInt32(Float16(half).bitPattern)<<16)
+                vertices[first+k].position.w = Float(bitPattern:UInt32(halfBits(station)) | UInt32(halfBits(half))<<16)
                 vertices[first+k].normal = Q(lanes[k],across,input.brake,-1)
                 vertices[first+k].color *= Q(repeating:1)-Q(0.24,0.22,0.16,0)*roof
             }
@@ -135,7 +137,8 @@ extension Mesh {
                     quad(rail,nextRail,nextRail+up*0.07,rail+up*0.07,accent)
                     railProfile(side,0.34/0.52,0.41/0.52)
                 }
-                strip(aa-0.19*side,aa-0.12*side,bb-0.19*side,bb-0.12*side,0.009,white)
+                strip(aa-0.24*side,aa-0.12*side,bb-0.24*side,bb-0.12*side,0.009,edgePaint)
+                edgeLightProfile(width:0.12)
                 if elevated {
                     let wire = vertices.count
                     quad(back+up*0.52,nextBack+up*0.52,nextBack+up*0.91,back+up*0.91,graphite,3)
@@ -173,7 +176,7 @@ extension Mesh {
         place(stripe.point,stripe.forward)
         for col in 0..<14 {
             for row in 0..<2 {
-                box(P((Float(col)-6.5)*tile,Float(row)*tile,0.012),P(tile,tile,0.008),(col+row).isMultiple(of:2) ? white : ink)
+                box(P((Float(col)-6.5)*tile,Float(row)*tile,0.012),P(tile,tile,0.008),(col+row).isMultiple(of:2) ? white : ink,(col+row).isMultiple(of:2) ? 25 : 0)
             }
         }
         place()

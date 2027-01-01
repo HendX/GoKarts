@@ -4,6 +4,60 @@ import XCTest
 @testable import Apex
 
 final class TrafficPreviewTests: XCTestCase {
+    func testHindmarshStrandedKartClearsWithoutHoldingTheQueue() {
+        let lap = Lap(Circuit(.hindmarsh),.electric)
+        for corner in [6,7] {
+            let apex = lap.track.corners[corner].apex
+            for angle: Float in [.pi,1.57,-1.57,2.5,-2.5] {
+                var group = SprintRace.traffic(.busy,lap:lap,difficulty:.pro,release:0)!
+                var player = Drive(lap)
+                for i in group.entrants.indices {
+                    let station = apex-Float(i)*2.45
+                    let d = Drive(lab:lap,station:station,offset:0,heading:i == 0 ? angle : 0,speed:0,fourContact:false)
+                    group.entrants[i].sync(d)
+                    group.entrants[i].distance = station
+                }
+                for _ in 0..<1440 {
+                    group.advance(1/120)
+                    group.resolveContacts(with:&player,playerActive:false)
+                }
+                for car in group.entrants {
+                    XCTAssertGreaterThan(car.distance-apex,8,"T\(corner+1) heading \(angle) car \(car.number)")
+                }
+            }
+        }
+    }
+
+    func testMarshalWaitsForClearSpaceAndNeverGainsDistance() {
+        let lap = Lap(.provingGround(narrow:true),.electric)
+        var race = SprintRace(lap,opponents:1)
+        let d = Drive(lab:lap,station:40,offset:0,heading:.pi,speed:0)
+        race.entrants[0].sync(d)
+        race.entrants[0].distance = 40
+        let road = lap.track.section(40)
+        var traffic = (0...6).map { n -> SprintRace.TrafficKart in
+            let other = Drive(lab:lap,station:Float(34-n*5),offset:0,heading:0,speed:0)
+            return SprintRace.TrafficKart(number:n+2,pose:other.pose,velocity:.zero)
+        }
+        let approaching = Drive(lab:lap,station:32,offset:0,heading:0,speed:12)
+        traffic.append(.init(number:0,pose:approaching.pose,velocity:approaching.velocity))
+        for _ in 0..<600 { race.clearStrandedKart(1/120,field:&traffic) }
+        XCTAssertEqual(race.entrants[0].pose.forward,d.pose.forward)
+        XCTAssertTrue(race.entrants[0].obstructs(approaching.pose,on:lap.track))
+        XCTAssertFalse(race.entrants[0].obstructs(lap.pose(at:43),on:lap.track))
+        XCTAssertFalse(race.entrants[0].obstructs(lap.pose(at:110),on:lap.track))
+        traffic.removeAll()
+        for _ in 0..<60 { race.clearStrandedKart(1/120,field:&traffic) }
+        XCTAssertFalse(race.entrants[0].obstructs(approaching.pose,on:lap.track))
+        XCTAssertEqual(race.entrants[0].pose.forward,road.forward)
+        XCTAssertEqual(race.entrants[0].distance,40)
+        XCTAssertEqual(race.entrants[0].gate,1)
+        XCTAssertNil(race.entrants[0].finish)
+        var waiting = RivalRecovery()
+        let queued = Drive(lab:lap,station:35,offset:0,heading:0,speed:0)
+        for _ in 0..<1200 { XCTAssertFalse(waiting.needsHelp(queued,distance:35,dt:1/120)) }
+    }
+
     func testPoorakaProClearsLinkedBendsInDryAndWet() {
         for weather in [TrackWeather.dry,.wet] {
             var track = Circuit(world:.pooraka)

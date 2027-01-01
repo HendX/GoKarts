@@ -2,6 +2,42 @@ import RacingCore
 import simd
 
 extension IndoorVenue {
+
+    // Small groups sharing three instanced poses. Local -Y faces the track.
+    func spectators(_ origin: P, group: Int) {
+        for i in 0..<3 {
+            let pose = (group+i)%3
+            let key: Part = [.fanCap,.fanPhone,.fanLean][pose]
+            let offset = [Float(-0.93),-0.14,0.97][i]
+            part(key,origin+P(offset,0,0),face:normalize(V(variation(i+group)*0.55-0.275,1)),range:56) { m in
+                let skin = rgb([0xbd7852,0x81452e,0xe2a47a][pose])
+                let shirt = [style.paint,rgb(0xe4d9be),rgb(0x196261)][pose]
+                let jeans = rgb(0x252e40)
+                let h = [Float(1.04),0.96,1][pose]
+                let lean: Float = pose == 2 ? -0.15 : -0.04
+                let head = P(0,lean-0.04,1.64*h)
+                m.tube(P(0,0,0.87*h),P(0,lean,1.38*h),0.158,shirt,9,end:0.204)
+                m.oval(P(0,lean,1.38*h),P(0.216,0.187,0.09),shirt,9,rings:4)
+                m.tube(head-up*0.23,head,0.072,skin,7)
+                m.oval(head,P(0.102,0.114,0.143),skin,9,rings:6)
+                m.oval(head+P(0,0.023,0.069),P(0.112,0.122,0.093),pose == 0 ? style.accent : graphite,9,rings:4)
+                if pose == 0 { m.oval(head+P(0,-0.109,0.063),P(0.115,0.108,0.013),style.accent,8,rings:3) }
+                if pose == 1 { m.box(head+P(0,-0.42,-0.055),P(0.163,0.017,0.083),ink) }
+                for d: Float in [-1,1] {
+                    let foot = P(d*0.145,d*0.076,0.07)
+                    m.oval(foot-P(0,0.047,0),P(0.083,0.157,0.066),white,7,rings:4)
+                    m.tube(foot,P(d*0.087,0,0.92*h),0.068,jeans,7,end:0.103)
+                    let shoulder = P(d*0.184,lean,1.365*h)
+                    let elbow = P(d*0.24,lean-0.134,1.12*h)
+                    let hand = pose == 1 ? head+P(d*0.086,-0.42,-0.062) : P(d*0.119,-0.407,1.155)
+                    m.tube(shoulder,elbow,0.081,shirt,7,end:0.063)
+                    m.tube(elbow,hand,0.055,skin,7,end:0.037)
+                    m.oval(hand,P(0.045,0.06,0.046),skin,7,rings:4)
+                }
+            }
+        }
+    }
+
     // Three structural bays. A full-depth stair bay serves a gallery and
     // control booth above check-in or a maintenance shop. Local +Y is inside.
     func club(width w: Float, workshop: Bool) {
@@ -57,6 +93,10 @@ extension IndoorVenue {
             }
         }
         railing(-half,w/6,0,3.14)
+        if w > 15 {
+            spectators(P(-half+2,0.41,3.14),group:style.seed)
+            spectators(P(min(w/6,stairEnd)-1.65,0.41,3.14),group:style.seed+1)
+        }
         fence(-half,w/6,y:0.03,base:3.14,top:4.26)
         b.box(P(-w/6,-0.16,5.79),P(w*0.66,0.14,0.24),fascia)
         let stairX = half-0.91

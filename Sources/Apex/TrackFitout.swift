@@ -183,7 +183,7 @@ extension IndoorVenue {
         let m = mesh
         let deck = t.deckRoute != nil
         let h = t.indoorRailHeight
-        let depth: Float = p1 ? 0.45 : deck ? 0.28 : t.worldCircuit == .ozEkarts ? 0.19 : 0.48
+        let depth: Float = p1 ? 0.45 : deck ? 0.28 : t.flatRailDepth
         let period = p1 || deck ? 3 : Int(round(1.55/t.step))
         for side: Float in [-1,1] {
             for i in stride(from:0,to:t.count,by:period) {

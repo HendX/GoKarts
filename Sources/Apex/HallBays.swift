@@ -3,7 +3,7 @@ import simd
 import Foundation
 
 extension IndoorVenue {
-    func column(_ x: Float,_ h: Float) {
+    func column(_ x: Float,_ h: Float,light: Float) {
         let m = mesh, paint = style.steelwork
         m.box(P(x,-0.25,0.115),P(0.65,0.54,0.32),rgb(0x969692),9)
         m.box(P(x,-0.26,0.302),P(0.54,0.47,0.054),steel,17)
@@ -12,7 +12,7 @@ extension IndoorVenue {
             m.tube(bolt,bolt+up*0.045,0.037,steel,6,material:17)
         }
         for y: Float in [-0.13,-0.38] {
-            m.box(P(x,y,h/2),P(0.24,0.028,h),paint,18)
+            m.box(P(x,y,h/2),P(0.24,0.028,h),paint,18,bayLight:y < -0.3 ? light : nil)
         }
         m.box(P(x,-0.255,h/2),P(0.028,0.24,h),paint,18)
         m.box(P(x,-0.257,h-0.08),P(0.32,0.32,0.16),paint,18)
@@ -97,7 +97,10 @@ extension IndoorVenue {
                 let a = Float(i)*Float.pi/12
                 let d = P(cos(a),0,sin(a)), e = P(-sin(a),0,cos(a))
                 if i%4 == 0 {
-                    b.quad(c+d*0.12,c+d*0.69-e*0.08,c+d*0.60+e*0.27,c+d*0.12+e*0.15,rgb(0x737e81),17)
+                    // Keep the rotating faces between the housing cap and guard.
+                    let hub = c-along*0.032
+                    b.quad(hub+d*0.12,hub+d*0.69-e*0.08,hub+d*0.60+e*0.27,hub+d*0.12+e*0.15,rgb(0x737e81),17)
+                    for j in (b.vertices.count-6)..<b.vertices.count { b.vertices[j].normal.w = -7 }
                 }
                 b.tube(c-along*0.075,c-along*0.075+d*0.795,0.009,graphite,4)
                 for r: Float in [0.36,0.55,0.76] {

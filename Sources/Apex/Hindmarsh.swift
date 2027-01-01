@@ -1,3 +1,4 @@
+import Optics
 import Foundation
 import simd
 import RacingCore
@@ -7,9 +8,7 @@ enum Hindmarsh {
     static let guideURL = URL(string:"https://p1entertainment.com.au/go-karting/")!
     static let onboardURL = URL(string:"https://www.youtube.com/watch?v=iJTRRbRw_NI&t=507s")!
     static func hasBlock(_ point: V,side: Float) -> Bool {
-        let nearWall = point.x > 18 || point.x < -35 || point.y > 37
-        let onGrid = abs(point.y)<0.3 && point.x<0.5
-        return side < 0 && (nearWall || onGrid)
+        BarrierResponse.hindmarshBlock(point,side:side)
     }
     static func columnStation(_ track: Circuit) -> Float { track.corners[11].apex }
     static func cue(_ turn: Corner) -> String {
@@ -168,7 +167,7 @@ extension Mesh {
                 let tint = Q(rubber*lo.2,14)
                 func vertex(_ p: P,_ column: Int,_ row: Int) -> Vertex {
                     let u = Float(column)/Float(circle.count)+wear*0.15
-                    let uv = UInt32(Float16(u).bitPattern) | UInt32(Float16(Float(row)/12).bitPattern)<<16
+                    let uv = UInt32(halfBits(u)) | UInt32(halfBits(Float(row)/12))<<16
                     return Vertex(position:Q(world(p),Float(bitPattern:uv)),color:tint)
                 }
                 let v0 = vertex(a+r*lo.1,i,j), v1 = vertex(a+t*lo.1,i+1,j)
