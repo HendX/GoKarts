@@ -544,3 +544,13 @@ extension SprintRace {
         return result
     }
 }
+
+/// Shared garage order. Hosts with individual parts insert their editor before Equip.
+enum GarageField: String, CaseIterable {
+    case kit = "Team kit", body = "Kart wrap", helmet = "Helmet", suit = "Suit & gloves"
+    case number = "Race number", equip = "Equip"
+
+    static func adjustedNumber(_ current: Int, by step: Int) -> Int {
+        (current + 98 + step) % 99 + 1
+    }
+}

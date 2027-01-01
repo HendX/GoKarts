@@ -405,6 +405,90 @@ enum StudioCommand: Equatable {
 }
 
 struct StudioFlow: Equatable {
+    enum Entry: Equatable {
+        case field(GarageField), details, discard
+        static let rows = GarageField.allCases.filter { $0 != .equip }.map(Entry.field) + [.details,.field(.equip),.discard]
+        var title: String {
+            switch self {
+            case .field(let field): return field.rawValue
+            case .details: return "Customise"
+            case .discard: return "Discard"
+            }
+        }
+    }
+    var overview = false
+    var entry = Entry.field(.kit)
+    var onboard = false
+    // Cycling back to a custom combination must restore even implicit colours.
+    var cycleStart: DriverLook?
+    mutating func select(_ row: Entry) {
+        if row != entry { cycleStart = nil }
+        if row == .field(.number) { angleStep = 0; onboard = false }
+        entry = row
+    }
+    func value(_ row: Entry) -> String? {
+        switch row {
+        case .field(.kit): return draft.teamKit?.rawValue ?? "Custom"
+        case .field(.body): return (draft.wrap ?? .classic).rawValue.capitalized
+        case .field(.helmet): return (draft.graphic ?? .classic).rawValue
+        case .field(.suit): return (draft.tailoring ?? .club).rawValue
+        case .field(.number): return "#"+String(draft.number)
+        default: return nil
+        }
+    }
+    private mutating func adjust(_ step: Int) {
+        if cycleStart == nil { cycleStart = draft }
+        let start = cycleStart ?? draft
+        func next<T: Equatable>(_ values: [T], _ value: T) -> T {
+            let i = values.firstIndex(of:value) ?? 0
+            return values[(i+values.count+step)%values.count]
+        }
+        switch entry {
+        case .field(.kit):
+            var options = TeamKit.allCases.map { $0.applying(to:start) }
+            if start.teamKit == nil { options.insert(start,at:0) }
+            draft = next(options,draft)
+        case .field(.body):
+            let wrap = next(KartWrap.allCases,draft.wrap ?? .classic)
+            draft.wrap = wrap == (start.wrap ?? .classic) ? start.wrap : wrap
+        case .field(.helmet):
+            let graphic = next(HelmetGraphic.allCases,draft.graphic ?? .classic)
+            draft.graphic = graphic == (start.graphic ?? .classic) ? start.graphic : graphic
+        case .field(.suit):
+            let suit = next(SuitDesign.allCases,draft.tailoring ?? .club)
+            draft.tailoring = suit == (start.tailoring ?? .club) ? start.tailoring : suit
+            draft.gloveDesign = suit == (start.tailoring ?? .club) ? start.gloveDesign :
+                TeamKit.allCases.lazy.map { $0.applying(to: start) }.first { $0.tailoring == suit }?.gloveDesign
+        case .field(.number): draft.number = GarageField.adjustedNumber(draft.number,by:step)
+        default: break
+        }
+    }
+    private mutating func overviewAction(_ action: StudioCommand, available: Bool, dirty: Bool) -> Effect {
+        switch action {
+        case .move(_,let y) where y != 0:
+            let i = Entry.rows.firstIndex(of:entry) ?? 0
+            if Entry.rows.indices.contains(i+y) { select(Entry.rows[i+y]) }
+        case .move(let x,_) where x != 0: adjust(x)
+        case .group(let step), .cycle(let step): onboard = false; angleStep = (angleStep+step+4)%4
+        case .rotate: onboard.toggle()
+        case .unlocks: showShop()
+        case .cancel:
+            if !dirty { return .leave }
+            exitIndex = 1
+            focus = .exit
+        case .accept where entry == .details:
+            overview = false
+            cycleStart = nil
+            onboard = false
+        case .accept where entry == .discard: return .leave
+        case .accept where entry != .field(.equip): adjust(1)
+        case .accept, .finish, .equip:
+            if available { return .save }
+            showShop()
+        default: break
+        }
+        return .stay
+    }
     enum Focus: Hashable {
         case undoChoice, keepChoice, tabs, exit, name, number, digits, category, items, rewards, apply, rename
         case shopBack, progress, buy, restore
@@ -428,7 +512,7 @@ struct StudioFlow: Equatable {
     var focus = Focus.category
     var angleStep = 0
     var steeringStep = 0
-    var cockpit: Bool { group == 5 || group == 3 }
+    var cockpit: Bool { overview ? onboard : group == 5 || group == 3 }
     var rackPreview: Float { steeringStep == 1 ? 0.42 : steeringStep == 3 ? -0.42 : 0 }
     var rear: Bool { angleStep % 4 == 2 }
     var origin: Focus?
@@ -607,6 +691,7 @@ struct StudioFlow: Equatable {
         }
         if focus == .rename { editName(action); return .stay }
         let available = draft == draft.validated(count:count,owned:owned)
+        if overview { return overviewAction(action,available:available,dirty:dirty) }
         switch action {
         case .finish:
             guard available, [.category,.tabs,.apply,.rewards].contains(focus) else { return .stay }
@@ -625,6 +710,11 @@ struct StudioFlow: Equatable {
         case .unlocks: showShop()
         case .cancel:
             if focus == .category {
+                if entry == .details {
+                    overview = true
+                    model = .venue
+                    return .stay
+                }
                 if !dirty { return .leave }
                 exitIndex = 1
                 focus = .exit
@@ -770,7 +860,7 @@ struct DriverStudio: View {
         review = reviewCourse != nil
         _course = State(initialValue:reviewCourse)
         self.store = store
-        _flow = State(initialValue:reviewFlow ?? StudioFlow(draft:store.equipped,part:reviewPart))
+        _flow = State(initialValue:reviewFlow ?? StudioFlow(overview:reviewPart == 0,draft:store.equipped,part:reviewPart))
     }
     private var draft: DriverLook { flow.draft }
     private var part: Int { flow.part }
@@ -806,6 +896,12 @@ struct DriverStudio: View {
         scene.nightLighting = part == 3
         scene.showroomVehicle = flow.model.vehicle ?? vehicle
         if flow.model != .venue { scene.studioProtection = flow.model == .guarded ? .integrated : .open }
+        if flow.overview {
+            scene.studioDetail = 0
+            scene.studioRear = false
+            scene.studioOrbit = (flow.entry == .field(.number) ? 1 : 0) + Float(flow.angleStep)*quarterTurn/2.08 + rotation + dragAngle
+            scene.nightLighting = false
+        }
         scene.wear(draft)
         return scene
     }
@@ -825,7 +921,8 @@ struct DriverStudio: View {
         }
         let previous = flow
         let effect = flow.send(action,count:stamps.count,owned:store.owned,canBuy:canBuy,busy:store.busy,dirty:draft != store.equipped)
-        if previous.part != flow.part && (flow.part == 12 || flow.part == 13) {
+        if previous.entry != flow.entry && flow.entry == .field(.number) { rotation = 0 }
+        if previous.overview != flow.overview || previous.part != flow.part && (flow.part == 12 || flow.part == 13) {
             rotation = 0
             flow.angleStep = 0
         }
@@ -1205,7 +1302,7 @@ struct DriverStudio: View {
         case .tabs: return "← → Category   ↓ Parts   ↑ Driver   "+b+" Back"
         case .exit: return "↑ ↓ Choose   "+a+" Confirm   "+b+" Keep editing"
         case .category:
-            return groups+" Category"+parts+"   "+a+" Edit   "+b+" Exit"
+            return groups+" Category"+parts+"   "+a+" Edit   "+b+" Back"
         case .items where part == 16: return a+" Inspect   "+b+" Undo"
         case .items: return groups+" Category"+parts+"   "+a+(available ? " Keep   " : " Unlocks   ")+b+" Undo"
         case .apply: return a+(available ? " Equip   " : " Unlocks   ")+b+" Back"
@@ -1355,11 +1452,83 @@ struct DriverStudio: View {
         }
     }
 
+    private func overviewList(_ h: CGFloat) -> some View {
+        let row = min(90,(h > 420 ? h*0.084 : h*0.113))
+        let size = max(14,min(row*0.42,h*0.032))
+        return VStack(alignment:.leading,spacing:max(1,row*0.044)) {
+            if h > 420 {
+                wordmark.resizable().scaledToFit().frame(height:h*0.105).accessibilityLabel("Emu Karts")
+                Text("Garage").font(.raceHeading(row*0.72)).padding(.bottom,row*0.24)
+            }
+            ForEach(StudioFlow.Entry.rows.indices,id:\.self) { i in
+                let item = StudioFlow.Entry.rows[i]
+                let active = flow.entry == item
+                HStack(spacing:0) {
+                    Button {
+                        flow.select(item)
+                        command(.accept)
+                    } label: {
+                        HStack {
+                            Text(item.title)
+                            if item == .details { Spacer(); Image(systemName:"slider.horizontal.3").padding(.trailing,12) }
+                        }.frame(maxWidth:.infinity,minHeight:row,alignment:.leading)
+                            .contentShape(Rectangle())
+                    }
+                    if let value = flow.value(item) {
+                        Button { flow.select(item); command(.move(-1,0)) } label: {
+                            Image(systemName:"chevron.left").frame(width:row*0.74,height:row).contentShape(Rectangle())
+                        }.accessibilityLabel("Previous "+item.title)
+                        Button { flow.select(item); command(.accept) } label: {
+                            HStack(spacing:0) {
+                                Text(value)
+                                Image(systemName:"chevron.right").frame(width:row*0.74)
+                            }.frame(height:row).contentShape(Rectangle())
+                        }.accessibilityLabel(item.title+", "+value+", next")
+                    }
+                }
+                .font(.raceHeading(size)).lineLimit(1).minimumScaleFactor(0.68)
+                .padding(.leading,row*0.48).padding(.trailing,row*0.18)
+                .foregroundStyle(active ? Color.paddockGreen : Color.racingCream)
+                .background(active ? Color.racingCream : Color.black.opacity(0.68),in:RacePlate())
+                .accessibilityAddTraits(active ? .isSelected : [])
+            }
+        }
+    }
+    private func overviewTools(_ h: CGFloat) -> some View {
+        let size = max(13,min(32,h*0.027))
+        let keys = sessionKeyboard && h > 420
+        let pad = gamepad && h > 420
+        return VStack(alignment:.trailing) {
+            HStack(spacing:0) {
+                Button { command(.cancel) } label: {
+                    Text(pad ? "Ⓑ  Back" : keys ? "Esc  Back" : "Back").padding(.horizontal,12).frame(minHeight:44)
+                }
+                if !remote {
+                    Button { command(.group(1)) } label: {
+                        Text(pad ? "LB/RB  Rotate" : keys ? "[ / ]  Rotate" : "Rotate").padding(.horizontal,12).frame(minHeight:44)
+                    }
+                }
+                Button { command(.rotate) } label: {
+                    Text(pad ? "Ⓧ  Camera" : keys ? "Space  Camera" : remote ? "▶Ⅱ  Camera" : "Camera")
+                        .padding(.horizontal,12).frame(minHeight:44)
+                }
+            }.font(.raceHeading(max(13,size*0.82))).background(.black.opacity(0.72),in:RacePlate())
+            Spacer()
+            VStack(alignment:.leading,spacing:4) {
+                Text((available ? draft == store.equipped ? "Equipped" : "Preview" : "Preview only")+"    /    "+(draft.teamKit?.rawValue ?? draft.body.rawValue.capitalized)+"   #"+String(draft.number))
+                    .foregroundStyle(Color.acid)
+                Text((draft.shell ?? .club).rawValue+" helmet   /   "+(draft.tailoring ?? .club).rawValue+" suit   /   "+(draft.gloveDesign ?? .race).rawValue+" gloves")
+                    .font(.raceHeading(size*0.79))
+            }.frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,size*1.5).padding(.vertical,size*0.65)
+                .background(.black.opacity(0.78),in:RacePlate())
+        }.font(.raceHeading(size)).lineLimit(1).minimumScaleFactor(0.6)
+    }
     @ViewBuilder private var studioContent: some View {
         GeometryReader { proxy in
             let w = proxy.size.width, h = proxy.size.height
             let row = max(44,min(76,h*0.102))
-            let width = min(w*0.59,max(292,min(w*0.45,610)))
+            let quick = flow.overview && !collection && flow.focus != .exit
+            let width = quick ? min(w*0.49,max(250,w*0.35)) : min(w*0.59,max(292,min(w*0.45,610)))
             ZStack {
                 Color.base.ignoresSafeArea()
                 if let course {
@@ -1378,6 +1547,10 @@ struct DriverStudio: View {
             LinearGradient(stops:[.init(color:.paddockGreen,location:0),.init(color:.base,location:width/w),.init(color:.clear,location:width/w+0.1)],startPoint:.leading,endPoint:.trailing)
                 .ignoresSafeArea().allowsHitTesting(false)
             HStack(spacing:0) {
+                if quick {
+                    overviewList(h).frame(width:width)
+                    overviewTools(h).padding(.leading,w*0.075)
+                } else {
                 VStack(spacing:6) {
                     if h > 475 {
                     HStack {
@@ -1396,7 +1569,7 @@ struct DriverStudio: View {
                 Spacer()
                 VStack(alignment:.trailing) {
                     Button { command(.cancel) } label: {
-                        Label(flow.focus == .category ? "Exit" : "Back",systemImage:"xmark").padding(.horizontal,18).frame(minHeight:44)
+                        Label(flow.focus == .category && flow.entry != .details ? "Exit" : "Back",systemImage:"xmark").padding(.horizontal,18).frame(minHeight:44)
                             .background(.black.opacity(0.7),in:RacePlate())
                     }
                     Spacer()
@@ -1416,6 +1589,7 @@ struct DriverStudio: View {
                         }
                     }
                 }
+            }
             }.padding(.horizontal,w*0.03).padding(.vertical,max(0,(h-330)*0.06))
                 .font(.system(size:row*0.31,weight:.heavy)).foregroundStyle(Color.racingCream)
         }.background(Color.base.ignoresSafeArea()).buttonStyle(.plain).environment(\.colorScheme,.dark).tint(Color.racingOrange)

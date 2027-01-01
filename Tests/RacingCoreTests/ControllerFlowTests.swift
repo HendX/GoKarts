@@ -2,6 +2,42 @@ import XCTest
 @testable import Apex
 
 final class ControllerFlowTests: XCTestCase {
+    func testGarageOverviewDraftAndBack() {
+        let original = DriverLook(number:99)
+        var flow = StudioFlow(overview:true,draft:original)
+        @discardableResult func send(_ action: StudioCommand) -> StudioFlow.Effect {
+            flow.send(action,count:0,owned:false,dirty:flow.draft != original)
+        }
+        send(.move(1,0))
+        XCTAssertEqual(flow.draft.teamKit,.reef)
+        send(.move(-1,0))
+        XCTAssertEqual(flow.draft,original)
+        for _ in 0..<4 {
+            send(.move(0,1))
+            send(.accept)
+            XCTAssertNotEqual(flow.draft,original)
+            send(.move(-1,0))
+            XCTAssertEqual(flow.draft,original)
+        }
+        send(.accept)
+        XCTAssertEqual(flow.draft.number,1)
+        send(.rotate)
+        XCTAssertTrue(flow.cockpit)
+        send(.move(0,1))
+        send(.accept)
+        XCTAssertFalse(flow.overview)
+        send(.cancel)
+        XCTAssertTrue(flow.overview)
+        XCTAssertEqual(flow.entry,.details)
+        send(.cancel)
+        XCTAssertEqual(flow.focus,.exit)
+        send(.cancel)
+        send(.move(0,1))
+        XCTAssertEqual(send(.accept),.save)
+        send(.move(0,1))
+        XCTAssertEqual(send(.accept),.leave)
+    }
+
     func testMenuHoldHasConsistentCadence() {
         for hz in [30, 60, 90, 120, 144] {
             var input = PadDirection()

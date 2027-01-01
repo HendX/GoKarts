@@ -6,7 +6,7 @@ final class Weekend {
     enum Mode: String, CaseIterable { case trial = "Time Trial", quick = "Quick Race", event = "Race Event" }
     enum Action { case up, down, left, right, confirm, back, camera, restart }
     enum Item: String {
-        case garage = "Garage", kit = "Team kit", body = "Kart wrap", helmet = "Helmet", suit = "Suit & gloves", equip = "Equip", number = "Race number"
+        case garage = "Garage", kit, body, helmet, suit, equip, number
         case trial = "Time Trial", quick = "Quick Race", event = "Race Event", settings = "Settings"
         case preset = "Event", rules = "Event rules", qualifier, second, scoring, finale
         case start = "Start", grid, length, format, ai, traffic = "Traffic"
@@ -35,7 +35,18 @@ final class Weekend {
     func ruleField(_ item:Item) -> RaceMeeting.Rules.Field? {
         RaceMeeting.Rules.Field.allCases.first { Self.option($0) == item }
     }
+    private static func garageItem(_ field: GarageField) -> Item {
+        switch field {
+        case .kit: return .kit
+        case .body: return .body
+        case .helmet: return .helmet
+        case .suit: return .suit
+        case .number: return .number
+        case .equip: return .equip
+        }
+    }
     func title(_ item:Item) -> String {
+        if let field = GarageField.allCases.first(where:{ Self.garageItem($0) == item }) { return field.rawValue }
         if let field = ruleField(item) { return field.rawValue }
         if item == .next, let title = meeting?.report?.nextTitle { return "Start "+title }
         if item == .points && run.qualifying { return "Starting grid" }
@@ -196,7 +207,7 @@ final class Weekend {
         switch page {
         case .home: return [.trial,.quick,.event] + (checkpoint == nil ? [] : [.continueEvent]) + [.garage,.settings]
         case .venues: return []
-        case .garage: return [.kit,.body,.helmet,.suit,.number,.equip]
+        case .garage: return GarageField.allCases.map(Self.garageItem)
         case .setup:
             if mode == .trial { return [.traffic,.start,.back] }
             var rows = RaceSetupField.allCases.map(Self.item)
@@ -359,7 +370,7 @@ final class Weekend {
             draft[part] = (draft[part]+kits.count+step)%kits.count
             if item == .helmet { cockpit = false }
         case .number:
-            draftNumber = (draftNumber+98+step)%99+1
+            draftNumber = GarageField.adjustedNumber(draftNumber,by:step)
             angle = .pi/2
             cockpit = false
         case .equip:

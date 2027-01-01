@@ -10,6 +10,32 @@ import RacingCore
             try bytes.write(to:root.appendingPathComponent(name+".png"))
         }
         let c = Course(track:Circuit(.hindmarsh),.electric,versus:.electric,previewOnly:true)
+        if CommandLine.arguments.contains("--overview") {
+            let store = ClubStore()
+            store.saved = TeamKit.reef.applying(to:DriverLook())
+            var flow = StudioFlow(overview:true,draft:store.equipped)
+            for (name,w,h) in [("reef",1280,720),("compact",568,320),("studio",1000,700),("tablet",1194,834),("tv",1920,1080),("mix",1280,720),("onboard",1280,720)] {
+                if name == "mix" {
+                    for action: StudioCommand in [.move(1,0),.move(0,1),.move(0,1),.move(1,0),.move(1,0),.move(0,1),.move(1,0)] {
+                        flow.send(action,count:0,owned:false)
+                    }
+                }
+                if name == "onboard" { flow.send(.rotate,count:0,owned:false) }
+                let screen = DriverStudio(store:store,reviewCourse:c,reviewFlow:flow).frame(width:CGFloat(w),height:CGFloat(h))
+                try save(ImageRenderer(content:screen).cgImage!,name)
+            }
+            let car = Drive(c.lap)
+            let timing = TimeTrial(car,pace:.solo)
+            for step in -1...1 {
+                var scene = Scene(course:c,pose:car.pose,camera:.driver,guide:false,compare:false,motion:Motion())
+                scene.motion.roadAngle = Float(step)*0.23
+                scene.pose.input.steering = Float(step)*0.5
+                let frame = Image(decorative:scene.preview(1000,700),scale:1)
+                    .overlay(alignment:.topLeading) { LapComparison(trial:timing,lap:car.laps+1).padding(24) }
+                try save(ImageRenderer(content:frame).cgImage!,"wheel-\(step)")
+            }
+            return
+        }
         if CommandLine.arguments.contains("--journey") {
             let club = ClubStore()
             club.saved = DriverLook()
