@@ -9,6 +9,13 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Preview · Infield','port','pre169layout','port','layout'],
+ ['Circuit · cancel','port','editpreview','port','editcancel'],
+ ['Setup · portable','port','pre169timed','port','timed'],
+ ['Length · touch','phone','pre169timed','phone','timed'],
+ ['Length · TV','tele','pre169timed','tele','timed'],
+ ['Event · TV','tele','pre169event','tele','event'],
+ ['Event · portable','port','pre169event','port','event'],
  ['4K · scale','tele','oldbounds','tele','newbounds'],
  ['568 pt · spacing','phone','oldbounds','phone','newbounds'],
  ['Portable · layouts','port','oldbounds','port','layout'],
@@ -81,6 +88,9 @@ const pairs = [
 ]
 const notes = {
  pre165race:'Prior host captures. The mobile map was still loading. Compare controls and spacing independently of the preview.',
+ editpreview:'Changing the circuit from Quick Race setup. The scene follows Port Melbourne while Hindmarsh remains saved.',
+ editcancel:'Back restores Hindmarsh and returns focus to Circuit. Compare with the fresh Start focus on Quick Race setup.',
+ pre169layout:'Before the fix the map changed to Infield while the background still showed the previous track.',
  timed:'Five minutes at Hindmarsh. Check the finish rule on all six profiles.',
  race:'Compare the venue heading, format, length, skill, grid and Start. TV and mobile use a preloaded map in this projection.',
  oldfork:'161 · The outside barrier turns across the approach before pit entry.',
@@ -265,7 +275,7 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('port','oldbounds','port','layout')
+} else openPair('port','pre169layout','port','layout')
 
 // Use the same manifest as the viewer and PDF. A missing image is never a pass.
 const header = document.createElement('tr')

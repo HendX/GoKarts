@@ -1,4 +1,4 @@
-# Platform readiness · local playtest cycle 168
+# Platform readiness · local playtest cycle 169
 
 Update this matrix every cycle with evidence and unresolved gates. Status applies to the specific environment named. T means tested within the stated scope, I implemented without that runtime test, P partial, L planned, B blocked by a prerequisite. Host tests for shared code never confer T on a target. A tested build does not imply shipping approval.
 
@@ -24,6 +24,8 @@ Update this matrix every cycle with evidence and unresolved gates. Status applie
 |PS5 Pro|B|L|L|L|L|L|L|L|B|B|B|
 
 ## Evidence and gates
+
+169 · Mac 551 tests passed, 3 environment skips. iOS and tvOS device and simulator SDK links passed. Reviewed projected controls, not physical taps or TV focus. Windows gameplay adapter on Mac exercised 18 layouts and 15 scripted journeys. One Infield upload plus offscreen capture took 146 ms on the Mac adapter, excluding course preparation and dwell. Measure native Windows frame stalls. No new device, store or console evidence.
 
 168 · 549 Mac tests passed, three environment skips. iOS and tvOS device and simulator SDK links passed. Ten host viewport profiles and four portable browser captures checked. Portable adapter exercised 18 layouts on Mac. Windows hardware, Steam, Android, Deck and console status unchanged. Verify TV focus after scaling and actual phone insets before advancing release status.
 

@@ -1,11 +1,14 @@
 # Player experience priorities
 
-## UI consistency register · 168
+## UI consistency register · 169
 
 |Severity / class|Screen, configuration and evidence|Cause → expected behaviour|Status and follow-up|
 |---|---|---|---|
+|High · preview defect|[Infield before](Validation/ScreenTour/shots/port-pre169layout.jpg), portable 960×540|Scene and kart pose used the saved route → follow the highlighted route without saving|Fixed in Weekend and Playable. Profile synchronous upload and rapid scrolling on Windows.|
+|High · navigation defect|[Quick Race](Validation/ScreenTour/shots/port-editcancel.jpg), portable and mobile|Portable omitted Circuit. Long lists required retracing steps → return to Circuit after edits and Start on fresh selection|SetupFocus and adapter journeys passed. Verify physical controller wrap and handoff.|
+|Medium · shared component|[Duration](Validation/ScreenTour/shots/phone-timed.jpg) 844×390 and [TV](Validation/ScreenTour/shots/tele-timed.jpg) 1080p|Phone duplicated increment action, TV launch scrolled away → explicit steps and pinned action|Reviewed RaceLengthLabel and projected actions. Verify dynamic TV measurement, scroll and focus on hardware.|
 |High · navigation defect|[Portable layout](Validation/ScreenTour/shots/port-oldbounds.jpg) 960×540 → confirm → setup → Back|Returning retained layout focus. Restore card while retaining route and filters|VenueMenu.restore passed adapter journey. Check native gamepad.|
-|Medium · visual inconsistency|[Portable Infield](Validation/ScreenTour/shots/port-layout.jpg) 960×540|Cycle label hid alternatives. Show all routes and separate selection from focus|Shared layoutOptions reviewed. Background still shows committed venue while browsing.|
+|Medium · visual inconsistency|[Portable Infield](Validation/ScreenTour/shots/port-layout.jpg) 960×540|Cycle label hid alternatives. Show all routes and separate selection from focus|Shared layoutOptions reviewed. Preview follows settled focus in 169.|
 |Medium · responsive layout|[Compact](Validation/ScreenTour/shots/phone-oldbounds.jpg) 568×320|Setup spacing squeezed Select against the rail and tour omitted shell bounds|Shared MenuViewport measured 300 pt vs 276. Check physical safe areas.|
 |High · shared component defect|[TV browser](Validation/ScreenTour/shots/tele-beforetracks.jpg) 1080p|Disabled parent dimmed all cards → keep remote labels at full contrast|Fixed in VenueScreen. Verify native remote focus.|
 |High · navigation defect|[Return](Validation/ScreenTour/shots/phone-returned.jpg) phone, tablet, TV. Choose NSW, Infield, setup, Back|Recreated picker dropped filters → restore compatible choices and card focus|VenueMenu.restore tested on host. Check handoff and return via TV Circuit.|

@@ -1,8 +1,8 @@
-# Screen tour · 1.0 (168) with 158–167 comparisons
+# Screen tour · 1.0 (169) with 158–168 comparisons
 
-Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 69 pairs.
+Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 76 pairs.
 
-The [manifest](screens.js) indexes 369 images at 105 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
+The [manifest](screens.js) indexes 378 images at 110 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
 
 ## Visual consistency matrix and acceptance rules
 
@@ -59,13 +59,30 @@ Compare the [old profile](shots/mac-seatoldside.jpg) and [new profile](shots/mac
 |HUD and launch|[Touch](shots/phone-racehud.jpg) moves the minimap up to clear pedals. [TV](shots/tele-racehud.jpg) leaves it low. This has a functional reason. The [title](shots/phone-title.jpg) now uses Continue across Apple layouts.|Keep the touch clearance. Check live input handoff and VoiceOver. Compare legibility over the same live circuit.|
 |Alternate layouts|[Mac](shots/mac-layout.jpg), [TV](shots/tele-layout.jpg) and [portable](shots/port-layout.jpg) now show Moore Park Infield. Mac has card focus. All three routes are visible in the portable adapter.|Match physical input, mode and focus before comparing controller journeys.|
 
+## Setup and preview · 169
+
+Compare the five-minute Hindmarsh Quick Race across all six profiles. [Phone before](shots/phone-pre169timed.jpg) → [after](shots/phone-timed.jpg), [TV](shots/tele-timed.jpg) and [portable](shots/port-timed.jpg). Check both duration controls and the finish rule. The event pages show different presets. Compare the action placement independently of the schedule.
+
+[Old Infield](shots/port-pre169layout.jpg) → [settled preview](shots/port-layout.jpg). From Quick Race setup choose Circuit, highlight [Port Melbourne](shots/port-editpreview.jpg), then [cancel](shots/port-editcancel.jpg). The saved course stays Hindmarsh and focus returns to Circuit. Fresh confirmation lands on Start. The map responds immediately. A 160 ms dwell avoids loading each intervening scene when moving quickly.
+
+From a release test build run these comparisons. The last two take the directory of raw frames from TrialAdapter with EGL capture enabled.
+
+```sh
+bash Tools/Validation/run.sh MenuReview .build/setup-tour --setup-tour --shipping small hd
+python3 Tools/Validation/compare_tour.py .build/setup-tour --mac-setup
+python3 Tools/Validation/compare_tour.py CAPTURE_DIRECTORY --portable-browser
+python3 Tools/Validation/compare_tour.py CAPTURE_DIRECTORY --portable-setup
+```
+
+Mac Dashboard uses pad hints and directly selected states. Mobile and TV use static host projections with preloaded maps, simulated touch or remote layout and fixed scroll positions. The TV projection uses content height in place of native measurement. Test actual focus, scrolling, safe areas and controller transitions on hardware. Portable uses scripted actions and the Mac EGL adapter, with the real scene binding checked before capture.
+
 ## Browser display and focus · 168
 
 [Compact before](shots/phone-oldbounds.jpg) and [after](shots/phone-newbounds.jpg) use 568×320. The previous tour missed the height reserved by the mobile setup shell. The prior view was recaptured with the old height calculation, using the same host component and zero safe insets. BrowserReview and the game now share MenuViewport. The browser uses 300 points instead of 276 here. Tablet captures now reflect the 710-point limit.
 
 [UHD before](shots/tele-oldbounds.jpg) and [after](shots/tele-newbounds.jpg) use 3840×2160 logical points. MenuForeground keeps the same proportions as HD when both dimensions double. The new HD/UHD comparison caught all five previous discrepancies. For Infield the mean absolute luminance difference on the resized review images fell from 17.81 to 0.47 on a 0–255 scale. No hardware or viewing-distance assessment is implied.
 
-[Previous selector](shots/port-oldbounds.jpg) → [layout focus](shots/port-layout.jpg) → [State](shots/port-filterfocus.jpg) → [NSW](shots/port-filtered.jpg) → [card after setup](shots/port-returned.jpg). Compare TrialAdapter frames from the same development scene with `python3 Tools/Validation/compare_tour.py CAPTURE_DIRECTORY --portable-browser`. The script uses keyboard actions in Quick Race on Mac. Background scenery follows the committed track during browsing, so it can differ from the previewed route. Inspect live streaming cost before switching the scene on focus.
+[Previous selector](shots/port-oldbounds.jpg) → [layout focus](shots/port-layout.jpg) → [State](shots/port-filterfocus.jpg) → [NSW](shots/port-filtered.jpg) → [card after setup](shots/port-returned.jpg). Compare TrialAdapter frames from the same development scene with `python3 Tools/Validation/compare_tour.py CAPTURE_DIRECTORY --portable-browser`. The script uses keyboard actions in Quick Race on Mac. The earlier committed-scene mismatch is preserved in the 169 comparison.
 
 ## Circuit browser · 167
 

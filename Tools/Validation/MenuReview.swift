@@ -25,7 +25,7 @@ private final class SilentReviewOutput: GameAudioOutput {
         let layout = CommandLine.arguments.contains("--layout")
         let catalogue = CommandLine.arguments.contains("--catalogue")
         let rentals = CommandLine.arguments.contains("--rentals")
-        let selectedSizes = CommandLine.arguments.dropFirst(2).filter { $0 != "--moore" && $0 != "--settings" && $0 != "--victoria" && $0 != "--perth" && $0 != "--oxley" && $0 != "--custom" && $0 != "--gp" && $0 != "--timed" && $0 != "--meeting" && $0 != "--full-grid" && $0 != "--paused" && $0 != "--indoor" && $0 != "--consumer" && $0 != "--shipping" && $0 != "--canberra" && $0 != "--national" && $0 != "--circuit-lab" && $0 != "--mallala" && $0 != "--north" && $0 != "--rentals" && $0 != "--stick" && $0 != "--rig" && $0 != "--room" && $0 != "--layout" && $0 != "--results" && $0 != "--catalogue" }
+        let selectedSizes = CommandLine.arguments.dropFirst(2).filter { $0 != "--setup-tour" && $0 != "--moore" && $0 != "--settings" && $0 != "--victoria" && $0 != "--perth" && $0 != "--oxley" && $0 != "--custom" && $0 != "--gp" && $0 != "--timed" && $0 != "--meeting" && $0 != "--full-grid" && $0 != "--paused" && $0 != "--indoor" && $0 != "--consumer" && $0 != "--shipping" && $0 != "--canberra" && $0 != "--national" && $0 != "--circuit-lab" && $0 != "--mallala" && $0 != "--north" && $0 != "--rentals" && $0 != "--stick" && $0 != "--rig" && $0 != "--room" && $0 != "--layout" && $0 != "--results" && $0 != "--catalogue" }
         let sizes: [(String,CGFloat,CGFloat,CGFloat)] = [
             ("small",1000,700,1),("tv",3840,2160,1),("wide",3440,1440,1),
             ("hd",1920,1080,1),("retina",1920,1080,2),("qhd",2560,1440,1)]
@@ -44,6 +44,24 @@ private final class SilentReviewOutput: GameAudioOutput {
                     try png.write(to:dir.appendingPathComponent(key+"-"+name+".png"))
                 }
             }
+        }
+        if CommandLine.arguments.contains("--setup-tour") {
+            precondition(CommandLine.arguments.contains("--shipping"))
+            for mode in [GameMode.race,.trial] {
+                s.chooseMode(mode)
+                s.pickTrack(.kart(.hindmarsh))
+                s.enterGarage()
+                if mode == .race {
+                    s.raceFormat = .laps(3)
+                    try capture("race")
+                    s.raceFormat = .minutes(5)
+                    try capture("timed")
+                } else {
+                    try capture("trial")
+                }
+                s.menu = [.home]
+            }
+            return
         }
         if moore && !CommandLine.arguments.contains("--meeting") {
             s.chooseMode(.trial)

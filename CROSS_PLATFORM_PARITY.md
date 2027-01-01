@@ -1,6 +1,8 @@
-# Emu Karts parity register · local 1.0 (168)
+# Emu Karts parity register · local 1.0 (169)
 
 ## Latest review
+
+169 · [Setup and preview](Validation/ScreenTour/README.md#setup-and-preview--169). SetupFocus governs launch vs Circuit on touch, TV and portable. TV uses native scrolling and remote focus. Touch and portable directions wrap. The portable race scene now follows the preview after a 160 ms dwell. Reuse the same course for geometry, kart pose, grade and confirmation. Return without writing preferences on cancel. Portable setup still omits Lights, and Apple and portable event option ordering differs. Verify live TV focus and native GPU upload time.
 
 168 · [Browser display and focus](Validation/ScreenTour/README.md#browser-display-and-focus--168). VenueMenu supplies the alternate route names, focus and selection for portable and Apple browser labels. Portable returns to card focus through restore. Touch keeps Back and Select, remote uses native input. TV foreground scaling affects home, circuits and setup. Only the browser was rendered through the new TV container here. Compare the setup scroll and remote return on hardware. The portable background follows committed scenery. Map rotation, region text and race mode still differ.
 

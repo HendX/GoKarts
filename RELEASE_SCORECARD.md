@@ -2,6 +2,10 @@
 
 **Hold distribution.** This assessment grades readiness of the available experience. Unacceptable means a blocking failure or missing deliverable. Functional but unfinished means a working path with important gaps. Good means convincing evidence in the tested context. Release quality requires the device, reliability and presentation gates to pass. Excellent additionally requires outstanding player feedback. No area has earned either of the last two grades yet.
 
+## 169 · race setup
+
+Six Mac setup comparisons and 41 browser repeat checks passed. The portable route now covers preview, cancellation, launch and event restart. Native scene upload latency, physical input and TV focus continue to gate parity. Distribution stays on hold.
+
 ## 168 · display and navigation
 
 The HD/UHD comparison flagged all five prior browser states and passed all five revised states. 41 repeat pairs, 19 Apple references and four portable adapter comparisons passed. Contrast and spacing are host observations. Physical focus, safe areas, controller handoff and native Windows remain open. Keep distribution on hold.

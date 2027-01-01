@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (169) · race setup and circuit preview
+
+[Tour](Validation/ScreenTour/index.html) has 378 captures at 110 stops. Shared setup focus, wrapped long lists, separated TV Start and Done from options and aligned race length on phone and TV. Portable now follows settled focus without committing selection. Fixed an adapter capture that placed the preview camera in the previously loaded world. Rechecked the scene identifier before submission. Check native streaming cost, phone controller handoff and TV scrolling next. No circuit, commercial or ScadBox changes.
+
 ## Local 1.0 (168) · responsive browser and portable focus
 
 [Tour](Validation/ScreenTour/index.html) now has 369 captures at 105 stops. Reused layout selection and route labels, restored portable card focus and corrected short-phone and logical UHD bounds. Tests cover alternate selection during filtering and display scaling. The first NSW fixture exposed a stale venue after cycling through other states during cleanup. Explicitly restore the test route before continuing the catalogue sweep. No circuit, release rights or ScadBox changes.

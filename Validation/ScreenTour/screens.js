@@ -40,6 +40,8 @@ const screens = [
 ["Settings", "display", "Display", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Quick Race", "race", "Quick Race setup", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Quick Race", "timed", "Timed setup", ["mac", "small", "phone", "tablet", "tele", "port"]],
+["Quick Race", "editpreview", "Preview Port Melbourne", ["port"]],
+["Quick Race", "editcancel", "Cancel circuit change", ["port"]],
 ["Quick Race", "racehud", "Race HUD", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Quick Race", "chase", "Chase camera", ["port"]],
 ["Quick Race", "prior", "Pause before fix", ["port"]],
@@ -103,5 +105,8 @@ const screens = [
 ["Earlier session", "beforeloading", "Preparing circuit · previous", ["phone", "tablet", "tele"]],
 ["Earlier session", "beforefailure", "Session interrupted · previous", ["phone", "tablet", "tele"]],
 ["Earlier browser", "beforetracks", "Circuit browser · previous", ["mac", "small", "phone", "tablet", "tele", "port"]],
-["Earlier browser", "beforelayout", "Alternate layout · previous", ["mac", "small", "port"]]
+["Earlier browser", "beforelayout", "Alternate layout · previous", ["mac", "small", "port"]],
+["Earlier setup", "pre169layout", "Infield preview · previous", ["port"]],
+["Earlier setup", "pre169timed", "Five minutes · previous", ["phone", "tablet", "tele", "port"]],
+["Earlier setup", "pre169event", "Race Event · previous", ["tele", "port"]]
 ]
