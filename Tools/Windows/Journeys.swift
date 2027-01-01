@@ -37,15 +37,35 @@ extension CoreSmoke {
             return reopened
         }
         func press(_ actions:Weekend.Action...) { for a in actions { g.act(a) } }
-        press(.up,.confirm,.down,.right)
-        precondition(!g.hud)
-        press(.left,.down,.down,.confirm,.down,.left)
-        precondition(g.page == .audio && g.mixer.mix.kart == 0.9)
+        press(.up,.confirm)
+        precondition(g.items == [.controls,.audio,.display,.back])
+        capture(g,600)
+        press(.confirm,.right)
+        precondition(g.page == .section(.controls) && g.response == .circuit)
+        precondition(Weekend(UserDefaults(suiteName:suite)).response == .circuit)
+        capture(g,605)
+        press(.left,.back)
+        precondition(g.items[g.focus] == .controls && g.response == .low)
+        press(.down,.down,.confirm,.down,.right)
+        precondition(g.page == .section(.display) && !g.hud)
+        capture(g,606)
+        press(.left,.back)
+        precondition(g.items[g.focus] == .display)
+        press(.up,.confirm,.down,.left)
+        precondition(g.page == .section(.audio) && g.mixer.mix.kart == 0.9)
         let options = Weekend(UserDefaults(suiteName:suite))
         precondition(options.hud && options.mixer.mix.kart == 0.9)
         capture(g,33)
         press(.right,.back,.back,.down,.confirm,.down,.confirm)
         precondition(g.page == .driving && g.mode == .trial)
+        g.suspend()
+        press(.down,.confirm,.confirm,.right,.back,.back,.up,.confirm)
+        precondition(g.page == .driving && g.response == .circuit)
+        g.advance(1/60,Controls(),digital:false,thumbstick:true)
+        precondition(g.run.drive.stickResponse == .circuit)
+        g.suspend()
+        press(.down,.confirm,.confirm,.left,.back,.back,.up,.confirm)
+        precondition(g.page == .driving && g.response == .low)
         func race(_ id:Int) throws {
             let start = ProcessInfo.processInfo.systemUptime
             var audio = Data()
@@ -63,9 +83,11 @@ extension CoreSmoke {
                     precondition(g.items == [.resume,.settings,.restart,.home])
                     press(.down,.confirm)
                     precondition(g.page == .settings && g.settingsParent == .pause)
+                    if id == 40 { capture(g,604) }
                     press(.back)
                     precondition(g.page == .pause && g.items[g.focus] == .settings)
                     if id == 30 { capture(g,603) }
+                    if id == 40 { capture(g,607) }
                     press(.up)
                     precondition(g.items[g.focus] == .resume && g.run === originalRun)
                     g.advance(0.1,Controls(gas:1),digital:false)
@@ -79,7 +101,7 @@ extension CoreSmoke {
                     sawExpiry = true
                     capture(g,id+3)
                 }
-                if !sawPending && g.pending && g.run.qualifying {
+                if !sawPending && g.pending && (g.run.qualifying || id == 40) {
                     sawPending = true
                     capture(g,id+5)
                 }

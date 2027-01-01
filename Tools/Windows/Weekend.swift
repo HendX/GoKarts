@@ -2,7 +2,7 @@ import Foundation
 
 /// Host-independent actions. All routes use the same SoloRun as the Apple local game.
 final class Weekend {
-    enum Page { case home, venues, garage, setup, rules, settings, audio, driving, pause, results, standings }
+    enum Page: Equatable { case home, venues, garage, setup, rules, settings, section(SettingsCategory), driving, pause, results, standings }
     enum Mode: String, CaseIterable { case trial = "Time Trial", quick = "Quick Race", event = "Race Event" }
     enum Action { case up, down, left, right, confirm, back, camera, restart }
     enum Item: String {
@@ -10,7 +10,7 @@ final class Weekend {
         case trial = "Time Trial", quick = "Quick Race", event = "Race Event", settings = "Settings"
         case preset = "Event", rules = "Event rules", qualifier, second, scoring, finale
         case start = "Start", grid, length, format, ai, traffic = "Traffic"
-        case audio = "Audio", kart = "Kart", opponents = "Opponents", cues = "Race cues", menu = "Menu"
+        case controls, display, steering = "Steering", audio, kart = "Kart", opponents = "Opponents", cues = "Race cues", menu = "Menu"
         case camera = "Camera", volume = "Master", hud = "HUD", units = "Speed", back = "Back"
         case continueEvent = "Resume event"
         case again = "Race again", configure = "Race setup"
@@ -56,7 +56,22 @@ final class Weekend {
         case .equip: return .equip
         }
     }
+    // Only expose sections with working backends. The portable renderer
+    // does not yet draw a racing line or provide the lean assist.
+    private static let sections: [(category:SettingsCategory,item:Item)] = SettingsCategory.allCases.compactMap {
+        switch $0 {
+        case .controls: return ($0,.controls)
+        case .audio: return ($0,.audio)
+        case .display: return ($0,.display)
+        case .assists: return nil
+        }
+    }
+    private var inSettings: Bool {
+        if case .section = page { return true }
+        return page == .settings
+    }
     func title(_ item:Item) -> String {
+        if let section = Self.sections.first(where:{ $0.item == item }) { return section.category.rawValue }
         if let field = GarageField.allCases.first(where:{ Self.garageItem($0) == item }) { return field.rawValue }
         if let field = ruleField(item) { return field.rawValue }
         if item == .next, let title = meeting?.report?.nextTitle { return "Start "+title }
@@ -119,6 +134,7 @@ final class Weekend {
     var focus = 0
     var mode = Mode.trial
     var grid = 0, difficulty = 0, traffic = 0, length = 3
+    private(set) var response = StickResponse.low
     var timed = false, chase = false, hud = true, mph = false, volume = 8
     var preset = RaceMeeting.Preset.sprint
     var rules = RaceMeeting.Rules()
@@ -173,7 +189,7 @@ final class Weekend {
     var mixer = EffectsMixer()
     var settingsParent = Page.home
     var previewSeconds:Float = 0
-    var preview: Bool { page == .venues || page == .home || page == .setup || page == .rules || ((page == .settings || page == .audio) && settingsParent == .home) }
+    var preview: Bool { page == .venues || page == .home || page == .setup || page == .rules || (inSettings && settingsParent == .home) }
     var cameraMode: Int32 { page == .garage ? (cockpit ? 4:3) : preview || page == .standings || page == .results ? 2 : chase ? 1 : 0 }
     var visiblePose: Pose {
         if page == .garage {
@@ -195,6 +211,7 @@ final class Weekend {
         self.storage = storage
         run = SoloRun(course:course,racing:true,laps:3,difficulty:.club,storage:nil)
         mixer.mix = RaceMix.load(storage)
+        if let raw = storage?.string(forKey:"apex.stickResponse"), let saved = StickResponse(rawValue:raw) { response = saved }
         if let raw = storage?.string(forKey:"event.preset.v1"), let value = RaceMeeting.Preset(rawValue:raw) { preset = value }
         if let data = storage?.data(forKey:"event.rules.v1"), let draft = try? JSONDecoder().decode(RaceMeeting.Rules.self,from:data) { rules = draft }
         if let prefs = storage?.dictionary(forKey:"weekend.v1") as? [String:Int] {
@@ -228,8 +245,11 @@ final class Weekend {
             }
             return rows + [.start,.back]
         case .rules: return RaceMeeting.Rules.Field.allCases.map(Self.option) + [.back]
-        case .settings: return [.camera,.hud,.units,.audio,.back]
-        case .audio: return [.volume,.kart,.opponents,.cues,.menu,.back]
+        case .settings: return Self.sections.map(\.item) + [.back]
+        case .section(.controls): return [.steering,.back]
+        case .section(.display): return [.camera,.hud,.units,.back]
+        case .section(.assists): return [.back]
+        case .section(.audio): return [.volume,.kart,.opponents,.cues,.menu,.back]
         case .pause: return Self.pauseItems
         case .results: return mode == .event ? [.points] : [.again,.configure,.home]
         case .standings: return meeting?.complete == true ? [.home] : [.next,.home]
@@ -244,10 +264,10 @@ final class Weekend {
         case .setup: return mode.rawValue
         case .rules: return "Event rules"
         case .settings: return "Settings"
-        case .audio: return "Audio"
+        case .section(let category): return category.rawValue
         case .pause: return "Paused"
-        case .standings: return run.qualifying ? "Qualifying results" : "Event standings"
-        case .results: return pending ? "Provisional results" : "Race results"
+        case .standings: return run.qualifying ? RaceOrder.screenTitle(qualifying:true) : "Event standings"
+        case .results: return RaceOrder.screenTitle(qualifying:run.qualifying)
         case .driving: return ""
         }
     }
@@ -280,6 +300,7 @@ final class Weekend {
         case .length: return RaceFormat.local(timed:timed,amount:length).label
         case .format: return RaceFormat.modeLabel(timed)
         case .volume: return "\(volume*10)%"
+        case .steering: return response.rawValue
         case .camera: return chase ? "Chase" : "Driver"
         case .hud: return hud ? "On" : "Off"
         case .units: return mph ? "MPH" : "KM/H"
@@ -323,7 +344,7 @@ final class Weekend {
         if action == .back {
             mixer.trigger(.back)
             switch page {
-            case .audio: show(.settings,3)
+            case .section(let category): show(.settings,Self.sections.firstIndex { $0.category == category } ?? 0)
             case .settings:
                 if settingsParent == .home { returnHome(to:.settings) }
                 else { show(.pause,Self.pauseItems.firstIndex(of:.settings) ?? 0) }
@@ -418,7 +439,13 @@ final class Weekend {
         case .camera: chase.toggle()
         case .hud: hud.toggle()
         case .units: mph.toggle()
-        case .audio: show(.audio)
+        case .controls,.audio,.display:
+            if let section = Self.sections.first(where:{ $0.item == item }) { show(.section(section.category)) }
+        case .steering:
+            let options = StickResponse.allCases
+            let index = options.firstIndex(of:response) ?? 0
+            response = options[(index+options.count+step)%options.count]
+            storage?.set(response.rawValue,forKey:"apex.stickResponse")
         case .kart,.opponents,.menu,.cues:
             if let key = channel(item) {
                 let v = Int((mixer.mix[keyPath:key]*10).rounded())
@@ -445,6 +472,7 @@ final class Weekend {
         guard page == .driving else { return }
         if seconds > 0.25 { suspend(); return }
         let lights = run.lights, lap = run.drive.laps
+        run.drive.stickResponse = response
         run.drive.thumbstickSteering = thumbstick
         let distance = run.drive.distanceRun, elapsed = run.drive.elapsed
         let contact = run.drive.contact

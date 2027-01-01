@@ -230,8 +230,7 @@ final class Overlay {
             return
         }
         let eventSetup = game.page == .setup && game.mode == .event
-        if game.page == .garage { text("GARAGE",322,62,24,cream) }
-        else if !home { text(game.title,72,results || eventSetup ? 130:160,46,cream) }
+        if !home { text(game.title.uppercased(),322,62,24,cream) }
         if eventSetup || game.page == .rules {
             let plan = game.plan
             let format = RaceFormat.local(timed:game.timed,amount:game.length)
@@ -375,8 +374,13 @@ final class Overlay {
                 }
             }
             let rank = (ids.firstIndex(of:27) ?? 0)+1
-            box(770,121,446,55,lime,cut:13)
-            text("P\(rank)   /   "+game.venueName,801,133,24,green)
+            let headline = order.headline(qualifying:game.run.qualifying,event:game.mode == .event,pending:game.pending)
+            let place = standings ? "P"+String(rank) : headline.place
+            text(place,77,120,46,cream)
+            text(game.venueName,203,128,31,cream)
+            let status = standings ? (game.meeting?.complete == true ? "Final standings" : "Next grid") : headline.status
+            box(770,121,446,55,headline.won && !standings ? lime : green,cut:13)
+            text(status.uppercased(),993,136,21,headline.won && !standings ? green : cream,center:true)
             box(770,196,446,177,0xeb14100f)
             if standings, let event = game.meeting {
                 text(game.preset.rawValue+"   /   "+event.rounds[event.index-1].title,799,222,24,cream)
@@ -387,6 +391,13 @@ final class Overlay {
                 } else { text("Event complete",799,275,30,lime) }
                 if game.saveFailed { text("Could not save progress",799,332,17,orange) }
                 else if !event.complete && game.checkpoint != nil { text("Progress saved",799,332,17,cyan) }
+            } else if !game.pending, game.mode == .event, let scores = game.meeting?.report,
+                      let mine = scores.rows.first(where:{ $0.number == order.viewerNumber }) {
+                text("EVENT   /   P"+String(mine.rank),799,212,18,cyan)
+                text(String(mine.total)+" pts   /   +"+String(mine.earned),799,243,30,cream)
+                if let slot = mine.next, let next = scores.nextTitle {
+                    text(next+"   /   Start P"+String(slot),799,308,24,lime)
+                } else { text("Event complete",799,308,24,lime) }
             } else if game.history.indices.contains(game.reviewing) {
                 let review = game.history[game.reviewing]
                 text("Lap \(game.reviewing+1) / \(game.history.count)",797,210,19,cyan)
