@@ -30,7 +30,7 @@ for (i,row) in rows.enumerated() {
     pdf.beginPDFPage(nil)
     pdf.setFillColor(color(0x081613))
     pdf.fill(bounds)
-    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (171)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
+    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (172)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
     label((row[0] as! String).uppercased()+"     /     "+(row[2] as! String).uppercased(),42,841,38,0xfff2d9,"Helvetica-BoldOblique")
     label(String(format:"%02d  /  %02d",i+1,rows.count),1510,848,25)
     for (j,(profile,title)) in profiles.enumerated() {
@@ -54,6 +54,9 @@ for (i,row) in rows.enumerated() {
     label("OFFSCREEN REVIEW    /    All views generated on macOS. Mobile and TV layouts are projections. Windows uses a Mac test adapter.",42,58,19,0x5edfc8)
     let note: String
     switch key {
+    case "focuspause","focusfirstrule","focusrulesreturn": note = "Requested focus shown in a Mac layout projection. Native TV focus and remote input require separate testing."
+    case "handoff","tinyhandoff": note = "Host callbacks. Tap plus from three laps, then controller Right. Check five laps with Length focused."
+    case "binding","visor","plate": note = "Apple shows Reef. Portable shows an edited mixed kit. Compare available controls and the selected surface."
     case "editpreview","editcancel": note = "Portable Quick Race. Move from Hindmarsh to Port Melbourne, wait for the scene and cancel. Check Circuit focus and restored map."
     case "pre169layout": note = "Earlier portable picker. The map showed Infield before the 3D scene could follow the highlighted layout."
     case "oldbounds","newbounds": note = "Host views at 568 x 320 and 3840 x 2160 logical points. Previous portable selector at 960 x 540. See Alternate layout for current."

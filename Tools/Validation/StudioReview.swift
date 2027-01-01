@@ -81,7 +81,7 @@ import RacingCore
             }
             let regions = [("kart",0),("wrap",1),("secondary",9),("accent",10),("helmetpaint",4),
                            ("stripe",5),("helmet",14),("suitpaint",6),("trim",15),("suit",19),
-                           ("gloves",7),("wheel",8),("name",0),("number",0)]
+                           ("gloves",7),("visor",13),("binding",21),("plate",12),("wheel",8),("name",0),("number",0)]
             for (name,id) in regions {
                 var state = StudioFlow(overview:true,draft:store.equipped)
                 if name == "number" {

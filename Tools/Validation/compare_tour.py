@@ -78,7 +78,8 @@ def main():
         if args.portable_garage:
             frames = (("kart",810),("secondary",811),("accent",812),("helmetpaint",813),
                       ("stripe",814),("suitpaint",815),("trim",816),("gloves",817),
-                      ("editordone",818),("editorreturned",819),("wrap",830),("helmet",831),("suit",832))
+                      ("editordone",818),("editorreturned",819),("wrap",830),("helmet",831),("suit",832),
+                      ("visor",848),("binding",849),("plate",850))
         for state, index in frames:
             file = args.directory / f"frame-{index}.rgba"
             issue = compare(tour / "shots" / f"port-{state}.jpg", file) if file.is_file() else "missing"

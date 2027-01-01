@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (172) · Controller handoff and portable palettes
+
+[Tour](Validation/ScreenTour/README.md#input-handoff-and-wardrobe--172) has 426 captures at 138 stops. Apple touch actions seed controller focus, Settings preserves GridMenu and TV tracks setup and pause destinations. Host handoff scripts reset preferences between viewport runs after identifying shared fixture state. Eleven independent wardrobe regions checked across eight kits, two cameras and five steering angles. Preview camera keeps helmets and plates visible. Next verify native TV remote and controller handoff, then separate glove and suit styles.
+
 ## Local 1.0 (171) · Compact navigation and Garage
 
 [Tour](Validation/ScreenTour/README.md#compact-garage--171) covers 412 images and 128 stops. Raised compact Garage rows to 44 pt minimum and shared scroll targeting with setup and Settings. Portable categories follow the shared part IDs. Host tests exercised locked preview rollback, mixed kits, wraparound, Done and restored tints. Mac signature and menu checked. Four SDK links passed. Next test live touch-to-pad handoff and TV focus, then decouple portable clothing styles.

@@ -9,6 +9,15 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Helmet · visor added','port','pre172helmetpaint','port','helmetpaint'],
+ ['Visor · camera','port','pre172helmet','port','visor'],
+ ['Visor · two profiles','phone','visor','port','visor'],
+ ['Wheel marker','phone','binding','port','binding'],
+ ['Plate colours','phone','plate','port','plate'],
+ ['Length · touch to pad','phone','race','phone','handoff'],
+ ['Length · small and large','phone','tinyhandoff','tablet','handoff'],
+ ['TV preview · rules','tele','focusfirstrule','tele','focusrulesreturn'],
+ ['TV preview · pause','tele','pause','tele','focuspause'],
  ['Compact · row height','phone','pre171garage','phone','garage'],
  ['Compact · focus','phone','pre171helmet','phone','helmet'],
  ['568 · wrap up','phone','tinyfirst','phone','tinylast'],
@@ -108,6 +117,10 @@ const notes = {
  pre165race:'Prior host captures. The mobile map was still loading. Compare controls and spacing independently of the preview.',
  editpreview:'Changing the circuit from Quick Race setup. The scene follows Port Melbourne while Hindmarsh remains saved.',
  editcancel:'Back restores Hindmarsh and returns focus to Circuit. Compare with the fresh Start focus on Quick Race setup.',
+ 'Focus preview':'Requested highlights projected in the Mac host. Native tvOS focus transitions and remote buttons are unverified.',
+ handoff:'Host setup actions. Touch + takes three laps to four. Controller Right changes Length to five without moving to Start.',
+ tinyhandoff:'568 × 320 host. Controller focus stays on Length after a touch adjustment.',
+ visor:'The portable preview turns to face the visor. Apple uses a closer camera. Different outfits are deliberate.',
  pre170event:'Earlier setup. The portable example used a custom eight-kart race. Compare Cup across profiles for the same field and distance.',
  rulesreturn:'Done returns to Event rules. Start remains a separate action.',
  customrules:'Wins scoring and double points on the final. Check both the points summary and the final row.',
@@ -127,7 +140,7 @@ const notes = {
  points:'Start the next heat, retry the original grid or leave. Retry does not add the previous finish to your starting score.',
 
  Start:'Compare the wordmark, title position, action order and where the primary action sits. Showroom backgrounds are omitted on the mobile host. Layouts and selected venues can vary.',
- Garage:'Apple keeps the same angled list from Garage into Customise. The portable editor groups eight colour regions and three kit style choices by category. The 568 × 320 stops are compact Mac host windows with controller hints. It lacks the Apple equipment library and locked paint catalogue. Apple size studies use the Mac preview renderer, including its input hints.',
+ Garage:'Apple keeps the same angled list from Garage into Customise. The portable editor groups eleven colour regions and three kit style choices by category. The 568 × 320 stops are compact Mac host windows with controller hints. It lacks the Apple equipment library and locked paint catalogue. Apple size studies use the Mac preview renderer, including its input hints.',
  Settings:'Settings and Controls use the same masthead as Garage. Compare device bindings and input options. Portable uses the shared categories and omits Assists until those features work.',
  'Build 158':'Earlier host reference. Compare the title, action order, table width and position of the selected driver.',
  'Quick Race':'Look for the same position, venue and status hierarchy. Mobile puts actions on the left. Compare the timer, invalid sectors and best clean lap across sizes.',
@@ -296,7 +309,7 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('port','pre171kart','port','kart')
+} else openPair('port','pre172helmetpaint','port','visor')
 
 // Use the same manifest as the viewer and PDF. A missing image is never a pass.
 const header = document.createElement('tr')

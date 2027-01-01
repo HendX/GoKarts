@@ -1,6 +1,10 @@
-# Emu Karts parity register · local 1.0 (171)
+# Emu Karts parity register · local 1.0 (172)
 
 ## Latest review
+
+172 · [Input handoff and wardrobe](Validation/ScreenTour/README.md#input-handoff-and-wardrobe--172). MenuFocus separates touch selection from directional scrolling. Native TV uses focus bindings with shared setup landing and saved EventMenuAction. Phone and tablet host callbacks passed. TV highlights were injected for visual review. Actual focus, controller events, overlays and reconnection require hardware.
+
+Wardrobe exports VisorTint, WheelBinding and NumberBoard choices from Apple with checked mesh patches and opt-in palettes. The portable adapter retains the full kart in frame and Apple uses a tighter crop. Portable still lacks independent garment geometry, wheel models, finish, decals, underglow and the full unlock library. A glow bake produced empty changes because Renderer supplies it per frame. The exporter now rejects empty patches.
 
 171 · [Compact Garage](Validation/ScreenTour/README.md#compact-garage--171). GarageParts owns labels, IDs and page order. The portable adapter filters by available baked parts without renumbering the paint stream. Three kit style selectors are exposed, but tied suit/glove styles, missing independent equipment and locked content remain temporary gaps. MenuFocus wraps ordinary lists on Apple and portable. Confirmation choices still clamp. Shared Apple MenuScroll keeps the header outside scrolling rows. Native TV focus remains separate. Host captures check settled states only. Verify physical focus transitions, touch reach and window resizing.
 

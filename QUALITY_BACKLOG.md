@@ -1,9 +1,12 @@
 # Player experience priorities
 
-## UI consistency register · 171
+## UI consistency register · 172
 
 |Severity / class|Screen, configuration and evidence|Cause → expected behaviour|Status and follow-up|
 |---|---|---|---|
+|High · handoff|[Length](Validation/ScreenTour/shots/phone-handoff.jpg) at 568×320, 844×390 and tablet|Touch changed values without moving the pad target → remember the tapped row without scrolling|Host callbacks and MenuFocus tests passed. Physical drag and reconnect remain open.|
+|High · navigation|[TV](Validation/ScreenTour/shots/tele-focuspause.jpg) 1080p|Competing setup flags and no pause highlight → explicit setup destinations and restored intermission selection|SDK links and visual projections only. Test remote, Settings return, controller loss and resume.|
+|Medium · equipment|[Portable helmet](Validation/ScreenTour/shots/port-visor.jpg), 960×540|Single paint palette excluded lens, wheel marker and plate → per-region options and front-facing inspection|Baked and checked on host. Underglow is renderer state, no mesh effect. Native kit independence still pending.|
 |High · responsive layout|[Compact Garage](Validation/ScreenTour/shots/phone-tinyfirst.jpg), 568×320 and 844×390|Nine-row sizing squeezed controls below 44 pt → scroll below a stable masthead|MenuScroll reviewed on Mac host. Test drag, controller takeover and text entry on device.|
 |High · navigation|[Done](Validation/ScreenTour/shots/phone-tinydone.jpg), Garage and Settings|Clamped list ends required retracing → MenuFocus wraps ordinary lists only|Apple Garage and portable editor tested. Check remote and live Settings return from pause.|
 |Medium · visual inconsistency|[Old paint](Validation/ScreenTour/shots/port-pre171kart.jpg), portable 960×540|Flat region list hid available styles → group by GarageParts|Adapter passed four categories, three styles, eight colours and Done. Separate apparel meshes remain open.|

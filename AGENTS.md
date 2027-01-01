@@ -25,7 +25,7 @@ When changing Race Event, test all RaceMeeting presets through the shared script
 
 Reuse MenuMasthead for Apple mode and editor titles. Check detailed Garage changes with a custom starting outfit, locked colours and a return through Done. Use PoseReview --reversal for the fixed-camera rig comparison. For rival pose changes, compare StudioReview --attention and the portable adapter with EMU_GAZE_CHECK=1. Keep exported neck anchors and the scene reader version together.
 
-For Garage changes, check the shared GarageField order and both preview and detailed editing paths. Run StudioReview with --overview and the --compact-garage and --portable-garage comparisons. Check that every focused compact row is fully visible and Done restores Customise. Use hosting windows for native scroll views. For instrument changes, check live and baked digits through steering lock.
+For input changes check touch + then controller Right on Length (three to five laps), TV rules return and Settings from pause. Mark injected highlights as projections. For Garage changes, check the shared GarageField order and both preview and detailed editing paths. Run StudioReview with --overview and the --compact-garage and --portable-garage comparisons. Check that every focused compact row is fully visible and Done restores Customise. Use hosting windows for native scroll views. For instrument changes, check live and baked digits through steering lock.
 
 # Circuit changes
 

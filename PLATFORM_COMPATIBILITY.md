@@ -1,6 +1,8 @@
-# Platform readiness · local playtest cycle 171
+# Platform readiness · local playtest cycle 172
 
 Update this matrix every cycle with evidence and unresolved gates. Status applies to the specific environment named. T means tested within the stated scope, I implemented without that runtime test, P partial, L planned, B blocked by a prerequisite. Host tests for shared code never confer T on a target. A tested build does not imply shipping approval.
+
+172 · Signed Mac menu 1.0 (172), mobile and TV device and simulator SDK links. CoreSimulatorService connection invalid, no simulator execution. Touch/pad callbacks on host, TV requested highlights projected only. Portable Mac adapter reloaded 11 wardrobe edits and rendered 18 layouts. No native Windows, store, console, Android or hardware input evidence. Grades unchanged.
 
 171 · Signed Mac playtest, offscreen hosted Garage and four iOS/tvOS SDK links passed. Windows adapter on Mac exercised all eight colour channels, three style selectors and a mixed-kit reload. No native Windows, simulator runtime, hardware input, Android, Steam, console or storefront upgrade. Grades unchanged.
 
