@@ -2,6 +2,8 @@
 
 ## Latest review
 
+[Screen tour and visual findings](Validation/ScreenTour/README.md) · 208 host captures. Portable now consumes the shared pause order and restores Settings focus by action. Highest outstanding differences are the Settings hierarchy, tablet results density, separate portable points step and missing fine Garage controls. Touch pedal clearance and remote settings are justified adaptations.
+
 [158 rival and Garage evidence](Validation/Portable/garage158/README.md). EK35 resolves the fixed portable rival helmet during a glance. Independent portable shoulder response, suit shading and fine Garage editing remain implementation gaps. The Metal renderer still builds articulated bodies live.
 
 [157 Customise and steering](Validation/Portable/garage157/README.md). Apple mode and Garage headers now share title placement. Customise adopts the Garage list on Apple. Portable fine editing and independent dynamic rig response are temporary implementation gaps. The visual picker is retained for direct swatch selection.

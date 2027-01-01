@@ -1,0 +1,182 @@
+'use strict'
+const $ = id => document.getElementById(id)
+const profiles = {
+  mac: ['Mac · HD','1920 × 1080 · offscreen'],
+  small: ['Mac · window','1000 × 700 · offscreen'],
+  phone: ['iPhone layout','844 × 390 · host preview'],
+  tablet: ['iPad layout','1194 × 834 · host preview'],
+  tele: ['Apple TV layout','1920 × 1080 · host preview'],
+  port: ['Windows renderer','960 × 540 · Mac adapter']
+}
+const pairs = [
+ ['Garage → Customise','mac','garage','mac','helmet'],
+ ['Race setup → Settings','mac','trial','mac','settings'],
+ ['Settings → Controls','mac','settings','mac','controls'],
+ ['Pause before → after','port','prior','port','racepause'],
+ ['Pause order','mac','racepause','port','racepause'],
+ ['Quick Race on phone','mac','race','phone','race'],
+ ['Circuit cards','tablet','tracks','port','tracks'],
+ ['Results on TV','mac','results','tele','results'],
+ ['Heat points','mac','heat','port','points'],
+ ['Tablet scale','phone','final','tablet','final'],
+ ['Garage depth','mac','garage','port','garage'],
+ ['Number editing','mac','number','port','number'],
+ ['Handheld HUD','phone','racehud','tele','racehud']
+]
+const notes = {
+ Start:'Compare the wordmark, title position, action order and where the primary action sits. Showroom backgrounds are omitted on the mobile host. Layouts and selected venues can vary.',
+ Garage:'Apple keeps the same angled list from Garage into Customise. Windows shows inline swatches and has no equivalent fine editor in this capture set. Apple size studies use the Mac preview renderer, including its input hints.',
+ Settings:'Mac uses a large heading below the logo, then switches to a compact device panel for Controls. Mobile centres a narrower list. Windows offers a flat list and an Audio page. Device-specific controls are expected.',
+ 'Quick Race':'Compare the position tower, pause actions and classification. The Windows path uses a separate results heading. Mac leads with position and venue. Mobile results put actions before the table.',
+ 'Race Event':'Compare structure, not race outcomes. Mac and mobile use the same scripted custom event for the heat tables. Windows has a separate points step. Mac also shows the race order alongside the standings.',
+ pause:'Settings now follows Resume across both paths. The Windows adapter returns focus to Settings on Back. Compare the prior capture to see the restart risk.',
+ prior:'The old Windows menu put Restart second, where Apple players expected Settings.',
+ tracks:'The card rail and map are shared design anchors. Check filter prominence, selected card and map contrast. Phone omits the rail caption at this size.',
+ hud:'Compare the lap and timing anchors. Touch needs clearance for pedals and steering. Grey is an isolated overlay. The Mac scene is a static preview and the portable scene is a rendered race.',
+ unlocks:'Isolated content of the Apple Unlocks scroll area, flattened to show all milestones and Restore. No live product or purchase was supplied. The surrounding Garage is excluded.',
+ title:'The shared Apple title says PRESS START TO CONTINUE, including the touch layout. Verify the prompt with no controller connected.',
+ loading:'Staged loading layout. Native progress indicators cannot be judged in this offscreen capture.',
+ layout:'Layout choices are embedded in the browser. Different venues are selected here. This is a composition comparison only.',
+ picker:'Direct Mac page fixture. Reachability from a shipping session was not verified.',
+ ghosts:'Direct Mac page fixture. This does not establish a shipping navigation path.',
+ tuning:'Direct Mac page fixture. This does not establish a shipping navigation path.',
+ results:'Provisional Quick Race. Apple layouts use a scripted three-lap result. Check table hierarchy, actions and the prominence of the provisional label.',
+ final:'Compare final race and overall results separately. Open Final standings to see the additional Windows step.'
+}
+notes.racepause = notes.pause
+notes.racehud = notes.hud
+const row = id => screens.find(s => s[1] === id)
+const path = (profile,id) => 'shots/'+profile+'-'+id+'.jpg'
+const available = profile => screens.filter(s => s[3].includes(profile))
+const selectors = ['left','right','jump','other']
+function option(el,label,value) { el.add(new Option(label,value)) }
+function button(parent,label,fn) {
+  const b = document.createElement('button')
+  b.textContent = label
+  b.onclick = fn
+  parent.append(b)
+  return b
+}
+for (const [id,[name]] of Object.entries(profiles)) {
+  option($('left'),name,id)
+  option($('right'),name,id)
+}
+option($('right'),'Single view','none')
+for (const [,id,name] of screens) {
+  option($('jump'),name,id)
+  option($('other'),name,id)
+}
+let grid = false
+function openPair(a,k,b,l) {
+  grid = false
+  $('left').value = a
+  $('right').value = b
+  $('jump').value = k
+  $('other').value = l
+  $('sync').checked = k === l
+  draw()
+}
+function go(id) {
+  $('jump').value = id
+  grid = false
+  draw()
+}
+function step(dir) {
+  const list = available($('left').value)
+  const i = list.findIndex(s => s[1] === $('jump').value)
+  go(list[(i + dir + list.length) % list.length][1])
+}
+function panel(p,id) {
+  const [name,source] = profiles[p]
+  const [,key,title,has] = row(id)
+  const fig = document.createElement('figure')
+  const caption = document.createElement('figcaption')
+  const info = key === 'unlocks' ? 'Shared component only' :
+    ['mix','cockpit'].includes(key) && p === 'mac' ? '1280 × 720 · offscreen' : source
+  caption.innerHTML = '<strong>'+name+' / '+title+'</strong><small>'+info+'</small>'
+  fig.append(caption)
+  if (has.includes(p)) {
+    const link = document.createElement('a')
+    link.href = path(p,key)
+    link.target = '_blank'
+    const img = new Image()
+    img.src = link.href
+    img.alt = name+' / '+title
+    link.append(img)
+    fig.append(link)
+  } else {
+    fig.append('No capture for this view. Available in ')
+    for (const alt of has) button(fig,profiles[alt][0],()=>openPair(alt,id,'none',id))
+  }
+  $('panels').append(fig)
+}
+function draw() {
+  const [a,b,k] = selectors.map(id=>$(id).value)
+  const [group,,title] = row(k)
+  const single = b === 'none'
+  if ($('sync').checked) $('other').value = k
+  const l = $('other').value
+  $('other').hidden = single || grid || $('sync').checked
+  $('lock').style.display = single || grid ? 'none' : ''
+  $('right').hidden = grid
+  $('browse').setAttribute('aria-pressed',grid)
+  $('compare').setAttribute('aria-pressed',!grid)
+  const list = available(a)
+  const i = list.indexOf(row(k))
+  $('title').textContent = grid ? profiles[a][0] : title
+  $('count').textContent = (grid ? '' : (i < 0 ? '—' : i+1)+' / ')+list.length
+  $('guide').textContent = grid ? 'Choose a capture to compare. All views were generated on Mac.' : '← → Step through the first view. Clear Same screen to compare different pages. Click a frame to enlarge.'
+  $('panels').replaceChildren()
+  $('panels').className = single ? 'single' : ''
+  if (!grid) {
+    panel(a,k)
+    if (!single) panel(b,l)
+  }
+  $('note').textContent = grid ? 'Host captures only. See coverage below for runtime gaps.' :
+    [...new Set((single ? [k] : [k,l]).map(id=>notes[id] || notes[row(id)[0]]))].join(' ')
+  $('groups').replaceChildren()
+  $('strip').replaceChildren()
+  $('index').replaceChildren()
+  for (const section of new Set(list.map(r=>r[0]))) {
+    const first = list.find(r=>r[0] === section)
+    button($('groups'),section,()=>go(first[1])).setAttribute('aria-pressed',!grid && group === section)
+  }
+  for (const [section,id,label] of list) {
+    if (!grid && section !== group) continue
+    const btn = button($(grid?'index':'strip'),label,()=>go(id))
+    const img = new Image()
+    img.loading = 'lazy'
+    img.src = path(a,id)
+    img.alt = ''
+    btn.prepend(img)
+    if (k === id) btn.className = 'active'
+  }
+  const selected = $('strip').querySelector('.active')
+  if (selected) $('strip').scrollLeft = selected.offsetLeft - $('strip').clientWidth/2
+  const hash = [a,k,b,l,grid?'grid':$('sync').checked?'match':'free'].join('/')
+  if (location.hash !== '#'+hash) location.replace('#'+hash)
+}
+$('prev').onclick = ()=>step(-1)
+$('next').onclick = ()=>step(1)
+$('compare').onclick = ()=>{ grid=false; draw() }
+$('browse').onclick = ()=>{ grid=true; draw() }
+for (const id of [...selectors,'sync']) $(id).onchange = ()=> {
+  if (id === 'jump') grid = false
+  draw()
+}
+for (const [label,...args] of pairs) button($('pairs'),label,()=>openPair(...args))
+document.addEventListener('keydown',e=>{
+  if (e.target.tagName === 'SELECT' || e.metaKey || e.altKey || e.ctrlKey) return
+  if (['ArrowLeft','ArrowRight'].includes(e.key)) {
+    e.preventDefault()
+    step(e.key === 'ArrowLeft' ? -1 : 1)
+  }
+})
+$('coverage').textContent = Object.entries(profiles).map(([id,[name]])=>name+' · '+available(id).length).join('   /   ')
+const [a,k,b,l,mode] = location.hash.slice(1).split('/')
+if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && row(k) && row(l)) {
+  openPair(a,k,b,l)
+  grid = mode === 'grid'
+  $('sync').checked = mode === 'match'
+  draw()
+} else openPair('mac','home','port','home')

@@ -6,6 +6,8 @@ Check the affected platforms with comparable scenarios. Record justified differe
 
 ## Permanent development and release loop
 
+For interface changes, compare the affected route across profiles and against adjacent screens in the [screen tour](Validation/ScreenTour/README.md). Use consumer configuration, record the active input and capture method, and preserve missing cells until there is evidence.
+
 Primary commercial targets are macOS, iPhone, iPad, Apple TV, Windows, Steam and Android phones, tablets and gaming handhelds. Consider Android TV, Google TV, Steam Deck via Proton, native SteamOS, Nintendo Switch 2 handheld and docked, Xbox Series X, Xbox Series S, PlayStation 5 and PS5 Pro in every iteration. Future console access must never gate unrelated releases. Windows results prove nothing about Xbox execution. Validate each hardware profile separately.
 
 1. Read [platform readiness and boundaries](PLATFORM_COMPATIBILITY.md), [release gates](RELEASE_READINESS.md) and the parity register. Trace existing and changed paths to their authoritative sources. Consolidate avoidable dependencies and duplicated rules when the benefit is concrete.

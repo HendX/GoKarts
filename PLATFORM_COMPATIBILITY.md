@@ -25,6 +25,8 @@ Update this matrix every cycle with evidence and unresolved gates. Status applie
 
 ## Evidence and gates
 
+[158 screen tour](Validation/ScreenTour/README.md) adds Mac offscreen evidence, Apple size and source projections, and 15 portable host journeys through Pause → Settings → Back → Resume. Windows menu status stays partial. All native, simulator and commercial grades remain unchanged.
+
 - [158 rival and Garage evidence](Validation/Portable/garage158/README.md) covers the local signed Mac playtest, Apple SDK links and portable head animation on the host. No native Windows, Android or console promotion.
 
 - [157 Customise and steering](Validation/Portable/garage157/README.md) covers Apple SDK links, Mac regressions and offscreen renders. Native device navigation, driving and sustained performance remain open. No target promotion.

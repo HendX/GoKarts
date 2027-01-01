@@ -1,5 +1,11 @@
 # Player experience priorities
 
+## 158 · screen tour follow-up
+
+1. Standardise Settings, Controls and portable setup headers and category order. Verify controller focus and return paths against the [comparison pairs](Validation/ScreenTour/README.md).
+2. Compare race order, points and next grid in one responsive debrief. Check tablet scale and native scrolling first.
+3. Reproduce the stalled host SoloRun pilot at Hindmarsh separately from the successful Mac scripted race. Validate mobile and portable journeys on native runtimes.
+
 ## 158 · next acceptance checks
 
 1. Inspect overtakes with two adjacent rivals on a real lap. Check the timing of the glance after corner exit, helmet clearance, shoulder response and the remaining portable torso gap.

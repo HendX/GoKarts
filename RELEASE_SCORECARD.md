@@ -4,6 +4,8 @@
 
 ## 158 · evidence delta
 
+[Screen audit](Validation/ScreenTour/README.md) found and corrected the portable pause ordering hazard. The host suite checks the original run survives Settings. Menu consistency remains partial pending Settings, debrief, Garage and native input checks. No distribution gate advanced.
+
 [158 rival and Garage evidence](Validation/Portable/garage158/README.md). Controlled head-turn and navigation checks passed. Live close racing, sustained performance and native input remain ungraded. Distribution remains on hold.
 
 ## 157 · evidence delta

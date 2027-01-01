@@ -1,0 +1,73 @@
+// Run from the repository root with swift Tools/Validation/ScreenTour.swift OUTPUT.pdf
+// Embed the reviewed JPEGs directly. Never stretch a phone layout to a TV aspect ratio.
+import Foundation
+import CoreGraphics
+import CoreText
+import ImageIO
+
+let root = URL(fileURLWithPath:"Validation/ScreenTour", isDirectory:true)
+let manifest = try String(contentsOf:root.appendingPathComponent("screens.js"), encoding:.utf8)
+let rows = try JSONSerialization.jsonObject(with:Data(manifest.dropFirst("const screens = ".count).utf8)) as! [[Any]]
+let profiles = [("mac","Mac · HD"),("small","Mac · window"),("port","Windows · host adapter"),
+                ("phone","iPhone · layout"),("tablet","iPad · layout"),("tele","Apple TV · layout")]
+var bounds = CGRect(x:0,y:0,width:1680,height:940)
+let pdf = CGContext(URL(fileURLWithPath:CommandLine.arguments[1]) as CFURL, mediaBox:&bounds,nil)!
+func color(_ rgb:Int) -> CGColor {
+    CGColor(red:CGFloat(rgb >> 16)/255,green:CGFloat((rgb >> 8)&255)/255,blue:CGFloat(rgb&255)/255,alpha:1)
+}
+func label(_ title:String,_ x:CGFloat,_ y:CGFloat,_ size:CGFloat = 20,_ tint:Int = 0xfff2d9,_ face:String = "Helvetica-Bold") {
+    let attr = [kCTFontAttributeName:CTFontCreateWithName(face as CFString,size,nil),
+                kCTForegroundColorAttributeName:color(tint)] as CFDictionary
+    let line = CTLineCreateWithAttributedString(CFAttributedStringCreate(nil,title as CFString,attr))
+    precondition(CTLineGetTypographicBounds(line,nil,nil,nil)+x < bounds.width)
+    pdf.textPosition = CGPoint(x:x,y:y)
+    CTLineDraw(line,pdf)
+}
+var seen = Set<String>()
+for (i,row) in rows.enumerated() {
+    let captures = row[3] as! [String], key = row[1] as! String
+    precondition(!captures.isEmpty)
+    pdf.beginPDFPage(nil)
+    pdf.setFillColor(color(0x081613))
+    pdf.fill(bounds)
+    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (158)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
+    label((row[0] as! String).uppercased()+"     /     "+(row[2] as! String).uppercased(),42,841,38,0xfff2d9,"Helvetica-BoldOblique")
+    label(String(format:"%02d  /  %02d",i+1,rows.count),1510,848,25)
+    for (j,(profile,title)) in profiles.enumerated() {
+        let x = CGFloat(42+540*(j%3)), y = CGFloat(476-372*(j/3))
+        let area = CGRect(x:x,y:y,width:516,height:300)
+        pdf.setFillColor(color(0x020a09))
+        pdf.fill(area)
+        label(title,x,y+314,20,captures.contains(profile) ? 0xfff2d9 : 0x81968f)
+        guard captures.contains(profile) else {
+            label("No capture",x+198,y+145,19,0x81968f)
+            continue
+        }
+        let file = profile+"-"+key+".jpg"
+        precondition(seen.insert(file).inserted)
+        let src = CGImageSourceCreateWithURL(root.appendingPathComponent("shots/"+file) as CFURL,nil)!
+        let image = CGImageSourceCreateImageAtIndex(src,0,nil)!
+        let scale = min(area.width/CGFloat(image.width),area.height/CGFloat(image.height))
+        let w = scale*CGFloat(image.width), h = scale*CGFloat(image.height)
+        pdf.draw(image,in:CGRect(x:area.midX-w/2,y:area.midY-h/2,width:w,height:h))
+    }
+    label("OFFSCREEN REVIEW    /    All views generated on macOS. Mobile and TV layouts are projections. Windows uses a Mac test adapter.",42,58,19,0x5edfc8)
+    let note: String
+    switch key {
+    case "unlocks": note = "Isolated Apple scroll content. Store offline. No transaction performed."
+    case "racehud","hud": note = "Grey backgrounds isolate mobile overlays. Camera and simulation state differ."
+    case "pause","racepause": note = "Settings follows Resume on both paths. The portable trial capture shows focus restored after leaving Settings."
+    case "prior": note = "Before the fix, Restart occupied the second row on the portable path. Compare the next page."
+    case "picker","tuning","ghosts": note = "Direct page fixture. Shipping reachability unverified."
+    case "results","qualifying","heat","second","final": note = "Mobile and TV use scripted Apple results. Windows uses an independent session. Compare hierarchy and available actions."
+    default: note = "Blank cells indicate evidence gaps. Selected content may differ. Native focus, scrolling, safe areas and performance remain unverified."
+    }
+    label(note,42,27,18,0xbad1c9,"Helvetica")
+    pdf.endPDFPage()
+}
+pdf.closePDF()
+let files = try FileManager.default.contentsOfDirectory(atPath:root.appendingPathComponent("shots").path)
+precondition(seen == Set(files.filter { $0.hasSuffix(".jpg") }))
+let check = CGPDFDocument(URL(fileURLWithPath:CommandLine.arguments[1]) as CFURL)!
+precondition(check.numberOfPages == rows.count)
+print("Verified",rows.count,"pages and",seen.count,"captures")

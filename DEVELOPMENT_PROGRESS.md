@@ -1,5 +1,9 @@
 # Programme log
 
+## Screen audit after local 1.0 (158)
+
+[Tour](Validation/ScreenTour/README.md) covers 53 stops. Portable now projects the shared pause rows and restores focus by action. All 18 layouts rendered and all 15 host journeys passed, including custom rounds and checkpoint restoration. No Apple game code changed and no new playtest was packaged.
+
 ## Local 1.0 (158) · rival awareness and camera turns
 
 [158 rival and Garage evidence](Validation/Portable/garage158/README.md). Rivals can check a continuing overlap after braking. The shared head orientation reaches the portable kit. Garage orbit direction and name handoff improved. No circuit, commercial rights or ScadBox changes.
