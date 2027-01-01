@@ -1,6 +1,8 @@
-# Platform readiness · local playtest cycle 170
+# Platform readiness · local playtest cycle 171
 
 Update this matrix every cycle with evidence and unresolved gates. Status applies to the specific environment named. T means tested within the stated scope, I implemented without that runtime test, P partial, L planned, B blocked by a prerequisite. Host tests for shared code never confer T on a target. A tested build does not imply shipping approval.
+
+171 · Signed Mac playtest, offscreen hosted Garage and four iOS/tvOS SDK links passed. Windows adapter on Mac exercised all eight colour channels, three style selectors and a mixed-kit reload. No native Windows, simulator runtime, hardware input, Android, Steam, console or storefront upgrade. Grades unchanged.
 
 170 · Race Event setup. Mac arm64 playtest signature and menu label verified. iOS and tvOS device and simulator SDK links passed. Phone, tablet and TV images are host projections. Windows presentation and event journeys ran through the Mac adapter only. No new device, performance, store, Android, Steam or console evidence. Matrix grades unchanged.
 

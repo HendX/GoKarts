@@ -2,6 +2,10 @@
 
 **Hold distribution.** This assessment grades readiness of the available experience. Unacceptable means a blocking failure or missing deliverable. Functional but unfinished means a working path with important gaps. Good means convincing evidence in the tested context. Release quality requires the device, reliability and presentation gates to pass. Excellent additionally requires outstanding player feedback. No area has earned either of the last two grades yet.
 
+## 171 · Garage and scrolling
+
+557 release tests, three skipped and zero failures. Five repeated compact views, thirteen portable Garage checks and 21 setup checks passed. Host presentation and navigation evidence only. Keep grades unchanged until input handoff and native execution are tested.
+
 ## 170 · event setup
 
 Keep grades unchanged. Ten Mac and eleven portable setup checks within tolerance, with default Cup and Custom fixtures aligned. Host focus checks cover Done and Back. Native remote focus, compact scrolling and real process recovery remain open.

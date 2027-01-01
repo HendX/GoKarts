@@ -1,8 +1,8 @@
-# Screen tour · 1.0 (170) with 158–169 comparisons
+# Screen tour · 1.0 (171) with 158–170 comparisons
 
-Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 84 pairs.
+Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 94 pairs.
 
-The [manifest](screens.js) indexes 393 images at 115 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
+The [manifest](screens.js) indexes 412 images at 128 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
 
 ## Visual consistency matrix and acceptance rules
 
@@ -58,6 +58,18 @@ Compare the [old profile](shots/mac-seatoldside.jpg) and [new profile](shots/mac
 |Race setup and browser|[TV before](shots/tele-pre165race.jpg) → [after](shots/tele-race.jpg). Race and Length have separate rows. [Phone](shots/phone-timed.jpg), [tablet](shots/tablet-timed.jpg), [TV](shots/tele-timed.jpg), [Mac](shots/mac-timed.jpg) and [portable](shots/port-timed.jpg) show the same five-minute finish rule. Mac retains its kart preview.|Test setup focus after changing layout, TV length limits, scrolling through custom rules and touch clearance on devices. Portable still lacks lighting controls.|
 |HUD and launch|[Touch](shots/phone-racehud.jpg) moves the minimap up to clear pedals. [TV](shots/tele-racehud.jpg) leaves it low. This has a functional reason. The [title](shots/phone-title.jpg) now uses Continue across Apple layouts.|Keep the touch clearance. Check live input handoff and VoiceOver. Compare legibility over the same live circuit.|
 |Alternate layouts|[Mac](shots/mac-layout.jpg), [TV](shots/tele-layout.jpg) and [portable](shots/port-layout.jpg) now show Moore Park Infield. Mac has card focus. All three routes are visible in the portable adapter.|Match physical input, mode and focus before comparing controller journeys.|
+
+## Compact Garage · 171
+
+[Earlier list](shots/phone-pre171garage.jpg) → [scrollable rows](shots/phone-garage.jpg). At 568 × 320 compare [top](shots/phone-tinyfirst.jpg), [wrap to Discard](shots/phone-tinylast.jpg), [Graphics](shots/phone-tinygraphics.jpg), [Done](shots/phone-tinydone.jpg) and [return](shots/phone-tinyreturned.jpg). These phone-column studies use the shared Garage in separate offscreen Mac hosting windows with controller prompts and preselected states. Native scrolling settles before capture. ImageRenderer alone omitted the scroll contents. Check live swipes, pad handoff and scrolling between those states on devices.
+
+[Portable before](shots/port-pre171kart.jpg) → [Kart](shots/port-kart.jpg) → [Wrap](shots/port-wrap.jpg). Use Category to change pages, move vertically to a part, then change it horizontally. Up from Category reaches Done. [Return](shots/port-editorreturned.jpg) keeps the mixed preview on Customise. The keyboard-prompt adapter uses scripted actions. Compare category order independently of the preview kit. The portable graphics and suit options cycle baked combinations, with gloves tied to the suit style.
+
+```sh
+bash Tools/Validation/run.sh StudioReview .build/studio-tour --overview
+python3 Tools/Validation/compare_tour.py .build/studio-tour --compact-garage
+python3 Tools/Validation/compare_tour.py CAPTURE_DIRECTORY --portable-garage
+```
 
 ## Event setup · 170
 

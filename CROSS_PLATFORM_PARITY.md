@@ -1,6 +1,8 @@
-# Emu Karts parity register · local 1.0 (170)
+# Emu Karts parity register · local 1.0 (171)
 
 ## Latest review
+
+171 · [Compact Garage](Validation/ScreenTour/README.md#compact-garage--171). GarageParts owns labels, IDs and page order. The portable adapter filters by available baked parts without renumbering the paint stream. Three kit style selectors are exposed, but tied suit/glove styles, missing independent equipment and locked content remain temporary gaps. MenuFocus wraps ordinary lists on Apple and portable. Confirmation choices still clamp. Shared Apple MenuScroll keeps the header outside scrolling rows. Native TV focus remains separate. Host captures check settled states only. Verify physical focus transitions, touch reach and window resizing.
 
 170 · [Event setup](Validation/ScreenTour/README.md#event-setup--170). Shared row definitions and schedule data replace adapter ordering and round formatting. Existing saved presets override the new shared Cup default. The Mac board keeps inline rules for direct editing. Other surfaces use Done. Portable uses ASCII 2x for the atlas. Mac uses kart setup where other screens expose Circuit, portable lacks Lights, and the compact list initially hides upper rows. These remain parity gaps. Recheck physical controller reachability before release.
 

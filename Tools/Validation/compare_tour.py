@@ -42,13 +42,22 @@ def main():
     subset.add_argument("--browser", action="store_true")
     subset.add_argument("--mac-setup", action="store_true", help="check MenuReview --setup-tour --shipping small hd")
     subset.add_argument("--portable-setup", action="store_true", help="check TrialAdapter setup, circuit cancellation and rules")
+    subset.add_argument("--portable-garage", action="store_true", help="check portable colours, styles and Done")
+    subset.add_argument("--compact-garage", action="store_true", help="check StudioReview --overview focus windows")
     subset.add_argument("--portable-browser", action="store_true", help="check TrialAdapter RGBA frames against the tour")
     parser.add_argument("--repeat", type=Path, help="compare two full review runs, including stress viewports")
     args = parser.parse_args()
     failures = []
     count = 0
-    portable = args.portable_browser or args.portable_setup
-    if args.mac_setup:
+    portable = args.portable_browser or args.portable_setup or args.portable_garage
+    if args.compact_garage:
+        for state in ("first","last","graphics","done","returned"):
+            file = args.directory / f"{state}-568.png"
+            issue = compare(tour / "shots" / f"phone-tiny{state}.jpg",file) if file.is_file() else "missing"
+            count += 1
+            if issue:
+                failures.append(f"{state}: {issue}")
+    elif args.mac_setup:
         if args.repeat:
             parser.error("--mac-setup checks the gallery directly")
         for profile, size in (("mac","hd"),("small","small")):
@@ -66,6 +75,10 @@ def main():
             frames = (("trial",601),("race",602),("timed",39),("event",615),("rules",616),("rulesreturn",617),
                       ("customsetup",250),("customrules",251),
                       ("editpreview",613),("editcancel",614),("returnsetup",46))
+        if args.portable_garage:
+            frames = (("kart",810),("secondary",811),("accent",812),("helmetpaint",813),
+                      ("stripe",814),("suitpaint",815),("trim",816),("gloves",817),
+                      ("editordone",818),("editorreturned",819),("wrap",830),("helmet",831),("suit",832))
         for state, index in frames:
             file = args.directory / f"frame-{index}.rgba"
             issue = compare(tour / "shots" / f"port-{state}.jpg", file) if file.is_file() else "missing"
@@ -108,7 +121,7 @@ def main():
                     failures.append(f"{profile}: loading controls shifted")
                 if profile != "compact" and not change.getbbox():
                     failures.append(f"{profile}: missing circuit")
-    for key in sorted([] if args.repeat or portable or args.mac_setup else keys):
+    for key in sorted([] if args.repeat or portable or args.mac_setup or args.compact_garage else keys):
         if args.stages and key.split("-", 1)[1] not in stages:
             continue
         if args.browser:

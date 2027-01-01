@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (171) · Compact navigation and Garage
+
+[Tour](Validation/ScreenTour/README.md#compact-garage--171) covers 412 images and 128 stops. Raised compact Garage rows to 44 pt minimum and shared scroll targeting with setup and Settings. Portable categories follow the shared part IDs. Host tests exercised locked preview rollback, mixed kits, wraparound, Done and restored tints. Mac signature and menu checked. Four SDK links passed. Next test live touch-to-pad handoff and TV focus, then decouple portable clothing styles.
+
 ## Local 1.0 (170) · Race Event setup
 
 Shared preset default, row ordering and schedule. [Tour](Validation/ScreenTour/index.html) now compares the same Cup and default Custom on six profiles and retains the earlier eight-kart portable scenario. Release tests ran 556 with three skipped and zero failures. Four mobile SDK links, signed Mac playtest and Mac-hosted portable journeys passed. Check native rule return, long lists and checkpoint recovery after process termination next.

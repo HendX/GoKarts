@@ -1,9 +1,12 @@
 # Player experience priorities
 
-## UI consistency register · 170
+## UI consistency register · 171
 
 |Severity / class|Screen, configuration and evidence|Cause → expected behaviour|Status and follow-up|
 |---|---|---|---|
+|High · responsive layout|[Compact Garage](Validation/ScreenTour/shots/phone-tinyfirst.jpg), 568×320 and 844×390|Nine-row sizing squeezed controls below 44 pt → scroll below a stable masthead|MenuScroll reviewed on Mac host. Test drag, controller takeover and text entry on device.|
+|High · navigation|[Done](Validation/ScreenTour/shots/phone-tinydone.jpg), Garage and Settings|Clamped list ends required retracing → MenuFocus wraps ordinary lists only|Apple Garage and portable editor tested. Check remote and live Settings return from pause.|
+|Medium · visual inconsistency|[Old paint](Validation/ScreenTour/shots/port-pre171kart.jpg), portable 960×540|Flat region list hid available styles → group by GarageParts|Adapter passed four categories, three styles, eight colours and Done. Separate apparel meshes remain open.|
 |High · shared setup|[Event](Validation/ScreenTour/shots/port-pre170event.jpg) portable 960×540 and tablet 1194×834|Local default and appended preset → Cup on fresh profiles, Event before Race|Preset.initial and RaceSetupField.rows tested. Check existing saves on native Windows.|
 |Medium · visual inconsistency|[Double final](Validation/ScreenTour/shots/port-customrules.jpg) portable 960×540|Separate schedule omitted the final multiplier on its row → share RaceMeeting.schedule|Host reviewed. Check text at TV distance.|
 |High · navigation|[Rules return](Validation/ScreenTour/shots/port-rulesreturn.jpg) and compact phone|Changing setup rows invalidates positional return → restore Event rules by identity|Portable passed Done. Exercise mobile scroll, controller handoff and native TV Back next.|

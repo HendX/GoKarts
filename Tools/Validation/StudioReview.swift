@@ -42,6 +42,59 @@ import RacingCore
         if CommandLine.arguments.contains("--overview") {
             let store = ClubStore()
             store.saved = TeamKit.reef.applying(to:DriverLook())
+            // ImageRenderer omits native scroll views. Host the compact list
+            // in an offscreen window so the focus anchors actually settle.
+            _ = NSApplication.shared
+            func capture(_ screen: some View, _ name:String, _ w:Int, _ h:Int) throws {
+                if h > 475 {
+                    try save(ImageRenderer(content:screen).cgImage!,name)
+                    return
+                }
+                let view = NSHostingView(rootView:screen)
+                let rect = NSRect(x:-3000,y:-3000,width:CGFloat(w),height:CGFloat(h))
+                let window = NSWindow(contentRect:rect,styleMask:.borderless,backing:.buffered,defer:false)
+                window.contentView = view
+                window.orderBack(nil)
+                defer { window.orderOut(nil) }
+                RunLoop.main.run(until:Date().addingTimeInterval(0.35))
+                let rep = view.bitmapImageRepForCachingDisplay(in:view.bounds)!
+                view.cacheDisplay(in:view.bounds,to:rep)
+                try save(rep.cgImage!,name)
+            }
+            var compact = StudioFlow(overview:true,draft:store.equipped)
+            for name in ["first","last","graphics","done","returned"] {
+                switch name {
+                case "last": compact.send(.move(0,-1),count:0,owned:false)
+                case "graphics":
+                    compact.select(.details)
+                    compact.send(.accept,count:0,owned:false)
+                    compact.select(.part(14))
+                case "done": compact.select(.done)
+                case "returned": compact.send(.accept,count:0,owned:false)
+                default: break
+                }
+                for (width,height) in [(568,320),(844,390)] {
+                    let screen = DriverStudio(store:store,reviewCourse:c,reviewFlow:compact)
+                        .frame(width:CGFloat(width),height:CGFloat(height))
+                    try capture(screen,name+"-"+String(width),width,height)
+                }
+            }
+            let regions = [("kart",0),("wrap",1),("secondary",9),("accent",10),("helmetpaint",4),
+                           ("stripe",5),("helmet",14),("suitpaint",6),("trim",15),("suit",19),
+                           ("gloves",7),("wheel",8),("name",0),("number",0)]
+            for (name,id) in regions {
+                var state = StudioFlow(overview:true,draft:store.equipped)
+                if name == "number" {
+                    state.select(.field(.number))
+                } else {
+                    state.select(.details)
+                    state.send(.accept,count:0,owned:false)
+                    state.select(.part(id))
+                    if name == "name" { state.select(.name) }
+                }
+                let screen = DriverStudio(store:store,reviewCourse:c,reviewFlow:state).frame(width:844,height:390)
+                try capture(screen,"phone-"+name,844,390)
+            }
             var flow = StudioFlow(overview:true,draft:store.equipped)
             for (name,w,h) in [("reef",1280,720),("compact",568,320),("studio",1000,700),("tablet",1194,834),("tv",1920,1080),("mix",1280,720),("onboard",1280,720)] {
                 if name == "mix" {
@@ -51,14 +104,14 @@ import RacingCore
                 }
                 if name == "onboard" { flow.send(.rotate,count:0,owned:false) }
                 let screen = DriverStudio(store:store,reviewCourse:c,reviewFlow:flow).frame(width:CGFloat(w),height:CGFloat(h))
-                try save(ImageRenderer(content:screen).cgImage!,name)
+                try capture(screen,name,w,h)
             }
             flow.select(.details)
             flow.send(.accept,count:0,owned:false)
             for (name,w,h,part) in [("kart",1000,700,0),("helmet",1280,720,14),("handheld",568,320,14),("wheel-editor",1194,834,8),("suit",1920,1080,19)] {
                 flow.select(.part(part))
                 let screen = DriverStudio(store:store,reviewCourse:c,reviewFlow:flow).frame(width:CGFloat(w),height:CGFloat(h))
-                try save(ImageRenderer(content:screen).cgImage!,name)
+                try capture(screen,name,w,h)
             }
             let car = Drive(c.lap)
             let timing = TimeTrial(car,pace:.solo)

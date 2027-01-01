@@ -9,6 +9,16 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Compact · row height','phone','pre171garage','phone','garage'],
+ ['Compact · focus','phone','pre171helmet','phone','helmet'],
+ ['568 · wrap up','phone','tinyfirst','phone','tinylast'],
+ ['568 · Done','phone','tinydone','phone','tinyreturned'],
+ ['Kart · groups','port','pre171kart','port','kart'],
+ ['Helmet · groups','port','pre171helmetpaint','port','helmetpaint'],
+ ['Wrap · shared order','phone','wrap','port','wrap'],
+ ['Graphics · shared order','phone','helmet','port','helmet'],
+ ['Suit · shared order','phone','suit','port','suit'],
+ ['Done · portable','port','editordone','port','editorreturned'],
  ['Custom · same grid','port','pre170event','port','customsetup'],
  ['Final · same rules','port','pre170rules','port','customrules'],
  ['Cup · portable','port','pre170event','port','event'],
@@ -117,7 +127,7 @@ const notes = {
  points:'Start the next heat, retry the original grid or leave. Retry does not add the previous finish to your starting score.',
 
  Start:'Compare the wordmark, title position, action order and where the primary action sits. Showroom backgrounds are omitted on the mobile host. Layouts and selected venues can vary.',
- Garage:'Apple keeps the same angled list from Garage into Customise. The portable editor now offers eight independent colour regions. It lacks the Apple equipment library and locked paint catalogue. Apple size studies use the Mac preview renderer, including its input hints.',
+ Garage:'Apple keeps the same angled list from Garage into Customise. The portable editor groups eight colour regions and three kit style choices by category. The 568 × 320 stops are compact Mac host windows with controller hints. It lacks the Apple equipment library and locked paint catalogue. Apple size studies use the Mac preview renderer, including its input hints.',
  Settings:'Settings and Controls use the same masthead as Garage. Compare device bindings and input options. Portable uses the shared categories and omits Assists until those features work.',
  'Build 158':'Earlier host reference. Compare the title, action order, table width and position of the selected driver.',
  'Quick Race':'Look for the same position, venue and status hierarchy. Mobile puts actions on the left. Compare the timer, invalid sectors and best clean lap across sizes.',
@@ -286,7 +296,7 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('port','pre170event','port','event')
+} else openPair('port','pre171kart','port','kart')
 
 // Use the same manifest as the viewer and PDF. A missing image is never a pass.
 const header = document.createElement('tr')
