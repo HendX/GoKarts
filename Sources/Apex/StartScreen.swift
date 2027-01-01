@@ -1,5 +1,124 @@
 #if os(iOS) || os(macOS) || os(tvOS)
 import SwiftUI
+import RacingCore
+
+/// Transient screens keep the action stationary as the circuit becomes available.
+/// A pending classification has no exit action until the result is committed.
+enum SessionStage: Equatable {
+    case loading
+    case interrupted(String)
+    case classifying(String)
+
+    var heading: String {
+        switch self {
+        case .loading: "Loading"
+        case .interrupted: "Session interrupted"
+        case .classifying: "Results"
+        }
+    }
+
+    var action: String? {
+        switch self {
+        case .loading: "Cancel"
+        case .interrupted: "Main Menu"
+        case .classifying: nil
+        }
+    }
+}
+
+struct SessionStageLayout {
+    let inset, footer, column, logo, heading, body, action, gap: CGFloat
+    let showsMap: Bool
+
+    init(_ viewport: CGSize) {
+        let unit = min(viewport.height,viewport.width*0.72)
+        inset = min(100,max(16,unit*0.075))
+        footer = max(inset,viewport.height*0.125)
+        let available = viewport.width-2*inset
+        showsMap = available >= 530 && viewport.width >= viewport.height*1.12
+        column = showsMap ? min(840,max(270,available*0.45)) : min(available,680)
+        logo = min(146,max(44,unit*0.105))
+        heading = min(96,max(26,unit*0.066))
+        body = min(46,max(15,unit*0.031))
+        action = min(126,max(48,unit*0.095))
+        gap = min(44,max(10,unit*0.028))
+    }
+}
+
+struct SessionStageView: View {
+    let stage: SessionStage
+    let track: EventTrack?
+    let circuit: Circuit?
+    let exit: () -> Void
+    var preview = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var still: Bool { preview || reduceMotion }
+
+    var body: some View {
+        GeometryReader { box in
+            let m = SessionStageLayout(box.size)
+            HStack(spacing:m.inset) {
+                VStack(alignment:.leading,spacing:m.gap) {
+                    MenuMasthead(title:stage.heading,height:m.logo)
+                    Spacer(minLength:0)
+                    switch stage {
+                    case .interrupted(let message):
+                        if let track { SetupVenueHeading(track:track,size:m.heading) }
+                        // A driver or storage error may contain several lines of system text.
+                        ViewThatFits(in:.vertical) {
+                            Text(message).fixedSize(horizontal:false,vertical:true)
+                            ScrollView { Text(message).frame(maxWidth:.infinity,alignment:.leading) }
+                        }.font(.system(size:m.body,weight:.medium))
+                    case .loading, .classifying:
+                        if let track { SetupVenueHeading(track:track,size:m.heading) }
+                        if case let .classifying(round) = stage {
+                            Text(round).font(.raceHeading(m.body)).foregroundStyle(Color.ice)
+                        }
+                        Label(stage == .loading ? "Preparing circuit" : "Waiting for the remaining drivers",
+                              systemImage:stage == .loading ? "timer" : "flag.checkered")
+                            .font(.raceHeading(m.body)).lineLimit(2).minimumScaleFactor(0.8)
+                            .foregroundStyle(Color.racingCream)
+                        activity(m)
+                    }
+                    Spacer(minLength:0)
+                    if let title = stage.action {
+                        Button(action:exit) {
+                            GridAction(name:title,icon:stage == .loading ? "xmark" : "house.fill",
+                                       height:m.action,selected:true)
+                        }.buttonStyle(.plain)
+                    }
+                }.frame(width:m.column)
+                if m.showsMap && (stage == .loading || circuit != nil) {
+                    ZStack {
+                        Color.clear
+                        if let circuit {
+                            CircuitShowcase(circuit:circuit,still:still)
+                                .transition(.opacity)
+                        }
+                    }.frame(maxWidth:980,maxHeight:box.size.height*0.64)
+                     .animation(still ? nil : RaceMotion.reveal,value:circuit != nil)
+                     .accessibilityHidden(true)
+                }
+            }.padding([.horizontal,.top],m.inset).padding(.bottom,m.footer)
+             .frame(maxWidth:.infinity,maxHeight:.infinity)
+             .foregroundStyle(Color.racingCream)
+        }
+    }
+
+    // An indeterminate sweep avoids displaying a fictional completion percentage.
+    private func activity(_ m: SessionStageLayout) -> some View {
+        TimelineView(.animation(minimumInterval:1/24,paused:still)) { tick in
+            let phase = tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy:1.6)/1.6
+            let x = still ? 0 : (1-cos(phase*2*Double.pi))*0.36
+            ZStack(alignment:.leading) {
+                Color.racingCream.opacity(0.18)
+                Color.racingOrange.frame(width:m.column*0.28).offset(x:m.column*x)
+            }.clipShape(RacePlate())
+        }.frame(height:max(4,m.gap*0.25)).accessibilityHidden(true)
+    }
+}
+
+
 
 /// Keep the menu stationary beneath the outgoing title. The angled edge
 /// follows the same rake as the chequered finish line.
@@ -121,7 +240,7 @@ struct StartScreen: View {
         .buttonStyle(.plain)
         .ignoresSafeArea()
         .accessibilityElement(children:.ignore)
-        .accessibilityLabel(revealed ? "Emu Karts. Press Start to continue" : "The Half Bakery presents. Skip introduction")
+        .accessibilityLabel(revealed ? "Emu Karts. \(FinishTitle.prompt)" : "The Half Bakery presents. Skip introduction")
         #if os(macOS)
         .focusable(false)
         .onAppear { session.introAdvance = advance }
@@ -264,7 +383,8 @@ private struct StudioCredit: View {
 
 /// The kart enters from deep left, turns across the lens, then accelerates
 /// away. Smoke samples the rear axle at the time each puff was emitted.
-private struct FinishTitle: View {
+struct FinishTitle: View {
+    static let prompt = "Continue"
     let time: Double
     private let green = Color.paddockGreen
     private let cream = Color.racingCream
@@ -334,8 +454,8 @@ private struct FinishTitle: View {
                         .font(.system(size:min(28,max(14,unit*0.034)),weight:.black))
                         .overlay { Image(systemName:"play.fill").font(.system(size:min(28,max(14,unit*0.034)),weight:.black)).foregroundStyle(Color.racingOrange).opacity(breath) }
                         .offset(x:4*breath)
-                    Text("PRESS START TO CONTINUE")
-                        .font(.system(size:min(38,max(16,unit*0.046)),weight:.black).width(.condensed).italic())
+                    Text(FinishTitle.prompt.uppercased())
+                        .font(.raceHeading(min(48,max(18,unit*0.046))))
                         .tracking(1.1)
                 }
                 .foregroundStyle(green)

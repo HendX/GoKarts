@@ -7,7 +7,6 @@ import RacingCore
 
 @main struct KartMobile: App {
     @Environment(\.scenePhase) private var phase
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var club = ClubStore.shared
     @StateObject private var session = MobileSession()
     @State private var showingTitle = true
@@ -25,37 +24,15 @@ import RacingCore
                         LaunchMenu(showingTitle:$showingTitle) {
                             GridMenu(session:session)
                         }
-                    case .loading:
+                    case .loading, .failed:
                         CircuitLivery().ignoresSafeArea()
-                        HStack(spacing:24) {
-                            VStack(alignment:.leading,spacing:15) {
-                                Image("Wordmark").resizable().scaledToFit().frame(height:60)
-                                Text(session.loadingTrack?.consumerTitle ?? "").font(.largeTitle.bold().italic())
-                                ProgressView("Preparing circuit").tint(Color.racingOrange)
-                                Button("Cancel") { session.exit() }.frame(minHeight:44)
-                            }.foregroundStyle(Color.racingCream)
-                            if let circuit = session.loadingCircuit {
-                                CircuitShowcase(circuit:circuit,still:reduceMotion).frame(maxWidth:330,maxHeight:210)
-                            } else {
-                                Color.clear.frame(maxWidth:330,maxHeight:210)
-                            }
-                        }.padding(30)
-                        #if os(tvOS)
-                        .onExitCommand { session.exit() }
-                        #else
-                        .modifier(PadMenu { if $0 == .back { session.exit() } })
-                        #endif
-                    case .failed:
-                        CircuitLivery().ignoresSafeArea()
-                        VStack(spacing:18) {
-                            Text("Session interrupted").font(.title.bold().italic())
-                            Text(session.message).multilineTextAlignment(.center)
-                            Button("Main Menu") { session.exit() }
-                                .frame(minHeight:44).tint(.racingOrange)
-                                #if !os(tvOS)
-                                .modifier(PadMenu { if $0 == .back || $0 == .accept { session.exit() } })
-                                #endif
-                        }.foregroundStyle(Color.racingCream).padding(24).frame(maxWidth:580)
+                        SessionStageView(stage:session.phase == .loading ? .loading : .interrupted(session.message),
+                                         track:session.loadingTrack,circuit:session.loadingCircuit,exit:{ session.exit() })
+                            #if os(tvOS)
+                            .onExitCommand { session.exit() }
+                            #else
+                            .modifier(PadMenu { if $0 == .back || $0 == .accept { session.exit() } })
+                            #endif
                     default:
                         DriveView(session:session).ignoresSafeArea()
                         if let run = session.run {
@@ -68,11 +45,8 @@ import RacingCore
                                 Color.black.opacity(0.58).ignoresSafeArea()
                                 CircuitLivery().ignoresSafeArea().allowsHitTesting(false)
                                 if session.classifying, let meeting = session.meeting {
-                                    VStack(spacing:16) {
-                                        Text(meeting.rounds[meeting.index].title.uppercased())
-                                            .font(.title.bold().italic()).foregroundStyle(Color.racingCream)
-                                        ProgressView("Finishing the field").tint(Color.racingOrange)
-                                    }
+                                    SessionStageView(stage:.classifying(meeting.rounds[meeting.index].title),
+                                                     track:session.loadingTrack,circuit:run.course.lap.track,exit:{})
                                     #if os(tvOS)
                                     .focusable().focusEffectDisabled().onExitCommand { }
                                     #endif
