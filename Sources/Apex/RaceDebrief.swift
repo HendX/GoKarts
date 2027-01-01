@@ -101,66 +101,9 @@ struct RaceDebrief: View {
         }
     }
 
-    private func stepButton(_ step: Int) -> some View {
-        Button { s.changeReviewLap(step) } label: {
-            Image(systemName:step < 0 ? "chevron.left" : "chevron.right")
-                .font(.system(size:16,weight:.bold)).frame(width:36,height:34)
-                .background(Color.white.opacity(0.12))
-        }.buttonStyle(.plain).accessibilityLabel(step < 0 ? "Previous lap" : "Next lap")
-    }
-
     private var lapReader: some View {
-        let laps = s.trial.raceLaps
-        let best = laps.filter(\.clean).min { $0.timing.time < $1.timing.time }
-        return VStack(alignment:.leading,spacing:compact ? 9 : 13) {
-            if laps.indices.contains(s.reviewedLap) {
-                let lap = laps[s.reviewedLap]
-                let difference = best.map { (lap.timing.time*1000).rounded()-($0.timing.time*1000).rounded() }
-                let fastest = lap.clean && difference == 0
-                let bestLabel = s.trial.recordLap == lap.number ? "New PB" : best?.number == lap.number ? "Best lap" : "Joint best"
-                HStack(spacing:8) {
-                    Text("Lap \(lap.number) / \(laps.count)").font(.system(size:type,weight:.bold))
-                    Spacer()
-                    if laps.count > 1 {
-                        stepButton(-1)
-                        stepButton(1)
-                    }
-                }
-                HStack(alignment:.firstTextBaseline) {
-                    Text(clockText(lap.timing.time)).font(.system(size:compact ? 31 : 40,weight:.heavy).italic())
-                    Spacer()
-                    Text(!lap.clean ? "Invalid" : fastest ? bestLabel : "Clean")
-                        .foregroundStyle(!lap.clean ? Color.orange : fastest ? Color.acid : Color.ice)
-                        .font(.system(size:type,weight:.bold))
-                }
-                HStack(spacing:6) {
-                    ForEach(0..<3,id:\.self) { i in
-                        let fault = lap.affected.contains(i)
-                        VStack(alignment:.leading,spacing:3) {
-                            Text("S\(i+1)"+(fault ? " ×" : "")).font(.system(size:14,weight:.bold))
-                                .foregroundStyle(fault ? Color.orange : Color.muted)
-                            Text(lap.timing.valid ? String(format:"%.3f",lap.timing.sectors[i]) : "—")
-                                .font(.system(size:type,weight:.semibold))
-                        }.frame(maxWidth:.infinity,alignment:.leading)
-                    }
-                }.padding(.vertical,7).overlay(alignment:.top) { Divider() }
-                if let best {
-                    HStack {
-                        Text("Best   L\(best.number)    "+clockText(best.timing.time))
-                        Spacer()
-                        if lap.clean, let difference, difference > 0 {
-                            PersonalDeltaReadout(seconds:difference/1000)
-                        }
-                    }
-                } else {
-                    Text("No clean lap recorded")
-                }
-            } else {
-                Label("No completed lap",systemImage:"stopwatch")
-            }
-        }.font(.system(size:compact ? 14 : 16,weight:.medium)).monospacedDigit()
-            .lineLimit(1).minimumScaleFactor(0.8).padding(inset)
-            .frame(maxWidth:.infinity,alignment:.leading).background(Color.base.opacity(0.94))
+        RaceLapReader(trial:s.trial,index:s.reviewedLap,type:type,inset:inset,
+                      buttonSize:36,move:s.changeReviewLap)
     }
 
     private func scorecard(_ meeting: RaceMeeting,_ race: SprintRace) -> some View {

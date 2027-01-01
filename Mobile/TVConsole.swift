@@ -295,6 +295,10 @@ struct GridMenu: View {
 
 struct Intermission: View {
     @ObservedObject var session: MobileSession
+    @State private var reviewLap: Int?
+    private var reviewing: Bool {
+        session.phase == .finished && session.meeting == nil && !run.timing.raceLaps.isEmpty
+    }
     let run: SoloRun
     var body: some View {
         HStack(spacing:90) {
@@ -324,6 +328,8 @@ struct Intermission: View {
                 }
                 if run.field == nil {
                     LapHighlights(records:run.timing.records,last:run.drive.lastTime,valid:run.drive.lastWasClean)
+                } else if reviewing {
+                    SoloLapReader(trial:run.timing,selection:$reviewLap,size:22)
                 } else {
                     if let best = run.timing.sessionBests.fastest.first { Text("Best lap   "+clockText(best.time)) }
                     if let last = run.drive.lastTime { Text("Last lap   "+clockText(last)) }

@@ -560,13 +560,13 @@ struct StudioFlow: Equatable {
         case .unlocks: showShop()
         case .cancel:
             if !dirty { return .leave }
-            exitIndex = 1
+            exitChoice = .keep
             focus = .exit
         case .accept where entry == .details:
             overview = false
             cycleStart = nil
             onboard = false
-        case .accept where entry == .discard: return .leave
+        case .accept where entry == .discard: return overviewAction(.cancel,available:available,dirty:dirty)
         case .accept where entry != .field(.equip): adjust(1)
         case .accept, .finish, .equip:
             if available { return .save }
@@ -623,7 +623,7 @@ struct StudioFlow: Equatable {
         return line.columns == 5 && id != 2 ? draft[keyPath:line.channel] : nil
     }
     var browsing: Bool { focus == .items || focus == .undoChoice || focus == .keepChoice }
-    var exitIndex = 1
+    var exitChoice = GarageExit.keep
     var rows: Int { part == 1 ? 3 : 2 }
     var columns: Int {
         switch part {
@@ -755,11 +755,11 @@ struct StudioFlow: Equatable {
                                          canBuy: Bool = false, busy: Bool = false, dirty: Bool = false) -> Effect {
         if focus == .exit {
             switch action {
-            case .move(_,let y): exitIndex = min(2,max(0,exitIndex+y))
+            case .move(_,let y): exitChoice = exitChoice.moved(y)
             case .cancel: focus = .category
             case .accept:
-                if exitIndex == 0 { return .save }
-                if exitIndex == 2 { return .leave }
+                if exitChoice == .equip { return .save }
+                if exitChoice == .discard { return .leave }
                 focus = .category
             default: break
             }
@@ -817,7 +817,7 @@ struct StudioFlow: Equatable {
         case .cancel:
             if focus == .category {
                 if !dirty { return .leave }
-                exitIndex = 1
+                exitChoice = .keep
                 focus = .exit
                 return .stay
             }
@@ -1465,10 +1465,10 @@ struct DriverStudio: View {
     private func paintShop(_ row: CGFloat) -> some View {
         VStack(spacing:row <= 44 ? 1 : 3) {
             if flow.focus == .exit {
-                Text("Unsaved changes").font(.title2.bold().italic()).padding(.bottom,12)
-                ForEach(0..<3,id:\.self) { i in
-                    Button { flow.exitIndex = i; command(.accept) } label: {
-                        studioAction(["Equip and exit","Keep editing","Discard changes"][i],flow.exitIndex == i,row)
+                Text(GarageExit.title).font(.title2.bold().italic()).padding(.bottom,12)
+                ForEach(GarageExit.allCases,id:\.self) { choice in
+                    Button { flow.exitChoice = choice; command(.accept) } label: {
+                        studioAction(choice.rawValue,flow.exitChoice == choice,row)
                     }
                 }
             } else if flow.browsing {

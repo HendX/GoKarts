@@ -26,7 +26,7 @@ enum Channel: String, CaseIterable {
     func changeReviewLap(_ step: Int) {
         let count = trial.raceLaps.count
         guard menu.last == .finish, count > 1 else { return }
-        reviewedLap = (reviewedLap+step+count)%count
+        reviewedLap = LapSelection.moving(reviewedLap,by:step,count:count)
         playSound(.browse)
     }
     var nextRoundQueued = false

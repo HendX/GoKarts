@@ -520,3 +520,99 @@ struct SoloClassification: View {
         }
     }
 }
+
+// The action column and lap navigator own separate focus. Late finishers
+// update classification without changing the lap the driver is reading.
+struct RaceLapReader: View {
+    let trial: TimeTrial
+    let index: Int
+    let type: CGFloat
+    let inset: CGFloat
+    let buttonSize: CGFloat
+    let move: (Int) -> Void
+    private var compact: Bool { type <= 16 }
+
+    private func stepButton(_ step: Int) -> some View {
+        Button { move(step) } label: {
+            Image(systemName:step < 0 ? "chevron.left" : "chevron.right")
+                .font(.system(size:16,weight:.bold)).frame(width:buttonSize,height:buttonSize)
+                .background(Color.white.opacity(0.12))
+        }.buttonStyle(.plain).accessibilityLabel(step < 0 ? "Previous lap" : "Next lap")
+    }
+
+    var body: some View {
+        let laps = trial.raceLaps
+        let best = laps.filter(\.clean).min { $0.timing.time < $1.timing.time }
+        return VStack(alignment:.leading,spacing:type < 16 ? 3 : compact ? 9 : 13) {
+            if laps.indices.contains(index) {
+                let lap = laps[index]
+                let difference = best.map { (lap.timing.time*1000).rounded()-($0.timing.time*1000).rounded() }
+                let fastest = lap.clean && difference == 0
+                let bestLabel = trial.recordLap == lap.number ? "New PB" : best?.number == lap.number ? "Best lap" : "Joint best"
+                let time = Text(clockText(lap.timing.time)).font(.raceTiming(min(40,type*1.92)))
+                let status = Text(!lap.clean ? "Invalid" : fastest ? bestLabel : "Clean")
+                    .foregroundStyle(!lap.clean ? Color.orange : fastest ? Color.acid : Color.ice)
+                    .font(.system(size:type,weight:.bold))
+                HStack(spacing:8) {
+                    Text("Lap \(lap.number) / \(laps.count)").font(.system(size:type,weight:.bold))
+                    Spacer()
+                    if type < 16 {
+                        time
+                        status
+                        Spacer()
+                    }
+                    if laps.count > 1 {
+                        stepButton(-1)
+                        stepButton(1)
+                    }
+                }
+                if type >= 16 {
+                    HStack(alignment:.firstTextBaseline) {
+                        time
+                        Spacer()
+                        status
+                    }
+                }
+                HStack(spacing:6) {
+                    ForEach(0..<3,id:\.self) { i in
+                        let fault = lap.affected.contains(i)
+                        VStack(alignment:.leading,spacing:3) {
+                            Text("S\(i+1)"+(fault ? " ×" : "")).font(.system(size:max(13,type*0.8),weight:.bold))
+                                .foregroundStyle(fault ? Color.orange : Color.muted)
+                            Text(lap.timing.valid ? String(format:"%.3f",lap.timing.sectors[i]) : "—")
+                                .font(.system(size:type,weight:.semibold))
+                        }.frame(maxWidth:.infinity,alignment:.leading)
+                    }
+                }.padding(.vertical,7).overlay(alignment:.top) { Divider() }
+                if let best {
+                    HStack {
+                        Text("Best   L\(best.number)    "+clockText(best.timing.time))
+                        Spacer()
+                        if lap.clean, let difference, difference > 0 {
+                            PersonalDeltaReadout(seconds:difference/1000)
+                        }
+                    }
+                } else {
+                    Text("No clean lap recorded")
+                }
+            } else {
+                Label("No completed lap",systemImage:"stopwatch")
+            }
+        }.font(.system(size:type*0.88,weight:.medium)).monospacedDigit()
+            .lineLimit(1).minimumScaleFactor(0.8).padding(inset)
+            .frame(maxWidth:.infinity,alignment:.leading).background(Color.base.opacity(0.94))
+    }
+}
+
+struct SoloLapReader: View {
+    let trial: TimeTrial
+    @Binding var selection: Int?
+    let size: CGFloat
+    var body: some View {
+        let count = trial.raceLaps.count
+        let index = selection ?? max(0,count-1)
+        RaceLapReader(trial:trial,index:index,type:size,inset:8,buttonSize:max(44,size*2.4)) {
+            selection = LapSelection.moving(index,by:$0,count:count)
+        }
+    }
+}

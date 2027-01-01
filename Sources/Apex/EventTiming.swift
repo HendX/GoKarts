@@ -566,3 +566,20 @@ enum GarageField: String, CaseIterable {
         (current + 98 + step) % 99 + 1
     }
 }
+
+// Every adapter begins on the non-destructive choice and clamps at the ends.
+enum GarageExit: String, CaseIterable {
+    case equip = "Equip and exit", keep = "Keep editing", discard = "Discard changes"
+    static let title = "Unsaved changes"
+    func moved(_ step:Int) -> Self {
+        let rows = Self.allCases
+        return rows[min(rows.count-1,max(0,rows.firstIndex(of:self)!+step))]
+    }
+}
+
+enum LapSelection {
+    static func moving(_ index:Int, by step:Int, count:Int) -> Int {
+        guard count > 0 else { return 0 }
+        return (index % count + count + step % count) % count
+    }
+}

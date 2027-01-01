@@ -93,6 +93,15 @@ final class ControllerFlowTests: XCTestCase {
         send(.move(0,1))
         XCTAssertEqual(send(.accept),.save)
         send(.move(0,1))
+        XCTAssertEqual(send(.accept),.stay)
+        XCTAssertEqual(flow.exitChoice,.keep)
+        let mixed = flow.draft
+        send(.accept)
+        XCTAssertEqual(flow.draft,mixed)
+        XCTAssertEqual(flow.entry,.discard)
+        send(.accept)
+        send(.move(0,1))
+        send(.move(0,1))
         XCTAssertEqual(send(.accept),.leave)
     }
 

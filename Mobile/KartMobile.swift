@@ -627,6 +627,10 @@ struct RouteOutline: View {
 #if !os(tvOS)
 private struct Intermission: View {
     @ObservedObject var session: MobileSession
+    @State private var reviewLap: Int?
+    private var reviewing: Bool {
+        session.phase == .finished && session.meeting == nil && !run.timing.raceLaps.isEmpty
+    }
     let run: SoloRun
     private var rows: [EventMenuAction] {
         session.intermissionRows
@@ -654,14 +658,19 @@ private struct Intermission: View {
                         Text("Resume to drive back. This lap cannot set a best time.")
                     }
                 }
-                Text(session.identity.badge).font(.raceHeading(type)).foregroundStyle(Color.ice)
+                if reviewing {
+                    SoloLapReader(trial:run.timing,selection:$reviewLap,size:type).id("lap")
+                }
+                if !reviewing {
+                    Text(session.identity.badge).font(.raceHeading(type)).foregroundStyle(Color.ice)
+                }
                 if let colour = run.timing.reward {
                     Label(colour.rawValue.capitalized+" paint unlocked",systemImage:"lock.open.fill")
                         .foregroundStyle(Color.acid)
                 }
                 if run.field == nil {
                     LapHighlights(records:run.timing.records,last:run.drive.lastTime,valid:run.drive.lastWasClean)
-                } else if let best = run.timing.sessionBests.fastest.first { Text("Best lap  "+clockText(best.time)) }
+                } else if !reviewing, let best = run.timing.sessionBests.fastest.first { Text("Best lap  "+clockText(best.time)) }
                 Color.clear.frame(height:1).id("bottom")
             }.padding(8)
         }.frame(maxWidth:760,maxHeight:720).foregroundStyle(Color.racingCream)
@@ -691,9 +700,15 @@ private struct Intermission: View {
                     VStack { summary(width); buttons }
                 }
             }.padding(12)
-            .modifier(PadMenu { key in
+            .modifier(PadMenu(horizontalNavigation:reviewing) { key in
                 guard !session.settingsOpen else { return }
                 switch key {
+                case .previousMode, .mode, .shorter, .longer:
+                    guard reviewing else { return }
+                    let count = run.timing.raceLaps.count
+                    reviewLap = LapSelection.moving(reviewLap ?? (count-1),
+                        by:key == .previousMode || key == .shorter ? -1 : 1,count:count)
+                    scroll.scrollTo("lap",anchor:.center)
                 case .previous, .next:
                     session.intermissionSelection = selected.moving(key == .next ? 1 : -1,in:rows)
                 case .accept: perform(selected)
