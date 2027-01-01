@@ -39,6 +39,24 @@ extension CoreSmoke {
             return reopened
         }
         func press(_ actions:Weekend.Action...) { for a in actions { g.act(a) } }
+        func focusSetup(_ item:Weekend.Item) {
+            precondition(g.page == .setup)
+            for _ in g.items where g.items[g.focus] != item { press(.down) }
+            precondition(g.items[g.focus] == item)
+        }
+        let first = Weekend()
+        first.configure(entries,[])
+        first.act(.down); first.act(.down); first.act(.confirm); first.act(.confirm)
+        precondition(first.preset == .cup && first.items[first.focus] == .start)
+        capture(first,615)
+        for _ in first.items where first.items[first.focus] != .preset { first.act(.down) }
+        first.act(.right); first.act(.right); first.act(.down); first.act(.confirm)
+        precondition(first.page == .rules)
+        capture(first,616)
+        for _ in RaceMeeting.Rules.Field.allCases { first.act(.down) }
+        first.act(.confirm)
+        precondition(first.page == .setup && first.items[first.focus] == .rules)
+        capture(first,617)
         press(.up,.confirm)
         precondition(g.items == [.controls,.audio,.display,.back])
         capture(g,600)
@@ -187,7 +205,11 @@ extension CoreSmoke {
         precondition(g.page == .venues)
         press(.confirm)
         precondition(g.timeLimit && g.length == 1)
-        press(.down,.down,.down,.left,.down,.left,.left,.down,.down,.down,.down,.confirm)
+        precondition(g.preset == .cup)
+        focusSetup(.preset); press(.left)
+        precondition(g.preset == .sprint)
+        focusSetup(.format); press(.left,.down,.left,.left)
+        focusSetup(.start); press(.confirm)
         precondition(g.mode == .event && !g.timeLimit)
         try race(50)
         press(.confirm)
@@ -217,7 +239,8 @@ extension CoreSmoke {
         precondition(g.page == .venues)
         press(.confirm)
         precondition(g.mode == .event && g.page == .setup)
-        press(.down,.down,.down,.right,.down,.left,.left,.left,.left,.down,.down,.down,.down,.confirm)
+        focusSetup(.format); press(.right,.down,.left,.left,.left,.left)
+        focusSetup(.start); press(.confirm)
         precondition(g.timeLimit && g.length == 1)
         try race(130)
         press(.confirm)
@@ -243,9 +266,8 @@ extension CoreSmoke {
             precondition(g.page == .venues)
             press(.confirm)
             precondition(g.page == .setup)
-            press(.down,.down,.down)
-            if preset == .cup { press(.left,.down,.left,.left,.up) }
-            press(.down,.down,.down,.down)
+            if preset == .cup { focusSetup(.format); press(.left,.down,.left,.left) }
+            focusSetup(.preset)
             for _ in RaceMeeting.Preset.allCases where g.preset != preset { press(.right) }
             precondition(g.items[g.focus] == .preset && g.preset == preset)
             capture(g,150+i*50)
@@ -258,7 +280,7 @@ extension CoreSmoke {
                 precondition(g.items[g.focus] == .rules)
             }
             let plan = g.plan
-            press(.down,.confirm)
+            focusSetup(.start); press(.confirm)
             for round in plan.rounds.indices {
                 let id = 160+i*50+round*10
                 guard let before = g.meeting, before.index == round else { throw Failure("Unexpected event session") }

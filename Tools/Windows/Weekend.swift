@@ -8,7 +8,7 @@ final class Weekend {
     enum Item: String {
         case garage = "Garage", kit, body, helmet, suit, equip, number, details = "Customise", discard = "Discard"
         case trial = "Time Trial", quick = "Quick Race", event = "Race Event", settings = "Settings"
-        case preset = "Event", rules = "Event rules", qualifier, second, scoring, finale
+        case preset, rules, qualifier, second, scoring, finale
         case circuit = "Circuit", start = "Start", grid, length, format, ai, traffic = "Traffic"
         case controls, display, steering = "Steering", audio, kart = "Kart", opponents = "Opponents", cues = "Race cues", menu = "Menu"
         case camera = "Camera", volume = "Master", hud = "HUD", units = "Speed", back = "Back"
@@ -38,6 +38,8 @@ final class Weekend {
     }
     private static func item(_ field:RaceSetupField) -> Item {
         switch field {
+        case .preset: return .preset
+        case .rules: return .rules
         case .format: return .format
         case .length: return .length
         case .skill: return .ai
@@ -88,7 +90,8 @@ final class Weekend {
             return row.action.title(in:beforeRound)
         }
         if item == .points && run.qualifying { return "Starting grid" }
-        if item == .start && mode == .event { return "Start "+plan.rounds[0].title }
+        if item == .back && page == .rules { return "Done" }
+        if item == .start { return RaceSetupField.launchTitle(mode.rawValue) }
         return RaceSetupField.allCases.first { Self.item($0) == item }?.rawValue ?? item.rawValue
     }
     private(set) var course = Course()
@@ -231,7 +234,7 @@ final class Weekend {
     var grid = 0, difficulty = 0, traffic = 0, length = 3
     private(set) var response = StickResponse.low
     var timed = false, chase = false, hud = true, mph = false, volume = 8
-    var preset = RaceMeeting.Preset.sprint
+    var preset = RaceMeeting.Preset.initial
     var rules = RaceMeeting.Rules()
     var plan: RaceMeeting { .make(preset,rules:rules,opponents:QuickGrid.allCases[grid].opponents) }
     var meeting: RaceMeeting?
@@ -347,11 +350,7 @@ final class Weekend {
         case .setup:
             let picker: [Item] = browser.entries.isEmpty ? [] : [.circuit]
             if mode == .trial { return picker + [.traffic,.start,.back] }
-            var rows = RaceSetupField.allCases.map(Self.item)
-            if mode == .event {
-                rows.append(.preset)
-                if preset == .custom { rows.append(.rules) }
-            }
+            let rows = RaceSetupField.rows(event:mode == .event ? preset : nil).map(Self.item)
             return picker + rows + [.start,.back]
         case .rules: return RaceMeeting.Rules.Field.allCases.map(Self.option) + [.back]
         case .settings: return Self.sections.map(\.item) + [.back]
@@ -371,7 +370,7 @@ final class Weekend {
         case .venues: return mode.rawValue+"  /  Circuits"
         case .garage: return editing ? Item.details.rawValue : "Garage"
         case .setup: return mode.rawValue
-        case .rules: return "Event rules"
+        case .rules: return RaceSetupField.rules.rawValue
         case .settings: return "Settings"
         case .section(let category): return category.rawValue
         case .pause: return "Paused"

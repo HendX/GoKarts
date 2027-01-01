@@ -190,6 +190,19 @@ final class Overlay {
         text("Up   Filters / layouts",1203,660,16,cream,right:true)
     }
     private func setupRow(_ game:Weekend,_ item:Weekend.Item,_ y:Int,_ focused:Bool) -> Bool {
+        if item == .preset {
+            let options = RaceMeeting.Preset.allCases
+            text(game.title(item),74,y+17,20,focused ? cream:0xffc9c4be)
+            let w = 390/options.count
+            for (i,preset) in options.enumerated() {
+                let x = 193+i*w, selected = game.preset == preset
+                let active = focused && selected
+                box(x,y+6,w-4,48,active ? cream:0xd5101510,cut:9)
+                text(preset.rawValue,x+w/2-2,y+20,16,active ? green:selected ? cyan:cream,center:true)
+                if selected { box(x+3,y+50,w-13,4,orange) }
+            }
+            return true
+        }
         let options:[String]
         switch item {
         case .format: options = [false,true].map(RaceFormat.modeLabel)
@@ -257,15 +270,19 @@ final class Overlay {
             text(game.venueName,681,163,28,cream)
             text(game.preset.rawValue+"   /   "+QuickGrid.allCases[game.grid].label,682,209,19,cyan)
             route(V(1100,206),0.62)
-            for (i,round) in plan.rounds.enumerated() {
-                let y = 290+i*52
-                box(675,y,512,47,0x77231c13)
-                text(String(i+1),690,y+11,18,cyan)
-                text(round.title,729,y+11,19,cream)
-                text(round.kind == .qualifying ? RaceFormat.laps(plan.qualifyingLaps).label : format.label,
-                     1160,y+11,19,cream,right:true)
+            text("RACE ORDER",685,240,16,orange)
+            for (i,row) in plan.schedule(format).enumerated() {
+                let y = 273+i*52
+                let ink = row.current ? green:cream
+                box(675,y,512,45,row.current ? cream:0xd5101510,cut:10)
+                text(row.number,696,y+12,17,row.current ? green:orange)
+                text(row.title,746,y+11,19,ink)
+                text(row.length,row.doublePoints ? 1110:1160,y+11,19,ink,right:true)
+                if row.doublePoints { text("2x",1160,y+11,19,row.current ? green:lime,right:true) }
             }
-            text(plan.pointsSummary.replacingOccurrences(of:"·",with:"/").replacingOccurrences(of:"×",with:"x"),685,515,16,lime)
+            if game.preset != .grandPrix {
+                text(plan.pointsSummary.replacingOccurrences(of:"·",with:"/").replacingOccurrences(of:"×",with:"x"),685,515,16,lime)
+            }
             if game.preset != .custom { text(game.preset.rule,685,551,15,cream) }
             if game.timeLimit { text(RaceFormat.timedHint,685,618,18,cream) }
         } else if game.page == .setup {
@@ -399,7 +416,7 @@ final class Overlay {
                 }
                 continue
             }
-            let title = item == .start && game.mode != .event ? RaceSetupField.launchTitle(game.mode.rawValue) : game.title(item)
+            let title = game.title(item)
             text(title,x+36,y+17,24,ink)
             if let value = game.value(item) {
                 text("<  "+value+"  >",x+397,y+20,20,ink,right:true)
