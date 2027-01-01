@@ -271,6 +271,7 @@ struct EventSchedule: View {
 struct EventTable: View {
     let report: RaceMeeting.Report
     let size: CGFloat
+    var provisional = false
     let name: (Int) -> String
     @Environment(\.accessibilityReduceMotion) private var still
     var body: some View {
@@ -280,7 +281,7 @@ struct EventTable: View {
                     Image(systemName:"trophy.fill").foregroundStyle(Color.racingOrange)
                     Text("Winner  "+name(winner))
                 } else {
-                    Text(report.pitDrop > 0 ? "Missed pit return · +\(report.pitDrop) grid places" : report.qualifying ? "Starting grid" : report.nextTitle == nil ? "No classified finishers" : "Event standings")
+                    Text(report.pitDrop > 0 ? "Missed pit return · +\(report.pitDrop) grid places" : provisional ? ProvisionalGrid.title : report.qualifying ? "Starting grid" : report.nextTitle == nil ? "No classified finishers" : "Event standings")
                 }
                 Spacer(minLength:3)
                 if !report.qualifying && report.nextTitle != nil {

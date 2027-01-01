@@ -51,16 +51,21 @@ struct SessionStageView: View {
     let circuit: Circuit?
     let exit: () -> Void
     var preview = false
-    var returnProgress: String?
+    var grid: ProvisionalGrid?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var still: Bool { preview || reduceMotion }
 
     var body: some View {
         GeometryReader { box in
             let m = SessionStageLayout(box.size)
+            // A timing table fits beside the venue at narrower widths
+            // than the circuit map. Reserve its rows independently.
+            let room = box.size.width-3*m.inset
+            let column = min(m.column,room*0.49)
+            let showGrid = grid != nil && room-column >= 225 && column >= 225 && box.size.height >= 310
             HStack(spacing:m.inset) {
                 VStack(alignment:.leading,spacing:m.gap) {
-                    MenuMasthead(title:stage.heading,height:m.logo)
+                    MenuMasthead(title:showGrid ? "QUALIFYING RESULTS" : stage.heading,height:m.logo)
                     Spacer(minLength:0)
                     switch stage {
                     case .interrupted(let message):
@@ -75,11 +80,11 @@ struct SessionStageView: View {
                         if case let .classifying(round) = stage {
                             Text(round).font(.raceHeading(m.body)).foregroundStyle(Color.ice)
                         }
-                        Label(stage == .loading ? "Preparing circuit" : (returnProgress ?? "Waiting for the remaining drivers"),
+                        Label(stage == .loading ? "Preparing circuit" : (grid?.progress ?? "Waiting for the remaining drivers"),
                               systemImage:stage == .loading ? "timer" : "flag.checkered")
                             .font(.raceHeading(m.body)).lineLimit(2).minimumScaleFactor(0.8)
                             .foregroundStyle(Color.racingCream)
-                        activity(m)
+                        activity(m,width:showGrid ? column : m.column)
                     }
                     Spacer(minLength:0)
                     if let title = stage.action {
@@ -88,8 +93,12 @@ struct SessionStageView: View {
                                        height:m.action,selected:true)
                         }.buttonStyle(.plain)
                     }
-                }.frame(width:m.column)
-                if m.showsMap && (stage == .loading || circuit != nil) {
+                }.frame(width:showGrid ? column : m.column)
+                if let grid, showGrid {
+                    EventTable(report:grid.report,size:min(m.body,(box.size.height-m.inset-m.footer)/19),
+                               provisional:true,name:grid.name)
+                        .foregroundStyle(Color.racingCream)
+                } else if m.showsMap && (stage == .loading || circuit != nil) {
                     ZStack {
                         Color.clear
                         if let circuit {
@@ -107,13 +116,13 @@ struct SessionStageView: View {
     }
 
     // An indeterminate sweep avoids displaying a fictional completion percentage.
-    private func activity(_ m: SessionStageLayout) -> some View {
+    private func activity(_ m: SessionStageLayout,width: CGFloat) -> some View {
         TimelineView(.animation(minimumInterval:1/24,paused:still)) { tick in
             let phase = tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy:1.6)/1.6
             let x = still ? 0 : (1-cos(phase*2*Double.pi))*0.36
             ZStack(alignment:.leading) {
                 Color.racingCream.opacity(0.18)
-                Color.racingOrange.frame(width:m.column*0.28).offset(x:m.column*x)
+                Color.racingOrange.frame(width:width*0.28).offset(x:width*x)
             }.clipShape(RacePlate())
         }.frame(height:max(4,m.gap*0.25)).accessibilityHidden(true)
     }

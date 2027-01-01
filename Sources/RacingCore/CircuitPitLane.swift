@@ -305,7 +305,9 @@ public struct QualifyingPits {
         if inLane {
             let relative = other.point-d.pose.point
             let gap = dot(relative,d.pose.forward)
-            let closing = max(0,d.pose.speed-other.speed)
+            // A kart turning across the queue may be moving fast but
+            // making very little progress away from the following bumper.
+            let closing = max(0,d.pose.speed-other.speed*dot(other.forward,d.pose.forward))
             return gap > 0 && gap < 2.65 + closing*0.38 + closing*closing/12 &&
                 abs(dot(relative,left(d.pose.forward))) < 1.65
         }
@@ -317,7 +319,10 @@ public struct QualifyingPits {
         let road = d.lap.track.section(other.station)
         let forward = max(0,dot(other.forward,road.forward)*other.speed)
         let clearance = max(5,9-forward)
-        return ahead > -max(5,forward*2.25) && ahead < clearance
+        // A passing kart can be angled across the lane on corner exit.
+        // Keep a conservative arrival window until it clears the mouth.
+        let approach = max(forward,other.speed*0.8)
+        return ahead > -max(5,approach*2.25) && ahead < clearance
     }
 
     /// Pure pursuit through the physical lane. The player controls departure

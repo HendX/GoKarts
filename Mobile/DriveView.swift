@@ -142,7 +142,7 @@ import RacingCore
     }
     private(set) var meeting: RaceMeeting?
     @Published private(set) var quickResult: RaceOrder?
-    @Published private(set) var returnProgress: String?
+    @Published private(set) var provisionalGrid: ProvisionalGrid?
     @Published private(set) var result: RaceMeeting?
     var run: SoloRun?
     var renderer: MetalRenderer?
@@ -568,7 +568,7 @@ import RacingCore
             #if os(tvOS)
             releaseController()
             #endif
-            returnProgress = run.field?.returnProgress
+            provisionalGrid = run.field?.provisionalGrid(meeting,best:run.drive.best)
             phase = .finished
             if !muted, let output = audio {
                 output.update(SoundState(),cue:.finish,hit:nil,mix:mix)
@@ -609,8 +609,8 @@ import RacingCore
                                 return
                             }
                             batches += 1
-                            let progress = run.field?.returnProgress
-                            if self.returnProgress != progress { self.returnProgress = progress }
+                            let grid = run.field?.provisionalGrid(meeting,best:run.drive.best)
+                            if self.provisionalGrid != grid { self.provisionalGrid = grid }
                             if batches >= limit {
                                 self.fail("Unable to classify the field. Your previous checkpoint is unchanged.")
                                 return

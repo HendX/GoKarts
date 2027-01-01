@@ -20,12 +20,12 @@ struct RaceDebrief: View {
                 HStack(alignment:.top,spacing:compact ? 18 : 28) {
                     VStack(spacing:12) {
                         if let m = s.meeting, m.qualifying {
-                            var provisional = m
-                            let _ = provisional.recordQualifying(round:m.index,best:race.qualifyingTimes(playerBest:s.drive.best))
-                            if let report = (s.classifiedMeeting ?? provisional).report {
+                            if let report = s.classifiedMeeting?.report {
                                 EventTable(report:report,size:type) { id in
                                     race.entrants.first { $0.number == id }?.name ?? "You"
                                 }
+                            } else if let grid = race.provisionalGrid(m,best:s.drive.best) {
+                                EventTable(report:grid.report,size:type,provisional:true,name:grid.name)
                             }
                         } else { RaceResultsTable(order:order,closed:s.classifiedMeeting != nil,type:type) }
                         if s.meeting == nil && order.rows.count <= 4 {
@@ -115,7 +115,7 @@ struct RaceDebrief: View {
         let pendingText = race.returnProgress ?? "Waiting for finishers · \(seconds)s left"
         return VStack(alignment:.leading,spacing:dense ? 4 : compact ? 8 : 13) {
             if meeting.qualifying {
-                Text(result == nil ? "Provisional grid" : next+" grid").font(.title2.bold().italic()).foregroundStyle(Color.racingCream)
+                Text(result == nil ? "Qualifying" : next+" grid").font(.title2.bold().italic()).foregroundStyle(Color.racingCream)
                 if result != nil, let slot = table.grid.firstIndex(of:27) {
                     Text("You start P"+String(slot+1)).font(.largeTitle.bold().italic()).foregroundStyle(Color.ice)
                 }

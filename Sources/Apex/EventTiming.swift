@@ -296,6 +296,14 @@ struct ExitClearance {
     }
 }
 
+struct ProvisionalGrid: Equatable {
+    static let title = "Provisional grid"
+    let report: RaceMeeting.Report
+    let names: [Int:String]
+    let progress: String
+    func name(_ number: Int) -> String { names[number] ?? "You" }
+}
+
 struct SprintRace {
     private var exitClearance = ExitClearance()
     func notice(for drive: Drive, finished: Bool) -> RaceNotice? {
@@ -765,6 +773,20 @@ extension SprintRace {
         return settled(since:flag)
     }
 
+    // Preview a copy so the provisional order includes grid penalties
+    // without advancing a checkpoint or awarding a result.
+    func provisionalGrid(_ meeting: RaceMeeting?, best: Float?) -> ProvisionalGrid? {
+        guard var copy = meeting, copy.qualifying,
+              recordGrid(&copy,best:best), let report = copy.report else { return nil }
+        return ProvisionalGrid(report:report,names:Dictionary(uniqueKeysWithValues:entrants.map { ($0.number,$0.name) }),
+                               progress:returnProgress ?? "Waiting for the remaining drivers")
+    }
+
+    private func recordGrid(_ event: inout RaceMeeting, best: Float?) -> Bool {
+        event.recordQualifying(round:event.index,best:qualifyingTimes(playerBest:best),
+                               pitDrop:missedReturn ? pits?.missedReturnPlaces ?? 0 : 0)
+    }
+
     func qualifyingTimes(playerBest: Float?) -> [Int:Float] {
         var times = [Int:Float]()
         for entry in entrants { times[entry.number] = entry.returning ? entry.flaggedBest : entry.dynamics?.best }
@@ -776,7 +798,7 @@ extension SprintRace {
         var result = meeting
         guard settled(since:flagTime) else { return nil }
         if meeting.qualifying {
-            guard result.recordQualifying(round:meeting.index,best:qualifyingTimes(playerBest:playerBest),pitDrop:missedReturn ? pits?.missedReturnPlaces ?? 0 : 0) else { return nil }
+            guard recordGrid(&result,best:playerBest) else { return nil }
             return result
         }
         var rows = [(number:Int,distance:Float,time:Float)]()
