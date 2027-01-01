@@ -30,7 +30,7 @@ for (i,row) in rows.enumerated() {
     pdf.beginPDFPage(nil)
     pdf.setFillColor(color(0x081613))
     pdf.fill(bounds)
-    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (164)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
+    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (165)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
     label((row[0] as! String).uppercased()+"     /     "+(row[2] as! String).uppercased(),42,841,38,0xfff2d9,"Helvetica-BoldOblique")
     label(String(format:"%02d  /  %02d",i+1,rows.count),1510,848,25)
     for (j,(profile,title)) in profiles.enumerated() {
@@ -60,6 +60,8 @@ for (i,row) in rows.enumerated() {
     case "six","seven": note = "Hindmarsh chicane. Unchanged racing line. These Mac software previews do not measure barrier clearance at the real venue."
     case "oldsettings","oldcontrols","oldresults","oldheat": note = "Build 158 reference. Compare the corresponding current page for changes in screen hierarchy."
     case "prevclassified","prevheat","prevpoints","prevgarage": note = "Build 159 reference. Compare finish actions and Garage exits with the current route."
+    case "timed": note = "Five-minute Quick Race. Check the shared finish rule and the length controls across all six profiles."
+    case "pre165race": note = "Prior setup. Mobile host maps were still loading. Compare the TV format and length controls."
     case "returnsetup": note = "After a timed finish, Race setup returns to Hindmarsh with the one-minute duration retained."
     case "discard": note = "Unsaved changes starts on Keep editing. Compare explicit Discard on Apple with Back on the portable adapter."
     case "wasgarage","wasdiscard","wasclassified": note = "Playtest 160 reference. Compare with Garage, Unsaved changes and Classification."

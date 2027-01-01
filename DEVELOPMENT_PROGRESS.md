@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (165) · race setup
+
+Shared the Apple venue heading and the mobile/TV briefing for Time Trial, Quick Race, Race Event and custom rules. Standardised launch wording with the portable renderer. Split cramped TV controls, gave compact setup more footer clearance and exposed the timed finish rule. [Screen tour](Validation/ScreenTour/README.md) preserves previous Quick Race shots. The portable fixture used to skip venue selection. Enabling it exposed a missing confirm in the eight-kart test, now corrected. No gameplay or circuit changes.
+
 ## Local 1.0 (164) · Hindmarsh seat and silhouette
 
 Used the two supplied kart photographs to revise proportions. The supported oval head pad, rolled bucket shoulders, parallel straps and tapered side covers share the same model in the Garage and racing. The rear number remains a gameplay aid. Paint choices, physics, track geometry and accuracy ratings are unchanged. See [matched views](Validation/ScreenTour/README.md) and [checks](PLATFORM_COMPATIBILITY.md).

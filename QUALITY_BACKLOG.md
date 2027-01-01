@@ -1,5 +1,10 @@
 # Player experience priorities
 
+## 165 · menus
+
+1. Test TV focus from Start through length limits, layout and custom rules. Verify small-phone scrolling and sticky Start with large text and controller handoff.
+2. Align circuit change and kart tuning access across setup screens. Review title prompts with touch, keyboard and controller, then portable lighting controls.
+
 ## 164 · fleet follow-up
 
 Check helmet clearance during shoulder checks and braking on hardware. Compare the profile against an unoccupied side photograph if one becomes available. The current references establish shape only.

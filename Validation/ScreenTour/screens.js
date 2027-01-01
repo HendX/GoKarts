@@ -32,7 +32,7 @@ const screens = [
 ["Settings", "assists", "Assists", ["mac", "small", "phone", "tablet", "tele"]],
 ["Settings", "display", "Display", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Quick Race", "race", "Quick Race setup", ["mac", "small", "phone", "tablet", "tele", "port"]],
-["Quick Race", "timed", "Timed setup", ["mac", "small", "port"]],
+["Quick Race", "timed", "Timed setup", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Quick Race", "racehud", "Race HUD", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Quick Race", "chase", "Chase camera", ["port"]],
 ["Quick Race", "prior", "Pause before fix", ["port"]],
@@ -89,5 +89,6 @@ const screens = [
 ["Hindmarsh", "seatoldside", "Side profile · 163", ["mac"]],
 ["Hindmarsh", "seatnewside", "Side profile · 164", ["mac"]],
 ["Hindmarsh", "seatnewfront", "Front quarter · 164", ["mac"]],
-["Hindmarsh", "seatnewrear", "Seat supports · 164", ["mac"]]
+["Hindmarsh", "seatnewrear", "Seat supports · 164", ["mac"]],
+["Previous setup", "pre165race", "Quick Race · previous", ["mac", "small", "phone", "tablet", "tele", "port"]]
 ]

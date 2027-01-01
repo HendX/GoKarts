@@ -9,6 +9,11 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ["Setup · Apple TV", "tele", "pre165race", "tele", "race"],
+ ["Setup · Phone", "phone", "pre165race", "phone", "race"],
+ ["Setup · Desktop", "mac", "pre165race", "mac", "race"],
+ ["Setup · Portable", "port", "pre165race", "port", "race"],
+ ["Timed · TV and phone", "tele", "timed", "phone", "timed"],
  ["Seat · Side profile", "mac", "seatoldside", "mac", "seatnewside"],
  ["Seat · Front quarter", "mac", "fleetnewfront", "mac", "seatnewfront"],
  ["Seat · Seat supports", "mac", "fleetnewrear", "mac", "seatnewrear"],
@@ -58,6 +63,9 @@ const pairs = [
  ['Handheld HUD','phone','racehud','tele','racehud']
 ]
 const notes = {
+ pre165race:'Prior host captures. The mobile map was still loading. Compare controls and spacing independently of the preview.',
+ timed:'Five minutes at Hindmarsh. Check the finish rule on all six profiles.',
+ race:'Compare the venue heading, format, length, skill, grid and Start. TV and mobile use a preloaded map in this projection.',
  oldfork:'161 · The outside barrier turns across the approach before pit entry.',
  fork:'162 · Continue ahead for the pits or follow the left bend onto the grid. Same camera and lap station as 161.',
  six:'Six metres before the model apex. The right sets up the left. Local width remains unmeasured.',

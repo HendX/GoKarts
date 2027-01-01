@@ -2,6 +2,10 @@
 
 **Hold distribution.** This assessment grades readiness of the available experience. Unacceptable means a blocking failure or missing deliverable. Functional but unfinished means a working path with important gaps. Good means convincing evidence in the tested context. Release quality requires the device, reliability and presentation gates to pass. Excellent additionally requires outstanding player feedback. No area has earned either of the last two grades yet.
 
+## 165 · menus
+
+The [setup comparison](Validation/ScreenTour/README.md) shows the full Race label on TV and the timed rule in six profiles. The previous phone map was uncaptured. Hardware scrolling, remote focus and sustained performance remain unverified. Release status unchanged. No ScadBox issue arose.
+
 ## 164 · seat profile
 
 The [matched side views](Validation/ScreenTour/README.md) show a distinct raised head pad and continuous sloping back behind the driver. The exterior preview grew from 102,420 to 103,740 vertices with the driver. This measures geometry only. No change to release grade or new ScadBox finding.

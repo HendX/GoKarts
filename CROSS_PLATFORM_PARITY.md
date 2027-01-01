@@ -1,6 +1,10 @@
-# Emu Karts parity register · local 1.0 (164)
+# Emu Karts parity register · local 1.0 (165)
 
 ## Latest review
+
+165 · SetupVenueHeading supplies the Apple venue identity. SetupBriefing composes the map, event order and finish rule for phone, tablet and TV. RaceSetupField supplies launch copy to Apple and portable setup. Native TV focus and touch scrolling are input adaptations. Mac retains a kart scene. Portable uses the catalogue for state and environment, preserving alternate layout text separately. Circuit changes, independent tuning and lighting access still differ. See [matched views](Validation/ScreenTour/README.md).
+
+## Build 164
 
 164 · The shared Hindmarsh mesh supplies the seat, supports and number to Apple and the portable export. Fixed software profile and rear views plus a Mac-hosted portable Garage capture show the new pad. Native Windows and device animation checks remain open.
 
