@@ -46,12 +46,27 @@ struct SideTraffic {
         }
         return result
     }
-    var signals: [Signal] {
-        var result = [port,starboard].compactMap { $0 }
-        if let rear, !result.contains(where:{ $0.along == rear.along && $0.lateral == rear.lateral }) {
-            result.append(rear)
+    private var trailing: [Signal] = []
+
+    /// Reserve actual marker space in the current viewport. A second kart
+    /// on the same bearing must not obscure the nearer or more urgent one.
+    func signals(half: V, scale: Float = 1) -> [Signal] {
+        var candidates = trailing
+        if let port { candidates.append(port) }
+        if let starboard { candidates.append(starboard) }
+        candidates.sort {
+            if $0.urgent != $1.urgent { return $0.urgent }
+            if $0.range != $1.range { return $0.range < $1.range }
+            return $0.bearing < $1.bearing
         }
-        return result
+        var visible: [Signal] = []
+        let spacing = 48*scale
+        for signal in candidates {
+            let point = signal.location(half:half)
+            if visible.contains(where:{ length_squared($0.location(half:half)-point) < spacing*spacing }) { continue }
+            visible.append(signal)
+        }
+        return visible
     }
     private(set) var rear: Signal?
     private(set) var port: Signal?, starboard: Signal?
@@ -65,7 +80,10 @@ struct SideTraffic {
         let size = vehicle.contactHalfSize
         let lateral = dot(offset,n), along = dot(offset,a)
         let candidate = Signal(urgent:false,along:along,lateral:lateral)
-        if along < 0, candidate.range < rear?.range ?? .infinity { rear = candidate }
+        if along < 0 {
+            trailing.append(candidate)
+            if candidate.range < rear?.range ?? .infinity { rear = candidate }
+        }
         // Keep swept side contact separate from following traffic.
         guard abs(lateral)>size.y, abs(lateral)<size.y*2+2.25,
               abs(along)<size.x*2+1.25 else { return }
@@ -103,20 +121,21 @@ struct SideWarnings: View {
     var body: some View {
         if scene.running && !scene.lookingBack && !scene.trackside &&
             (scene.camera == .driver || scene.camera == .balance) && !scene.racers.isEmpty {
-            let signals = SideTraffic.sense(scene.racers,from:scene.pose,velocity:velocity,
-                                            vehicle:scene.model,track:scene.course.lap.track).signals
+            let traffic = SideTraffic.sense(scene.racers,from:scene.pose,velocity:velocity,
+                                            vehicle:scene.model,track:scene.course.lap.track)
             GeometryReader { box in
-                ForEach(signals.indices,id:\.self) { i in marker(signals[i],in:box.size) }
+                let half = V(Float(max(1,box.size.width/2-30*scale)),Float(max(1,box.size.height/2-36*scale)))
+                let signals = traffic.signals(half:half,scale:Float(scale))
+                ForEach(signals.indices,id:\.self) { i in marker(signals[i],in:box.size,half:half) }
             }
             .environment(\.layoutDirection,.leftToRight)
             .allowsHitTesting(false)
         }
     }
-    private func marker(_ signal: SideTraffic.Signal,in size: CGSize) -> some View {
+    private func marker(_ signal: SideTraffic.Signal,in size: CGSize,half: V) -> some View {
         let x = CGFloat(-signal.lateral)
-        let rx = max(1,size.width/2-30*scale), ry = max(1,size.height/2-36*scale)
         // Intersect the bearing with the HUD perimeter, leaving the top clear.
-        let p = signal.location(half:V(Float(rx),Float(ry)))
+        let p = signal.location(half:half)
         let direction = abs(x)<0.55 ? "behind" : x<0 ? "on left" : "on right"
         let colour = Color(red:Double(signal.colour.x),green:Double(signal.colour.y),blue:0.08)
         return Image(systemName:"chevron.right")

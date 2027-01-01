@@ -258,7 +258,7 @@ final class Overlay {
         if game.pending && game.run.qualifying {
             box(300,260,680,190,0xea100c08,cut:22)
             text("Qualifying",640,292,37,cream,center:true)
-            text("Waiting for the remaining drivers",640,363,23,cyan,center:true)
+            text(game.run.field?.returnProgress ?? "Waiting for the remaining drivers",640,363,23,cyan,center:true)
             return
         }
         let eventSetup = game.page == .setup && game.mode == .event
@@ -630,8 +630,9 @@ final class Overlay {
         route(V(1145,589),1,run.mapCars,car)
         if !game.chase {
             let traffic = SideTraffic.sense(run.mapCars,from:car,velocity:d.velocity,vehicle:d.lap.vehicle,track:d.lap.track)
-            for signal in traffic.signals {
-                let centre = V(640,360)+signal.location(half:V(608,324))
+            let half = V(608,324)
+            for signal in traffic.signals(half:half) {
+                let centre = V(640,360)+signal.location(half:half)
                 let rgb = signal.colour
                 let ink: UInt32 = 0xff140000 | UInt32(rgb.x*255) | (UInt32(rgb.y*255)<<8)
                 let axis = V(cos(signal.bearing),sin(signal.bearing))

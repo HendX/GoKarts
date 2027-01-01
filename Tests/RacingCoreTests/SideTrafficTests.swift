@@ -4,6 +4,32 @@ import simd
 @testable import Apex
 
 final class SideTrafficTests: XCTestCase {
+    func testPackRetainsDistinctBearingsInEitherOrder() {
+        let track = Circuit(.hindmarsh)
+        let car = Lap(track,.electric).pose(at:0)
+        let offsets = [V(0,1.65),V(0,-1.65),V(-3,1.65),V(-3,-1.65),V(-3,0),V(-5.8,0.1)]
+        func pack(_ points: [V]) -> SideTraffic {
+            var sense = SideTraffic()
+            for p in points {
+                var other = car
+                other.point += car.forward*p.x+left(car.forward)*p.y
+                sense.consider(other,velocity:.zero,from:car,travelling:.zero,vehicle:.electric,track:track)
+            }
+            return sense
+        }
+        for half in [V(230,105),V(470,314),V(608,324)] {
+            let signals = pack(offsets).signals(half:half)
+            XCTAssertEqual(signals,pack(offsets.reversed()).signals(half:half))
+            XCTAssertEqual(signals.count,5)
+            XCTAssertTrue(signals.allSatisfy { $0.range < 4 })
+            for (i,s) in signals.enumerated() {
+                for peer in signals.dropFirst(i+1) {
+                    XCTAssertGreaterThanOrEqual(distance(s.location(half:half),peer.location(half:half)),48)
+                }
+            }
+        }
+    }
+
     func testSidesAndCrossingWindows() {
         let track = Circuit(world:.nuriootpa)
         var car = Lap(track,.two).pose(at:0)
