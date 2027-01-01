@@ -1,0 +1,1 @@
+600 frames of 8-kart start, Swift -O host, ms/frame simulation 0.04894479197294762 overlay 0.2303776383632794 800 stereo samples 0.08045763902676603 checksum 320897738557

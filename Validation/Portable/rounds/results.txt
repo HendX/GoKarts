@@ -1,0 +1,52 @@
+dist/Emu Karts.app: valid on disk
+dist/Emu Karts.app: satisfies its Designated Requirement
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleVersion" => "155"
+	 Executed 99 tests, with 0 failures (0 unexpected) in 21.523 (21.531) seconds
+iphoneos
+ platform IOS
+    minos 17.0
+      sdk 27.3
+iphonesimulator
+ platform IOSSIMULATOR
+    minos 17.0
+      sdk 27.3
+appletvos
+ platform TVOS
+    minos 17.0
+      sdk 27.3
+appletvsimulator
+ platform TVOSSIMULATOR
+    minos 17.0
+      sdk 27.3
+Restored mixed kit, number 28 and last layout
+Loaded and rendered all 18 layouts with mixed garage parts
+Journey 30 driving laps 1 wall 0.3880940000526607 flag 0.0
+Restored camera, audio and timed setup after edits
+Journey 40 results laps 2 wall 3.2199934583622962 flag 62.807205
+Journey 50 results laps 1 wall 1.6690689583774656 flag 32.35222
+Journey 60 results laps 1 wall 1.628970208344981 flag 32.263332
+Journey 130 results laps 2 wall 7.184345374931581 flag 69.71175
+Journey 140 results laps 2 wall 6.903781541623175 flag 64.616905
+Journey 160 standings laps 2 wall 7.138094416586682 flag 69.71175
+Journey 170 results laps 2 wall 6.976488541695289 flag 64.942245
+Completed GP including restart, classification and checkpoint checks
+Journey 210 results laps 1 wall 3.9789957500761375 flag 39.089005
+Journey 220 results laps 1 wall 3.668135166633874 flag 33.56711
+Journey 230 results laps 1 wall 3.5282990416744724 flag 31.913336
+Completed Cup including restart, classification and checkpoint checks
+Journey 260 standings laps 3 wall 10.047887500026263 flag 100.16676
+Journey 270 results laps 1 wall 3.5777707083616406 flag 31.913336
+Journey 280 results laps 1 wall 3.5880559583893046 flag 34.310593
+Journey 290 results laps 1 wall 3.5361659167101607 flag 31.913336
+Completed Custom including restart, classification and checkpoint checks
+Lap and timed checkpoints restored, reverse grids and final cleanup verified
+28 scripted frames, stereo peak 3963
+600 frames of 8-kart start, Swift -O host, ms/frame simulation 0.05186506993292521 overlay 0.3616967316096028 800 stereo samples 0.08426840591710061 checksum 356487219658
+Max numeric difference across 40 runs 4.849999999989585e-05
+15 journeys, largest flag difference 4.197 ms in journey 280
+Saved 21 event checkpoints across 12 fields
+Restored and completed 21 event checkpoints across 12 fields
+Saved 21 event checkpoints across 12 fields
+Restored and completed 21 event checkpoints across 12 fields
+      36

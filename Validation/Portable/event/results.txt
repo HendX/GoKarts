@@ -1,0 +1,53 @@
+dist/Emu Karts.app: valid on disk
+dist/Emu Karts.app: satisfies its Designated Requirement
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleVersion" => "154"
+	 Executed 98 tests, with 0 failures (0 unexpected) in 23.872 (23.879) seconds
+iphoneos
+ platform IOS
+    minos 17.0
+      sdk 27.3
+iphonesimulator
+ platform IOSSIMULATOR
+    minos 17.0
+      sdk 27.3
+appletvos
+ platform TVOS
+    minos 17.0
+      sdk 27.3
+appletvsimulator
+ platform TVOSSIMULATOR
+    minos 17.0
+      sdk 27.3
+Apple schemes, simulation libraries, sources and renderer resources verified
+Restored mixed kit, number 28 and last layout
+Loaded and rendered all 18 layouts with mixed garage parts
+Journey 30 driving laps 1 wall 0.3856846666894853 flag 0.0
+Restored camera, audio and timed setup after edits
+Journey 40 results laps 2 wall 3.0648986666928977 flag 62.807205
+Journey 50 results laps 1 wall 1.6070804166374728 flag 32.35222
+Journey 60 results laps 1 wall 1.6140204999828711 flag 32.263332
+Journey 130 results laps 2 wall 7.1642761250259355 flag 69.71175
+Journey 140 results laps 2 wall 6.722606249968521 flag 64.616905
+Lap and timed checkpoints restored, reverse grids and final cleanup verified
+28 scripted frames, stereo peak 3963
+Max numeric difference across 40 runs 4.849999999989585e-05
+Saved 21 event checkpoints across 12 fields
+Restored and completed 21 event checkpoints across 12 fields
+Saved 21 event checkpoints across 12 fields
+Restored and completed 21 event checkpoints across 12 fields
+Build of product 'RaceCheck' complete! (12.73s)
+Trial finished after 3799 ticks, 0.0030242836862316128 ms per display list
+Recovered 21 race meeting checkpoints
+Journey 30 driving laps 1 wall 0.008701041690073907 flag 0.0
+Restored camera, audio and timed setup after edits
+Journey 40 results laps 2 wall 0.12839695834554732 flag 62.8072
+Journey 50 results laps 1 wall 0.0680706249549985 flag 32.35222
+Journey 60 results laps 1 wall 0.0658019999973476 flag 32.263336
+Journey 130 results laps 2 wall 0.32635049999225885 flag 69.711754
+Journey 140 results laps 2 wall 0.3432450832333416 flag 64.61691
+Lap and timed checkpoints restored, reverse grids and final cleanup verified
+Venue menu: 16 venues, 18 layouts, disconnect and confirmation passed
+Controller venue, rules, reconnect, Back and Done passed
+Loaded 8 meshes, 16750 vertices, 50844 indices and 2097152 base atlas bytes
+Max numeric difference across 40 runs 4.849999999989585e-05

@@ -25,3 +25,14 @@ xcuserdata/
 
 # Local Finder shortcut for obtaining research footage
 /Get Oxley Lap.command
+
+# Reviewed, compact portable race evidence
+!/Validation/Portable/weekend/*.jpg
+
+!/Validation/Portable/catalogue/*.jpg
+
+!/Validation/Portable/unified/*.jpg
+
+!/Validation/Portable/event/*.jpg
+
+!/Validation/Portable/rounds/*.jpg

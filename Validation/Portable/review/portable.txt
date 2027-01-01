@@ -1,0 +1,8 @@
+Recovered 21 race meeting checkpoints
+Venue menu: 16 venues, 18 layouts, disconnect and confirmation passed
+Loaded 8 meshes, 16750 vertices, 50844 indices and 2097152 base atlas bytes
+Recovered 21 race meeting checkpoints
+Venue menu: 16 venues, 18 layouts, disconnect and confirmation passed
+Loaded 8 meshes, 16750 vertices, 50844 indices and 2097152 base atlas bytes
+Max numeric difference across 40 runs 4.849999999989585e-05
+Copy .build/Windows-Check to the Windows desktop and open Check.cmd

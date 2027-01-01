@@ -1,0 +1,53 @@
+Test Case '-[RacingCoreTests.DebriefTests testLocalResultsAndTower]' passed (0.012 seconds).
+Test Case '-[RacingCoreTests.RaceMeetingTests testLocalDistanceRestoresLongEventsAndRejectsInvalidAmounts]' passed (0.000 seconds).
+Tests/RacingCoreTests/RenderTests.swift:168: -[RacingCoreTests.RenderTests testMetalDrawsAcrossQualityAndCameraChanges] : Test skipped - Metal device unavailable
+Tests/RacingCoreTests/TrackRaceTests.swift:312: -[RacingCoreTests.TrackRaceTests testPlayerTwoHasADistinctMovableResizableWindow] : Test skipped - A window server is required.
+Test Case '-[RacingCoreTests.WorldRaceTests testLocalRaceLengthControlsAndFlag]' passed (0.000 seconds).
+	 Executed 271 tests, with 2 tests skipped and 0 failures (0 unexpected) in 28.971 (28.986) seconds
+	 Executed 271 tests, with 2 tests skipped and 0 failures (0 unexpected) in 28.971 (28.987) seconds
+P1 finish 92.62696 laps 3 clean 1
+Pad and wheel lap selection wrapped both ways
+Wheel setup and pad confirmation started a fresh P1 race
+16 venues 18 layouts
+.build/mobile-appletvos/Apex:
+Load command 11
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform TVOS
+    minos 17.0
+      sdk 27.3
+   ntools 1
+     tool LD
+  version 27200.0
+.build/mobile-appletvsimulator/Apex:
+Load command 11
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform TVOSSIMULATOR
+    minos 17.0
+      sdk 27.3
+   ntools 1
+     tool LD
+  version 27200.0
+.build/mobile-iphoneos/Apex:
+Load command 11
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform IOS
+    minos 17.0
+      sdk 27.3
+   ntools 1
+     tool LD
+  version 27200.0
+.build/mobile-iphonesimulator/Apex:
+Load command 11
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform IOSSIMULATOR
+    minos 17.0
+      sdk 27.3
+   ntools 1
+     tool LD
+  version 27200.0
+dist/Emu Karts.app: valid on disk
+dist/Emu Karts.app: satisfies its Designated Requirement

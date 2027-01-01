@@ -1,0 +1,19 @@
+ platform IOS
+    minos 17.0
+      sdk 27.3
+ platform IOSSIMULATOR
+    minos 17.0
+      sdk 27.3
+ platform TVOS
+    minos 17.0
+      sdk 27.3
+ platform TVOSSIMULATOR
+    minos 17.0
+      sdk 27.3
+Test Case '-[RacingCoreTests.RenderTests testMetalDrawsAcrossQualityAndCameraChanges]' skipped (0.000 seconds).
+Test Case '-[RacingCoreTests.TrackRaceTests testPlayerTwoHasADistinctMovableResizableWindow]' skipped (0.018 seconds).
+	 Executed 269 tests, with 2 tests skipped and 0 failures (0 unexpected) in 28.607 (28.622) seconds
+dist/Emu Karts.app: valid on disk
+dist/Emu Karts.app: satisfies its Designated Requirement
+Version 1.0 (150)
+Built dist/Emu Karts.app

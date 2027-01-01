@@ -1,0 +1,7 @@
+Restored mixed kit, number 28 and last layout
+Loaded and rendered all 18 layouts with mixed garage parts
+Journey 30 driving laps 1 wall 0.3651360833318904 flag 0.0
+Journey 40 results laps 2 wall 2.855384666705504 flag 62.807205
+Journey 50 results laps 1 wall 1.5456532082753256 flag 32.35222
+Journey 60 results laps 1 wall 1.5131377917714417 flag 32.263332
+28 scripted frames, stereo peak 3963

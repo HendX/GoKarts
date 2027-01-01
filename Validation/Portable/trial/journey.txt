@@ -1,0 +1,15 @@
+P1 finish 92.62696 laps 3 clean 1
+Pad and wheel lap selection wrapped both ways
+Wheel setup and pad confirmation started a fresh P1 race
+[Race] 1 min · lap 1 · green ticks 4136 · crossing 34.454193 · flag false
+[Race] 1 min · lap 2 · green ticks 7658 · crossing 63.813663 · flag true
+[:] Hindmarsh 0 63.805332 [3, 2, 1, 27] [27, 3, 2, 1] [27, 3, 2, 1] [2: 5, 3: 7, 27: 10, 1: 3]
+[Race] 1 min · lap 1 · green ticks 3862 · crossing 32.181812 · flag false
+[Race] 1 min · lap 2 · green ticks 7466 · crossing 62.21111 · flag true
+[:] Hindmarsh 1 62.202774 [1, 2, 3, 27] [1, 27, 3, 2] [27, 1, 3, 2] [2: 8, 3: 12, 27: 17, 1: 13]
+[Race] 1 min · lap 1 · green ticks 4866 · crossing 40.534325 · flag false
+[Race] 1 min · lap 2 · green ticks 9464 · crossing 78.86106 · flag true
+[:] Canberra 0 78.85272 [3, 2, 1, 27] [3, 27, 2, 1] [3, 27, 2, 1] [2: 5, 3: 10, 27: 7, 1: 3]
+[Race] 1 min · lap 1 · green ticks 4804 · crossing 40.030235 · flag false
+[Race] 1 min · lap 2 · green ticks 9128 · crossing 76.06168 · flag true
+[:] Canberra 1 76.06168 [1, 2, 27, 3] [2, 27, 1, 3] [2, 27, 3, 1] [2: 15, 3: 13, 27: 14, 1: 8]

@@ -1,0 +1,10 @@
+# Build 155 · Race Event
+
+[GP](gp.jpg) shows the schedule, two-lap qualifying HUD, no-time entries behind timed drivers and the resumed one-minute final. [Custom](custom.jpg) follows three qualifying laps, reversed second heat, Close scoring and a double-points final. [Sprint comparison](standings.jpg) shows build 154 left and 155 right. Captures are from the portable OpenGL presenter running offscreen on macOS with ANGLE and SwiftShader.
+
+## Reproduction and limits
+
+- [Log](results.txt). Release XCTest filter RaceMeetingTests, WorldRaceTests, ControllerFlowTests, ShippingTests, ConsumerTests and PauseMenuTests. Mobile/cross-check.sh linked the four arm64 SDK targets. The Mac playtest signature and bundle fields were checked. No live window, mobile simulator session, hardware play, native Windows build or storefront result.
+- Run EMU_LAYOUT_LAPS=1 bash Tools/Windows/stage-vm.sh. This review reused the unchanged baked worlds. Each vector path drove all 18 layouts. The 15 scripted sessions include Time Trial, Quick Race and both Sprint lengths as well as GP, Cup and Custom. The 40 numerical comparisons are a separate test. Tools/Validation/compare_journeys.py checks ending screen, laps and crossing times within one 120 Hz step for the same scripted driver. The worst difference was 4.197 ms on custom heat two. An injected five-second drift failed as intended. No bitwise identity claim.
+- Tools/Validation/portable-package.sh built the same headless checks with SwiftPM on the host. Run Tools/Validation/TrialAdapter/run.sh with EMU_EGL and EMU_GAME_CAPTURE as in the [previous cycle](../event/README.md). Inspect frames 142, 150, 160, 162, 164, 251, 262, 282 and 292. Reopen uses independent preferences handles within a process. Native cold starts, interruptions, physical controller navigation and pit departure remain open.
+- Tools/Validation/TrialAdapter/bench.sh measured 600 frames of the eight-kart start on the host. This short CPU sample excludes graphics submission, display and audio devices. It cannot establish sustained performance.

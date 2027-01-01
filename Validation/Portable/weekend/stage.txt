@@ -1,0 +1,37 @@
+Journey 30 driving laps 1 wall 0.006786166690289974 flag 0.0
+Journey 40 results laps 2 wall 0.1106536666629836 flag 62.80719
+Journey 50 results laps 1 wall 0.05794891668483615 flag 32.35221
+Journey 60 results laps 1 wall 0.05688612500671297 flag 32.263325
+Trial finished after 3799 ticks, 0.0027707939348265696 ms per display list
+Recovered 21 race meeting checkpoints
+Venue menu: 16 venues, 18 layouts, disconnect and confirmation passed
+Controller venue, rules, reconnect, Back and Done passed
+Loaded 8 meshes, 16750 vertices, 50844 indices and 2097152 base atlas bytes
+Journey 30 driving laps 1 wall 0.007673333282582462 flag 0.0
+Journey 40 results laps 2 wall 0.11504454165697098 flag 62.8072
+Journey 50 results laps 1 wall 0.059958708356134593 flag 32.35222
+Journey 60 results laps 1 wall 0.062207416631281376 flag 32.263336
+Trial finished after 3799 ticks, 0.002664189798466687 ms per display list
+Recovered 21 race meeting checkpoints
+Venue menu: 16 venues, 18 layouts, disconnect and confirmation passed
+Controller venue, rules, reconnect, Back and Done passed
+Loaded 8 meshes, 16750 vertices, 50844 indices and 2097152 base atlas bytes
+Max numeric difference across 40 runs 4.849999999989585e-05
+Saved 21 event checkpoints across 12 fields
+Restored and completed 21 event checkpoints across 12 fields
+Saved 21 event checkpoints across 12 fields
+Restored and completed 21 event checkpoints across 12 fields
+World vertices 3936648 start SIMD2<Float>(0.0, -1.8100001) SIMD2<Float>(1.0, 0.0)
+driver SIMD4<Float>(-0.24900001, -1.8100001, 0.92200005, 1.21) SIMD4<Float>(0.93439525, 0.0, -0.35623816, 0.0) SIMD4<Float>(0.0, -1.8100001, 1.0, 0.0) SIMD4<Float>(0.57, 0.53, 0.72, 0.96)
+-2 124032
+-1 124032
+0 124032
+1 124032
+2 124032
+chase SIMD4<Float>(-3.3, -1.8100001, 1.68, 1.82) SIMD4<Float>(0.97981966, 0.0, -0.19988321, 0.0) SIMD4<Float>(0.0, -1.8100001, 1.0, 0.0) SIMD4<Float>(0.57, 0.53, 0.72, 0.96)
+-2 95982
+-1 95982
+0 95982
+1 95982
+2 95982
+Copy .build/Windows-Check to the Windows desktop and open Play.cmd to drive or Check.cmd to validate

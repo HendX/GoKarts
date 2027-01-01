@@ -1,0 +1,78 @@
+16 venues 18 layouts
+World vertices 3936648 start SIMD2<Float>(0.0, -1.8100001) SIMD2<Float>(1.0, 0.0)
+driver SIMD4<Float>(-0.24900001, -1.8100001, 0.92200005, 1.21) SIMD4<Float>(0.93439525, 0.0, -0.35623816, 0.0) SIMD4<Float>(0.0, -1.8100001, 1.0, 0.0) SIMD4<Float>(0.57, 0.53, 0.72, 0.96)
+-2 124032
+-1 124032
+0 124032
+1 124032
+2 124032
+chase SIMD4<Float>(-3.3, -1.8100001, 1.68, 1.82) SIMD4<Float>(0.97981966, 0.0, -0.19988321, 0.0) SIMD4<Float>(0.0, -1.8100001, 1.0, 0.0) SIMD4<Float>(0.57, 0.53, 0.72, 0.96)
+-2 95982
+-1 95982
+0 95982
+1 95982
+2 95982
+Journey 30 driving laps 1 wall 0.008243000018410385 flag 0.0
+Journey 40 results laps 2 wall 0.1344073333311826 flag 62.80719
+Journey 50 results laps 1 wall 0.061945291701704264 flag 32.35221
+Journey 60 results laps 1 wall 0.07006325002294034 flag 32.263325
+Journey 130 results laps 2 wall 0.3269610833376646 flag 69.711716
+Journey 140 results laps 2 wall 0.2970582916168496 flag 64.61792
+Trial finished after 3799 ticks, 0.003951982952699469 ms per display list
+Recovered 21 race meeting checkpoints
+Pilot P1 Hindmarsh laps 1 distance 0.1803894
+Pilot Auscarts Port Melbourne laps 1 distance 0.21244812
+Pilot Drift City · Onboard study laps 1 distance 0.08293152
+Pilot OZ EKARTS · Holden Hill · Indoor laps 1 distance 0.1302414
+Pilot Power Kart Raceway · Canberra laps 1 distance 0.14399719
+Pilot Kingston · Indoor Sprint laps 1 distance 0.15447235
+Pilot Oxley · May 2026 · Custom clockwise laps 1 distance 0.12861633
+Pilot Bibra Lake laps 1 distance 0.12935638
+Pilot Joondalup laps 1 distance 0.003829956
+Pilot Malaga laps 1 distance 0.069625854
+Pilot Braybrook laps 1 distance 0.053878784
+Pilot Campbellfield laps 1 distance 0.10933685
+Pilot Moorabbin laps 1 distance 0.019424438
+Pilot Moore Park · Main 2024 laps 1 distance 0.07862854
+Pilot Moore Park · Infield laps 1 distance 0.03475952
+Pilot Moore Park · Sprint laps 1 distance 0.08909607
+Pilot Thomastown laps 1 distance 0.012969971
+Pilot Bayswater · Custom anticlockwise laps 1 distance 0.091430664
+Venue menu: 16 venues, 18 layouts, disconnect and confirmation passed
+Controller venue, rules, reconnect, Back and Done passed
+Loaded 8 meshes, 16750 vertices, 50844 indices and 2097152 base atlas bytes
+Journey 30 driving laps 1 wall 0.0082557083806023 flag 0.0
+Journey 40 results laps 2 wall 0.13612395839300007 flag 62.8072
+Journey 50 results laps 1 wall 0.06972554163075984 flag 32.35222
+Journey 60 results laps 1 wall 0.06493175006471574 flag 32.263336
+Journey 130 results laps 2 wall 0.306623833370395 flag 69.711754
+Journey 140 results laps 2 wall 0.3129189583705738 flag 64.61691
+Trial finished after 3799 ticks, 0.0028279152774566036 ms per display list
+Recovered 21 race meeting checkpoints
+Pilot P1 Hindmarsh laps 1 distance 0.18031311
+Pilot Auscarts Port Melbourne laps 1 distance 0.21246338
+Pilot Drift City · Onboard study laps 1 distance 0.08288574
+Pilot OZ EKARTS · Holden Hill · Indoor laps 1 distance 0.1300888
+Pilot Power Kart Raceway · Canberra laps 1 distance 0.1438446
+Pilot Kingston · Indoor Sprint laps 1 distance 0.1543274
+Pilot Oxley · May 2026 · Custom clockwise laps 1 distance 0.12870789
+Pilot Bibra Lake laps 1 distance 0.12887573
+Pilot Joondalup laps 1 distance 0.0037994385
+Pilot Malaga laps 1 distance 0.06958008
+Pilot Braybrook laps 1 distance 0.054000854
+Pilot Campbellfield laps 1 distance 0.10964966
+Pilot Moorabbin laps 1 distance 0.019195557
+Pilot Moore Park · Main 2024 laps 1 distance 0.0783844
+Pilot Moore Park · Infield laps 1 distance 0.034606934
+Pilot Moore Park · Sprint laps 1 distance 0.08900452
+Pilot Thomastown laps 1 distance 0.01272583
+Pilot Bayswater · Custom anticlockwise laps 1 distance 0.091308594
+Venue menu: 16 venues, 18 layouts, disconnect and confirmation passed
+Controller venue, rules, reconnect, Back and Done passed
+Loaded 8 meshes, 16750 vertices, 50844 indices and 2097152 base atlas bytes
+Max numeric difference across 40 runs 4.849999999989585e-05
+Saved 21 event checkpoints across 12 fields
+Restored and completed 21 event checkpoints across 12 fields
+Saved 21 event checkpoints across 12 fields
+Restored and completed 21 event checkpoints across 12 fields
+Copy .build/Windows-Check to the Windows desktop and open Play.cmd to drive or Check.cmd to validate

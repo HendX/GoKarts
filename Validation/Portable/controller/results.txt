@@ -1,0 +1,59 @@
+Two-second hold, build 152 then 153
+30 Hz 11 steps 1.8666666666666667
+60 Hz 12 steps 1.8666666666666667
+90 Hz 13 steps 1.9555555555555555
+120 Hz 13 steps 1.925
+144 Hz 13 steps 1.9652777777777777
+30 Hz 13 steps 1.9333333333333333
+60 Hz 13 steps 1.9166666666666667
+90 Hz 13 steps 1.9111111111111112
+120 Hz 13 steps 1.9083333333333334
+144 Hz 13 steps 1.9027777777777777
+Test Case '-[RacingCoreTests.ControllerFlowTests testMenuHandoffAndFrameHitch]' passed (0.000 seconds).
+Test Case '-[RacingCoreTests.ControllerFlowTests testMenuHoldHasConsistentCadence]' passed (0.000 seconds).
+	 Executed 69 tests, with 0 failures (0 unexpected) in 16.386 (16.391) seconds
+Version 1.0 (153)
+dist/Emu Karts.app: valid on disk
+dist/Emu Karts.app: satisfies its Designated Requirement
+iphoneos
+ platform IOS
+    minos 17.0
+      sdk 27.3
+iphonesimulator
+ platform IOSSIMULATOR
+    minos 17.0
+      sdk 27.3
+appletvos
+ platform TVOS
+    minos 17.0
+      sdk 27.3
+appletvsimulator
+ platform TVOSSIMULATOR
+    minos 17.0
+      sdk 27.3
+Apple schemes, simulation libraries, sources and renderer resources verified
+Restored mixed kit, number 28 and last layout
+Loaded and rendered all 18 layouts with mixed garage parts
+Journey 30 driving laps 1 wall 0.43316191667690873 flag 0.0
+Journey 40 results laps 2 wall 3.2741724166553468 flag 62.807205
+Journey 50 results laps 1 wall 1.673391041578725 flag 32.35222
+Journey 60 results laps 1 wall 1.7686303749214858 flag 32.263332
+Journey 130 results laps 2 wall 7.503153958357871 flag 69.71175
+Journey 140 results laps 2 wall 7.302653916645795 flag 64.616905
+28 scripted frames, stereo peak 3963
+Recovered 21 race meeting checkpoints
+Venue menu: 16 venues, 18 layouts, disconnect and confirmation passed
+Controller venue, rules, reconnect, Back and Done passed
+Recovered 21 race meeting checkpoints
+Venue menu: 16 venues, 18 layouts, disconnect and confirmation passed
+Controller venue, rules, reconnect, Back and Done passed
+Max numeric difference across 40 runs 4.849999999989585e-05
+Saved 21 event checkpoints across 12 fields
+Restored and completed 21 event checkpoints across 12 fields
+Saved 21 event checkpoints across 12 fields
+Restored and completed 21 event checkpoints across 12 fields
+frame 39 identical to build 152
+frame 40 identical to build 152
+frame 43 identical to build 152
+frame 130 identical to build 152
+frame 142 identical to build 152
