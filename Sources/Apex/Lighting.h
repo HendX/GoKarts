@@ -639,12 +639,12 @@ inline float3 surfaceLight(float4 paint,float4 attr,float2 uv,float3 face,float3
             // Nearest point on either recessed side rail, with wheel and skirt occlusion.
             float lateral=local.y-.63f;
             float beyond=max(local.x-.41f,0.f);
-            float pool=square(.0529f/(.0529f+lateral*lateral+beyond*beyond));
-            float skirt=1.f-smoothstep(.73f,1.15f,local.y);
+            float pool=square(.0361f/(.0361f+lateral*lateral+beyond*beyond));
+            float skirt=1.f-smoothstep(.71f,.99f,local.y);
             float wheel=1.f-.80f*smoothstep(.34f,.56f,local.x);
             // Continue beneath the rear bumper so the strip reads from chase.
-            float tail=square(.088f/(.088f+square(alongBody+1.05f)+square(max(local.y-.43f,0.f))));
-            float spill=max(pool*skirt*wheel,tail*.74f)*(1-smoothstep(1.25f,1.49f,length(d)));
+            float tail=square(.043f/(.043f+square(alongBody+.99f)+square(max(local.y-.43f,0.f))));
+            float spill=max(pool*skirt*wheel,tail*.62f)*(1-smoothstep(1.14f,1.35f,length(d)));
             result+=lamp.yzw*((f.above.w>4 ? .92f : .61f)*spill*(.70f+.30f*texture)*ao);
         }
     }

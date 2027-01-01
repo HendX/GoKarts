@@ -255,10 +255,24 @@ final class Overlay {
         let home = game.page == .home
         sprite(1,56,home ? 82:20,max(1,(home ? 9600:7800)/atlas[1]!.w),cream)
         let results = game.page == .results || game.page == .standings
-        if game.pending && game.run.qualifying {
-            box(300,260,680,190,0xea100c08,cut:22)
-            text("Qualifying",640,292,37,cream,center:true)
-            text(game.run.field?.returnProgress ?? "Waiting for the remaining drivers",640,363,23,cyan,center:true)
+        if game.pending && game.run.qualifying,
+           let grid = game.run.field?.provisionalGrid(game.meeting,best:game.run.drive.best) {
+            text("QUALIFYING RESULTS",300,56,26,cream)
+            text(game.venueName,72,246,34,cream)
+            text(grid.progress,72,314,23,cyan)
+            text(ProvisionalGrid.title,632,135,26,cream)
+            for (i,row) in grid.report.rows.enumerated() {
+                let y = 186+i*53
+                let player = row.number == 27
+                let colour = player ? green : cream
+                box(620,y,580,47,player ? cream : 0xd5101510,cut:10)
+                text("P"+String(row.rank),650,y+11,21,colour)
+                text(grid.name(row.number),726,y+11,21,colour)
+                text(row.time == nil ? "No time" : clock(row.time),1168,y+11,21,colour,right:true)
+            }
+            if grid.report.pitDrop > 0 {
+                text("Missed pit return +"+String(grid.report.pitDrop)+" places",72,370,20,orange)
+            }
             return
         }
         let eventSetup = game.page == .setup && game.mode == .event
@@ -635,6 +649,8 @@ final class Overlay {
                 let centre = V(640,360)+signal.location(half:half)
                 let rgb = signal.colour
                 let ink: UInt32 = 0xff140000 | UInt32(rgb.x*255) | (UInt32(rgb.y*255)<<8)
+                let alpha = UInt32((255*signal.opacity).rounded()) << 24
+                let disc = UInt32((191*signal.opacity).rounded()) << 24
                 let axis = V(cos(signal.bearing),sin(signal.bearing))
                 // Draw one oriented chevron in the native overlay buffer.
                 for y in -21...21 {
@@ -642,7 +658,7 @@ final class Overlay {
                         let p = V(Float(x),Float(y))
                         let across = abs(dot(p,V(-axis.y,axis.x)))
                         let mark = across < 12 && abs(dot(p,axis)+across-6)<3.6
-                        pixels[(Int(centre.y)+y)*1280+Int(centre.x)+x] = mark ? ink : 0xbf000000
+                        pixels[(Int(centre.y)+y)*1280+Int(centre.x)+x] = mark ? (ink & 0x00ffffff) | alpha : disc
                     }
                 }
             }

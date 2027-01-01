@@ -30,6 +30,27 @@ final class SideTrafficTests: XCTestCase {
         }
     }
 
+    func testMovingFollowerFadesWithoutMovingPrimaryWarning() {
+        let track = Circuit(.hindmarsh)
+        let car = Lap(track,.electric).pose(at:0)
+        for half in [V(230,105),V(470,314),V(608,324)] {
+            var last: Float = 0
+            for tick in 0...240 {
+                var traffic = SideTraffic()
+                for offset in [V(-2.6,0),V(-5.5,Float(tick)*0.02)] {
+                    var peer = car
+                    peer.point += car.forward*offset.x+left(car.forward)*offset.y
+                    traffic.consider(peer,velocity:.zero,from:car,travelling:.zero,vehicle:.electric,track:track)
+                }
+                let signals = traffic.signals(half:half)
+                XCTAssertEqual(signals.first?.opacity,1)
+                let alpha = signals.dropFirst().first?.opacity ?? 0
+                XCTAssertLessThan(abs(alpha-last),0.09)
+                last = alpha
+            }
+        }
+    }
+
     func testSidesAndCrossingWindows() {
         let track = Circuit(world:.nuriootpa)
         var car = Lap(track,.two).pose(at:0)

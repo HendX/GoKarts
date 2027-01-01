@@ -8,6 +8,7 @@ struct SideTraffic {
     struct Signal: Equatable {
         let urgent: Bool
         let along, lateral: Float
+        var opacity: Float = 1
         var range: Float { hypot(along,lateral) }
         var bearing: Float { atan2(-along,-lateral) }
         var proximity: Float { clamp((6.5-range)/5) }
@@ -61,9 +62,17 @@ struct SideTraffic {
         }
         var visible: [Signal] = []
         let spacing = 48*scale
-        for signal in candidates {
+        // Fade in screen space rather than smoothing bearings over time.
+        // Close threats remain current even when frames are dropped.
+        for var signal in candidates {
             let point = signal.location(half:half)
-            if visible.contains(where:{ length_squared($0.location(half:half)-point) < spacing*spacing }) { continue }
+            var reveal = clamp((7-signal.range)/0.85)
+            for prior in visible {
+                let gap = distance(prior.location(half:half),point)
+                reveal = min(reveal,clamp((gap-spacing)/(24*scale)))
+            }
+            guard reveal > 0 else { continue }
+            signal.opacity = reveal*reveal*(3-2*reveal)
             visible.append(signal)
         }
         return visible
@@ -144,6 +153,7 @@ struct SideWarnings: View {
             .rotationEffect(.radians(Double(signal.bearing)))
             .frame(width:42*scale,height:42*scale)
             .background(Color.black.opacity(0.74),in:Circle())
+            .opacity(Double(signal.opacity))
             .position(x:size.width/2+CGFloat(p.x),y:size.height/2+CGFloat(p.y))
             .accessibilityLabel("Kart "+direction)
             .accessibilityValue(String(format:"%.1f m",signal.range))
