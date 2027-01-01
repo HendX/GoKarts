@@ -166,7 +166,7 @@ extension CoreSmoke {
             }
             if let field = g.run.field, field.pits != nil {
                 report("Returned player \(!field.missedReturn), rivals \(field.entrants.filter { $0.returned }.count)")
-                guard sawReturn, sawEntry, !field.missedReturn else { throw Failure("Pit return") }
+                guard sawReturn, sawEntry, !field.missedReturn, field.entrants.allSatisfy({ $0.returned }) else { throw Failure("Pit return") }
             }
             let t = ProcessInfo.processInfo.systemUptime-start
             let d = g.run.drive

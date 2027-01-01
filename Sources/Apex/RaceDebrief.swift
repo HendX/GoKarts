@@ -111,8 +111,8 @@ struct RaceDebrief: View {
         let table = result ?? meeting
         let next = meeting.rounds.dropFirst(meeting.index+1).first?.title ?? "Race"
         let dense = table.drivers.count > 4
-        let seconds = max(0,Int(ceil(25 - (race.time - (s.flagTime ?? race.time)))))
-        let pendingText = "Waiting for finishers · \(seconds)s left"
+        let seconds = max(0,Int(ceil(race.settlementLimit - (race.time - (s.flagTime ?? race.time)))))
+        let pendingText = race.returnProgress ?? "Waiting for finishers · \(seconds)s left"
         return VStack(alignment:.leading,spacing:dense ? 4 : compact ? 8 : 13) {
             if meeting.qualifying {
                 Text(result == nil ? "Provisional grid" : next+" grid").font(.title2.bold().italic()).foregroundStyle(Color.racingCream)

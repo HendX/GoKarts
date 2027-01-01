@@ -51,6 +51,7 @@ struct SessionStageView: View {
     let circuit: Circuit?
     let exit: () -> Void
     var preview = false
+    var returnProgress: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var still: Bool { preview || reduceMotion }
 
@@ -74,7 +75,7 @@ struct SessionStageView: View {
                         if case let .classifying(round) = stage {
                             Text(round).font(.raceHeading(m.body)).foregroundStyle(Color.ice)
                         }
-                        Label(stage == .loading ? "Preparing circuit" : "Waiting for the remaining drivers",
+                        Label(stage == .loading ? "Preparing circuit" : (returnProgress ?? "Waiting for the remaining drivers"),
                               systemImage:stage == .loading ? "timer" : "flag.checkered")
                             .font(.raceHeading(m.body)).lineLimit(2).minimumScaleFactor(0.8)
                             .foregroundStyle(Color.racingCream)

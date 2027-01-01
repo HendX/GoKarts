@@ -55,7 +55,7 @@ import RacingCore
                                 CircuitLivery().ignoresSafeArea().allowsHitTesting(false)
                                 if session.classifying, let meeting = session.meeting {
                                     SessionStageView(stage:.classifying(meeting.rounds[meeting.index].title),
-                                                     track:session.loadingTrack,circuit:run.course.lap.track,exit:{})
+                                                     track:session.loadingTrack,circuit:run.course.lap.track,exit:{},returnProgress:session.returnProgress)
                                     #if os(tvOS)
                                     .focusable().focusEffectDisabled().onExitCommand { }
                                     #endif

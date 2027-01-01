@@ -43,13 +43,9 @@ final class SoloRun {
     /// visible. No post-flag input, player contacts or extra timing records.
     @discardableResult func advanceFinishers() -> Bool {
         guard var race = field, let flag = race.playerFinish else { return true }
-        for _ in 0..<24 {
-            if !race.entrants.contains(where:{ $0.finish == nil && $0.dynamics?.retired != true }) || race.time-flag >= 25 { break }
-            race.advance(1/120)
-            race.resolveContacts(with:&drive,playerActive:false)
-        }
+        let done = race.settleField(since:flag,player:&drive)
         field = race
-        return race.time-flag >= 25 || !race.entrants.contains { $0.finish == nil && $0.dynamics?.retired != true }
+        return done
     }
 
     func resolveMeeting(_ meeting: RaceMeeting) -> RaceMeeting? {

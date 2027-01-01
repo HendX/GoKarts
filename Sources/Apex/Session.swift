@@ -910,6 +910,12 @@ enum Channel: String, CaseIterable {
                 if nextRoundQueued { performEventAction(.nextRound) }
                 return
             }
+            if meeting?.qualifying == true, var race = raceEvent, race.pits != nil, let flagTime {
+                var player = drive
+                _ = race.settleField(since:flagTime,player:&player)
+                raceEvent = race
+                return
+            }
             weatherElapsed += dt
             let simulationTime = raceTime(for:dt)
             if simulationTime > 0 { stepRace(simulationTime,input:Controls(),digital:false) }

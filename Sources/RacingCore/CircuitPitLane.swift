@@ -312,7 +312,12 @@ public struct QualifyingPits {
         let remaining = distance(d.pose.point,path.last!)
         guard remaining > 1.3, remaining < 4.5 + d.pose.speed*d.pose.speed/10 else { return false }
         let ahead = d.lap.track.delta(exit,other.station)
-        return ahead > -max(5,other.speed*2.25) && ahead < 5
+        // Include the run-out beyond the mouth. A queue stopped just
+        // beyond the exit still occupies the assisted steering corridor.
+        let road = d.lap.track.section(other.station)
+        let forward = max(0,dot(other.forward,road.forward)*other.speed)
+        let clearance = max(5,9-forward)
+        return ahead > -max(5,forward*2.25) && ahead < clearance
     }
 
     /// Pure pursuit through the physical lane. The player controls departure

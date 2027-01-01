@@ -340,7 +340,7 @@ struct RaceOrder {
 
     init(race: SprintRace, drive: Drive) {
         viewerNumber = 27
-        expired = race.playerFinish.map { race.time-$0 >= 25 } ?? false
+        expired = race.playerFinish.map { race.time-$0 >= race.settlementLimit } ?? false
         length = race.lap.track.length
         let distance = Float(drive.laps)*length + (race.playerFinish == nil ? drive.distanceRun : 0)
         rows = Self.sorted(Self.local(race,distance:distance,retired:drive.retired),started:race.time > 0)

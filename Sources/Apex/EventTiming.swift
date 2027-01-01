@@ -170,6 +170,7 @@ struct PassageTimes {
 }
 
 struct RaceEntry {
+    var exitClearance = ExitClearance()
     var returning = false
     var returned = false
     var flaggedBest: Float?
@@ -285,7 +286,18 @@ enum RaceNotice: Equatable {
     }
 }
 
+// Wait for a continuous gap after a conflict. A momentary opening between
+// two passing karts must not cause repeated throttle and brake pulses.
+struct ExitClearance {
+    private var remaining: Float = 0
+    mutating func hold(blocked: Bool, dt: Float) -> Bool {
+        remaining = blocked ? 0.35 : max(0,remaining-dt)
+        return remaining > 0
+    }
+}
+
 struct SprintRace {
+    private var exitClearance = ExitClearance()
     func notice(for drive: Drive, finished: Bool) -> RaceNotice? {
         if drive.wrongWay { return .wrongWay }
         if !finished && entrants.contains(where:{ $0.obstructs(drive.pose,on:drive.lap.track) }) { return .stopped }
@@ -334,7 +346,8 @@ struct SprintRace {
             var command = launch(input)
             if stick { command.steering = drive.stickResponse.demand(command.steering) }
             drive.thumbstickSteering = false
-            waitingForTraffic = time >= release && blocked(drive,pits:pits,number:27)
+            let conflict = blocked(drive,pits:pits,number:27)
+            waitingForTraffic = time >= release && exitClearance.hold(blocked:conflict,dt:dt)
             let guided = pits.departure(drive,input:command)
             drive.advance(dt,waitingForTraffic ? hold(drive) : guided,digital:false)
             drive.thumbstickSteering = stick
@@ -598,7 +611,8 @@ struct SprintRace {
                 }
                 let departing = d.awaitingTimingLine && d.inPitLane
                 if let input = departing ? pits.departure(d,input:Controls(gas:1)) : (car.returning ? pits.approach(d) : nil) {
-                    let wait = departing && blocked(d,pits:pits,number:car.number,player:pitPlayer ?? player,playerInLane:pitPlayer != nil)
+                    let conflict = departing && blocked(d,pits:pits,number:car.number,player:pitPlayer ?? player,playerInLane:pitPlayer != nil)
+                    let wait = departing && car.exitClearance.hold(blocked:conflict,dt:dt)
                     d.advance(dt,wait ? hold(d) : input,digital:false)
                     car.sync(d)
                     car.distance = d.distanceRun
@@ -725,6 +739,32 @@ extension RaceMeeting {
 }
 
 extension SprintRace {
+    // A late qualifier may still need to finish a flying lap and then
+    // drive a complete in lap. A stalled field must still have a deadline.
+    var settlementLimit: Float { pits.map { $0.grace*2 } ?? 25 }
+    var settlementTicks: Int { pits == nil ? 24 : 48 }
+    var settlementBatches: Int { Int(ceil(settlementLimit*120/Float(settlementTicks)))+4 }
+    var returnProgress: String? {
+        guard pits != nil else { return nil }
+        let active = entrants.filter { $0.dynamics?.retired != true }
+        return "Rivals in pits · "+String(active.filter { $0.returned }.count)+" / "+String(active.count)
+    }
+
+    func settled(since flag: Float) -> Bool {
+        time-flag >= settlementLimit || !entrants.contains { $0.finish == nil && $0.dynamics?.retired != true }
+    }
+
+    // Run the same fixed steps behind every results screen without
+    // continuing to drive the finished player or advancing their clock.
+    mutating func settleField(since flag: Float, player: inout Drive) -> Bool {
+        for _ in 0..<settlementTicks {
+            if settled(since:flag) { return true }
+            advance(1/120)
+            resolveContacts(with:&player,playerActive:false)
+        }
+        return settled(since:flag)
+    }
+
     func qualifyingTimes(playerBest: Float?) -> [Int:Float] {
         var times = [Int:Float]()
         for entry in entrants { times[entry.number] = entry.returning ? entry.flaggedBest : entry.dynamics?.best }
@@ -734,8 +774,7 @@ extension SprintRace {
 
     func classify(_ meeting: RaceMeeting, flagTime: Float, playerDistance: Float, retired: Bool, playerBest: Float? = nil) -> RaceMeeting? {
         var result = meeting
-        let pending = entrants.contains { $0.finish == nil && $0.dynamics?.retired != true }
-        guard !pending || time-flagTime >= 25 else { return nil }
+        guard settled(since:flagTime) else { return nil }
         if meeting.qualifying {
             guard result.recordQualifying(round:meeting.index,best:qualifyingTimes(playerBest:playerBest),pitDrop:missedReturn ? pits?.missedReturnPlaces ?? 0 : 0) else { return nil }
             return result

@@ -95,6 +95,40 @@ final class DrivingEventTests: XCTestCase {
         }
     }
 
+    func testQueueBeyondExitAndBriefOpening() throws {
+        let lap = Lap(Circuit(world:.portElliot),.four)
+        var race = SprintRace(lap,grid:[27,1],qualifying:true)
+        let pits = try XCTUnwrap(race.pits)
+        var d = Drive(lap)
+        race.preparePlayer(&d)
+        func tick(_ gap: Float,_ count: Int) {
+            race.entrants[0].sync(Drive(trialApproach:lap,at:pits.exit+gap,speed:0))
+            for _ in 0..<count { race.advancePlayer(&d,Controls(gas:1),dt:1/120,digital:false) }
+        }
+        tick(7,120)
+        XCTAssertTrue(race.waitingForTraffic)
+        tick(14,30)
+        XCTAssertTrue(race.waitingForTraffic)
+        tick(3,120)
+        XCTAssertEqual(d.pose.speed,0)
+        tick(14,55)
+        XCTAssertFalse(race.waitingForTraffic)
+        XCTAssertGreaterThan(d.pose.speed,0)
+    }
+
+    func testQualifyingSettlementAllowsAnInLapAndRemainsBounded() {
+        let lap = Lap(Circuit(.hindmarsh),.electric)
+        var race = SprintRace(lap,qualifying:true)
+        race.time = 26
+        XCTAssertFalse(race.settled(since:0))
+        race.time = race.settlementLimit+1
+        XCTAssertTrue(race.settled(since:0))
+        XCTAssertFalse(race.entrants.contains { $0.returned })
+        var ordinary = SprintRace(lap)
+        ordinary.time = 25
+        XCTAssertTrue(ordinary.settled(since:0))
+    }
+
     func testMergeHoldAndRelease() throws {
         let lap = Lap(Circuit(world:.portElliot),.electric)
         var race = SprintRace(lap,grid:[27,1],qualifying:true)
