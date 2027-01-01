@@ -19,7 +19,7 @@ Start each invocation with the latest [programme log](DEVELOPMENT_PROGRESS.md), 
 
 When changing Race Event, test all RaceMeeting presets through the shared scripted journeys. Include a timed final after lap qualifying, a restart, the next grid after a checkpoint, a no-time entry and final cleanup. Keep player rank, points and next starting position distinct. A fresh preferences handle in one process cannot prove a cold restart.
 
-Reuse MenuMasthead for Apple mode and editor titles. Check detailed Garage changes with a custom starting outfit, locked colours and a return through Done. Use PoseReview --reversal for the fixed-camera rig comparison.
+Reuse MenuMasthead for Apple mode and editor titles. Check detailed Garage changes with a custom starting outfit, locked colours and a return through Done. Use PoseReview --reversal for the fixed-camera rig comparison. For rival pose changes, compare StudioReview --attention and the portable adapter with EMU_GAZE_CHECK=1. Keep exported neck anchors and the scene reader version together.
 
 For Garage changes, check the shared GarageField order and both preview and detailed editing paths. Run StudioReview with --overview and compare the portable adapter. For instrument changes, check live and baked digits through steering lock.
 

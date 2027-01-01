@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (158) · rival awareness and camera turns
+
+[158 rival and Garage evidence](Validation/Portable/garage158/README.md). Rivals can check a continuing overlap after braking. The shared head orientation reaches the portable kit. Garage orbit direction and name handoff improved. No circuit, commercial rights or ScadBox changes.
+
 ## Local 1.0 (157) · shared screen titles and steering response
 
 [157 Customise and steering](Validation/Portable/garage157/README.md). Preserved the draft through palette changes and separated shoulder motion from the rack. No venue, accuracy, licensing or ScadBox findings.

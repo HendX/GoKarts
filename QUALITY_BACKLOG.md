@@ -1,6 +1,12 @@
 # Player experience priorities
 
-## 157 · next acceptance checks
+## 158 · next acceptance checks
+
+1. Inspect overtakes with two adjacent rivals on a real lap. Check the timing of the glance after corner exit, helmet clearance, shoulder response and the remaining portable torso gap.
+2. Exercise controller-to-pointer name editing, camera turn direction and palette navigation on physical devices. Compare with the compact reference.
+3. Retain the event persistence, performance and release gates below.
+
+## 157 · previous checks
 
 1. Verify Customise label versus arrow targets, long driver names, locked palettes and back focus with physical pad, touch and remote. Confirm the equipment survives relaunch.
 2. Compare the steering reversal with a live lap, especially in traffic and under opposite lock. Inspect other drivers at racing speed. Portable baked rigs need independent chest and helmet timing.

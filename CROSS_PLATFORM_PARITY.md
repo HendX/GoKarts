@@ -1,6 +1,8 @@
-# Emu Karts parity register · local 1.0 (157)
+# Emu Karts parity register · local 1.0 (158)
 
 ## Latest review
+
+[158 rival and Garage evidence](Validation/Portable/garage158/README.md). EK35 resolves the fixed portable rival helmet during a glance. Independent portable shoulder response, suit shading and fine Garage editing remain implementation gaps. The Metal renderer still builds articulated bodies live.
 
 [157 Customise and steering](Validation/Portable/garage157/README.md). Apple mode and Garage headers now share title placement. Customise adopts the Garage list on Apple. Portable fine editing and independent dynamic rig response are temporary implementation gaps. The visual picker is retained for direct swatch selection.
 
