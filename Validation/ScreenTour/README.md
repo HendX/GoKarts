@@ -1,8 +1,8 @@
-# Screen tour · 1.0 (166) with 158–165 comparisons
+# Screen tour · 1.0 (167) with 158–166 comparisons
 
-Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 58 pairs.
+Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 64 pairs.
 
-The [manifest](screens.js) indexes 340 images at 98 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
+The [manifest](screens.js) indexes 361 images at 103 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
 
 ## Visual consistency matrix and acceptance rules
 
@@ -57,7 +57,25 @@ Compare the [old profile](shots/mac-seatoldside.jpg) and [new profile](shots/mac
 |Garage|[Portable before](shots/port-wasgarage.jpg) → [after](shots/port-garage.jpg). [Customise](shots/port-kart.jpg) offers eight independent starter colour channels and the [glove camera](shots/port-gloves.jpg). [Apple](shots/mac-discard.jpg) and [portable](shots/port-discard.jpg) default to Keep editing.|Portable lacks the independent equipment selectors, earned and premium library, and live store. Verify GPU buffer updates and persistence on native Windows.|
 |Race setup and browser|[TV before](shots/tele-pre165race.jpg) → [after](shots/tele-race.jpg). Race and Length have separate rows. [Phone](shots/phone-timed.jpg), [tablet](shots/tablet-timed.jpg), [TV](shots/tele-timed.jpg), [Mac](shots/mac-timed.jpg) and [portable](shots/port-timed.jpg) show the same five-minute finish rule. Mac retains its kart preview.|Test setup focus after changing layout, TV length limits, scrolling through custom rules and touch clearance on devices. Portable still lacks lighting controls.|
 |HUD and launch|[Touch](shots/phone-racehud.jpg) moves the minimap up to clear pedals. [TV](shots/tele-racehud.jpg) leaves it low. This has a functional reason. The [title](shots/phone-title.jpg) now uses Continue across Apple layouts.|Keep the touch clearance. Check live input handoff and VoiceOver. Compare legibility over the same live circuit.|
-|Alternate layouts|Mac and portable samples show different venues. The common rail, map and filters are recognisable. A difference in the selected layout does not prove a catalogue mismatch.|Replay the same selected venue with identical filters and input. Record opening, preview, confirmation and returning to the previous card.|
+|Alternate layouts|[Mac](shots/mac-layout.jpg), [TV](shots/tele-layout.jpg) and [portable](shots/port-layout.jpg) now show Moore Park Infield. Mac has card focus. The portable adapter uses a cycle control.|Match physical input, mode and focus before comparing controller journeys.|
+
+## Circuit browser · 167
+
+[TV before](shots/tele-beforetracks.jpg) → [after](shots/tele-tracks.jpg). Look for the full contrast card and the mode beside the wordmark. Compare [layout focus](shots/phone-layout.jpg), [filter focus](shots/phone-filterfocus.jpg), [NSW](shots/phone-filtered.jpg) and [return](shots/phone-returned.jpg). Cream tracks focus. The check and orange rule retain the chosen layout. Touch retains Back and Select.
+
+After a release test build, run the following from the repository root.
+
+```sh
+bash Tools/Validation/run.sh BrowserReview .build/browser-a
+.build/check-BrowserReview .build/browser-b
+python3 Tools/Validation/compare_tour.py .build/browser-a --browser --repeat .build/browser-b
+python3 Tools/Validation/compare_tour.py .build/browser-a --browser
+```
+
+Review used consumer Time Trial, preloaded stationary maps, Dashboard with pad hints for desktop and VenueScreen on the Mac host for mobile and remote. The action sequence drives VenueMenu directly. No remote, native scrolling, device safe area or live loading is exercised. The portable Mac adapter uses scripted Quick Race, frames 90 and 608. Review the shared venue and route independently of camera rotation, action labels and mode.
+
+41 fixed pairs across ten viewports passed repeat comparison. The 19 Apple gallery references cover two desktop and three mobile/TV profiles. The 3840×2160 stress case is logical size, not proof of 4K viewing comfort. Review small controls against the large map on hardware.
+
 
 ## Setup comparisons · 165
 

@@ -1,9 +1,13 @@
 # Player experience priorities
 
-## UI consistency register · 166
+## UI consistency register · 167
 
 |Severity / class|Screen, configuration and evidence|Cause → expected behaviour|Status and follow-up|
 |---|---|---|---|
+|High · shared component defect|[TV browser](Validation/ScreenTour/shots/tele-beforetracks.jpg) 1080p|Disabled parent dimmed all cards → keep remote labels at full contrast|Fixed in VenueScreen. Verify native remote focus.|
+|High · navigation defect|[Return](Validation/ScreenTour/shots/phone-returned.jpg) phone, tablet, TV. Choose NSW, Infield, setup, Back|Recreated picker dropped filters → restore compatible choices and card focus|VenueMenu.restore tested on host. Check handoff and return via TV Circuit.|
+|Medium · visual inconsistency|[Phone](Validation/ScreenTour/shots/phone-beforetracks.jpg) 844×390 and TV|Plain mode label and ambiguous layout focus → share MenuMasthead and VenueLayoutLabel|Reviewed host projections. Portable still cycles layouts.|
+|Medium · responsive layout|BrowserReview uhd-layout at 3840×2160 logical|Capped type and card scale beside growing map → check angular readability|Open. Test logical scaling and couch distance before changing VenueMetrics.|
 |High · visual inconsistency|[Title](Validation/ScreenTour/shots/phone-beforetitle.jpg), touch 844×390 and other Apple profiles|Fixed Start wording excluded touch and mouse → neutral Continue and matching spoken prompt|Shared FinishTitle fixed in host views. Check live input switching.|
 |High · responsive layout|[Loading TV](Validation/ScreenTour/shots/tele-beforeloading.jpg), 1080p and phone|Fixed 330×210 map and plain controls → scale content and keep Cancel stationary|SessionStageLayout passed repeat checks. Verify device safe areas and progress motion.|
 |High · navigation defect|[Interruption](Validation/ScreenTour/shots/tele-beforefailure.jpg), TV remote and touch controller|Separate recovery button omitted TV Back → one Main Menu action via Back or activation|Shared action wired. Native remote, held-button and disconnection tests open.|

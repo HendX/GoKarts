@@ -1,6 +1,8 @@
-# Emu Karts parity register · local 1.0 (166)
+# Emu Karts parity register · local 1.0 (167)
 
 ## Latest review
+
+167 · [Circuit browser](Validation/ScreenTour/README.md#circuit-browser--167). Shared VenueMenu restores compatible filters and route memory on phone, tablet, TV and portable. Mac retains its existing browsedRoutes history and uses the shared Apple layout label. A single TV remote target now overlays passive labels. Touch exposes Back and Select. TV focus and the Mac controller route require live verification. Portable still cycles layouts and uses a different map orientation and region abbreviation. These are presentation gaps. Compare the same race mode next.
 
 166 · Apple shares the title prompt. Phone, tablet and TV use SessionStageView for loading, failure and pending classification. The smallest layout intentionally hides the preview. Mac and portable do not present these same transient routes. Their missing cells remain open. Timelines, native focus and device safe areas require live checks. See [screen matrix](Validation/ScreenTour/index.html) and [defect register](QUALITY_BACKLOG.md).
 

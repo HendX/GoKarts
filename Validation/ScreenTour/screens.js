@@ -3,7 +3,10 @@ const screens = [
 ["Start", "title", "Title", ["mac", "small", "phone", "tablet", "tele"]],
 ["Start", "home", "Main menu", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Start", "tracks", "Circuit browser", ["mac", "small", "phone", "tablet", "tele", "port"]],
-["Start", "layout", "Alternate layout", ["mac", "small", "port"]],
+["Start", "layout", "Alternate layout", ["mac", "small", "phone", "tablet", "tele", "port"]],
+["Start", "filterfocus", "State filter focus", ["phone", "tablet", "tele"]],
+["Start", "filtered", "NSW only", ["phone", "tablet", "tele"]],
+["Start", "returned", "Return from setup", ["phone", "tablet", "tele"]],
 ["Start", "trial", "Time Trial setup", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Start", "picker", "Choose kart", ["mac", "small"]],
 ["Start", "tuning", "Electric setup", ["mac", "small"]],
@@ -96,5 +99,7 @@ const screens = [
 ["Previous setup", "pre165race", "Quick Race · previous", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Earlier session", "beforetitle", "Title · previous", ["mac", "small", "phone", "tablet", "tele"]],
 ["Earlier session", "beforeloading", "Preparing circuit · previous", ["phone", "tablet", "tele"]],
-["Earlier session", "beforefailure", "Session interrupted · previous", ["phone", "tablet", "tele"]]
+["Earlier session", "beforefailure", "Session interrupted · previous", ["phone", "tablet", "tele"]],
+["Earlier browser", "beforetracks", "Circuit browser · previous", ["mac", "small", "phone", "tablet", "tele", "port"]],
+["Earlier browser", "beforelayout", "Alternate layout · previous", ["mac", "small", "port"]]
 ]

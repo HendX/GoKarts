@@ -9,6 +9,12 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Browser · TV','tele','beforetracks','tele','tracks'],
+ ['Browser · phone','phone','beforetracks','phone','tracks'],
+ ['Layout · Mac','mac','beforelayout','mac','layout'],
+ ['Infield · controller','tele','layout','port','layout'],
+ ['Layout → filter','phone','layout','phone','filterfocus'],
+ ['NSW → return','tele','filtered','tele','returned'],
  ['Title · touch','phone','beforetitle','phone','title'],
  ['Loading · TV','tele','beforeloading','tele','loading'],
  ['Recovery · phone','phone','beforefailure','phone','failure'],
@@ -92,7 +98,10 @@ const notes = {
  'Race Event':'Compare structure and actions. Mobile and TV now show both order and points. Portable shows your points and next grid slot alongside the finish, with the complete standings one step away.',
  pause:'Settings now follows Resume on both paths. The Windows adapter returns focus to Settings on Back. Compare the prior capture to see the restart risk.',
  prior:'The old Windows menu put Restart second, where Apple players expected Settings.',
- tracks:'The card rail and map are shared design anchors. Check filter prominence, selected card and map contrast. Phone omits the rail caption at this size.',
+ filterfocus:'Focus moved up to State. Infield stays checked and the current card retains its orange edge.',
+ filtered:'NSW is active and State has focus. Only Moore Park remains in the shipping fixture.',
+ returned:'After setup, check for card focus, NSW and Infield. Reducer replay on host.',
+ tracks:'Hindmarsh. Apple Time Trial and portable Quick Race. The card rail and map are shared design anchors. Check filter prominence, selected card and map contrast. Phone omits the rail caption at this size.',
  hud:'Compare the lap and timing anchors. Touch needs clearance for pedals and steering. Grey is an isolated overlay. The Mac scene is a static preview and the portable scene is a rendered race.',
  unlocks:'Isolated content of the Apple Unlocks scroll area, flattened to show all milestones and Restore. No live product or purchase was supplied. The surrounding Garage is excluded.',
  title:'Continue works with the existing tap, click, remote, keyboard and controller entry points. Check input handoff on hardware.',
@@ -102,7 +111,7 @@ const notes = {
  classifying:'Staged Heat 2. The classification has no exit action until the results arrive.',
  failure:'Staged interruption. Main Menu is the only action.',
  longerror:'Staged checkpoint failure. Check line breaks and access to Main Menu.',
- layout:'Layout choices are embedded in the browser. Different venues are selected here. This is a composition comparison only.',
+ layout:'Layout choices are embedded in the browser. Moore Park Infield. Mac shows card focus, touch and TV show layout focus, portable uses a cycle control in Quick Race.',
  picker:'Direct Mac page fixture. Reachability from a shipping session was not verified.',
  ghosts:'Direct Mac page fixture. This does not establish a shipping navigation path.',
  tuning:'Direct Mac page fixture. This does not establish a shipping navigation path.',
@@ -246,7 +255,7 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('tele','beforeloading','tele','loading')
+} else openPair('tele','beforetracks','tele','tracks')
 
 // Use the same manifest as the viewer and PDF. A missing image is never a pass.
 const header = document.createElement('tr')

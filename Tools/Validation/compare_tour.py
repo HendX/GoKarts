@@ -1,5 +1,5 @@
 """Read-only check of same-profile tour captures (Python 3 + Pillow).
-Pass a directory of profile-key.png or .jpg files. Use --stages for StageReview.
+Pass a directory of profile-key.png or .jpg files. Use --stages for StageReview or --browser for BrowserReview.
 """
 import argparse
 import json
@@ -30,19 +30,31 @@ def compare(reference, candidate):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--stages", action="store_true")
-    parser.add_argument("--repeat", type=Path, help="compare two full StageReview runs, including stress viewports")
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument("--stages", action="store_true")
+    subset.add_argument("--browser", action="store_true")
+    parser.add_argument("--repeat", type=Path, help="compare two full review runs, including stress viewports")
     args = parser.parse_args()
     failures = []
     count = 0
     if args.repeat:
         for profile in "compact phone large tablet handheld small mac tele uhd wide".split():
-            for stage in sorted(stages):
+            states = sorted(stages)
+            if args.browser:
+                states = ["tracks", "layout"]
+                if profile not in ("mac", "small", "wide"):
+                    states.extend(["filterfocus", "filtered", "returned"])
+            for stage in states:
                 name = f"{profile}-{stage}.png"
+                if not all((root / name).is_file() for root in (args.directory, args.repeat)):
+                    failures.append(f"{name}: missing")
+                    continue
                 issue = compare(args.directory / name, args.repeat / name)
                 count += 1
                 if issue:
                     failures.append(f"{name}: {issue}")
+            if args.browser:
+                continue
             # Ignore the right preview region. The venue, activity indicator
             # and primary action on the left must not move as the map arrives.
             with Image.open(args.directory / f"{profile}-emptyload.png") as a, Image.open(args.directory / f"{profile}-loading.png") as b:
@@ -54,6 +66,10 @@ def main():
     for key in sorted([] if args.repeat else keys):
         if args.stages and key.split("-", 1)[1] not in stages:
             continue
+        if args.browser:
+            profile, state = key.split("-", 1)
+            if profile == "port" or state not in ("tracks", "layout", "filterfocus", "filtered", "returned"):
+                continue
         file = args.directory / (key + ".png")
         if not file.is_file():
             file = file.with_suffix(".jpg")

@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (167) · circuit selection
+
+[Tour](Validation/ScreenTour/index.html) now has 361 captures at 103 stops. Restored compatible filters, marked selection during focus changes, unified Apple layout labels and removed TV dimming. Two new tests cover filter recovery, Back and every shipping route. Release suite 550 with three skips and zero failures. Check live TV return to Circuit, controller handoff and portable presentation next. No circuit, licence, ScadBox or distribution change.
+
 ## Local 1.0 (166) · title and session transitions
 
 Replaced controller-only wording with Continue. Shared session presentation across loading, interruption and pending results. Kept map space stable and added TV Back on failure. The [tour](Validation/ScreenTour/README.md) now includes a coverage matrix and read-only comparison tools. Ten host sizes, six states and two runs. Only the eleven expected prior references triggered visual review. No venue, simulation, audio or commercial changes.
