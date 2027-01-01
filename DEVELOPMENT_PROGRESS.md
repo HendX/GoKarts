@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (156) · garage and instruments
+
+[156 garage and cockpit evidence](Validation/Portable/garage156/README.md). Restored direct garage browsing on Apple, moved Time Trial laps to the left and attached the smaller display to the steering wheel across mesh consumers. No circuit, accuracy, commerce or ScadBox changes.
+
 ## Local 1.0 (155) · full preset journeys
 
 [Results and captures](Validation/Portable/rounds/README.md). Portable Race Event now presents the existing GP, Cup and Custom formats alongside Sprint. Apple and portable callers resolve session distance from the same rules. No changes to venue evidence, physics or product rights. No ScadBox limitation encountered. Continue with [current priorities](QUALITY_BACKLOG.md).

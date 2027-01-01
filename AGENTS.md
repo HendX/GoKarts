@@ -19,6 +19,8 @@ Start each invocation with the latest [programme log](DEVELOPMENT_PROGRESS.md), 
 
 When changing Race Event, test all RaceMeeting presets through the shared scripted journeys. Include a timed final after lap qualifying, a restart, the next grid after a checkpoint, a no-time entry and final cleanup. Keep player rank, points and next starting position distinct. A fresh preferences handle in one process cannot prove a cold restart.
 
+For Garage changes, check the shared GarageField order and both preview and detailed editing paths. Run StudioReview with --overview and compare the portable adapter. For instrument changes, check live and baked digits through steering lock.
+
 # Circuit changes
 
 [Circuit research protocol](CIRCUIT_RESEARCH_PROTOCOL.md) applies to every real venue, configuration, direction and supporting feature. Research and record sources before editing geometry. Unknowns stay unknown. Never ship an invented layout under a venue name. Treat old implementation notes, generated previews, driving tests and distance matches as model information only. Update the evidence register, requests, geometry export and audit together. Run the protocol checks before release. Keep fictional circuits explicit and prototypes isolated. Preserve unrelated working changes.

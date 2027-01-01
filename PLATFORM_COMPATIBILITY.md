@@ -1,4 +1,4 @@
-# Platform readiness · local playtest cycle 155
+# Platform readiness · local playtest cycle 156
 
 Update this matrix every cycle with evidence and unresolved gates. Status applies to the specific environment named. T means tested within the stated scope, I implemented without that runtime test, P partial, L planned, B blocked by a prerequisite. Host tests for shared code never confer T on a target. A tested build does not imply shipping approval.
 
@@ -24,6 +24,8 @@ Update this matrix every cycle with evidence and unresolved gates. Status applie
 |PS5 Pro|B|L|L|L|L|L|L|L|B|B|B|
 
 ## Evidence and gates
+
+- [156 garage and cockpit evidence](Validation/Portable/garage156/README.md) covers the signed local Mac build, four Apple SDK links and portable host runs. No readiness grade changes. Native controller, Metal and Windows checks remain outstanding.
 
 - [155 event journeys](Validation/Portable/rounds/README.md) cover all four presets with portable simulation on macOS, plus Apple regression tests and SDK links. Windows gameplay and menus remain partial pending target execution. No readiness grade change for any device or storefront.
 

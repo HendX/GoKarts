@@ -1,6 +1,11 @@
 # Player experience priorities
 
-## 155 · next acceptance checks
+## 156 · next acceptance checks
+
+1. Check custom colours, race number, mixed outfits, back, controller reconnect and unsaved draft handling on a live Mac, compact phone and TV. Confirm the smaller timer stays legible at speed and full lock.
+2. Bring portable part selection closer to the Apple fine editor and verify equip across restart. Keep the simple landing list. Retain the event and performance checks below.
+
+## 155 · pending device checks
 
 1. Exercise event checkpoints after genuine process termination and account changes on signed Apple and native Windows builds. Include a custom event on a non-default layout, interrupted writes and switching to another venue before resuming.
 2. Compare qualifying starts and results across native hosts. Validate controller focus, clean versus invalid laps, pit departure where supported, restart and remaining standings differences at handheld and television sizes.

@@ -2,6 +2,10 @@
 
 **Hold distribution.** This assessment grades readiness of the available experience. Unacceptable means a blocking failure or missing deliverable. Functional but unfinished means a working path with important gaps. Good means convincing evidence in the tested context. Release quality requires the device, reliability and presentation gates to pass. Excellent additionally requires outstanding player feedback. No area has earned either of the last two grades yet.
 
+## 156 · evidence delta
+
+[156 garage and cockpit evidence](Validation/Portable/garage156/README.md). Menu navigation and instrument readability remain functional but unfinished pending actual pad and viewing-distance checks. No change to release status.
+
 ## 155 · evidence delta
 
 Race Event and cross-platform interface consistency remain functional but unfinished. The [portable review](Validation/Portable/rounds/README.md) now covers four presets instead of one. No physical usability or commercial grade increase. Other quality assessments are unchanged.

@@ -1,6 +1,8 @@
-# Emu Karts parity register · local 1.0 (155)
+# Emu Karts parity register · local 1.0 (156)
 
 ## Latest review
+
+[156 garage and cockpit evidence](Validation/Portable/garage156/README.md) supersedes the tab-first Garage finding. Apple and portable share GarageField order, labels and race number wrapping. Apple adds Customise and explicit Discard. Portable uses Back to discard, has palette tiles and still lacks independent fine editing. Both put the solo lap above Best and use the same wheel-mounted screen transform. Windows hardware and Apple device validation remain open.
 
 [155 setup, qualifying and standings](Validation/Portable/rounds/README.md) supersede the Sprint-only finding.
 
