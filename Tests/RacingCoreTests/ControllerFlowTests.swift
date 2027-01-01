@@ -503,3 +503,22 @@ final class ControllerFlowTests: XCTestCase {
         XCTAssertEqual(s.menu,[.home])
     }
 }
+
+extension ControllerFlowTests {
+    func testGarageShortcutsAndPortablePageOrder() {
+        var flow = StudioFlow(overview:true,draft:DriverLook())
+        flow.send(.move(0,-1),count:0,owned:false)
+        XCTAssertEqual(flow.activeRow,.discard)
+        flow.send(.move(0,1),count:0,owned:false)
+        XCTAssertEqual(flow.activeRow,.field(.kit))
+        flow.select(.details)
+        flow.send(.accept,count:0,owned:false)
+        flow.send(.move(0,-1),count:0,owned:false)
+        XCTAssertEqual(flow.activeRow,.done)
+        flow.send(.accept,count:0,owned:false)
+        XCTAssertEqual(flow.activeRow,.details)
+        let pages = GarageParts.available([15,10,0,4,5,6,7,9])
+        XCTAssertEqual(pages.map { $0.0 },["Kart","Helmet","Suit","Gloves"])
+        XCTAssertEqual(pages.map { $0.1 },[[0,9,10],[4,5],[6,15],[7]])
+    }
+}

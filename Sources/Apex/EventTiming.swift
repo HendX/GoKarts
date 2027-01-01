@@ -202,7 +202,10 @@ enum SetupFocus {
     static func landing(editing: Bool, canDrive: Bool = true) -> Self {
         editing || !canDrive ? .circuit : .launch
     }
+}
 
+// Ordinary lists wrap. Destructive confirmations retain their own clamped policy.
+enum MenuFocus {
     static func move(_ index: Int, by delta: Int, count: Int) -> Int {
         guard count > 0 else { return 0 }
         return (max(0,min(index,count-1)) + delta.signum() + count) % count
@@ -586,6 +589,22 @@ extension SprintRace {
         }.map(\.number)
         guard result.record(round:result.index,finishers:classified) else { return nil }
         return result
+    }
+}
+
+/// Stable part IDs also address the portable wardrobe's baked colour regions.
+enum GarageParts {
+    static let parts = ["Paint","Wrap","Decals","Underglow","Helmet","Stripe","Suit","Gloves","Wheel","Secondary","Accent","Finish","Plate","Visor","Graphics","Trim","Model","Shell","Team kits","Design","Style","Binding"]
+    static let groups = ["Kart","Helmet","Suit","Gloves","Model","Wheel"]
+    static let sections = [[0,1,9,10,11,12,2,3],[4,5,13,14,17],[6,15,19,18],[7,20],[16],[8,21]]
+    static let pages = [("Kart",Array(sections[0].prefix(4))),("Finish",Array(sections[0].dropFirst(4)))] +
+        groups.indices.dropFirst().map { (groups[$0],sections[$0]) }
+
+    static func available(_ ids: Set<Int>) -> [(String,[Int])] {
+        pages.compactMap { name, parts in
+            let rows = parts.filter(ids.contains)
+            return rows.isEmpty ? nil : (name,rows)
+        }
     }
 }
 

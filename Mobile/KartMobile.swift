@@ -399,7 +399,7 @@ private struct GridMenu: View {
         case .previous, .next:
             let delta = key == .previous ? -1 : 1
             focus = page == .home ? max(0,min(last,focus+delta))
-                : SetupFocus.move(focus,by:delta,count:last+1)
+                : MenuFocus.move(focus,by:delta,count:last+1)
         case .accept:
             if list.indices.contains(focus) { list[focus].change(1) }
             else if page == .setup { start() }
@@ -463,19 +463,12 @@ private struct GridMenu: View {
                 Image("Wordmark").resizable().scaledToFit().frame(height:head)
                     .rotationEffect(.degrees(-6)).padding(.leading,10).accessibilityLabel("Emu Karts")
             } else { header(tight).frame(height:head) }
-            ScrollViewReader { reader in
-                ScrollView(.vertical,showsIndicators:false) {
+            MenuScroll(index:focus,count:list.count) {
                     VStack(spacing:gap) {
                         ForEach(list.indices,id:\.self) { i in
                             tile(list[i],active:padActive && session.gamepad != nil && focus == i,height:height,large:page == .home).id(i)
                         }
                     }.padding(.bottom,5)
-                }.scrollBounceBehavior(.basedOnSize)
-                 .onChange(of:focus,initial:true) { _,i in
-                     if list.indices.contains(i) {
-                         reader.scrollTo(i,anchor:i == 0 ? .top : i == list.count-1 ? .bottom : .center)
-                     }
-                 }
             }.id(page)
              .frame(maxHeight:page == .home ? CGFloat(list.count)*(height+gap)-gap+5 : .infinity)
         }
@@ -1077,8 +1070,7 @@ private struct RaceSettings: View {
                     Button(action:back) { Label("Back",systemImage:"chevron.left").frame(minHeight:44) }
                     #endif
                 }
-                ScrollViewReader { reader in
-                    ScrollView {
+                MenuScroll(index:index,count:rows.count) {
                         VStack(spacing:7) {
                             ForEach(rows.indices,id:\.self) { i in
                                 let row = rows[i]
@@ -1097,8 +1089,6 @@ private struct RaceSettings: View {
                                 #endif
                             }
                         }
-                    }.scrollBounceBehavior(.basedOnSize)
-                     .onChange(of:index,initial:true) { _,i in reader.scrollTo(i,anchor:.center) }
                 }.id(section)
                  .frame(maxHeight:CGFloat(rows.count)*(height+7))
                 #if os(tvOS)
@@ -1118,8 +1108,8 @@ private struct RaceSettings: View {
         .modifier(PadMenu(horizontalNavigation:true) { key in
             padActive = true
             switch key {
-            case .previous: index = max(0,index-1)
-            case .next: index = min(rows.count-1,index+1)
+            case .previous: index = MenuFocus.move(index,by:-1,count:rows.count)
+            case .next: index = MenuFocus.move(index,by:1,count:rows.count)
             case .previousMode, .mode:
                 if rows.indices.contains(index) { rows[index].adjust(key == .mode ? 1 : -1) }
             case .accept: if rows.indices.contains(index) { rows[index].action() }

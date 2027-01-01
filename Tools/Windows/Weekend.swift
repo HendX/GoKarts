@@ -105,10 +105,32 @@ final class Weekend {
         let parts: [Int]
         var tints = [String:String]()
     }
-    var paint: PaintCatalogue?
+    // Only offer parts represented by the installed wardrobe. The mesh stream
+    // stays indexed in bake order even when the editor changes display order.
+    static let styles: [Int:Item] = [1:.body,14:.helmet,19:.suit]
+    var paint: PaintCatalogue? {
+        didSet {
+            let ids = paint?.regions.compactMap { Int($0.id) } ?? []
+            editorPages = GarageParts.available(Set(ids).union(Self.styles.keys))
+            editorPage = 0
+            editorRow = 0
+        }
+    }
+    private(set) var editorPages: [(String,[Int])] = []
+    private(set) var editorPage = 0
+    private(set) var editorRow = 0
+    var editorParts: [Int] { editorPages[editorPage].1 }
+    var editorPart: Int? { editorParts.indices.contains(editorRow-1) ? editorParts[editorRow-1] : nil }
+    func channelForPart(_ id:Int) -> PaintCatalogue.Region? {
+        paint?.regions.first { $0.id == String(id) }
+    }
+    private func cycleStyle(_ item:Item,by step:Int) {
+        let part = item == .body ? 0 : item == .helmet ? 2 : 1
+        draft[part] = (draft[part]+kits.count+step)%kits.count
+        if item == .helmet { cockpit = false }
+    }
     private var kitStart: Combination?
     var editing = false
-    var region = 0
     var exitChoice: GarageExit?
     private(set) var tints = [String:String]()
     private(set) var savedTints = [String:String]()
@@ -125,22 +147,29 @@ final class Weekend {
         switch action {
         case .back: editing = false
         case .up,.down:
-            region = min(palette.regions.count,max(0,region+(action == .up ? -1:1)))
+            editorRow = MenuFocus.move(editorRow,by:action == .up ? -1:1,count:editorParts.count+2)
         case .left,.right,.confirm:
-            if region == palette.regions.count {
-                if action == .confirm { editing = false }
-                return
+            let step = action == .left ? -1:1
+            if editorRow == 0 {
+                editorPage = MenuFocus.move(editorPage,by:step,count:editorPages.count)
+                break
             }
-            let channel = palette.regions[region]
+            guard let id = editorPart else {
+                if action == .confirm { editing = false }
+                break
+            }
+            if let style = Self.styles[id] {
+                cycleStyle(style,by:step)
+                break
+            }
+            guard let channel = channelForPart(id) else { return }
             let options = palette.colours
             guard let i = options.firstIndex(of:tint(channel)) else { return }
             let next = options[(i+options.count+(action == .left ? -1:1))%options.count]
             tints[channel.id] = next == channel.defaults[draft[channel.part]] ? nil : next
         default: return
         }
-        if action == .up || action == .down || !editing {
-            cockpit = editing && palette.regions.indices.contains(region) && palette.regions[region].cockpit
-        }
+        cockpit = editing && editorPart.flatMap(channelForPart)?.cockpit == true
         mixer.trigger(action == .back ? .back : .browse)
     }
     var garageDirty: Bool { draft != equipped || draftNumber != equippedNumber || tints != savedTints }
@@ -519,7 +548,7 @@ final class Weekend {
         }
         if action == .up || action == .down {
             kitStart = nil
-            focus = SetupFocus.move(focus,by:action == .down ? 1 : -1,count:rows.count)
+            focus = MenuFocus.move(focus,by:action == .down ? 1 : -1,count:rows.count)
             mixer.trigger(.browse)
             return
         }
@@ -550,7 +579,7 @@ final class Weekend {
         case .garage:
             guard !kits.isEmpty else { return }
             kitStart = nil
-            tints = savedTints; region = 0; editing = false
+            tints = savedTints; editorPage = 0; editing = false
             draft = equipped; draftNumber = equippedNumber; cockpit = false; show(.garage)
         case .kit:
             let current = Combination(parts:draft,tints:tints)
@@ -563,12 +592,11 @@ final class Weekend {
         case .discard: requestExit()
         case .details:
             editing = paint != nil
-            cockpit = paint?.regions.indices.contains(region) == true && paint?.regions[region].cockpit == true
+            editorRow = 0
+            cockpit = false
             angle = 2.3
         case .body,.helmet,.suit:
-            let part = item == .body ? 0 : item == .helmet ? 2 : 1
-            draft[part] = (draft[part]+kits.count+step)%kits.count
-            if item == .helmet { cockpit = false }
+            cycleStyle(item,by:step)
         case .number:
             draftNumber = GarageField.adjustedNumber(draftNumber,by:step)
             angle = .pi/2

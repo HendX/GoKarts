@@ -421,10 +421,7 @@ struct StudioFlow: Equatable {
             }
         }
     }
-    // Split the long kart section at the finish controls to keep every row
-    // visible without scrolling. Part IDs and preview rules stay in StudioFlow.
-    static let pages = [("Kart",Array(sections[0].prefix(4))),("Finish",Array(sections[0].dropFirst(4)))] +
-        groups.indices.dropFirst().map { (groups[$0],sections[$0]) }
+    static let pages = GarageParts.pages
     var detailRow = Entry.category
     var editing: Bool { !overview && entry == .details }
     var page: Int { Self.pages.firstIndex { $0.1.contains(part) } ?? 0 }
@@ -514,7 +511,7 @@ struct StudioFlow: Equatable {
         case .move(_,let y) where y != 0:
             let rows = menuRows
             let i = rows.firstIndex(of:detailRow) ?? 0
-            if rows.indices.contains(i+y) { select(rows[i+y]) }
+            select(rows[MenuFocus.move(i,by:y,count:rows.count)])
         case .group(let step), .cycle(let step): changePage(step)
         case .accept where detailRow == .name:
             before = draft
@@ -553,7 +550,7 @@ struct StudioFlow: Equatable {
         switch action {
         case .move(_,let y) where y != 0:
             let i = Entry.rows.firstIndex(of:entry) ?? 0
-            if Entry.rows.indices.contains(i+y) { select(Entry.rows[i+y]) }
+            select(Entry.rows[MenuFocus.move(i,by:y,count:Entry.rows.count)])
         case .move(let x,_) where x != 0: adjust(x)
         case .group(let step), .cycle(let step): onboard = false; angleStep += step
         case .rotate: onboard.toggle()
@@ -580,9 +577,9 @@ struct StudioFlow: Equatable {
         case shopBack, progress, buy, restore
     }
     enum Effect: Equatable { case stay, leave, save, buy, restore }
-    static let parts = ["Paint","Wrap","Decals","Underglow","Helmet","Stripe","Suit","Gloves","Wheel","Secondary","Accent","Finish","Plate","Visor","Graphics","Trim","Model","Shell","Team kits","Design","Style","Binding"]
-    static let groups = ["Kart","Helmet","Suit","Gloves","Model","Wheel"]
-    static let sections = [[0,1,9,10,11,12,2,3],[4,5,13,14,17],[6,15,19,18],[7,20],[16],[8,21]]
+    static let parts = GarageParts.parts
+    static let groups = GarageParts.groups
+    static let sections = GarageParts.sections
     var group: Int { Self.sections.firstIndex { $0.contains(part) } ?? 0 }
     var sectionColumns: Int { Self.sections[group].count == 5 ? 5 : 4 }
     var lastPart = [0,4,6,7,16,8]
@@ -977,6 +974,26 @@ struct MenuMasthead: View {
         if let back {
             Button(action:back) { content }.buttonStyle(.plain).accessibilityHint("Back")
         } else { content }
+    }
+}
+
+/// The footer may own focus outside the scrolling list. In that case
+/// preserve the scroll offset until focus actually moves back into the list.
+struct MenuScroll<Content: View>: View {
+    let index: Int
+    let count: Int
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        ScrollViewReader { reader in
+            ScrollView(.vertical,showsIndicators:true) { content() }
+                .scrollBounceBehavior(.basedOnSize)
+                .defaultScrollAnchor(index == count-1 ? .bottom : .top)
+                .onChange(of:[index,count],initial:true) { _,_ in
+                    guard (0..<count).contains(index) else { return }
+                    reader.scrollTo(index,anchor:index == 0 ? .top : index == count-1 ? .bottom : .center)
+                }
+        }
     }
 }
 
@@ -1606,56 +1623,64 @@ struct DriverStudio: View {
     private func overviewList(_ h: CGFloat) -> some View {
         let list = flow.menuRows
         let head = min(114,max(32,h*0.10))
-        let row = min(90,(h*0.92-head)/(9*1.05))
+        let row = max(44,min(90,(h*0.92-head)/(9*1.05)))
+        let gap = max(1,row*0.044)
         let size = max(13,min(row*0.42,h*0.032))
         return VStack(alignment:.leading,spacing:max(1,row*0.044)) {
             MenuMasthead(title:flow.overview ? "Garage" : "Customise",height:head,back:{ command(.cancel) })
                 .padding(.bottom,row*0.18)
-            ForEach(list,id:\.self) { item in
-                let active = flow.activeRow == item
-                HStack(spacing:0) {
-                    Button {
-                        activate(item,.accept)
-                    } label: {
-                        HStack {
-                            Text(item.title)
-                            if item == .name && !naming {
-                                Spacer()
-                                if flow.focus == .rename { namePreview } else { Text(draft.name).truncationMode(.middle).padding(.trailing,14) }
-                            }
-                            if item == .details { Spacer(); Image(systemName:"slider.horizontal.3").padding(.trailing,12) }
-                        }.frame(maxWidth:.infinity,minHeight:row,alignment:.leading)
-                            .contentShape(Rectangle())
-                    }
-                    if item == .name && naming {
-                        TextField("Driver name",text:$flow.draft.name).textFieldStyle(.plain)
-                            .focused($nameFocus).onAppear { nameFocus = true }
-                            .onSubmit { finishName() }
-                            .onChange(of:nameFocus) { _,focused in if !focused && naming { finishName() } }
-                            .onChange(of:draft.name) { _,v in flow.draft.name = String(v.prefix(18)) }
-                    }
-                    if let value = flow.value(item) {
-                        Button { activate(item,.move(-1,0)) } label: {
-                            Image(systemName:"chevron.left").frame(width:row*0.63,height:row).contentShape(Rectangle())
-                        }.accessibilityLabel("Previous "+item.title)
-                        Button { activate(item,.move(1,0)) } label: {
-                            HStack(spacing:0) {
-                                if case .part(let id) = item, let colour = flow.colour(id) {
-                                    Circle().fill(shade(colour.paint)).frame(width:size,height:size)
-                                        .overlay { Circle().stroke(.white.opacity(0.55)) }.padding(.trailing,6)
+            let rows = VStack(spacing:gap) {
+                ForEach(list.indices,id:\.self) { index in
+                    let item = list[index]
+                    let active = flow.activeRow == item
+                    HStack(spacing:0) {
+                        Button {
+                            activate(item,.accept)
+                        } label: {
+                            HStack {
+                                Text(item.title)
+                                if item == .name && !naming {
+                                    Spacer()
+                                    if flow.focus == .rename { namePreview } else { Text(draft.name).truncationMode(.middle).padding(.trailing,14) }
                                 }
-                                Text(value).layoutPriority(1)
-                                Image(systemName:"chevron.right").frame(width:row*0.63)
-                            }.frame(height:row).contentShape(Rectangle())
-                        }.accessibilityLabel(item.title+", "+value+", next")
+                                if item == .details { Spacer(); Image(systemName:"slider.horizontal.3").padding(.trailing,12) }
+                            }.frame(maxWidth:.infinity,minHeight:row,alignment:.leading)
+                                .contentShape(Rectangle())
+                        }
+                        if item == .name && naming {
+                            TextField("Driver name",text:$flow.draft.name).textFieldStyle(.plain)
+                                .focused($nameFocus).onAppear { nameFocus = true }
+                                .onSubmit { finishName() }
+                                .onChange(of:nameFocus) { _,focused in if !focused && naming { finishName() } }
+                                .onChange(of:draft.name) { _,v in flow.draft.name = String(v.prefix(18)) }
+                        }
+                        if let value = flow.value(item) {
+                            Button { activate(item,.move(-1,0)) } label: {
+                                Image(systemName:"chevron.left").frame(width:row*0.63,height:row).contentShape(Rectangle())
+                            }.accessibilityLabel("Previous "+item.title)
+                            Button { activate(item,.move(1,0)) } label: {
+                                HStack(spacing:0) {
+                                    if case .part(let id) = item, let colour = flow.colour(id) {
+                                        Circle().fill(shade(colour.paint)).frame(width:size,height:size)
+                                            .overlay { Circle().stroke(.white.opacity(0.55)) }.padding(.trailing,6)
+                                    }
+                                    Text(value).layoutPriority(1)
+                                    Image(systemName:"chevron.right").frame(width:row*0.63)
+                                }.frame(height:row).contentShape(Rectangle())
+                            }.accessibilityLabel(item.title+", "+value+", next")
+                        }
                     }
+                    .font(.raceHeading(size)).lineLimit(1).minimumScaleFactor(0.61)
+                    .padding(.leading,row*0.42).padding(.trailing,row*0.13)
+                    .foregroundStyle(active ? Color.paddockGreen : Color.racingCream)
+                    .background(active ? Color.racingCream : Color.black.opacity(0.68),in:RacePlate())
+                    .accessibilityAddTraits(active ? .isSelected : []).id(index)
                 }
-                .font(.raceHeading(size)).lineLimit(1).minimumScaleFactor(0.61)
-                .padding(.leading,row*0.42).padding(.trailing,row*0.13)
-                .foregroundStyle(active ? Color.paddockGreen : Color.racingCream)
-                .background(active ? Color.racingCream : Color.black.opacity(0.68),in:RacePlate())
-                .accessibilityAddTraits(active ? .isSelected : [])
             }
+            if head + row*0.18 + CGFloat(list.count)*(row+gap) > h*0.92 {
+                MenuScroll(index:list.firstIndex(of:flow.activeRow) ?? 0,count:list.count) { rows }
+                    .id(flow.overview ? -1 : flow.page)
+            } else { rows }
         }
     }
     private func overviewTools(_ h: CGFloat) -> some View {

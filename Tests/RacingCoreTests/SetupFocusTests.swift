@@ -16,7 +16,7 @@ final class SetupFocusTests: XCTestCase {
                 var index = count-1
                 for _ in 0..<count {
                     visited.insert(index)
-                    index = SetupFocus.move(index,by:delta,count:count)
+                    index = MenuFocus.move(index,by:delta,count:count)
                 }
                 XCTAssertEqual(index,count-1)
                 XCTAssertEqual(visited,Set(0..<count))
