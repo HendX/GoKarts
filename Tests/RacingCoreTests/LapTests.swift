@@ -9,9 +9,17 @@ final class LapTests: XCTestCase {
             for vehicle in Vehicle.allCases {
                 let lap = Lap(track,vehicle)
                 let entry = CornerStudy(lap,track.corners[0])
-                if venue == .hindmarsh && vehicle == .four {
-                    // With the lower-power GX270 this fast first bend needs no lift.
-                    XCTAssertLessThan(lap.pose(at:track.corners[0].apex).input.brake,0.01)
+                if (venue == .hindmarsh || venue == .joondalup) && vehicle == .four {
+                    // Both GX270 approaches are flat from the previous exit.
+                    // Prove that with the trace before expecting no marker.
+                    let apex = track.corners[0].apex
+                    let span = wrap(apex-track.corners.last!.end,track.length)
+                    for step in 0...Int(span/track.step) {
+                        let input = lap.pose(at:apex-Float(step)*track.step).input
+                        XCTAssertGreaterThan(input.gas,0.99)
+                        XCTAssertLessThan(input.brake,0.01)
+                    }
+                    XCTAssertNil(entry.slowingDistance)
                 } else { XCTAssertNotNil(entry.slowingDistance,"\(venue) / \(vehicle)") }
                 XCTAssertTrue(lap.samples.contains { $0.input.brake > 0.03 })
                 for (i,a) in lap.samples.enumerated() {
