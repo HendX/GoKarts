@@ -1,6 +1,8 @@
-# Emu Karts parity register · local 1.0 (169)
+# Emu Karts parity register · local 1.0 (170)
 
 ## Latest review
+
+170 · [Event setup](Validation/ScreenTour/README.md#event-setup--170). Shared row definitions and schedule data replace adapter ordering and round formatting. Existing saved presets override the new shared Cup default. The Mac board keeps inline rules for direct editing. Other surfaces use Done. Portable uses ASCII 2x for the atlas. Mac uses kart setup where other screens expose Circuit, portable lacks Lights, and the compact list initially hides upper rows. These remain parity gaps. Recheck physical controller reachability before release.
 
 169 · [Setup and preview](Validation/ScreenTour/README.md#setup-and-preview--169). SetupFocus governs launch vs Circuit on touch, TV and portable. TV uses native scrolling and remote focus. Touch and portable directions wrap. The portable race scene now follows the preview after a 160 ms dwell. Reuse the same course for geometry, kart pose, grade and confirmation. Return without writing preferences on cancel. Portable setup still omits Lights, and Apple and portable event option ordering differs. Verify live TV focus and native GPU upload time.
 

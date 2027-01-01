@@ -52,6 +52,9 @@ const screens = [
 ["Quick Race", "lap", "Lap review", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Race Event", "event", "Race Event setup", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Race Event", "rules", "Custom rules", ["mac", "small", "phone", "tablet", "tele", "port"]],
+["Race Event", "rulesreturn", "Done · focus restored", ["port"]],
+["Race Event", "customsetup", "Custom · eight karts", ["port"]],
+["Race Event", "customrules", "Custom · double final", ["port"]],
 ["Race Event", "live", "Qualifying summary", ["mac", "small"]],
 ["Race Event", "field", "Waiting for field", ["port"]],
 ["Race Event", "qualifying", "Qualifying results", ["mac", "small", "phone", "tablet", "tele", "port"]],
@@ -108,5 +111,7 @@ const screens = [
 ["Earlier browser", "beforelayout", "Alternate layout · previous", ["mac", "small", "port"]],
 ["Earlier setup", "pre169layout", "Infield preview · previous", ["port"]],
 ["Earlier setup", "pre169timed", "Five minutes · previous", ["phone", "tablet", "tele", "port"]],
-["Earlier setup", "pre169event", "Race Event · previous", ["tele", "port"]]
+["Earlier setup", "pre169event", "Race Event · previous", ["tele", "port"]],
+["Earlier setup", "pre170event", "Race Event setup · previous", ["mac", "small", "phone", "tablet", "tele", "port"]],
+["Earlier setup", "pre170rules", "Custom rules · previous", ["mac", "small", "phone", "tablet", "tele", "port"]]
 ]

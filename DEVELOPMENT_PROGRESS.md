@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (170) · Race Event setup
+
+Shared preset default, row ordering and schedule. [Tour](Validation/ScreenTour/index.html) now compares the same Cup and default Custom on six profiles and retains the earlier eight-kart portable scenario. Release tests ran 556 with three skipped and zero failures. Four mobile SDK links, signed Mac playtest and Mac-hosted portable journeys passed. Check native rule return, long lists and checkpoint recovery after process termination next.
+
 ## Local 1.0 (169) · race setup and circuit preview
 
 [Tour](Validation/ScreenTour/index.html) has 378 captures at 110 stops. Shared setup focus, wrapped long lists, separated TV Start and Done from options and aligned race length on phone and TV. Portable now follows settled focus without committing selection. Fixed an adapter capture that placed the preview camera in the previously loaded world. Rechecked the scene identifier before submission. Check native streaming cost, phone controller handoff and TV scrolling next. No circuit, commercial or ScadBox changes.

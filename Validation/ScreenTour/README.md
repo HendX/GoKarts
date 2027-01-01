@@ -1,8 +1,8 @@
-# Screen tour · 1.0 (169) with 158–168 comparisons
+# Screen tour · 1.0 (170) with 158–169 comparisons
 
-Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 76 pairs.
+Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 84 pairs.
 
-The [manifest](screens.js) indexes 378 images at 110 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
+The [manifest](screens.js) indexes 393 images at 115 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
 
 ## Visual consistency matrix and acceptance rules
 
@@ -59,9 +59,17 @@ Compare the [old profile](shots/mac-seatoldside.jpg) and [new profile](shots/mac
 |HUD and launch|[Touch](shots/phone-racehud.jpg) moves the minimap up to clear pedals. [TV](shots/tele-racehud.jpg) leaves it low. This has a functional reason. The [title](shots/phone-title.jpg) now uses Continue across Apple layouts.|Keep the touch clearance. Check live input handoff and VoiceOver. Compare legibility over the same live circuit.|
 |Alternate layouts|[Mac](shots/mac-layout.jpg), [TV](shots/tele-layout.jpg) and [portable](shots/port-layout.jpg) now show Moore Park Infield. Mac has card focus. All three routes are visible in the portable adapter.|Match physical input, mode and focus before comparing controller journeys.|
 
+## Event setup · 170
+
+Compare [Mac](shots/mac-event.jpg), [window](shots/small-event.jpg), [phone](shots/phone-event.jpg), [tablet](shots/tablet-event.jpg), [TV](shots/tele-event.jpg) and [portable](shots/port-event.jpg) at Hindmarsh, Cup, Club, four karts and three laps. Event precedes Race. The light schedule row marks the first session, independent of input focus. Compare Custom with two qualifying laps and a normal final on the rules stop. Mac edits inline. Narrower lists and TV use a separate rules page. Phone starts at the launch end of the scroll window. Check upward travel to Circuit on hardware.
+
+Use **Custom · same grid** and **Final · same rules** for controlled portable comparisons. [Before](shots/port-pre170rules.jpg) → [after](shots/port-customrules.jpg) retains eight drivers and a double final. [Done](shots/port-rules.jpg) → [return](shots/port-rulesreturn.jpg) uses the four-driver fixture. Frames 615–617 cover fresh setup, rules and return. Frames 250–251 cover edited setup and scoring. Run both setup comparisons below.
+
+Consumer Mac offscreen controller prompts, phone/tablet touch and TV host projections with preloaded maps, portable keyboard prompts and scripted actions through TrialAdapter on Mac. TV host lays out options without native scrolling. No device focus or live map timing inferred.
+
 ## Setup and preview · 169
 
-Compare the five-minute Hindmarsh Quick Race across all six profiles. [Phone before](shots/phone-pre169timed.jpg) → [after](shots/phone-timed.jpg), [TV](shots/tele-timed.jpg) and [portable](shots/port-timed.jpg). Check both duration controls and the finish rule. The event pages show different presets. Compare the action placement independently of the schedule.
+Compare the five-minute Hindmarsh Quick Race across all six profiles. [Phone before](shots/phone-pre169timed.jpg) → [after](shots/phone-timed.jpg), [TV](shots/tele-timed.jpg) and [portable](shots/port-timed.jpg). Check both duration controls and the finish rule. The previous event pages used different presets. Use the 170 pairs for matched conditions.
 
 [Old Infield](shots/port-pre169layout.jpg) → [settled preview](shots/port-layout.jpg). From Quick Race setup choose Circuit, highlight [Port Melbourne](shots/port-editpreview.jpg), then [cancel](shots/port-editcancel.jpg). The saved course stays Hindmarsh and focus returns to Circuit. Fresh confirmation lands on Start. The map responds immediately. A 160 ms dwell avoids loading each intervening scene when moving quickly.
 

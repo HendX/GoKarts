@@ -9,6 +9,14 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Custom · same grid','port','pre170event','port','customsetup'],
+ ['Final · same rules','port','pre170rules','port','customrules'],
+ ['Cup · portable','port','pre170event','port','event'],
+ ['Cup · Mac and portable','mac','event','port','event'],
+ ['Event · tablet','tablet','pre170event','tablet','event'],
+ ['Rules · TV and portable','tele','rules','port','rules'],
+ ['Done · return','port','rules','port','rulesreturn'],
+ ['Double points','port','customsetup','port','customrules'],
  ['Preview · Infield','port','pre169layout','port','layout'],
  ['Circuit · cancel','port','editpreview','port','editcancel'],
  ['Setup · portable','port','pre169timed','port','timed'],
@@ -90,6 +98,9 @@ const notes = {
  pre165race:'Prior host captures. The mobile map was still loading. Compare controls and spacing independently of the preview.',
  editpreview:'Changing the circuit from Quick Race setup. The scene follows Port Melbourne while Hindmarsh remains saved.',
  editcancel:'Back restores Hindmarsh and returns focus to Circuit. Compare with the fresh Start focus on Quick Race setup.',
+ pre170event:'Earlier setup. The portable example used a custom eight-kart race. Compare Cup across profiles for the same field and distance.',
+ rulesreturn:'Done returns to Event rules. Start remains a separate action.',
+ customrules:'Wins scoring and double points on the final. Check both the points summary and the final row.',
  pre169layout:'Before the fix the map changed to Infield while the background still showed the previous track.',
  timed:'Five minutes at Hindmarsh. Check the finish rule on all six profiles.',
  race:'Compare the venue heading, format, length, skill, grid and Start. TV and mobile use a preloaded map in this projection.',
@@ -275,7 +286,7 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('port','pre169layout','port','layout')
+} else openPair('port','pre170event','port','event')
 
 // Use the same manifest as the viewer and PDF. A missing image is never a pass.
 const header = document.createElement('tr')

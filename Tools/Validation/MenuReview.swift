@@ -61,6 +61,15 @@ private final class SilentReviewOutput: GameAudioOutput {
                 }
                 s.menu = [.home]
             }
+            s.chooseMeeting()
+            s.pickTrack(.kart(.hindmarsh))
+            s.enterGarage()
+            s.configureMeeting(preset:.cup)
+            s.raceDifficulty = .club
+            s.raceFormat = .laps(3)
+            try capture("event")
+            s.configureMeeting(preset:.custom,rules:.init())
+            try capture("rules")
             return
         }
         if moore && !CommandLine.arguments.contains("--meeting") {

@@ -52,7 +52,7 @@ def main():
         if args.repeat:
             parser.error("--mac-setup checks the gallery directly")
         for profile, size in (("mac","hd"),("small","small")):
-            for state in ("race","timed","trial"):
+            for state in ("race","timed","trial","event","rules"):
                 file = args.directory / f"{state}-{size}.png"
                 issue = compare(tour / "shots" / f"{profile}-{state}.jpg", file) if file.is_file() else "missing"
                 count += 1
@@ -63,7 +63,8 @@ def main():
             parser.error("portable checks use the gallery directly")
         frames = (("layout",608),("filterfocus",610),("filtered",611),("returned",612))
         if args.portable_setup:
-            frames = (("trial",601),("race",602),("timed",39),("event",250),("rules",251),
+            frames = (("trial",601),("race",602),("timed",39),("event",615),("rules",616),("rulesreturn",617),
+                      ("customsetup",250),("customrules",251),
                       ("editpreview",613),("editcancel",614),("returnsetup",46))
         for state, index in frames:
             file = args.directory / f"frame-{index}.rgba"

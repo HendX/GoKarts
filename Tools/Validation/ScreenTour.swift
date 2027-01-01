@@ -30,7 +30,7 @@ for (i,row) in rows.enumerated() {
     pdf.beginPDFPage(nil)
     pdf.setFillColor(color(0x081613))
     pdf.fill(bounds)
-    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (169)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
+    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (170)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
     label((row[0] as! String).uppercased()+"     /     "+(row[2] as! String).uppercased(),42,841,38,0xfff2d9,"Helvetica-BoldOblique")
     label(String(format:"%02d  /  %02d",i+1,rows.count),1510,848,25)
     for (j,(profile,title)) in profiles.enumerated() {

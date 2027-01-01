@@ -1,9 +1,12 @@
 # Player experience priorities
 
-## UI consistency register · 169
+## UI consistency register · 170
 
 |Severity / class|Screen, configuration and evidence|Cause → expected behaviour|Status and follow-up|
 |---|---|---|---|
+|High · shared setup|[Event](Validation/ScreenTour/shots/port-pre170event.jpg) portable 960×540 and tablet 1194×834|Local default and appended preset → Cup on fresh profiles, Event before Race|Preset.initial and RaceSetupField.rows tested. Check existing saves on native Windows.|
+|Medium · visual inconsistency|[Double final](Validation/ScreenTour/shots/port-customrules.jpg) portable 960×540|Separate schedule omitted the final multiplier on its row → share RaceMeeting.schedule|Host reviewed. Check text at TV distance.|
+|High · navigation|[Rules return](Validation/ScreenTour/shots/port-rulesreturn.jpg) and compact phone|Changing setup rows invalidates positional return → restore Event rules by identity|Portable passed Done. Exercise mobile scroll, controller handoff and native TV Back next.|
 |High · preview defect|[Infield before](Validation/ScreenTour/shots/port-pre169layout.jpg), portable 960×540|Scene and kart pose used the saved route → follow the highlighted route without saving|Fixed in Weekend and Playable. Profile synchronous upload and rapid scrolling on Windows.|
 |High · navigation defect|[Quick Race](Validation/ScreenTour/shots/port-editcancel.jpg), portable and mobile|Portable omitted Circuit. Long lists required retracing steps → return to Circuit after edits and Start on fresh selection|SetupFocus and adapter journeys passed. Verify physical controller wrap and handoff.|
 |Medium · shared component|[Duration](Validation/ScreenTour/shots/phone-timed.jpg) 844×390 and [TV](Validation/ScreenTour/shots/tele-timed.jpg) 1080p|Phone duplicated increment action, TV launch scrolled away → explicit steps and pinned action|Reviewed RaceLengthLabel and projected actions. Verify dynamic TV measurement, scroll and focus on hardware.|
