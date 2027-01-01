@@ -2,6 +2,10 @@
 
 **Hold distribution.** This assessment grades readiness of the available experience. Unacceptable means a blocking failure or missing deliverable. Functional but unfinished means a working path with important gaps. Good means convincing evidence in the tested context. Release quality requires the device, reliability and presentation gates to pass. Excellent additionally requires outstanding player feedback. No area has earned either of the last two grades yet.
 
+## 159 · evidence delta
+
+Menu consistency remains functional but unfinished. [Settings and results comparisons](Validation/ScreenTour/README.md) demonstrate shared headings and event information. Finish actions, native small-screen scrolling, controller focus and storefront validation remain open. No performance or distribution upgrade.
+
 ## 158 · evidence delta
 
 [Screen audit](Validation/ScreenTour/README.md) found and corrected the portable pause ordering hazard. The host suite checks the original run survives Settings. Menu consistency remains partial pending Settings, debrief, Garage and native input checks. No distribution gate advanced.

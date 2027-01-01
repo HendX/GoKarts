@@ -30,7 +30,7 @@ for (i,row) in rows.enumerated() {
     pdf.beginPDFPage(nil)
     pdf.setFillColor(color(0x081613))
     pdf.fill(bounds)
-    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (158)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
+    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (159)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
     label((row[0] as! String).uppercased()+"     /     "+(row[2] as! String).uppercased(),42,841,38,0xfff2d9,"Helvetica-BoldOblique")
     label(String(format:"%02d  /  %02d",i+1,rows.count),1510,848,25)
     for (j,(profile,title)) in profiles.enumerated() {
@@ -54,6 +54,7 @@ for (i,row) in rows.enumerated() {
     label("OFFSCREEN REVIEW    /    All views generated on macOS. Mobile and TV layouts are projections. Windows uses a Mac test adapter.",42,58,19,0x5edfc8)
     let note: String
     switch key {
+    case "oldsettings","oldcontrols","oldresults","oldheat": note = "Build 158 reference. Compare the corresponding build 159 page for changes in screen hierarchy."
     case "unlocks": note = "Isolated Apple scroll content. Store offline. No transaction performed."
     case "racehud","hud": note = "Grey backgrounds isolate mobile overlays. Camera and simulation state differ."
     case "pause","racepause": note = "Settings follows Resume on both paths. The portable trial capture shows focus restored after leaving Settings."

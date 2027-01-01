@@ -1,8 +1,8 @@
-# Emu Karts parity register · local 1.0 (158)
+# Emu Karts parity register · local 1.0 (159)
 
 ## Latest review
 
-[Screen tour and visual findings](Validation/ScreenTour/README.md) · 208 host captures. Portable now consumes the shared pause order and restores Settings focus by action. Highest outstanding differences are the Settings hierarchy, tablet results density, separate portable points step and missing fine Garage controls. Touch pedal clearance and remote settings are justified adaptations.
+[159 tour](Validation/ScreenTour/README.md) · 227 host captures. Shared Apple masthead and results heading, portable category order and result status now match. Touch clearance and remote controls are intentional. Portable Assists and fine Garage editing remain implementation gaps. Quick Race finish actions still diverge on mobile and TV. Share the action list and test return destinations before closing parity.
 
 [158 rival and Garage evidence](Validation/Portable/garage158/README.md). EK35 resolves the fixed portable rival helmet during a glance. Independent portable shoulder response, suit shading and fine Garage editing remain implementation gaps. The Metal renderer still builds articulated bodies live.
 

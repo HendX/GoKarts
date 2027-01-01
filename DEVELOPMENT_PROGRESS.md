@@ -1,5 +1,11 @@
 # Programme log
 
+## Local 1.0 (159) · Settings and results
+
+MenuMasthead now carries Apple Settings, Controls and results. Shared SettingsCategory orders supported portable pages. StickResponse persists and feeds driving. RaceOrder owns provisional and settled headings. SoloClassification consolidates mobile and TV event tables. [Tour](Validation/ScreenTour/README.md) refreshed across six profiles with 22 review pairs.
+
+Mac signature verified. Release XCTest ran 543 cases with three skips and zero failures after correcting the GX270 flat-out approach assertion using sampled throttle and braking. No track or handling changes. iOS and tvOS device and simulator targets linked. Mac EGL adapter rendered 18 layouts and passed 15 journeys. Native scrolling, finish action parity and Windows runtime remain open. No new ScadBox finding.
+
 ## Screen audit after local 1.0 (158)
 
 [Tour](Validation/ScreenTour/README.md) covers 53 stops. Portable now projects the shared pause rows and restores focus by action. All 18 layouts rendered and all 15 host journeys passed, including custom rounds and checkpoint restoration. No Apple game code changed and no new playtest was packaged.

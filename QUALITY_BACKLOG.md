@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 158 · screen tour follow-up
+## 159 · screen tour follow-up
 
-1. Standardise Settings, Controls and portable setup headers and category order. Verify controller focus and return paths against the [comparison pairs](Validation/ScreenTour/README.md).
-2. Compare race order, points and next grid in one responsive debrief. Check tablet scale and native scrolling first.
-3. Reproduce the stalled host SoloRun pilot at Hindmarsh separately from the successful Mac scripted race. Validate mobile and portable journeys on native runtimes.
+1. Align Quick Race finish actions across adapters. Verify Race setup restores the selected venue and Restart preserves configuration. Compare [tour](Validation/ScreenTour/README.md) p. 41.
+2. Verify compact event scrolling, TV focus and controller Back through Controls on native targets. Check portable steering persistence on Windows.
+3. Investigate the stalled host SoloRun pilot at Hindmarsh independently. Continue portable Garage detail editing and ownership parity.
 
 ## 158 · next acceptance checks
 

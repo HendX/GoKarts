@@ -9,6 +9,15 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Mac settings · before → after','mac','oldsettings','mac','settings'],
+ ['Phone settings · before → after','phone','oldsettings','phone','settings'],
+ ['Mac controls · before → after','mac','oldcontrols','mac','controls'],
+ ['Tablet results · before → after','tablet','oldresults','tablet','results'],
+ ['TV heat · before → after','tele','oldheat','tele','heat'],
+ ['Portable heat · before → after','port','oldheat','port','heat'],
+ ['Settings · Mac and portable','mac','settings','port','settings'],
+ ['Steering options','phone','controls','port','controls'],
+ ['Provisional → classified','port','results','port','classified'],
  ['Garage → Customise','mac','garage','mac','helmet'],
  ['Race setup → Settings','mac','trial','mac','settings'],
  ['Settings → Controls','mac','settings','mac','controls'],
@@ -26,10 +35,11 @@ const pairs = [
 const notes = {
  Start:'Compare the wordmark, title position, action order and where the primary action sits. Showroom backgrounds are omitted on the mobile host. Layouts and selected venues can vary.',
  Garage:'Apple keeps the same angled list from Garage into Customise. Windows shows inline swatches and has no equivalent fine editor in this capture set. Apple size studies use the Mac preview renderer, including its input hints.',
- Settings:'Mac uses a large heading below the logo, then switches to a compact device panel for Controls. Mobile centres a narrower list. Windows offers a flat list and an Audio page. Device-specific controls are expected.',
- 'Quick Race':'Compare the position tower, pause actions and classification. The Windows path uses a separate results heading. Mac leads with position and venue. Mobile results put actions before the table.',
- 'Race Event':'Compare structure, not race outcomes. Mac and mobile use the same scripted custom event for the heat tables. Windows has a separate points step. Mac also shows the race order alongside the standings.',
- pause:'Settings now follows Resume across both paths. The Windows adapter returns focus to Settings on Back. Compare the prior capture to see the restart risk.',
+ Settings:'Settings and Controls use the same masthead as Garage. Compare device bindings and input options. Portable uses the shared categories and omits Assists until those features work.',
+ 'Build 158':'Earlier host reference. Compare the title, action order, table width and position of the selected driver.',
+ 'Quick Race':'Look for the same position, venue and status hierarchy. Mobile puts actions on the left. Mac and portable retain their lap review controls.',
+ 'Race Event':'Compare structure and actions. Mobile and TV now show both order and points. Portable shows your points and next grid slot alongside the finish, with the complete standings one step away.',
+ pause:'Settings now follows Resume on both paths. The Windows adapter returns focus to Settings on Back. Compare the prior capture to see the restart risk.',
  prior:'The old Windows menu put Restart second, where Apple players expected Settings.',
  tracks:'The card rail and map are shared design anchors. Check filter prominence, selected card and map contrast. Phone omits the rail caption at this size.',
  hud:'Compare the lap and timing anchors. Touch needs clearance for pedals and steering. Grey is an isolated overlay. The Mac scene is a static preview and the portable scene is a rendered race.',
@@ -179,4 +189,4 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('mac','home','port','home')
+} else openPair('mac','settings','port','settings')
