@@ -1,6 +1,10 @@
-# Emu Karts parity register · local 1.0 (159)
+# Emu Karts parity register · local 1.0 (160)
 
 ## Latest review
+
+[160 tour](Validation/ScreenTour/README.md) · Quick Race finish labels and order aligned, shared event retry actions available on portable standings. Mobile setup return linked, pending native execution. Portable still separates standings and lacks independent cosmetic parts. Shared Garage navigation now includes Discard and reversible mixed-kit previews. Portable Back focuses Discard on a dirty draft while Apple opens a confirmation panel. Check real controller actions before closing.
+
+## Previous reviews
 
 [159 tour](Validation/ScreenTour/README.md) · 227 host captures. Shared Apple masthead and results heading, portable category order and result status now match. Touch clearance and remote controls are intentional. Portable Assists and fine Garage editing remain implementation gaps. Quick Race finish actions still diverge on mobile and TV. Share the action list and test return destinations before closing parity.
 

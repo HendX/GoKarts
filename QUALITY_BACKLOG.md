@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 159 · screen tour follow-up
+## 160 · screen tour follow-up
 
-1. Align Quick Race finish actions across adapters. Verify Race setup restores the selected venue and Restart preserves configuration. Compare [tour](Validation/ScreenTour/README.md) p. 41.
-2. Verify compact event scrolling, TV focus and controller Back through Controls on native targets. Check portable steering persistence on Windows.
-3. Investigate the stalled host SoloRun pilot at Hindmarsh independently. Continue portable Garage detail editing and ownership parity.
+1. Test Quick Race setup return and controller focus on native mobile and TV. Check scrolling to the last result and extend desktop lap review to compact layouts.
+2. Inspect portable Garage independent part exports and ownership gates. Unify the dirty Back confirmation and test with physical input. See [comparisons](Validation/ScreenTour/README.md).
+3. Reproduce the host SoloRun pilot stall separately. Validate event retry and process recovery on Windows including after the final.
 
 ## 158 · next acceptance checks
 

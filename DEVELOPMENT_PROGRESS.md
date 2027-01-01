@@ -1,5 +1,11 @@
 # Programme log
 
+## Local 1.0 (160) · Return to setup, retry and mixed kits
+
+EventMenuAction orders finish actions across Apple and the portable adapter. Mobile consumes a one-shot return to the saved Quick Race configuration. Portable retains the pre-round meeting for retry, leaving the classified checkpoint available until replaced. GarageField now orders overview controls and cycles mixed drafts. Back exposes Discard before dropping portable edits.
+
+[Tour](Validation/ScreenTour/README.md) · 241 images at 63 stops and 29 comparison shortcuts. Mac scripted finish 92.62696 s, verified pad and wheel lap navigation. Portable timed finish 62.807205 s on both runs. These are separate scenarios, not frame benchmarks. 543 XCTest cases including 3 skipped and zero failures. 18 portable layouts, 15 host journeys. iOS and tvOS linked for devices and simulators. No track, scoring, physics, storefront or ScadBox changes.
+
 ## Local 1.0 (159) · Settings and results
 
 MenuMasthead now carries Apple Settings, Controls and results. Shared SettingsCategory orders supported portable pages. StickResponse persists and feeds driving. RaceOrder owns provisional and settled headings. SoloClassification consolidates mobile and TV event tables. [Tour](Validation/ScreenTour/README.md) refreshed across six profiles with 22 review pairs.

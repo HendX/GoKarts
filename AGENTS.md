@@ -6,7 +6,7 @@ Check the affected platforms with comparable scenarios. Record justified differe
 
 ## Permanent development and release loop
 
-Source Settings categories from the shared definitions and test focus on returning to a paused run. Capture provisional and settled results separately. For interface changes, compare the affected route across profiles and against adjacent screens in the [screen tour](Validation/ScreenTour/README.md). Use consumer configuration, record the active input and capture method, and preserve missing cells until there is evidence.
+Keep finish actions in EventMenuAction and Garage ordering and mixed-kit cycling in GarageField. Verify that a retry restores pre-scoring totals and the original grid. Source Settings categories from the shared definitions and test focus on returning to a paused run. Capture provisional and settled results separately. For interface changes, compare the affected route across profiles and against adjacent screens in the [screen tour](Validation/ScreenTour/README.md). Use consumer configuration, record the active input and capture method, and preserve missing cells until there is evidence.
 
 Primary commercial targets are macOS, iPhone, iPad, Apple TV, Windows, Steam and Android phones, tablets and gaming handhelds. Consider Android TV, Google TV, Steam Deck via Proton, native SteamOS, Nintendo Switch 2 handheld and docked, Xbox Series X, Xbox Series S, PlayStation 5 and PS5 Pro in every iteration. Future console access must never gate unrelated releases. Windows results prove nothing about Xbox execution. Validate each hardware profile separately.
 

@@ -55,5 +55,11 @@ const screens = [
 ["Build 158", "oldsettings", "Settings \u00b7 before", ["mac", "phone", "port"]],
 ["Build 158", "oldcontrols", "Controls \u00b7 before", ["mac", "tablet"]],
 ["Build 158", "oldresults", "Quick Race \u00b7 before", ["mac", "tablet", "tele"]],
-["Build 158", "oldheat", "First heat \u00b7 before", ["mac", "phone", "tablet", "tele", "port"]]
+["Build 158", "oldheat", "First heat \u00b7 before", ["mac", "phone", "tablet", "tele", "port"]],
+["Build 159", "prevclassified", "Quick Race \u00b7 before", ["phone", "tablet", "tele"]],
+["Build 159", "prevheat", "Heat actions \u00b7 before", ["phone", "tele"]],
+["Build 159", "prevpoints", "Event actions \u00b7 before", ["port"]],
+["Build 159", "prevgarage", "Team kit \u00b7 before", ["port"]],
+["Garage", "discard", "Discard focus", ["mac", "small", "phone", "tablet", "tele", "port"]],
+["Quick Race", "returnsetup", "Return to setup", ["port"]]
 ]

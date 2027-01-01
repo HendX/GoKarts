@@ -9,6 +9,13 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Phone finish · 159 → 160','phone','prevclassified','phone','classified'],
+ ['Event actions · 159 → 160','tele','prevheat','tele','heat'],
+ ['Standings · 159 → 160','port','prevpoints','port','points'],
+ ['Race setup after finish','port','classified','port','returnsetup'],
+ ['Garage · 159 → 160','port','prevgarage','port','garage'],
+ ['Discard focus','phone','discard','port','discard'],
+ ['Final actions','mac','final','port','standings'],
  ['Mac settings · before → after','mac','oldsettings','mac','settings'],
  ['Phone settings · before → after','phone','oldsettings','phone','settings'],
  ['Mac controls · before → after','mac','oldcontrols','mac','controls'],
@@ -33,6 +40,12 @@ const pairs = [
  ['Handheld HUD','phone','racehud','tele','racehud']
 ]
 const notes = {
+ 'Build 159':'Previous build. Compare the post-race actions, retry path and explicit Garage exit.',
+ classified:'Race again, Race setup and Main Menu use the same order. Compare the desktop lap review with the mobile summary.',
+ returnsetup:'Race setup keeps Hindmarsh and the one-minute timed format after a completed Quick Race.',
+ discard:'Apple shows focus on Discard with an unchanged kit. Portable shows Back with unsaved changes. Confirm to discard or move back to a part.',
+ points:'Start the next heat, retry the original grid or leave. Retry does not add the previous finish to your starting score.',
+
  Start:'Compare the wordmark, title position, action order and where the primary action sits. Showroom backgrounds are omitted on the mobile host. Layouts and selected venues can vary.',
  Garage:'Apple keeps the same angled list from Garage into Customise. Windows shows inline swatches and has no equivalent fine editor in this capture set. Apple size studies use the Mac preview renderer, including its input hints.',
  Settings:'Settings and Controls use the same masthead as Garage. Compare device bindings and input options. Portable uses the shared categories and omits Assists until those features work.',
