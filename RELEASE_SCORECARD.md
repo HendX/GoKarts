@@ -2,6 +2,10 @@
 
 **Hold distribution.** This assessment grades readiness of the available experience. Unacceptable means a blocking failure or missing deliverable. Functional but unfinished means a working path with important gaps. Good means convincing evidence in the tested context. Release quality requires the device, reliability and presentation gates to pass. Excellent additionally requires outstanding player feedback. No area has earned either of the last two grades yet.
 
+## 168 · display and navigation
+
+The HD/UHD comparison flagged all five prior browser states and passed all five revised states. 41 repeat pairs, 19 Apple references and four portable adapter comparisons passed. Contrast and spacing are host observations. Physical focus, safe areas, controller handoff and native Windows remain open. Keep distribution on hold.
+
 ## 167 · browser
 
 Host review shows stronger TV card contrast and selection remains visible during filtering. 41 repeat comparisons and 19 Apple reference comparisons passed. These measure rendering stability. Physical remote reachability, safe areas, 4K readability and native Windows parity remain open. Distribution stays on hold.

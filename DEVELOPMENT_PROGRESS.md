@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (168) · responsive browser and portable focus
+
+[Tour](Validation/ScreenTour/index.html) now has 369 captures at 105 stops. Reused layout selection and route labels, restored portable card focus and corrected short-phone and logical UHD bounds. Tests cover alternate selection during filtering and display scaling. The first NSW fixture exposed a stale venue after cycling through other states during cleanup. Explicitly restore the test route before continuing the catalogue sweep. No circuit, release rights or ScadBox changes.
+
 ## Local 1.0 (167) · circuit selection
 
 [Tour](Validation/ScreenTour/index.html) now has 361 captures at 103 stops. Restored compatible filters, marked selection during focus changes, unified Apple layout labels and removed TV dimming. Two new tests cover filter recovery, Back and every shipping route. Release suite 550 with three skips and zero failures. Check live TV return to Circuit, controller handoff and portable presentation next. No circuit, licence, ScadBox or distribution change.

@@ -1,6 +1,8 @@
-# Emu Karts parity register · local 1.0 (167)
+# Emu Karts parity register · local 1.0 (168)
 
 ## Latest review
+
+168 · [Browser display and focus](Validation/ScreenTour/README.md#browser-display-and-focus--168). VenueMenu supplies the alternate route names, focus and selection for portable and Apple browser labels. Portable returns to card focus through restore. Touch keeps Back and Select, remote uses native input. TV foreground scaling affects home, circuits and setup. Only the browser was rendered through the new TV container here. Compare the setup scroll and remote return on hardware. The portable background follows committed scenery. Map rotation, region text and race mode still differ.
 
 167 · [Circuit browser](Validation/ScreenTour/README.md#circuit-browser--167). Shared VenueMenu restores compatible filters and route memory on phone, tablet, TV and portable. Mac retains its existing browsedRoutes history and uses the shared Apple layout label. A single TV remote target now overlays passive labels. Touch exposes Back and Select. TV focus and the Mac controller route require live verification. Portable still cycles layouts and uses a different map orientation and region abbreviation. These are presentation gaps. Compare the same race mode next.
 

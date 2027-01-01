@@ -1,13 +1,16 @@
 # Player experience priorities
 
-## UI consistency register · 167
+## UI consistency register · 168
 
 |Severity / class|Screen, configuration and evidence|Cause → expected behaviour|Status and follow-up|
 |---|---|---|---|
+|High · navigation defect|[Portable layout](Validation/ScreenTour/shots/port-oldbounds.jpg) 960×540 → confirm → setup → Back|Returning retained layout focus. Restore card while retaining route and filters|VenueMenu.restore passed adapter journey. Check native gamepad.|
+|Medium · visual inconsistency|[Portable Infield](Validation/ScreenTour/shots/port-layout.jpg) 960×540|Cycle label hid alternatives. Show all routes and separate selection from focus|Shared layoutOptions reviewed. Background still shows committed venue while browsing.|
+|Medium · responsive layout|[Compact](Validation/ScreenTour/shots/phone-oldbounds.jpg) 568×320|Setup spacing squeezed Select against the rail and tour omitted shell bounds|Shared MenuViewport measured 300 pt vs 276. Check physical safe areas.|
 |High · shared component defect|[TV browser](Validation/ScreenTour/shots/tele-beforetracks.jpg) 1080p|Disabled parent dimmed all cards → keep remote labels at full contrast|Fixed in VenueScreen. Verify native remote focus.|
 |High · navigation defect|[Return](Validation/ScreenTour/shots/phone-returned.jpg) phone, tablet, TV. Choose NSW, Infield, setup, Back|Recreated picker dropped filters → restore compatible choices and card focus|VenueMenu.restore tested on host. Check handoff and return via TV Circuit.|
 |Medium · visual inconsistency|[Phone](Validation/ScreenTour/shots/phone-beforetracks.jpg) 844×390 and TV|Plain mode label and ambiguous layout focus → share MenuMasthead and VenueLayoutLabel|Reviewed host projections. Portable still cycles layouts.|
-|Medium · responsive layout|BrowserReview uhd-layout at 3840×2160 logical|Capped type and card scale beside growing map → check angular readability|Open. Test logical scaling and couch distance before changing VenueMetrics.|
+|Medium · responsive layout|BrowserReview uhd-layout at 3840×2160 logical|Capped type and card scale beside growing map → check angular readability|MenuForeground passed five paired HD/UHD states. Verify TV couch distance and setup focus.|
 |High · visual inconsistency|[Title](Validation/ScreenTour/shots/phone-beforetitle.jpg), touch 844×390 and other Apple profiles|Fixed Start wording excluded touch and mouse → neutral Continue and matching spoken prompt|Shared FinishTitle fixed in host views. Check live input switching.|
 |High · responsive layout|[Loading TV](Validation/ScreenTour/shots/tele-beforeloading.jpg), 1080p and phone|Fixed 330×210 map and plain controls → scale content and keep Cancel stationary|SessionStageLayout passed repeat checks. Verify device safe areas and progress motion.|
 |High · navigation defect|[Interruption](Validation/ScreenTour/shots/tele-beforefailure.jpg), TV remote and touch controller|Separate recovery button omitted TV Back → one Main Menu action via Back or activation|Shared action wired. Native remote, held-button and disconnection tests open.|
