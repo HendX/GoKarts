@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (162) · Hindmarsh pit access
+
+[Fixed cockpit views](Validation/ScreenTour/README.md) and [geometry](Calibration.md#hindmarsh-junction-review). Entry continues at T13 with a separate return along the grid. Moving the loop also exposed leftover island fittings and a broken outer rail. Clearance, gate endpoints and the fully driven branch now pass in both directions. The estimated pit loop and unresolved T7 width remain provisional. No change to the main route or normal eligibility. See [platform evidence](PLATFORM_COMPATIBILITY.md) for execution limits.
+
 ## Local 1.0 (161) · Paint, exit confirmation and lap review
 
 [Tour](Validation/ScreenTour/README.md) refreshed with the compact reader, TV lap controls, Garage confirmation and independent region previews. Apple uses RaceLapReader and the portable path shares LapSelection and GarageExit. The new exporter compared a mixed edit across 8 kits × 10 poses within 0.00001 per RGB component. The 16,436,000-byte patch stream avoids shipping a mesh for each combination. Replaced a crashing write into a mapped buffer with a private copy. All 18 layouts and 15 scripted journeys then ran on Mac EGL. The separate vector comparison found maximum flag difference 4.197 ms. No hardware frame-time claim.

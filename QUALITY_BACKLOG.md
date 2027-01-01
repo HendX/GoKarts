@@ -1,5 +1,9 @@
 # Player experience priorities
 
+## 162 · Hindmarsh
+
+Verify the final fork with a wheel and controller at race speed. Preserve the separate grid release. Resolve the T7 span discrepancy with the [requested views](CIRCUIT_RESEARCH_REQUESTS.md) before altering the chicane. Continue the open screen checks below.
+
 ## 161 · screen tour follow-up
 
 1. Test touch scrolling, compact eight-driver results, TV remote focus and controller lap changes on native devices. Check invalid sectors, clean best and action focus after a provisional result settles.

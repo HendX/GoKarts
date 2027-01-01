@@ -1,6 +1,10 @@
-# Emu Karts parity register · local 1.0 (161)
+# Emu Karts parity register · local 1.0 (162)
 
 ## Latest review
+
+162 · Hindmarsh pit geometry comes from RacingCore. The Mac software previews show the new branch and retained grid merge. Other Apple devices need driving checks. The rebaked Windows EK35 mesh contains all four rail endpoints at the exported XY coordinates. Native driving and rendering remain open. This is a temporary validation gap. Keep the release status unchanged.
+
+## Build 161
 
 [161 tour](Validation/ScreenTour/README.md) · Apple shares Quick Race lap presentation and wraps navigation with the portable adapter. Compact time and status share a row. Desktop corner analysis remains absent on mobile. GarageExit supplies the same three options and safe initial focus. Windows now has an eight-region editor with five starter colours. Remaining temporary gaps include independent components, earned colours, premium ownership and native controller checks.
 

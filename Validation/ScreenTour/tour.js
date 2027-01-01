@@ -9,6 +9,8 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Hindmarsh · 161 → 162','mac','oldfork','mac','fork'],
+ ['Hindmarsh · T6 → T7','mac','six','mac','seven'],
  ['Kart paint · Mac and portable','mac','kart','port','kart'],
  ['Helmet stripe','tablet','stripe','port','stripe'],
  ['Glove camera','mac','gloves','port','gloves'],
@@ -48,6 +50,10 @@ const pairs = [
  ['Handheld HUD','phone','racehud','tele','racehud']
 ]
 const notes = {
+ oldfork:'161 · The outside barrier turns across the approach before pit entry.',
+ fork:'162 · Continue ahead for the pits or follow the left bend onto the grid. Same camera and lap station as 161.',
+ six:'Six metres before the model apex. The right sets up the left. Local width remains unmeasured.',
+ seven:'Five metres before the model apex. Follow the left island into turn eight. The illustration suggests more room here.',
  'Build 160':'Prior classification, Garage and discard states. Compare with the current views.',
  lap:'Apple reviews lap one with invalid sectors one and three. The best clean lap remains lap three. Portable shows an independent timed run.',
  'Build 159':'Earlier build. Compare the post-race actions, retry path and explicit Garage exit.',
@@ -124,7 +130,7 @@ function panel(p,id) {
   const [,key,title,has] = row(id)
   const fig = document.createElement('figure')
   const caption = document.createElement('figcaption')
-  const info = key === 'unlocks' ? 'Shared component only' :
+  const info = ['oldfork','fork','six','seven'].includes(key) ? '960 × 540 · software preview' : key === 'unlocks' ? 'Shared component only' :
     ['mix','cockpit'].includes(key) && p === 'mac' ? '1280 × 720 · offscreen' : source
   caption.innerHTML = '<strong>'+name+' / '+title+'</strong><small>'+info+'</small>'
   fig.append(caption)
