@@ -9,6 +9,11 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ["Fleet · Front quarter", "mac", "fleetoldfront", "mac", "fleetnewfront"],
+ ["Fleet · Overhead", "mac", "fleetoldtop", "mac", "fleetnewtop"],
+ ["Fleet · Rear housing", "mac", "fleetoldrear", "mac", "fleetnewrear"],
+ ["Fleet · Cockpit", "mac", "fleetolddriver", "mac", "fleetnewdriver"],
+ ["Fleet · Reef wrap", "mac", "fleetoldequipped", "mac", "fleetnewequipped"],
  ['Hindmarsh · 161 → 162','mac','oldfork','mac','fork'],
  ['Hindmarsh · T6 → T7','mac','six','mac','seven'],
  ['Kart paint · Mac and portable','mac','kart','port','kart'],
@@ -130,7 +135,8 @@ function panel(p,id) {
   const [,key,title,has] = row(id)
   const fig = document.createElement('figure')
   const caption = document.createElement('figcaption')
-  const info = ['oldfork','fork','six','seven'].includes(key) ? '960 × 540 · software preview' : key === 'unlocks' ? 'Shared component only' :
+  const info = key.startsWith('fleet') ? (key.endsWith('top') ? '550 × 790' : '900 × 510')+' · software preview' :
+    ['oldfork','fork','six','seven'].includes(key) ? '960 × 540 · software preview' : key === 'unlocks' ? 'Shared component only' :
     ['mix','cockpit'].includes(key) && p === 'mac' ? '1280 × 720 · offscreen' : source
   caption.innerHTML = '<strong>'+name+' / '+title+'</strong><small>'+info+'</small>'
   fig.append(caption)

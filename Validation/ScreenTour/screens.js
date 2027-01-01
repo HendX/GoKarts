@@ -75,5 +75,15 @@ const screens = [
 ["Hindmarsh", "oldfork", "Pit entry · 161", ["mac"]],
 ["Hindmarsh", "fork", "Pit entry · 162", ["mac"]],
 ["Hindmarsh", "six", "Turn 6", ["mac"]],
-["Hindmarsh", "seven", "Turn 7", ["mac"]]
+["Hindmarsh", "seven", "Turn 7", ["mac"]],
+["Hindmarsh", "fleetoldfront", "Front quarter · 162", ["mac"]],
+["Hindmarsh", "fleetnewfront", "Front quarter · 163", ["mac"]],
+["Hindmarsh", "fleetoldtop", "Overhead · 162", ["mac"]],
+["Hindmarsh", "fleetnewtop", "Overhead · 163", ["mac"]],
+["Hindmarsh", "fleetoldrear", "Rear housing · 162", ["mac"]],
+["Hindmarsh", "fleetnewrear", "Rear housing · 163", ["mac"]],
+["Hindmarsh", "fleetolddriver", "Cockpit · 162", ["mac"]],
+["Hindmarsh", "fleetnewdriver", "Cockpit · 163", ["mac"]],
+["Hindmarsh", "fleetoldequipped", "Reef wrap · 162", ["mac"]],
+["Hindmarsh", "fleetnewequipped", "Reef wrap · 163", ["mac"]]
 ]

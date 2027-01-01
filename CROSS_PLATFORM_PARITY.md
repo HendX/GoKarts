@@ -1,6 +1,10 @@
-# Emu Karts parity register · local 1.0 (162)
+# Emu Karts parity register · local 1.0 (163)
 
 ## Latest review
+
+163 · Guarded electric karts share HindmarshFleet in gameplay, the Garage and portable export. The previous hardcoded plate search failed after reshaping the head restraint. KartShellCache now accepts a number printer at construction so both plates use the model's transform and ink. EK35 wardrobe meshes pre-bake centred digits and pairs for shader selection. Replace shader and wardrobe together. Inspect native single-digit and two-digit presentation before shipping.
+
+## Build 162
 
 162 · Hindmarsh pit geometry comes from RacingCore. The Mac software previews show the new branch and retained grid merge. Other Apple devices need driving checks. The rebaked Windows EK35 mesh contains all four rail endpoints at the exported XY coordinates. Native driving and rendering remain open. This is a temporary validation gap. Keep the release status unchanged.
 

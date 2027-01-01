@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (163) · guarded electric fleet
+
+Used the supplied top and three-quarter views for proportions and panel breaks. Retained selectable colours, original branding, the existing contact envelope, tyre sizes and dynamics. No track changes. [Matched captures](Validation/ScreenTour/README.md) include the Reef kit. Both number panels use the same selected ink. Replaced coordinate-based number replacement in the portable export after it failed on the moved rear panel. See [platform checks](PLATFORM_COMPATIBILITY.md).
+
 ## Local 1.0 (162) · Hindmarsh pit access
 
 [Fixed cockpit views](Validation/ScreenTour/README.md) and [geometry](Calibration.md#hindmarsh-junction-review). Entry continues at T13 with a separate return along the grid. Moving the loop also exposed leftover island fittings and a broken outer rail. Clearance, gate endpoints and the fully driven branch now pass in both directions. The estimated pit loop and unresolved T7 width remain provisional. No change to the main route or normal eligibility. See [platform evidence](PLATFORM_COMPATIBILITY.md) for execution limits.

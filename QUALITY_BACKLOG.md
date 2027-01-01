@@ -1,5 +1,9 @@
 # Player experience priorities
 
+## 163 · fleet follow-up
+
+Check the guarded kart on hardware with numbers 1, 9, 10 and 99 and with high-contrast custom boards. Measure eight-kart frame pacing and inspect clearance in motion. Keep the 162 junction and chicane checks open.
+
 ## 162 · Hindmarsh
 
 Verify the final fork with a wheel and controller at race speed. Preserve the separate grid release. Resolve the T7 span discrepancy with the [requested views](CIRCUIT_RESEARCH_REQUESTS.md) before altering the chicane. Continue the open screen checks below.
