@@ -55,9 +55,10 @@ void main(){
         if(attr.w<=-200.0){
             int code=int(-attr.w)-200;
             int number=int(roadPlane.w);
-            int digit=code<10 ? (number<10 ? -1 : number/10) : number%10;
+            int slot=code/10;
+            int digit=number<10 ? (slot==2 ? number : -1)
+                                : (slot==0 ? number/10 : slot==1 ? number%10 : -1);
             if(code%10!=digit){gl_Position=vec4(2,2,2,1);return;}
-            if(number<10)p.x-=3.0*0.174/7.0;
             attr.w=0.0;
         }else if(attr.w<=-100.0){
             int code=int(-attr.w)-100;

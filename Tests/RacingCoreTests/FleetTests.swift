@@ -39,6 +39,22 @@ final class FleetTests: XCTestCase {
         }
     }
 
+    func testP1NumberBoardsShareInkAndLeaveTheBodyTransformIntact() {
+        let m = Mesh()
+        m.place(V(2,3),V(1,0))
+        m.translation = P(0.03,0.02,0.01)
+        let origin = m.world(.zero), nose = m.world(along)
+        let board = NumberBoard.ocean
+        m.hindmarshBody(lime,braking:false,number:58,wrap:KartVinyl(style:.classic,board:board))
+        XCTAssertEqual(m.world(.zero),origin)
+        XCTAssertEqual(m.world(along),nose)
+        for colour in [board.base,board.digits] {
+            let points = m.vertices.filter { P($0.color.x,$0.color.y,$0.color.z) == colour }
+            XCTAssertTrue(points.contains { $0.position.x > origin.x+0.43 && $0.position.z > 0.45 })
+            XCTAssertTrue(points.contains { $0.position.x < origin.x-0.53 && $0.position.z > 0.75 })
+        }
+    }
+
     func testP1PanelsClearSteeredTyresAndUnloadedRear() {
         let m = Mesh()
         m.hindmarshBody(lime,braking:false,number:27)

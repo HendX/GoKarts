@@ -293,7 +293,11 @@ final class KartShellCache {
     struct Key: Hashable { let vehicle: Vehicle, paint: P, braking: Bool, number: Int, fleet: Bool, wrap: KartVinyl, decal: KartDecal? }
     private var bodies = [Key:Mesh]()
     private let portElliot: Bool
-    init(portElliot: Bool = false) { self.portElliot = portElliot }
+    private let platePrinter: Mesh.PlatePrinter?
+    init(portElliot: Bool = false,platePrinter: Mesh.PlatePrinter? = nil) {
+        self.portElliot = portElliot
+        self.platePrinter = platePrinter
+    }
     func usesHireKartAsset(for vehicle: Vehicle) -> Bool {
         portElliot && vehicle == .four && !HireKartAsset.useOriginalForReview && HireKartAsset.vertices != nil
     }
@@ -310,6 +314,7 @@ final class KartShellCache {
         let key = Key(vehicle:vehicle,paint:paint,braking:braking,number:number,fleet:fleet,wrap:wrap,decal:decal)
         if let body = bodies[key] { return body }
         let body = Mesh()
+        body.platePrinter = platePrinter
         body.fixedKartBody(vehicle,paint:paint,braking:braking,raceNumber:number,fleet:fleet,wrap:wrap,decal:decal)
         if bodies.count >= 32 { bodies.removeAll(keepingCapacity:true) }
         bodies[key] = body
@@ -332,13 +337,13 @@ extension Mesh {
                 let center = fleet ? P(side*0.52,-0.088,0.336) : P(side*0.542,-0.067,0.292)
                 let slope = fleet ? Float(-0.033) : -0.022
                 emuPrint(center:center,horizontal:normalize(P(0,side,slope*side)),
-                         vertical:-across*side,height:0.084,design:design)
+                         vertical:-across*side,height:fleet ? 0.046 : 0.084,design:design)
             }
             if fleet {
                 emuPrint(center:P(0,-0.921,0.266),horizontal:across,
-                         vertical:normalize(P(0,1,0.34)),height:0.148,design:design)
+                         vertical:normalize(P(0,1,0.34)),height:0.072,design:design)
                 emuPrint(center:P(0,0.87,0.284),horizontal:-across,
-                         vertical:normalize(P(0,-1,0.17)),height:0.128,design:design)
+                         vertical:normalize(P(0,-1,0.17)),height:0.065,design:design)
             } else {
                 emuPrint(center:P(0,0.832,0.293),horizontal:-across,
                          vertical:normalize(P(0,-1,0.02)),height:0.114,design:design)

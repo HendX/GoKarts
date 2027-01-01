@@ -26,6 +26,9 @@ import simd
                     badge:site.admission.badge, elevated:heights.map { multi && $0 > mean })
             }
             try JSONEncoder().encode(previews).write(to:root.appendingPathComponent("previews.json"))
+            // The interactive wardrobe changes numbers without rebuilding
+            // bodywork. Use the same plate frames as the fixed fleet meshes.
+            venue.kartShells = KartShellCache(platePrinter:bakePlate)
             try wardrobe(root,course:venue,drive:Drive(venue.lap))
             return
         }
@@ -187,32 +190,20 @@ import simd
         model.showroom = true // Exclude the fixed venue timing board.
         let mesh = Mesh()
         if camera == .driver { mesh.instrumentDigits = bakeDigits }
-        var vertices = model.vehicle(into:mesh).vertices
-        if look != nil && camera == .chase {
-            // Replace the stock rear number in-place, preserving each board's ink.
-            let origin = P(0,-0.548,0.885)
-            let glyphs = Mesh()
-            glyphs.word(String(model.driverNumber),origin,0.174,.zero)
-            let first = glyphs.vertices[0].position
-            guard let start = vertices.firstIndex(where:{ $0.position == first }) else {
-                preconditionFailure("Rear plate moved")
-            }
-            let range = start..<(start+glyphs.vertices.count)
-            precondition(vertices[range].map(\.position) == glyphs.vertices.map(\.position))
-            let c = vertices[start].color
-            glyphs.vertices.removeAll()
-            for slot in 0...1 {
-                for digit in 0...9 {
-                    let offset = glyphs.vertices.count
-                    let dx:Float = (slot == 0 ? -3 : 3)*0.174/7
-                    glyphs.word(String(digit),origin+P(dx,0,0),0.174,P(c.x,c.y,c.z))
-                    for j in offset..<glyphs.vertices.count {
-                        glyphs.vertices[j].normal.w = -Float(200+slot*10+digit)
-                    }
+        return model.vehicle(into:mesh).vertices
+    }
+
+    static func bakePlate(_ mesh:Mesh,_ center:P,_ height:Float,_ ink:P) {
+        // Slots 0 and 1 are tens and units. Slot 2 holds centred single
+        // digits, so the shader needs no knowledge of plate size or facing.
+        for (slot,offset) in [Float(-3),3,0].enumerated() {
+            for digit in 0...9 {
+                let start = mesh.vertices.count
+                mesh.word(String(digit),center+across*(offset*height/7),height,ink)
+                for j in start..<mesh.vertices.count {
+                    mesh.vertices[j].normal.w = -Float(200+slot*10+digit)
                 }
             }
-            vertices.replaceSubrange(range,with:glyphs.vertices)
         }
-        return vertices
     }
 }

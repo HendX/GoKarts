@@ -202,6 +202,7 @@ final class Mesh {
     var helmetRange: Range<Int>?
     // Asset exporters can bake selectable digits inside the actual display
     // transform. Live meshes draw only the current reading.
+    var platePrinter: PlatePrinter?
     var instrumentDigits: ((Mesh, P) -> Void)?
     var emitters = [VenueEmitter]()
     var instances: HallInstances?
