@@ -192,7 +192,7 @@ def keyed(file):
 
 def check_inventory(models, rows, turns):
     require({(n,r) for n in models for r in ('false','true')
-             if r == 'false' or n not in ('Nuriootpa · Robinson Park','Power Kart Raceway · Canberra','OZ EKARTS · Holden Hill · Indoor','Kingston · Indoor Sprint','Oxley · May 2026 · Custom clockwise','Malaga','Bibra Lake','Joondalup','Braybrook','Campbellfield','Moorabbin',DRIFT)} == rows.keys() == turns.keys(), 'Incomplete inventory')
+             if r == 'false' or n not in ('Nuriootpa · Robinson Park','Power Kart Raceway · Canberra','OZ EKARTS · Holden Hill · Indoor','Kingston · Indoor Sprint','Oxley · May 2026 · Custom clockwise','Malaga','Bibra Lake','Joondalup','Braybrook','Campbellfield','Moorabbin','Moore Park · Main 2024','Moore Park · Infield','Moore Park · Sprint','Thomastown','Bayswater · Custom anticlockwise',DRIFT)} == rows.keys() == turns.keys(), 'Incomplete inventory')
     for (name, rev), row in rows.items():
         zones = turns[name,rev]
         signs = zones['model_turns']
@@ -206,6 +206,13 @@ def check_inventory(models, rows, turns):
                     'Check Port Melbourne turn order and unsupported pit bypass')
         if name == 'OZ EKARTS · Holden Hill · Indoor':
             require(signs=='RRLLRRRLRR' and row['pit_path_samples']=='0', 'Check Holden Hill stripe, turns and access')
+        if name in ('Thomastown','Bayswater · Custom anticlockwise'):
+            expected = 'RLLRLRLRRLRLRR' if name == 'Thomastown' else 'LRRLLRLLRRLLRLRLLRL'
+            require(signs==expected and row['pit_path_samples']=='0',name+' diagram sequence or pit changed')
+        if name.startswith('Moore Park · '):
+            expected = {'Main 2024':'LRRLRLRRLRRLR','Infield':'LRRLRLRRLLRRR','Sprint':'RRLRRLRRLR'}
+            require(signs==expected[name.split(' · ')[1]] and row['pit_path_samples']=='0',
+                    'Check Moore Park barrier layout and closed pit lane')
         if name == 'Oxley · May 2026 · Custom clockwise':
             require(signs=='LRRRRLRRLR' and row['pit_path_samples']=='0',
                     'Check Oxley offset, five returns and unobserved pit access')

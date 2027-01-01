@@ -5,7 +5,7 @@ import simd
 
 /// Venue scale and the represented kart class are independent of the kart a
 /// player takes out. The plans are estimated training layouts in local metres.
-public enum WorldCircuit: String, CaseIterable {
+public enum WorldCircuit: String, CaseIterable, Sendable {
     case nuriootpa = "Nuriootpa · Robinson Park"
     case portElliot = "Port Elliot Pits"
     case volt = "Volt Raceway · Thrill Track"
@@ -41,12 +41,25 @@ public enum WorldCircuit: String, CaseIterable {
     case kingston = "Kingston · Indoor Sprint"
     case powerKart = "Power Kart Raceway · Canberra"
 
+    case thomastown = "Thomastown"
+    case bayswater = "Bayswater · Custom anticlockwise"
+    public var isVictorianPlan: Bool { self == .thomastown || self == .bayswater }
+    case moorePark = "Moore Park · Main 2024"
+    case mooreInfield = "Moore Park · Infield"
+    case mooreSprint = "Moore Park · Sprint"
+
+    public var isMoorePark: Bool { self == .moorePark || self == .mooreInfield || self == .mooreSprint }
     public var southern: Bool { self == .bolivar || self == .bolivarClassic }
     public var evanston: Bool { self == .xkarts || self == .xkartsJunior }
 
     private var venue: (sign: String, location: String, metres: Float, width: Float, kart: Vehicle, indoor: Bool) {
         switch self {
+        case .thomastown: ("THOMASTOWN", "Thomastown, Victoria", 330, 6, .electric, true)
+        case .bayswater: ("BAYSWATER", "Bayswater, Victoria", 610, 5.2, .four, true)
         case .kingston: ("KINGSTON", "Kingston, Tasmania", 250, 6.5, .electric, true)
+        case .moorePark: ("MOORE PARK", "Moore Park, New South Wales", 410, 5.1, .electric, true)
+        case .mooreInfield: ("MOORE PARK", "Moore Park, New South Wales", 395, 5.1, .electric, true)
+        case .mooreSprint: ("MOORE PARK", "Moore Park, New South Wales", 280, 5.8, .electric, true)
         case .oxley: ("OXLEY", "Oxley, Queensland", 285, 5.3, .electric, true)
         case .powerKart: ("POWER KART", "Griffith, ACT", 320, 5.0, .electric, true)
         case .mallala: ("MALLALA", "Mallala, South Australia", 790, 8, .rt8, false)
@@ -143,7 +156,7 @@ public enum WorldCircuit: String, CaseIterable {
                      (-16,34,9),(-35,34,8),(-35,0,11)]
         case .bolivar, .bolivarClassic:
             nodes = Self.southernPlan(extended:self == .bolivar)
-        case .oxley, .kingston, .powerKart: preconditionFailure("Use the dedicated indoor map")
+        case .thomastown, .bayswater, .moorePark, .mooreInfield, .mooreSprint, .oxley, .kingston, .powerKart: preconditionFailure("Use the dedicated indoor map")
         case .pooraka: preconditionFailure("Use the mapped Pooraka centreline")
         case .kartmania:
             nodes = [(80,0,23),(80,49,16),(46,49,11),(41,23,9),(18,23,9),
@@ -311,4 +324,112 @@ enum OxleyPlan {
         ]
         return bends.enumerated().map { MappedTurn("Turn "+String($0.offset+1),$0.element) }
     }()
+}
+
+// Operator and timing diagrams in Validation/Circuits/MoorePark.md.
+// The beam precedes the turn marked 13. Keep each lap in travel order.
+enum MooreParkPlan {
+    static func layout(_ site: WorldCircuit) -> (grid: V, turns: [MappedTurn]) {
+        let sprint = site == .mooreSprint
+        let infield = site == .mooreInfield
+        let bends: [[V]]
+        if sprint {
+            bends = [
+                [V(55,235),V(55,201),V(75,185),V(118,185)],
+                [V(215,185),V(304,185),V(304,278),V(218,278)],
+                [V(218,278),V(184,278),V(164,295),V(164,327),V(164,379),V(242,390),V(344,390)],
+                [V(621,390),V(683,390),V(700,403),V(700,458)],
+                [V(700,632),V(700,673),V(680,694),V(637,694),V(580,694),V(558,675),V(558,613)],
+                [V(558,552),V(558,495),V(538,472),V(495,472),V(420,472),V(417,529),V(438,620)],
+                [V(438,620),V(446,659),V(425,684),V(389,684)],
+                [V(103,684),V(41,684),V(41,596),V(130,596)],
+                [V(222,596),V(330,596),V(330,492),V(223,492),V(186,492),V(154,498),V(104,498)],
+                [V(104,498),V(72,498),V(55,480),V(55,452)]
+            ]
+        } else {
+            let east: [[V]] = [
+                [V(396,364),V(453,364),V(458,288),V(388,288)],
+                [V(309,288),V(290,288),V(276,272),V(276,251),V(276,191),V(310,171),V(367,171)],
+                [V(367,171),V(529,171),V(585,180),V(585,286),V(585,397),V(505,376),V(497,449)],
+                [V(497,449),V(493,486),V(492,541),V(492,582),V(492,609),V(517,623),V(545,611),V(573,598),V(577,581),V(584,550)],
+                [V(584,550),V(598,488),V(639,461),V(718,475),V(730,477),V(739,487),V(739,499),V(739,509),V(734,516),V(725,523)],
+                [V(688,550),V(663,570),V(655,595),V(662,628)],
+                [V(662,628),V(675,690),V(650,706),V(588,706)],
+                [V(455,706),V(426,706),V(417,691),V(418,653)]
+            ]
+            if infield {
+                let shared = east.map { $0.map { $0*1.035 - V(0,10) } }
+                let west: [[V]] = [
+                    [shared.last!.last!,V(434,525),V(449,478),V(397,470),V(394,468),V(372,468),V(350,468)],
+                    [V(350,468),V(302,468),V(286,479),V(286,517),V(286,554),V(298,570),V(321,570)],
+                    [V(329,570),V(349,570),V(362,585),V(362,604),V(362,648),V(357,667),V(321,667)],
+                    [V(247,667),V(226,667),V(212,652),V(212,625)],
+                    [V(212,401),V(212,367),V(224,359),V(265,359)]
+                ]
+                bends = shared + west
+            } else {
+                bends = east + [
+                    [V(418,653),V(427,497),V(431,465),V(378,465),V(323,465),V(328,499),V(328,631)],
+                    [V(328,674),V(328,696),V(313,709),V(280,709)],
+                    [V(169,709),V(142,709),V(129,696),V(129,657),V(129,604),V(156,576),V(197,585)],
+                    [V(197,585),V(269,601),V(273,458),V(201,476)],
+                    [V(201,476),V(149,489),V(120,479),V(120,430),V(120,376),V(150,364),V(188,364)]
+                ]
+            }
+        }
+        let grid = sprint ? V(55,266) : infield ? V(406,359) : V(392,364)
+        return (grid,bends.enumerated().map { MappedTurn("Turn "+String($0.offset+1),$0.element) })
+    }
+}
+
+// Source frames and directional limitations in Validation/Circuits/Victoria.md.
+enum VictorianIndoorPlan {
+    static func layout(_ site: WorldCircuit) -> (grid: V, turns: [MappedTurn]) {
+        let bends: [[V]]
+        let grid: V
+        if site == .thomastown {
+            grid = V(346,585)
+            bends = [
+                [V(216,585),V(118,585),V(97,576),V(97,491),V(97,454),V(117,436),V(159,436)],
+                [V(159,436),V(243,436),V(202,522),V(308,522)],
+                [V(398,522),V(469,522),V(469,439),V(396,439),V(330,439),V(318,419),V(261,393)],
+                [V(261,393),V(190,354),V(215,357),V(151,352),V(91,347),V(80,278),V(132,259)],
+                [V(132,259),V(185,240),V(182,232),V(187,163)],
+                [V(187,163),V(193,81),V(282,75),V(286,157)],
+                [V(286,302),V(286,363),V(363,363),V(363,302)],
+                [V(363,161),V(363,116),V(387,100),V(425,100)],
+                [V(507,100),V(553,100),V(553,164),V(507,164)],
+                [V(477,164),V(432,164),V(430,224),V(476,229)],
+                [V(507,232),V(526,234),V(539,247),V(539,266),V(539,284),V(527,297),V(508,301)],
+                [V(476,308),V(459,312),V(448,324),V(448,340),V(448,357),V(461,370),V(478,371)],
+                [V(478,371),V(538,375),V(550,381),V(550,442)],
+                [V(550,506),V(550,581),V(520,585),V(452,585)]
+            ]
+        } else {
+            precondition(site == .bayswater)
+            grid = V(375,521)
+            bends = [
+                [V(443,521),V(521,521),V(537,394),V(458,450)],
+                [V(458,450),V(430,470),V(427,490),V(357,484),V(266,477),V(257,450),V(259,362)],
+                [V(259,336),V(259,292),V(270,286),V(302,286),V(357,286),V(361,316),V(340,391)],
+                [V(340,391),V(325,444),V(373,471),V(412,432)],
+                [V(412,432),V(461,394),V(508,429),V(505,338)],
+                [V(505,338),V(502,279),V(492,295),V(503,218)],
+                [V(503,218),V(510,109),V(485,119),V(383,91)],
+                [V(383,91),V(324,75),V(281,41),V(271,80),V(258,133),V(310,148),V(359,139)],
+                [V(359,139),V(438,124),V(468,158),V(465,223),V(463,270),V(459,276),V(467,315)],
+                [V(467,315),V(482,386),V(366,413),V(381,352)],
+                [V(381,352),V(392,302),V(433,304),V(426,215)],
+                [V(426,215),V(421,157),V(380,186),V(314,176)],
+                [V(314,176),V(263,168),V(241,146),V(222,91)],
+                [V(222,91),V(201,30),V(151,58),V(182,121),V(217,192),V(270,213),V(338,216)],
+                [V(338,216),V(413,219),V(396,282),V(353,262)],
+                [V(353,262),V(326,249),V(302,251),V(260,236)],
+                [V(260,236),V(248,232),V(245,231),V(239,229),V(223,224),V(210,234),V(210,250),V(210,258),V(213,265),V(215,272)],
+                [V(215,272),V(227,312),V(220,363),V(220,409)],
+                [V(220,409),V(220,497),V(234,521),V(321,521)]
+            ]
+        }
+        return (grid,bends.enumerated().map { MappedTurn("Turn "+String($0.offset+1),$0.element) })
+    }
 }

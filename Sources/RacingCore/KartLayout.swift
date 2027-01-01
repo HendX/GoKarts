@@ -4,7 +4,7 @@ import simd
 #endif
 
 /// Routes through the two South Australian outdoor complexes.
-public enum KartLayout: String, CaseIterable {
+public enum KartLayout: String, CaseIterable, Sendable {
     case bendGP = "Grand Prix", bendSprint = "Sprint", bendChallenge = "Challenge"
     case monartoA = "A Track", monartoB = "B Track", monartoC = "C Track", monartoD = "D Track"
 

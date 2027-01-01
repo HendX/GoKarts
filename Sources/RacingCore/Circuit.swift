@@ -10,7 +10,38 @@ public func clamp(_ x: Float, _ a: Float = 0, _ b: Float = 1) -> Float { min(b, 
 public func wrap(_ x: Float, _ period: Float) -> Float { x - floor(x / period) * period }
 public func lerp(_ a: Float, _ b: Float, _ t: Float) -> Float { a + (b - a) * t }
 
-public enum Venue: String, CaseIterable {
+public enum CircuitID: Hashable, Sendable {
+    case kart(Venue), layout(KartLayout), deck(DeckRoute), world(WorldCircuit), gp(GrandPrix)
+    // Keep the original Australian list order and append the new rental venues together.
+    public static let northern: [WorldCircuit] = [.ozEkarts,.bolivar,.bolivarClassic,.xkarts,.xkartsJunior,.mallala]
+    public static let all: [Self] = [.kart(.hindmarsh),.kart(.auscarts),.kart(.fortWayne)]
+        + KartLayout.allCases.map(Self.layout) + DeckRoute.allCases.filter { $0 != .driftCity && !$0.isPowerPlay }.map(Self.deck)
+        + WorldCircuit.allCases.filter { !northern.contains($0) && $0 != .powerKart && $0 != .kingston && $0 != .oxley && !$0.isVictorianPlan && !$0.isMoorePark }.map(Self.world)
+        + [.deck(.driftCity)] + northern.map(Self.world) + [.world(.powerKart),.world(.kingston),.world(.oxley),.deck(.bibraLake),.deck(.joondalup),.deck(.malaga),.deck(.braybrook),.deck(.campbellfield),.deck(.moorabbin),
+            .world(.moorePark),.world(.mooreInfield),.world(.mooreSprint),.world(.thomastown),.world(.bayswater)]
+    public var name: String {
+        switch self {
+        case .world(let circuit): return circuit.rawValue
+        case .deck(let route): return route.name
+        case .kart(let venue): return venue.rawValue
+        case .layout(let layout): return layout.venue.rawValue+" · "+layout.rawValue
+        case .gp(let gp): return gp.rawValue
+        }
+    }
+
+    /// The caller owns admission, terrain and reversal policy.
+    public func makeCircuit(anticlockwise: Bool = false) -> Circuit {
+        switch self {
+        case .world(let site): return Circuit(world:site)
+        case .deck(let route): return Circuit(deckRoute:route)
+        case .kart(let venue): return Circuit(venue)
+        case .gp(let gp): return Circuit(grandPrix:gp)
+        case .layout(let layout): return Circuit(kartLayout:layout,anticlockwise:anticlockwise)
+        }
+    }
+}
+
+public enum Venue: String, CaseIterable, Sendable {
     case outdoor = "Alpine Park", indoor = "Dock 12", hindmarsh = "P1 Hindmarsh"
     case auscarts = "Auscarts Port Melbourne", fortWayne = "Rumble in Fort Wayne"
     case saltpan = "Saltpan Kart Club", theBend = "The Bend Kartdrome", monarto = "Monarto"
@@ -24,7 +55,15 @@ public enum Venue: String, CaseIterable {
     public var isIndoor: Bool { self == .indoor || self == .hindmarsh || self == .auscarts || self == .fortWayne || [.wandsworth,.stratford,.edmonton,.warrington,.bibraLake,.joondalup,.malaga,.braybrook,.campbellfield,.moorabbin,.driftCity].contains(self) }
     public var label: String { isIndoor ? "Indoor" : "Outdoor" }
     // Estimated dry-surface grip relative to the tyre model.
-    public var grip: Float { self == .driftCity ? KartSurface.concrete.grip : surface.grip }
+    public var grip: Float {
+        // The unmeasured Melbourne rental and Australian decks use the same rental tyre baseline
+        // as Hindmarsh. Sealed still describes their floor and wear model.
+        switch self {
+        case .auscarts,.driftCity,.bibraLake,.joondalup,.malaga,.braybrook,.campbellfield,.moorabbin:
+            KartSurface.concrete.grip
+        default: surface.grip
+        }
+    }
     // Tangent polygon and fillet radii. P1 is in relative plan units until calibrated below.
     var layout: [(Float, Float, Float, String)] {
         switch self {
@@ -103,10 +142,10 @@ public struct Circuit {
     // The generic indoor venue is shared by different buildings. Use the
     // published ACT floor material with the existing concrete preset. Its
     // coefficient is a transfer estimate, not a Canberra measurement.
-    public var surface: KartSurface { worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? .concrete : venue.surface }
+    public var surface: KartSurface { worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true || worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? .concrete : venue.surface }
     // Use the Hindmarsh rental handling baseline until we have measured
     // Elizabeth tyre data. Keep the sealed floor material for rendering.
-    var dryGrip: Float { worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? surface.grip : venue.grip }
+    var dryGrip: Float { worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true || worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? surface.grip : venue.grip }
     public var grip: Float { dryGrip*scenario.surfaceGrip }
     var geographicScale: Float = 1
     public var terrain: TerrainGrid? = nil
@@ -217,7 +256,7 @@ public struct Circuit {
     }
 
     public func hasKerb(at station: Float,side: Float) -> Bool {
-        if worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts { return false }
+        if worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true || worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts { return false }
         if worldCircuit?.southern == true { return southernKerb(station,side:side) }
         if !mappedKerbs.isEmpty { return mappedEdge(at:station) & (side>0 ? 1 : 2) != 0 }
         guard siteFrame != nil else { return hasKerb(at:station) }
@@ -309,9 +348,13 @@ public struct Circuit {
     // used by the racing line. The actual pavement extends to both faces.
     private var holdenLimits: [V] = []
     private func holdenFaces() -> [V] {
-        let target: Float = 4.1 // oz.onboard, scaled to the game bumper
+        // oz.onboard and the grid still, scaled to the game bumper.
         let rail: Float = 0.19
-        var limits = road.map { a -> V in
+        var limits = road.enumerated().map { i,a -> V in
+            let s = station(i)
+            // Wider braking approach between the first sweeper and T2.
+            let opening = clamp((17-abs(s-31))/9)
+            let target: Float = 4.5 + 0.5*opening
             var room = V(repeating:target-wallOffset)
             let normal = left(a.forward)
             for b in road {
@@ -339,7 +382,12 @@ public struct Circuit {
     }
 
     public init(world: WorldCircuit) {
-        if world == .oxley {
+        if world.isMoorePark || world.isVictorianPlan {
+            let plan = world.isMoorePark ? MooreParkPlan.layout(world) : VictorianIndoorPlan.layout(world)
+            self.init(mappedVenue:.indoor,turns:plan.turns,grid:plan.grid,
+                      metres:world.metres,width:world.width,planNorth:V(0,-1),sampleSpacing:0.35)
+            worldCircuit = world
+        } else if world == .oxley {
             self.init(mappedVenue:.indoor,turns:OxleyPlan.turns,grid:OxleyPlan.grid,
                       metres:world.metres,width:world.width,planNorth:V(0,-1),sampleSpacing:0.35)
             worldCircuit = world

@@ -3499,59 +3499,90 @@
       "venue": "Hyper Karting Sydney",
       "type": "indoor electric rental",
       "status": "listed",
-      "checked": "2026-12-30",
+      "checked": "2026-12-31",
       "anchor": null,
       "layouts": [
         {
           "name": "Main",
           "reference_m": 410,
-          "direction": null,
-          "game": null,
+          "direction": "CW",
+          "game": "Moore Park · Main 2024",
           "timing_reference": null,
-          "availability": "unbuilt",
-          "reconstruction": "research in progress",
-          "last_geometry_verification": null
+          "availability": "normal",
+          "reconstruction": "provisional",
+          "last_geometry_verification": null,
+          "audit_model": "Moore Park · Main 2024"
         },
         {
           "name": "Sprint",
           "reference_m": null,
-          "direction": null,
-          "game": null,
+          "direction": "CW",
+          "game": "Moore Park · Sprint",
           "timing_reference": null,
-          "availability": "unbuilt",
-          "reconstruction": "research in progress",
-          "last_geometry_verification": null
+          "availability": "normal",
+          "reconstruction": "provisional",
+          "last_geometry_verification": null,
+          "audit_model": "Moore Park · Sprint"
+        },
+        {
+          "name": "Infield",
+          "reference_m": null,
+          "direction": "CW",
+          "game": "Moore Park · Infield",
+          "timing_reference": null,
+          "availability": "normal",
+          "reconstruction": "provisional",
+          "last_geometry_verification": null,
+          "audit_model": "Moore Park · Infield"
         }
       ],
       "sources": [
         "https://hyperkarting.com.au/",
         "https://hyperkarting.com.au/blogs/articles/watching-friends-race-at-hyper-karting",
         "https://hyperkarting.com.au/pages/main-track-info",
-        "https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200"
+        "https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200",
+        "https://hyperkarting.com.au/pages/living-circuit",
+        "https://hyperkarting.com.au/cdn/shop/files/HK-Current_track_14-05-24.png?v=1728357292&width=1500",
+        "https://faceracerlive.s3.amazonaws.com/uploads/track_trajectory/ba5/62b/159_trajectory_bb9a70a15e62a22a103638d56f8f74df.jpg",
+        "https://hyperkarting.com.au/cdn/shop/files/Sector_1.png?v=1716785123&width=1420",
+        "https://hyperkarting.com.au/cdn/shop/files/Sector_2.jpg?v=1716785123&width=1420",
+        "https://hyperkarting.com.au/cdn/shop/files/Sector_3.jpg?v=1716785123&width=1420",
+        "https://www.youtube.com/watch?v=sRYSzBPtEps",
+        "https://www.youtube.com/watch?v=MJ6tYc2dTW8",
+        "https://www.youtube.com/watch?v=UkRHzuHda9g"
       ],
       "imagery": null,
       "elevation": null,
       "surveyed_edges": null,
-      "implementation": "research",
-      "geometry": null,
-      "environment": null,
-      "confidence": "published details only",
-      "next": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
+      "implementation": "modelled",
+      "geometry": "Three diagram traces",
+      "environment": "Generic indoor hall",
+      "confidence": "Map estimate",
+      "next": "Measure a fixed straight per layout and match continuous laps to the western return. Confirm pit joins before enabling access.",
       "priority": 1,
       "width_m": null,
       "straight_width_m": null,
       "reference_capacity": null,
       "magnetic_strips": null,
       "reference_configurations": null,
-      "source_note": "Main course. Session names are leads only.",
+      "source_note": "Rotating barriers. Separate snapshots. Main nominal distance only.",
       "evidence": [
         "hyper-sydney.1",
         "hyper-sydney.2",
         "hyper-sydney.3",
-        "hyper-sydney.sprint"
+        "hyper-sydney.sprint",
+        "hyper-sydney.rotation",
+        "hyper-sydney.plan24",
+        "hyper-sydney.timing",
+        "hyper-sydney.sector1",
+        "hyper-sydney.sector2",
+        "hyper-sydney.sector3",
+        "hyper-sydney.lap24",
+        "hyper-sydney.heat26",
+        "hyper-sydney.lap21"
       ],
-      "last_audit": "2026-12-30",
-      "request": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
+      "last_audit": "2026-12-31",
+      "request": "Measure a fixed straight per layout and match continuous laps to the western return. Confirm pit joins before enabling access.",
       "observations": [
         {
           "layout": "Main",
@@ -3565,6 +3596,27 @@
           "scope": "Operator homepage links Sydney Sprint artwork. No Main length carried across.",
           "source": "https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200",
           "direction": null,
+          "length_m": null
+        },
+        {
+          "layout": "Main",
+          "scope": "Finish return to broad top loop, eastern point and long finger, western alternating hooks.",
+          "source": "https://hyperkarting.com.au/cdn/shop/files/HK-Current_track_14-05-24.png?v=1728357292&width=1500",
+          "direction": "CW",
+          "length_m": null
+        },
+        {
+          "layout": "Sprint",
+          "scope": "Nine numbered bends, upward stripe, upper switchback, east run and southern alternating lobes.",
+          "source": "https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200",
+          "direction": "CW",
+          "length_m": null
+        },
+        {
+          "layout": "Infield",
+          "scope": "Shared eastern sequence through 7 with distinct stepped rectangular west and upright return.",
+          "source": "https://faceracerlive.s3.amazonaws.com/uploads/track_trajectory/ba5/62b/159_trajectory_bb9a70a15e62a22a103638d56f8f74df.jpg",
+          "direction": "CW",
           "length_m": null
         }
       ]
@@ -3632,52 +3684,66 @@
       "venue": "OZ-EKARTS Thomastown",
       "type": "indoor electric rental",
       "status": "listed",
-      "checked": "2026-12-30",
+      "checked": "2026-12-31",
       "anchor": null,
       "layouts": [
         {
           "name": "Indoor circuit",
           "reference_m": 330,
-          "direction": null,
-          "game": null,
+          "direction": "CW",
+          "game": "Thomastown",
           "timing_reference": null,
-          "availability": "unbuilt",
-          "reconstruction": "research in progress",
-          "last_geometry_verification": null
+          "availability": "normal",
+          "reconstruction": "provisional",
+          "last_geometry_verification": null,
+          "audit_model": "Thomastown"
         }
       ],
       "sources": [
         "https://ozekartsvic.com.au/locations/thomastown",
-        "https://ozekartsvic.com.au/indoor-electric-go-karting"
+        "https://ozekartsvic.com.au/indoor-electric-go-karting",
+        "https://ozekartsvic.com.au/__l5e/assets-v1/525f2cd7-71a7-42d6-82df-6e2e17118aa1/track-map.png",
+        "https://www.youtube.com/watch?v=dhPgbRMjTvU",
+        "https://www.youtube.com/watch?v=-j3-5AHxujU"
       ],
       "imagery": null,
       "elevation": null,
       "surveyed_edges": null,
-      "implementation": "research",
-      "geometry": null,
-      "environment": null,
-      "confidence": "published details only",
-      "next": "Obtain the linked Thomastown track-map.png and a matching adult lap with a width reference. Verify grid and direction.",
+      "implementation": "modelled",
+      "geometry": "Diagram trace",
+      "environment": "Generic indoor hall",
+      "confidence": "Map estimate",
+      "next": "Check minimum width, stripe and full traversal against the diagram. Keep pit closed.",
       "priority": 2,
-      "width_m": null,
+      "width_m": 6,
       "straight_width_m": null,
-      "reference_capacity": null,
+      "reference_capacity": 9,
       "magnetic_strips": null,
       "reference_configurations": null,
-      "source_note": "Operator lists 14 turns. Linked plan pixels unavailable. Separate from Holden Hill.",
+      "source_note": "Bottom dash to T1, diagonal, tall T6–8 fingers and three compact T10–12 returns to T14. Numbered direction.",
       "evidence": [
         "oz-thomastown.1",
-        "oz-thomastown.2"
+        "oz-thomastown.2",
+        "oz-thomastown.diagram",
+        "oz-thomastown.track",
+        "oz-thomastown.night"
       ],
-      "last_audit": "2026-12-30",
-      "request": null,
+      "last_audit": "2026-12-31",
+      "request": "Check minimum width, stripe and full traversal against the diagram. Keep pit closed.",
       "observations": [
         {
           "layout": "Indoor circuit",
-          "scope": "Operator lists 14 turns. Linked plan pixels unavailable. Separate from Holden Hill.",
+          "scope": "Operator lists 14 turns, 330 m, nominal 6 m width, coated concrete, up to nine adult electric drift karts. Separate from Holden Hill.",
           "source": "https://ozekartsvic.com.au/locations/thomastown",
           "direction": null,
           "length_m": 330
+        },
+        {
+          "layout": "Indoor circuit",
+          "scope": "Bottom dash to T1, diagonal, tall T6–8 fingers and three compact T10–12 returns to T14. Numbered direction.",
+          "source": "https://ozekartsvic.com.au/__l5e/assets-v1/525f2cd7-71a7-42d6-82df-6e2e17118aa1/track-map.png",
+          "direction": "CW",
+          "length_m": null
         }
       ]
     },
@@ -4212,50 +4278,64 @@
       "venue": "Karting Madness Bayswater",
       "type": "indoor combustion",
       "status": "listed",
-      "checked": "2026-12-30",
+      "checked": "2026-12-31",
       "anchor": null,
       "layouts": [
         {
           "name": "Standard",
           "reference_m": null,
-          "direction": null,
-          "game": null,
+          "direction": "Custom anticlockwise",
+          "game": "Bayswater · Custom anticlockwise",
           "timing_reference": null,
-          "availability": "unbuilt",
-          "reconstruction": "research in progress",
-          "last_geometry_verification": null
+          "availability": "normal",
+          "reconstruction": "provisional",
+          "last_geometry_verification": null,
+          "audit_model": "Bayswater · Custom anticlockwise"
         }
       ],
       "sources": [
         "https://kartingmadness.com.au/go-karting-track/",
-        "https://kartingmadness.com.au/rookie-kart/"
+        "https://kartingmadness.com.au/rookie-kart/",
+        "https://kartingmadness.com.au/wp-content/uploads/2022/10/Indoor-Go-Kart-Centre-Karting-Madness-Track-Layout.png",
+        "https://www.youtube.com/watch?v=9wAPTxDtymI",
+        "https://www.youtube.com/watch?v=V6aHgWBXOKU"
       ],
       "imagery": null,
       "elevation": null,
       "surveyed_edges": null,
-      "implementation": "research",
-      "geometry": null,
-      "environment": null,
-      "confidence": "published details only",
-      "next": "Inspect the Standard plan and match a dated crossing-to-crossing lap to its direction and barriers. Confirm scale with a known span.",
+      "implementation": "modelled",
+      "geometry": "Diagram trace",
+      "environment": "Generic indoor hall",
+      "confidence": "Map estimate",
+      "next": "Check minimum width, stripe and full traversal against the diagram. Keep pit closed.",
       "priority": 2,
       "width_m": null,
       "straight_width_m": null,
       "reference_capacity": null,
       "magnetic_strips": null,
       "reference_configurations": null,
-      "source_note": "Standard indoor course over 600 m. Lower bound only. Operator links a plan but its pixels were unavailable for inspection.",
+      "source_note": "Green corridor around central finger and paired upper hooks to pit-side return. Custom direction and timing.",
       "evidence": [
         "bayswater.standard",
-        "bayswater.rookie"
+        "bayswater.rookie",
+        "bayswater.diagram",
+        "bayswater.lap",
+        "bayswater.pov"
       ],
-      "last_audit": "2026-12-30",
-      "request": null,
+      "last_audit": "2026-12-31",
+      "request": "Check minimum width, stripe and full traversal against the diagram. Keep pit closed.",
       "observations": [
         {
           "layout": "Standard",
           "scope": "Standard indoor course over 600 m. Lower bound only. Operator links a plan but its pixels were unavailable for inspection.",
           "source": "https://kartingmadness.com.au/go-karting-track/",
+          "direction": null,
+          "length_m": null
+        },
+        {
+          "layout": "Standard",
+          "scope": "Green corridor around central finger and paired upper hooks to pit-side return. Custom direction and timing.",
+          "source": "https://kartingmadness.com.au/wp-content/uploads/2022/10/Indoor-Go-Kart-Centre-Karting-Madness-Track-Layout.png",
           "direction": null,
           "length_m": null
         }

@@ -52,7 +52,7 @@ import simd
                     let kl = t.hasKerb(at:s,side:1), kr = t.hasKerb(at:s,side:-1)
                     if kl { l += 1 }
                     if kr { r += 1 }
-                    if t.worldCircuit == .oxley || t.worldCircuit == .kingston || t.worldCircuit == .ozEkarts || t.worldCircuit == .powerKart || t.worldCircuit == .nuriootpa || t.deckRoute == .driftCity || t.deckRoute?.isPowerPlay == true {
+                    if event.isVictorianPlan || event.isMoorePark || t.worldCircuit == .oxley || t.worldCircuit == .kingston || t.worldCircuit == .ozEkarts || t.worldCircuit == .powerKart || t.worldCircuit == .nuriootpa || t.deckRoute == .driftCity || t.deckRoute?.isPowerPlay == true {
                         var fields: [Float] = [s,a.point.x,a.point.y,a.forward.x,a.forward.y,width,z,turn/ds,kl ? 1 : 0,kr ? 1 : 0]
                         if faceColumns { fields += [t.barrierOffset(index:i,side:1),t.barrierOffset(index:i,side:-1)] }
                         trace += fields.map { String(format:"%.5f",$0) }.joined(separator:",")+"\n"
@@ -61,6 +61,11 @@ import simd
                 if t.worldCircuit == .ozEkarts, let frame = t.siteFrame {
                     try save("holden.csv",trace)
                     try save("holden-scale.txt",String(frame.scale))
+                }
+                if event.isVictorianPlan || event.isMoorePark, let frame = t.siteFrame {
+                    let stem = event.name.replacingOccurrences(of:" · ",with:"-").replacingOccurrences(of:" ",with:"").lowercased()
+                    try save(stem+".csv",trace)
+                    try save(stem+"-scale.txt",String(frame.scale))
                 }
                 if t.worldCircuit == .oxley, let frame = t.siteFrame {
                     try save("oxley.csv",trace)

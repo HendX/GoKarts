@@ -304,11 +304,11 @@ final class RealConditionsTests: XCTestCase {
         XCTAssertLessThan(OutdoorLighting(.init(timeOfDay:.dusk),seconds:0).sun.x,0)
         XCTAssertGreaterThan(clearSpell.sun.x,0)
         // Lighting.h ViewState packs 13 camera/lighting vectors, two rails,
-        // eight underbody vectors and eight brake vectors.
+        // eight underbody vectors and eight brake vectors, two optical controls and four emitter pairs.
         XCTAssertEqual(MemoryLayout<Frame>.offset(of:\.railLeft),13*MemoryLayout<Q>.stride)
         XCTAssertEqual(MemoryLayout<Frame>.offset(of:\.glow),15*MemoryLayout<Q>.stride)
         XCTAssertEqual(MemoryLayout<Frame>.offset(of:\.brakes),23*MemoryLayout<Q>.stride)
-        XCTAssertEqual(MemoryLayout<Frame>.stride,31*MemoryLayout<Q>.stride)
+        XCTAssertEqual(MemoryLayout<Frame>.stride,41*MemoryLayout<Q>.stride)
     }
 }
 

@@ -1070,56 +1070,6 @@
         ]
       }
     ],
-    "hyper-sydney": [
-      {
-        "layout": "Main",
-        "status": "research in progress",
-        "sources": [
-          "hyper-sydney.1",
-          "hyper-sydney.2",
-          "hyper-sydney.3",
-          "hyper-sydney.sprint"
-        ],
-        "next": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
-        "request": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Main",
-            "scope": "Main course. Session names are leads only.",
-            "source": "https://hyperkarting.com.au/",
-            "direction": null,
-            "length_m": 410
-          }
-        ]
-      },
-      {
-        "layout": "Sprint",
-        "status": "research in progress",
-        "sources": [
-          "hyper-sydney.1",
-          "hyper-sydney.2",
-          "hyper-sydney.3",
-          "hyper-sydney.sprint"
-        ],
-        "next": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
-        "request": "Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.",
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Sprint",
-            "scope": "Operator homepage links Sydney Sprint artwork. No Main length carried across.",
-            "source": "https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200",
-            "direction": null,
-            "length_m": null
-          }
-        ]
-      }
-    ],
     "hyper-docklands": [
       {
         "layout": "Docklands circuit",
@@ -1140,30 +1090,6 @@
             "source": "https://hyperkarting.com.au/blogs/articles/hyper-karting-junior-or-intermediate-track",
             "direction": null,
             "length_m": null
-          }
-        ]
-      }
-    ],
-    "oz-thomastown": [
-      {
-        "layout": "Indoor circuit",
-        "status": "research in progress",
-        "sources": [
-          "oz-thomastown.1",
-          "oz-thomastown.2"
-        ],
-        "next": "Obtain the linked Thomastown track-map.png and a matching adult lap with a width reference. Verify grid and direction.",
-        "request": null,
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Indoor circuit",
-            "scope": "Operator lists 14 turns. Linked plan pixels unavailable. Separate from Holden Hill.",
-            "source": "https://ozekartsvic.com.au/locations/thomastown",
-            "direction": null,
-            "length_m": 330
           }
         ]
       }
@@ -1320,30 +1246,6 @@
             "source": "https://www.pitstopkarting.com.au/",
             "direction": null,
             "length_m": 200
-          }
-        ]
-      }
-    ],
-    "bayswater": [
-      {
-        "layout": "Standard",
-        "status": "research in progress",
-        "sources": [
-          "bayswater.standard",
-          "bayswater.rookie"
-        ],
-        "next": "Inspect the Standard plan and match a dated crossing-to-crossing lap to its direction and barriers. Confirm scale with a known span.",
-        "request": null,
-        "accuracy_pct": null,
-        "coverage_pct": null,
-        "confidence": "unassessed",
-        "observations": [
-          {
-            "layout": "Standard",
-            "scope": "Standard indoor course over 600 m. Lower bound only. Operator links a plan but its pixels were unavailable for inspection.",
-            "source": "https://kartingmadness.com.au/go-karting-track/",
-            "direction": null,
-            "length_m": null
           }
         ]
       }
@@ -7862,7 +7764,7 @@
       "status": "provisional",
       "basis": "image estimate",
       "era": null,
-      "uncertainty": "Numbered map, nominal scale. Onboard ratios suggest ~4.1 m with game kart, constrained near returns. Grid, gradient, joins and grip unmeasured.",
+      "uncertainty": "Numbered map, nominal scale. Onboard upper estimate ~4.5 m, broader T1 exit, constrained near returns. Box spacing, gradient, joins and grip unmeasured.",
       "availability": "normal",
       "directions": {
         "base": {
@@ -10650,6 +10552,948 @@
       "last_geometry_verification": null,
       "next": "Check both ramps and underpass sequence against an uninterrupted adult lap at Moorabbin.",
       "official_direction": "ACW",
+      "event_comparisons_only": []
+    },
+    "Moore Park · Main 2024": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Dimensions, barrier settings, grade, timing and hall unmeasured. Pit lane omitted.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": "hyper-sydney.plan24",
+          "sequence": "LRRLRLRRLRRLR",
+          "closure_m": 0.3498,
+          "nominal_m": 410.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 25.88,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "hyper-sydney.plan24",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "hyper-sydney.plan24",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "hyper-sydney.plan24",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "direction": {
+                "source": "hyper-sydney.plan24",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "branches": {
+                "source": "hyper-sydney.plan24",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "grid"
+            ],
+            "coverage_pct": 83.33,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "hyper-sydney.plan24",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "hyper-sydney.rotation",
+        "hyper-sydney.lap24"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift",
+      "venue": "hyper-sydney",
+      "configuration": "Main",
+      "source_ids": [
+        "hyper-sydney.1",
+        "hyper-sydney.2",
+        "hyper-sydney.3",
+        "hyper-sydney.sprint",
+        "hyper-sydney.rotation",
+        "hyper-sydney.plan24",
+        "hyper-sydney.timing",
+        "hyper-sydney.sector1",
+        "hyper-sydney.sector2",
+        "hyper-sydney.sector3",
+        "hyper-sydney.lap24",
+        "hyper-sydney.heat26",
+        "hyper-sydney.lap21"
+      ],
+      "request": "Measure a fixed straight per layout and match continuous laps to the western return. Confirm pit joins before enabling access.",
+      "last_geometry_verification": null,
+      "next": "Measure a fixed straight per layout and match continuous laps to the western return. Confirm pit joins before enabling access.",
+      "official_direction": "CW",
+      "nominal_comparison_only": {
+        "reference_m": 410,
+        "model_minus_reference_m": 0.0,
+        "delta_pct": 0.0
+      },
+      "event_comparisons_only": [
+        {
+          "scope": "Main course. Session names are leads only.",
+          "direction": null,
+          "reference_m": 410,
+          "model_minus_reference_m": 0.0,
+          "delta_pct": 0.0,
+          "source": "hyper-sydney.1"
+        }
+      ]
+    },
+    "Moore Park · Sprint": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Dimensions, barrier settings, grade, timing and hall unmeasured. Pit lane omitted.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": "hyper-sydney.sprint",
+          "sequence": "RRLRRLRRLR",
+          "closure_m": 0.35,
+          "nominal_m": 280.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 25.88,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "hyper-sydney.sprint",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "hyper-sydney.sprint",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "hyper-sydney.sprint",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "direction": {
+                "source": "hyper-sydney.sprint",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "branches": {
+                "source": "hyper-sydney.sprint",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "grid"
+            ],
+            "coverage_pct": 83.33,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "hyper-sydney.sprint",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "hyper-sydney.rotation",
+        "hyper-sydney.lap24"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift",
+      "venue": "hyper-sydney",
+      "configuration": "Sprint",
+      "source_ids": [
+        "hyper-sydney.1",
+        "hyper-sydney.2",
+        "hyper-sydney.3",
+        "hyper-sydney.sprint",
+        "hyper-sydney.rotation",
+        "hyper-sydney.plan24",
+        "hyper-sydney.timing",
+        "hyper-sydney.sector1",
+        "hyper-sydney.sector2",
+        "hyper-sydney.sector3",
+        "hyper-sydney.lap24",
+        "hyper-sydney.heat26",
+        "hyper-sydney.lap21"
+      ],
+      "request": "Measure a fixed straight per layout and match continuous laps to the western return. Confirm pit joins before enabling access.",
+      "last_geometry_verification": null,
+      "next": "Measure a fixed straight per layout and match continuous laps to the western return. Confirm pit joins before enabling access.",
+      "official_direction": "CW",
+      "event_comparisons_only": []
+    },
+    "Moore Park · Infield": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Dimensions, barrier settings, grade, timing and hall unmeasured. Pit lane omitted.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": "hyper-sydney.timing",
+          "sequence": "LRRLRLRRLLRRR",
+          "closure_m": 0.3499,
+          "nominal_m": 395.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 25.88,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "hyper-sydney.timing",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "hyper-sydney.timing",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "hyper-sydney.timing",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "direction": {
+                "source": "hyper-sydney.timing",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "branches": {
+                "source": "hyper-sydney.timing",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "grid"
+            ],
+            "coverage_pct": 83.33,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "hyper-sydney.timing",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "hyper-sydney.rotation",
+        "hyper-sydney.lap24"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift",
+      "venue": "hyper-sydney",
+      "configuration": "Infield",
+      "source_ids": [
+        "hyper-sydney.1",
+        "hyper-sydney.2",
+        "hyper-sydney.3",
+        "hyper-sydney.sprint",
+        "hyper-sydney.rotation",
+        "hyper-sydney.plan24",
+        "hyper-sydney.timing",
+        "hyper-sydney.sector1",
+        "hyper-sydney.sector2",
+        "hyper-sydney.sector3",
+        "hyper-sydney.lap24",
+        "hyper-sydney.heat26",
+        "hyper-sydney.lap21"
+      ],
+      "request": "Measure a fixed straight per layout and match continuous laps to the western return. Confirm pit joins before enabling access.",
+      "last_geometry_verification": null,
+      "next": "Measure a fixed straight per layout and match continuous laps to the western return. Confirm pit joins before enabling access.",
+      "official_direction": "CW",
+      "event_comparisons_only": []
+    },
+    "Thomastown": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Single diagram. Unsurveyed edges, timing and connections. Nominal dimensions.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": "oz-thomastown.diagram",
+          "sequence": "RLLRLRLRRLRLRR",
+          "closure_m": 0.35,
+          "nominal_m": 330.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 25.88,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "oz-thomastown.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "oz-thomastown.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "oz-thomastown.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "direction": {
+                "source": "oz-thomastown.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "branches": {
+                "source": "oz-thomastown.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "grid"
+            ],
+            "coverage_pct": 83.33,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "oz-thomastown.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "oz-thomastown.track",
+        "oz-thomastown.night"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift",
+      "venue": "oz-thomastown",
+      "configuration": "Indoor circuit",
+      "source_ids": [
+        "oz-thomastown.1",
+        "oz-thomastown.2",
+        "oz-thomastown.diagram",
+        "oz-thomastown.track",
+        "oz-thomastown.night"
+      ],
+      "request": "Check minimum width, stripe and full traversal against the diagram. Keep pit closed.",
+      "last_geometry_verification": null,
+      "next": "Check minimum width, stripe and full traversal against the diagram. Keep pit closed.",
+      "official_direction": "CW",
+      "nominal_comparison_only": {
+        "reference_m": 330,
+        "model_minus_reference_m": 0.0,
+        "delta_pct": 0.0
+      },
+      "event_comparisons_only": [
+        {
+          "scope": "Operator lists 14 turns, 330 m, nominal 6 m width, coated concrete, up to nine adult electric drift karts. Separate from Holden Hill.",
+          "direction": null,
+          "reference_m": 330,
+          "model_minus_reference_m": 0.0,
+          "delta_pct": 0.0,
+          "source": "oz-thomastown.1"
+        }
+      ]
+    },
+    "Bayswater · Custom anticlockwise": {
+      "status": "provisional",
+      "basis": "image estimate",
+      "era": null,
+      "uncertainty": "Single diagram. Unsurveyed edges, timing and connections. Game direction only.",
+      "availability": "normal",
+      "directions": {
+        "base": {
+          "use": "normal",
+          "status": "provisional",
+          "operational_evidence": null,
+          "sequence": "LRRLLRLLRRLLRLRLLRL",
+          "closure_m": 0.35,
+          "nominal_m": 610.0
+        }
+      },
+      "assessment": {
+        "coverage_pct": 21.49,
+        "tested_pct": 0.0,
+        "accuracy_pct": null,
+        "possible_pass_pct": [
+          0.0,
+          100.0
+        ],
+        "confidence_floor": "medium",
+        "components": {
+          "topology": {
+            "observed": {
+              "sequence": {
+                "source": "bayswater.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "connections": {
+                "source": "bayswater.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "closure": {
+                "source": "bayswater.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              },
+              "branches": {
+                "source": "bayswater.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "direction",
+              "grid"
+            ],
+            "coverage_pct": 66.67,
+            "accuracy_pct": null
+          },
+          "corners": {
+            "observed": {
+              "centreline": {
+                "source": "bayswater.diagram",
+                "confidence": "medium",
+                "interpretation": "trace record",
+                "accuracy": "unmeasured"
+              }
+            },
+            "missing": [
+              "alignment",
+              "radii",
+              "straights"
+            ],
+            "coverage_pct": 25.0,
+            "accuracy_pct": null
+          },
+          "edges": {
+            "observed": {},
+            "missing": [
+              "width",
+              "boundary"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "distance": {
+            "observed": {},
+            "missing": [
+              "length"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "vertical": {
+            "observed": {},
+            "missing": [
+              "height",
+              "grade",
+              "camber"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "access": {
+            "observed": {},
+            "missing": [
+              "entry",
+              "exit",
+              "staging",
+              "pitStructures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "kerbs": {
+            "observed": {},
+            "missing": [
+              "placement",
+              "profile"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "infrastructure": {
+            "observed": {},
+            "missing": [
+              "barriers",
+              "structures"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "surroundings": {
+            "observed": {},
+            "missing": [
+              "partitions",
+              "spectators"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          },
+          "recognition": {
+            "observed": {},
+            "missing": [
+              "matchedViews"
+            ],
+            "coverage_pct": 0.0,
+            "accuracy_pct": null
+          }
+        },
+        "measurements": {}
+      },
+      "source_diagnostics_only": null,
+      "research_leads": [
+        "bayswater.lap",
+        "bayswater.pov"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift",
+      "venue": "bayswater",
+      "configuration": "Standard",
+      "source_ids": [
+        "bayswater.standard",
+        "bayswater.rookie",
+        "bayswater.diagram",
+        "bayswater.lap",
+        "bayswater.pov"
+      ],
+      "request": "Check minimum width, stripe and full traversal against the diagram. Keep pit closed.",
+      "last_geometry_verification": null,
+      "next": "Check minimum width, stripe and full traversal against the diagram. Keep pit closed.",
+      "official_direction": "Custom anticlockwise",
       "event_comparisons_only": []
     }
   },

@@ -60,6 +60,8 @@ final class IndoorCircuitTests: XCTestCase {
             XCTAssertLessThanOrEqual(flying.maximum,circuit.speedLimit(.four)*3.6+0.01)
         }
         let melbourne = Circuit(.auscarts)
+        XCTAssertEqual(melbourne.grip,Circuit(.hindmarsh).grip)
+        XCTAssertEqual(melbourne.surface,.indoorAsphalt)
         XCTAssertEqual(melbourne.corners[6].sign,1)
         XCTAssertEqual(melbourne.corners[7].sign,-1)
         let apex = melbourne.section(melbourne.corners[0].apex)
@@ -83,7 +85,7 @@ final class IndoorCircuitTests: XCTestCase {
             rotation += atan2(dot(left(a),b),dot(a,b))
         }
         XCTAssertGreaterThan(abs(rotation),.pi)
-        XCTAssertEqual(track.timingLayout,track.name+".layout3")
+        XCTAssertEqual(track.timingLayout,track.name+".layout3.rental2")
         for direction in [track,track.reversed()] {
             XCTAssertNil(Lap(direction,.electric).pitLane)
             XCTAssertNil(Lap(direction,.four).pitLane)

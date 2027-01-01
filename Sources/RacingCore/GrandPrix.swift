@@ -3,7 +3,7 @@ import Foundation
 import simd
 #endif
 
-public enum GrandPrix: String, CaseIterable {
+public enum GrandPrix: String, CaseIterable, Sendable {
     case adelaide = "Adelaide GP"
     case adelaideMoto = "Adelaide MotoGP 2027"
     case gulf = "Gulf Coast Raceway"

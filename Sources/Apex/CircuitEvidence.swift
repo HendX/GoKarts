@@ -53,6 +53,11 @@ extension EventTrack {
         "Braybrook": .estimate("Map estimate · Scale and ramps approximate"),
         "Campbellfield": .estimate("Map estimate · Scale and ramps approximate"),
         "Moorabbin": .estimate("Map estimate · Scale and ramps approximate"),
+        "Moore Park · Main 2024": .estimate("Map estimate · Fixed layout"),
+        "Moore Park · Sprint": .estimate("Map estimate · Fixed layout"),
+        "Moore Park · Infield": .estimate("Map estimate · Fixed layout"),
+        "Thomastown": .estimate("Map estimate · CW"),
+        "Bayswater · Custom anticlockwise": .estimate("Map estimate · Custom anticlockwise"),
     ]
     static let disputedRoutes: Set<String> = []
 }

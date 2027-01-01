@@ -4,6 +4,28 @@ import simd
 @testable import Apex
 
 final class DeckRouteTests: XCTestCase {
+    func testIndoorRentalTurnIn() {
+        func turn(_ track: Circuit) -> Float {
+            let lap = Lap(track,.electric)
+            var drive = Drive(lab:lap,station:0,offset:0,heading:0,speed:11)
+            drive.thumbstickSteering = true
+            for _ in 0..<36 {
+                drive.advance(1/120,Controls(steering:1),digital:false)
+            }
+            XCTAssertEqual(drive.impactCount,0,track.name)
+            return abs(drive.yawRate)
+        }
+        let baseline = turn(Circuit(.hindmarsh))
+        XCTAssertGreaterThan(baseline,0.3)
+        XCTAssertEqual(turn(Circuit(world:.powerKart)),baseline,accuracy:0.03)
+        for route in DeckRoute.allCases where route.isPowerPlay {
+            let track = Circuit(deckRoute:route)
+            XCTAssertEqual(track.grip,Circuit(.hindmarsh).grip)
+            XCTAssertEqual(turn(track),baseline,accuracy:0.03,route.name)
+            XCTAssertTrue(track.timingLayout.contains(".rental2"))
+        }
+    }
+
     func testPowerPlayApronsAndUpperBends() throws {
         for route in DeckRoute.allCases where route.isPowerPlay {
             let track = Circuit(deckRoute:route)

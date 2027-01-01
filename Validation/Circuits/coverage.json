@@ -2,14 +2,14 @@
   "total": {
     "identified": 70,
     "researched": 55,
-    "topology_sites": 13,
-    "playable_sites": 17,
-    "playable_layouts": 22,
-    "provisional": 22,
+    "topology_sites": 15,
+    "playable_sites": 20,
+    "playable_layouts": 27,
+    "provisional": 27,
     "developing": 0,
     "verified": 0,
     "high_fidelity": 0,
-    "blocked_sites": 9
+    "blocked_sites": 8
   },
   "state": {
     "ACT": {
@@ -27,14 +27,14 @@
     "NSW": {
       "identified": 13,
       "researched": 9,
-      "topology_sites": 0,
-      "playable_sites": 0,
-      "playable_layouts": 0,
-      "provisional": 0,
+      "topology_sites": 1,
+      "playable_sites": 1,
+      "playable_layouts": 3,
+      "provisional": 3,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 2
+      "blocked_sites": 1
     },
     "NT": {
       "identified": 2,
@@ -87,10 +87,10 @@
     "VIC": {
       "identified": 14,
       "researched": 13,
-      "topology_sites": 4,
-      "playable_sites": 4,
-      "playable_layouts": 4,
-      "provisional": 4,
+      "topology_sites": 5,
+      "playable_sites": 6,
+      "playable_layouts": 6,
+      "provisional": 6,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
@@ -138,9 +138,9 @@
       "identified": 3,
       "researched": 3,
       "topology_sites": 1,
-      "playable_sites": 1,
-      "playable_layouts": 1,
-      "provisional": 1,
+      "playable_sites": 2,
+      "playable_layouts": 2,
+      "provisional": 2,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
@@ -161,14 +161,14 @@
     "indoor electric rental": {
       "identified": 7,
       "researched": 7,
-      "topology_sites": 1,
-      "playable_sites": 1,
-      "playable_layouts": 1,
-      "provisional": 1,
+      "topology_sites": 3,
+      "playable_sites": 3,
+      "playable_layouts": 5,
+      "provisional": 5,
       "developing": 0,
       "verified": 0,
       "high_fidelity": 0,
-      "blocked_sites": 3
+      "blocked_sites": 2
     },
     "indoor rental": {
       "identified": 1,
@@ -1490,29 +1490,40 @@
       "routes": [
         {
           "layout": "Main",
-          "game": null,
-          "maturity": "research required",
-          "topology_supported": false,
-          "playable": false,
+          "game": "Moore Park · Main 2024",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 25.88,
+          "confidence": "medium"
         },
         {
           "layout": "Sprint",
-          "game": null,
-          "maturity": "research required",
-          "topology_supported": false,
-          "playable": false,
+          "game": "Moore Park · Sprint",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 25.88,
+          "confidence": "medium"
+        },
+        {
+          "layout": "Infield",
+          "game": "Moore Park · Infield",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
+          "accuracy_pct": null,
+          "tested_pct": 0.0,
+          "coverage_pct": 25.88,
+          "confidence": "medium"
         }
       ],
       "researched": true,
-      "blocked": true
+      "blocked": false
     },
     {
       "id": "hyper-docklands",
@@ -1541,14 +1552,14 @@
       "routes": [
         {
           "layout": "Indoor circuit",
-          "game": null,
-          "maturity": "research required",
-          "topology_supported": false,
-          "playable": false,
+          "game": "Thomastown",
+          "maturity": "provisional",
+          "topology_supported": true,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 25.88,
+          "confidence": "medium"
         }
       ],
       "researched": true,
@@ -1732,14 +1743,14 @@
       "routes": [
         {
           "layout": "Standard",
-          "game": null,
-          "maturity": "research required",
+          "game": "Bayswater · Custom anticlockwise",
+          "maturity": "provisional",
           "topology_supported": false,
-          "playable": false,
+          "playable": true,
           "accuracy_pct": null,
-          "tested_pct": null,
-          "coverage_pct": null,
-          "confidence": null
+          "tested_pct": 0.0,
+          "coverage_pct": 21.49,
+          "confidence": "medium"
         }
       ],
       "researched": true,

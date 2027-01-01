@@ -13,7 +13,7 @@ final class NorthernVenueTests: XCTestCase {
             let width = track.width(at:s)
             total += width
             XCTAssertGreaterThan(width,3.3)
-            XCTAssertLessThanOrEqual(width,4.101)
+            XCTAssertLessThanOrEqual(width,5.001)
             for side: Float in [-1,1] {
                 let p = track.barrierPoint(index:i,side:side)
                 let q = track.barrierPoint(index:i+1,side:side)
@@ -21,7 +21,23 @@ final class NorthernVenueTests: XCTestCase {
                 XCTAssertEqual(p,reverse.barrierPoint(index:-i,side:-side))
             }
         }
-        XCTAssertGreaterThan(total/Float(track.count),3.85)
+        XCTAssertGreaterThan(total/Float(track.count),4.3)
+        XCTAssertEqual(track.width(at:0),4.5,accuracy:0.01)
+        XCTAssertGreaterThan(track.width(at:31),4.8)
+        for s: Float in [65,100,130,157] {
+            XCTAssertGreaterThan(track.width(at:s),4.15,"station \(s)")
+        }
+        for i in 0..<10 {
+            let box = track.gridBox(i)
+            XCTAssertEqual(box.lane > 0,i.isMultiple(of:2))
+            XCTAssertGreaterThan(abs(box.lane),box.width/2)
+            XCTAssertGreaterThan(track.barrierOffset(at:box.station,side:box.lane),abs(box.lane)+box.width/2)
+            for j in 0..<i {
+                let other = track.gridBox(j)
+                XCTAssertLessThan(box.station,other.station)
+                XCTAssertGreaterThan(distance(box.section.point,other.section.point),2.04)
+            }
+        }
     }
 
     func testPreviewPositionMatchesFullPoseAcrossTheSeam() {

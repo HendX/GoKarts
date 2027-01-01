@@ -5,7 +5,7 @@ import simd
 
 /// Venue lengths and Gravity widths are published. The tangent plans, ramp
 /// positions, deck clearances and camber are engineering reconstructions.
-public enum DeckRoute: String, CaseIterable {
+public enum DeckRoute: String, CaseIterable, Sendable {
     case wandsworth = "Wandsworth", nitro = "Nitro", space = "SpaceKart", combined = "Super Track"
     case edmonton = "Edmonton", warrington = "Warrington"
 

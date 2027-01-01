@@ -4,9 +4,9 @@
 
 **Development inventory.** Normal and playable below describe the research build. The narrower [consumer roster and validation gates](Validation/Release/README.md) govern distribution.
 
-70 discovered sites across eight jurisdictions. 47 have a source observation linked to a named layout. 22 have game models, 18 are accessible offline and 0 are verified.
+70 discovered sites across eight jurisdictions. 47 have a source observation linked to a named layout. 25 have game models, 21 are accessible offline and 0 are verified.
 
-81 registered layouts include 29 game models. 17 sites have 22 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
+82 registered layouts include 34 game models. 20 sites have 27 provisional estimates. 1 offline study, 6 lab-only studies and 0 verified layouts. Reverse drives are excluded. [Audit and coverage](CIRCUIT_AUDIT.md).
 
 ### National maturity
 
@@ -15,22 +15,22 @@
 |State|Known|Researched|Topology|Playable sites|Layouts|Provisional|Developing|Verified|High fidelity|Blocked|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |ACT|2|2|1|1|1|1|0|0|0|0|
-|NSW|13|9|0|0|0|0|0|0|0|2|
+|NSW|13|9|1|1|3|3|0|0|0|1|
 |NT|2|1|0|0|0|0|0|0|0|0|
 |QLD|11|8|0|1|1|1|0|0|0|0|
 |SA|13|13|4|7|12|12|0|0|0|5|
 |TAS|5|1|1|1|1|1|0|0|0|0|
-|VIC|14|13|4|4|4|4|0|0|0|1|
+|VIC|14|13|5|6|6|6|0|0|0|1|
 |WA|10|8|3|3|3|3|0|0|0|1|
-|Australia|70|55|13|17|22|22|0|0|0|9|
+|Australia|70|55|15|20|27|27|0|0|0|8|
 
 |Category|Known|Researched|Topology|Playable sites|Layouts|Provisional|Developing|Verified|High fidelity|Blocked|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |competition|32|20|2|2|5|5|0|0|0|2|
 |dirt competition|1|1|0|0|0|0|0|0|0|0|
-|indoor combustion|3|3|1|1|1|1|0|0|0|0|
+|indoor combustion|3|3|1|2|2|2|0|0|0|0|
 |indoor electric|4|4|2|3|3|3|0|0|0|0|
-|indoor electric rental|7|7|1|1|1|1|0|0|0|3|
+|indoor electric rental|7|7|3|3|5|5|0|0|0|2|
 |indoor rental|1|1|0|0|0|0|0|0|0|0|
 |mixed electric rental|1|1|1|1|1|1|0|0|0|0|
 |mixed rental|1|1|0|0|0|0|0|0|0|1|
@@ -40,7 +40,7 @@
 |outdoor rental|5|4|0|3|5|5|0|0|0|1|
 |outdoor rental and club use|1|1|0|0|0|0|0|0|0|0|
 |outdoor rental and competition|1|1|0|0|0|0|0|0|0|1|
-|Australia|70|55|13|17|22|22|0|0|0|9|
+|Australia|70|55|15|20|27|27|0|0|0|8|
 
 Discovery set checked through 30 December 2026. Coverage is incomplete. Listed means the venue has an operator, club or event listing. Verify opening and layout eligibility before relying on it. Closed-unspecified leaves the duration unresolved. A dash or JSON null means unknown. Coordinates are reference anchors in latitude, longitude order. No imagery is embedded. The linked records support venue and distance claims. Route labels can be game names or descriptive shorthand.
 
@@ -56,7 +56,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |NSW|Entertainment Park Penrith, Jamisontown [ref 1](https://entertainmentpark.com.au/e-karting/) [ref 2](https://www.visitpenrith.com.au/things-to-do/family-fun/entertainment-park-penrith)|multi-level indoor electric|listed|Multi-level circuit —|2 · unbuilt|
 |NSW|Extreme Indoor Go Karting Sydney, Villawood [ref 1](https://extremegokartingsydney.com.au/tracks/) [ref 2](https://extremegokartingsydney.com.au/kids-party-packages) [ref 3](https://assets.cdn.filesafe.space/nlLhkKa0lHOqbW6JCo4s/media/680f022c33fee483fa431cdf.png) [ref 4](https://assets.cdn.filesafe.space/nlLhkKa0lHOqbW6JCo4s/media/67e0e29e7c85541941d0408f.png)|multi-level indoor combustion|listed|Extreme Track 2.0 500, Sprint Track 2.0 —|2 · unbuilt|
 |NSW|Grenfell Kart Club, Grenfell [ref 1](https://www.kartingnsw.com.au/our-clubs)|competition|listed|—|3 · research|
-|NSW|Hyper Karting Sydney, Moore Park [ref 1](https://hyperkarting.com.au/) [ref 2](https://hyperkarting.com.au/blogs/articles/watching-friends-race-at-hyper-karting) [ref 3](https://hyperkarting.com.au/pages/main-track-info) [ref 4](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200)|indoor electric rental|listed|Main 410, Sprint —|1 · unbuilt|
+|NSW|Hyper Karting Sydney, Moore Park [ref 1](https://hyperkarting.com.au/) [ref 2](https://hyperkarting.com.au/blogs/articles/watching-friends-race-at-hyper-karting) [ref 3](https://hyperkarting.com.au/pages/main-track-info) [ref 4](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200) [ref 5](https://hyperkarting.com.au/pages/living-circuit) [ref 6](https://hyperkarting.com.au/cdn/shop/files/HK-Current_track_14-05-24.png?v=1728357292&width=1500) [ref 7](https://faceracerlive.s3.amazonaws.com/uploads/track_trajectory/ba5/62b/159_trajectory_bb9a70a15e62a22a103638d56f8f74df.jpg) [ref 8](https://hyperkarting.com.au/cdn/shop/files/Sector_1.png?v=1716785123&width=1420) [ref 9](https://hyperkarting.com.au/cdn/shop/files/Sector_2.jpg?v=1716785123&width=1420) [ref 10](https://hyperkarting.com.au/cdn/shop/files/Sector_3.jpg?v=1716785123&width=1420) [ref 11](https://www.youtube.com/watch?v=sRYSzBPtEps) [ref 12](https://www.youtube.com/watch?v=MJ6tYc2dTW8) [ref 13](https://www.youtube.com/watch?v=UkRHzuHda9g)|indoor electric rental|listed|Main 410 CW, Sprint — CW, Infield — CW|1 · normal|
 |NSW|Lithgow City Raceway, Lithgow [ref 1](https://portal.kartingnsw.com.au/event_documents/4SKA___Origin_Cleaning_Services_Lithgow_Supp_Regs___Approved.pdf#page=1) [ref 2](https://www.cdkc.com.au/about-us/track-facts/)|competition|listed|Track A 751.2 CW (meeting)|2 · unbuilt|
 |NSW|Manning Valley Kart Club, Wingham [ref 1](https://www.kartingnsw.com.au/our-clubs)|competition|listed|—|3 · research|
 |NSW|Newcastle Kart Racing Club, Cameron Park [ref 1](https://www.nkrc.com.au/about-us/) [ref 2](https://kansw.mymedia.delivery/wp-content/uploads/2026/01/2026-NKRC-Sup-Regs.pdf#page=1) [ref 3](https://portal.kartingnsw.com.au/event_documents/Supp_Regs_Rnd5_Newcastle_Approved_.pdf#page=1)|competition|listed|Race circuit — ACW (meetings)|2 · unbuilt|
@@ -98,12 +98,12 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |VIC|Auscarts, Port Melbourne [ref 1](https://www.auscarts.com.au/track/)|indoor combustion|listed|Indoor 450 Operator turn order (inferred)|1 · normal|
 |VIC|Eastern Lions Kart Club, Hilldene [ref 1](https://www.kartingvic.net.au/easternlions/)|competition|listed|Hume International Raceway 1064 CW / ACW|2 · unbuilt|
 |VIC|Hyper Karting Melbourne, Docklands [ref 1](https://hyperkarting.com.au/blogs/articles/hyper-karting-junior-or-intermediate-track) [ref 2](https://hyperkarting.com.au/)|indoor electric rental|listed|Docklands circuit —|2 · unbuilt|
-|VIC|Karting Madness Bayswater, Bayswater [ref 1](https://kartingmadness.com.au/go-karting-track/) [ref 2](https://kartingmadness.com.au/rookie-kart/)|indoor combustion|listed|Standard —|2 · unbuilt|
+|VIC|Karting Madness Bayswater, Bayswater [ref 1](https://kartingmadness.com.au/go-karting-track/) [ref 2](https://kartingmadness.com.au/rookie-kart/) [ref 3](https://kartingmadness.com.au/wp-content/uploads/2022/10/Indoor-Go-Kart-Centre-Karting-Madness-Track-Layout.png) [ref 4](https://www.youtube.com/watch?v=9wAPTxDtymI) [ref 5](https://www.youtube.com/watch?v=V6aHgWBXOKU)|indoor combustion|listed|Standard — Custom anticlockwise|2 · normal|
 |VIC|Karting Madness Braybrook, Braybrook [ref 1](https://kartingmadness.com.au/braybrook/go-karting-track/) [ref 2](https://kartingmadness.com.au/braybrook/adult-karts/) [ref 3](https://kartingmadness.com.au/braybrook/wp-content/uploads/2021/06/Braybrook-Track-Transparent-e1623999596692.png)|indoor combustion|listed|Standard —|2 · unbuilt|
 |VIC|Le Mans Entertainment, Melbourne [ref 1](https://www.lemansentertainment.com.au/things-to-do-melbourne/)|outdoor rental|listed|Lakeside 650|3 · unbuilt|
 |VIC|Melbourne International Karting Venue, Port Melbourne [ref 1](https://gkcv.com.au/Our-Track) [ref 2](https://gkcv.com.au/Portals/gkcv/documents/2025/GKCV-April-Club-day-Sup-Regs-2025.pdf?ver=HpbEzu5ivwb97V9u7oXySA%3D%3D#page=1) [ref 3](https://www.kartingvic.net.au/wp-content/uploads/2025/07/CityOfMelbourneTitles-39th-GKCV-2025-SuppRegs.pdf#page=1)|competition|listed|Club 966 CW / ACW, Full Track 1005|2 · unbuilt|
 |VIC|Mildura Kart Club, Mildura South [ref 1](https://www.kartingvic.net.au/mildura/) [ref 2](https://www.kartingvic.net.au/wp-content/uploads/2026/05/Mildura-NorthWestTitles-SuppRegs-2026.pdf#page=1)|competition|listed|Mildura Kart Raceway 801 ACW|2 · unbuilt|
-|VIC|OZ-EKARTS Thomastown, Thomastown [ref 1](https://ozekartsvic.com.au/locations/thomastown) [ref 2](https://ozekartsvic.com.au/indoor-electric-go-karting)|indoor electric rental|listed|Indoor circuit 330|2 · unbuilt|
+|VIC|OZ-EKARTS Thomastown, Thomastown [ref 1](https://ozekartsvic.com.au/locations/thomastown) [ref 2](https://ozekartsvic.com.au/indoor-electric-go-karting) [ref 3](https://ozekartsvic.com.au/__l5e/assets-v1/525f2cd7-71a7-42d6-82df-6e2e17118aa1/track-map.png) [ref 4](https://www.youtube.com/watch?v=dhPgbRMjTvU) [ref 5](https://www.youtube.com/watch?v=-j3-5AHxujU)|indoor electric rental|listed|Indoor circuit 330 CW|2 · normal|
 |VIC|Oakleigh Go Kart Racing Club, Clayton South [ref 1](https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-Kart-Club-Social-Karting-Activity-Supplementary-Regulations-2025.pdf#page=2) [ref 2](https://www.kartingvic.net.au/wp-content/uploads/2025/03/Oakleigh-April-club-day-Supp-Regs-2025.pdf#page=1) [ref 3](https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-February-club-day-Supp-Regs-2025.pdf#page=1) [ref 4](https://ogkrc.com.au/track-info/)|competition|listed|National Circuit 1012 CW, Long Circuit 1056 CW|2 · unbuilt|
 |VIC|PowerPlay Braybrook, Braybrook [ref 1](https://www.powerplay.com.au/locations/braybrook) [ref 2](https://www.powerplay.com.au/locations) [ref 3](Validation/Circuits/PowerPlay.md#braybrook)|multi-level indoor electric|listed|Two-level course — ACW|2 · normal|
 |VIC|PowerPlay Campbellfield, Campbellfield [ref 1](https://www.powerplay.com.au/locations/campbellfield) [ref 2](https://www.powerplay.com.au/locations) [ref 3](Validation/Circuits/PowerPlay.md#campbellfield)|multi-level indoor electric|listed|Two-level course — CW|2 · normal|
@@ -126,6 +126,9 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |Layout|Scope|Reference m|Game m|Δ m|Chords m|Model turns|Pit samples|
 |---|---|---:|---:|---:|---:|---:|---:|
 |Power Kart Raceway · Canberra|normal · provisional|320|320|0|319.91|15|0|
+|Moore Park · Main 2024|normal · provisional|410|410|0|409.96|13|0|
+|Moore Park · Sprint|normal · provisional|—|280|—|279.97|10|0|
+|Moore Park · Infield|normal · provisional|—|395|—|394.97|13|0|
 |Oxley · May 2026 · Custom clockwise|normal · provisional|—|285|—|284.98|10|0|
 |Drift City · Onboard study|offline study · partial|175|171.91|-3.0896|171.26|6|0|
 |Monarto · A Track|normal · provisional|1020|1020|0|1019.95|9|301|
@@ -148,6 +151,8 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |X Karts · Junior|lab only · insufficient evidence|220|220|0|219.97|8|33|
 |Kingston · Indoor Sprint|normal · provisional|250|250|0|249.98|11|0|
 |Auscarts Port Melbourne|normal · provisional|450|450|0|449.94|12|0|
+|Bayswater · Custom anticlockwise|normal · provisional|—|610|—|609.96|19|0|
+|Thomastown|normal · provisional|330|330|0|329.96|14|0|
 |Braybrook|normal · provisional|—|200|—|199.40|12|0|
 |Campbellfield|normal · provisional|—|200|—|199.41|9|0|
 |Moorabbin|normal · provisional|—|200|—|199.41|10|0|
@@ -176,6 +181,9 @@ These observations keep conflicting figures and event directions separate. A mis
 |Extreme Indoor Go Karting Sydney|Sprint Track 2.0|[Separate senior session layout with central loop omitted.](https://extremegokartingsydney.com.au/tracks/)|—|—|
 |Hyper Karting Sydney|Main|[Main course. Session names are leads only.](https://hyperkarting.com.au/)|—|410|
 |Hyper Karting Sydney|Sprint|[Operator homepage links Sydney Sprint artwork. No Main length carried across.](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200)|—|—|
+|Hyper Karting Sydney|Main|[Finish return to broad top loop, eastern point and long finger, western alternating hooks.](https://hyperkarting.com.au/cdn/shop/files/HK-Current_track_14-05-24.png?v=1728357292&width=1500)|CW|—|
+|Hyper Karting Sydney|Sprint|[Nine numbered bends, upward stripe, upper switchback, east run and southern alternating lobes.](https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200)|CW|—|
+|Hyper Karting Sydney|Infield|[Shared eastern sequence through 7 with distinct stepped rectangular west and upright return.](https://faceracerlive.s3.amazonaws.com/uploads/track_trajectory/ba5/62b/159_trajectory_bb9a70a15e62a22a103638d56f8f74df.jpg)|CW|—|
 |Lithgow City Raceway|Track A|[4SKA named option](https://portal.kartingnsw.com.au/event_documents/4SKA___Origin_Cleaning_Services_Lithgow_Supp_Regs___Approved.pdf#page=1)|CW|751.2|
 |Lithgow City Raceway|—|[Club figure rounded to metres](https://www.cdkc.com.au/about-us/track-facts/)|—|751|
 |Newcastle Kart Racing Club|Race circuit|[Club profile, 8 m wide](https://www.nkrc.com.au/about-us/)|—|1058|
@@ -231,6 +239,7 @@ These observations keep conflicting figures and event directions separate. A mis
 |Eastern Lions Kart Club|Hume International Raceway|[Club profile at 1005 Seymour-Tooborac Road. Both directions listed.](https://www.kartingvic.net.au/easternlions/)|CW / ACW|1064|
 |Hyper Karting Melbourne|Docklands circuit|[Single course in The District.](https://hyperkarting.com.au/blogs/articles/hyper-karting-junior-or-intermediate-track)|—|—|
 |Karting Madness Bayswater|Standard|[Standard indoor course over 600 m. Lower bound only. Operator links a plan but its pixels were unavailable for inspection.](https://kartingmadness.com.au/go-karting-track/)|—|—|
+|Karting Madness Bayswater|Standard|[Green corridor around central finger and paired upper hooks to pit-side return. Custom direction and timing.](https://kartingmadness.com.au/wp-content/uploads/2022/10/Indoor-Go-Kart-Centre-Karting-Madness-Track-Layout.png)|—|—|
 |Karting Madness Braybrook|Standard|[Lower bound only. Schematic has neither arrows nor a stripe.](https://kartingmadness.com.au/braybrook/go-karting-track/)|—|—|
 |Melbourne International Karting Venue|Club|[Club track guide](https://gkcv.com.au/Our-Track)|CW / ACW|966|
 |Melbourne International Karting Venue|Full Track|[Club day and endurance](https://gkcv.com.au/Our-Track)|—|1005|
@@ -238,7 +247,8 @@ These observations keep conflicting figures and event directions separate. A mis
 |Melbourne International Karting Venue|—|[39th City of Melbourne Titles, 2025](https://www.kartingvic.net.au/wp-content/uploads/2025/07/CityOfMelbourneTitles-39th-GKCV-2025-SuppRegs.pdf#page=1)|ACW|931|
 |Mildura Kart Club|Mildura Kart Raceway|[Karting Victoria club profile](https://www.kartingvic.net.au/mildura/)|ACW|801|
 |Mildura Kart Club|Mildura Kart Raceway|[53rd North West Titles, June 2026 p1](https://www.kartingvic.net.au/wp-content/uploads/2026/05/Mildura-NorthWestTitles-SuppRegs-2026.pdf#page=1)|ACW|801|
-|OZ-EKARTS Thomastown|Indoor circuit|[Operator lists 14 turns. Linked plan pixels unavailable. Separate from Holden Hill.](https://ozekartsvic.com.au/locations/thomastown)|—|330|
+|OZ-EKARTS Thomastown|Indoor circuit|[Operator lists 14 turns, 330 m, nominal 6 m width, coated concrete, up to nine adult electric drift karts. Separate from Holden Hill.](https://ozekartsvic.com.au/locations/thomastown)|—|330|
+|OZ-EKARTS Thomastown|Indoor circuit|[Bottom dash to T1, diagonal, tall T6–8 fingers and three compact T10–12 returns to T14. Numbered direction.](https://ozekartsvic.com.au/__l5e/assets-v1/525f2cd7-71a7-42d6-82df-6e2e17118aa1/track-map.png)|CW|—|
 |Oakleigh Go Kart Racing Club|National Circuit|[2025 social regulations, indexed](https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-Kart-Club-Social-Karting-Activity-Supplementary-Regulations-2025.pdf#page=2)|CW|1012|
 |Oakleigh Go Kart Racing Club|Long Circuit|[2025 social regulations, indexed](https://www.kartingvic.net.au/wp-content/uploads/2025/02/Oakleigh-Kart-Club-Social-Karting-Activity-Supplementary-Regulations-2025.pdf#page=2)|CW|1056|
 |Oakleigh Go Kart Racing Club|National Circuit|[April 2025 meeting, indexed](https://www.kartingvic.net.au/wp-content/uploads/2025/03/Oakleigh-April-club-day-Supp-Regs-2025.pdf#page=1)|CW|1012|
@@ -286,7 +296,7 @@ These observations keep conflicting figures and event directions separate. A mis
 * **Mallala Kartdrome** · Trace the infield, check the transition onto the back straight and register the return, grid, timing beam and kerbs against a dated lap.
 * **Hyperdrive Kart Racing** · Check two consecutive indoor-only Sprint laps, stripe width and pit split.
 * **Power Kart Raceway** · Confirm Storm variant and clear stripe width, pit joins and adult fleet acceleration.
-* **Hyper Karting Sydney** · Match Sprint_3D.png to dated Sprint footage showing stripe and grade. Do not import Main distance.
+* **Hyper Karting Sydney** · Measure a fixed straight per layout and match continuous laps to the western return. Confirm pit joins before enabling access.
 * **Hi Voltage Entertainment** · Check DrnW0BGnqT0 for an uninterrupted adult lap. Match a dated plan and resolve junior bypasses.
 * **Game Over Brisbane** · Confirm direction and scale on May 2026 layout.
 * **Eastern Creek Karts** · Tie Long and Short to the private course. Establish the 2021 hire-loop connection and date current access separately.
@@ -315,7 +325,7 @@ These observations keep conflicting figures and event directions separate. A mis
 * **Entertainment Park Bankstown** · Check BvfMV7iANhU for consecutive laps and pit split. Confirm current routing before use.
 * **C1 Speed** · Obtain independent plans of both courses and verify pit access.
 * **Hyper Karting Melbourne** · Obtain a Docklands plan and complete lap independent of Sydney.
-* **OZ-EKARTS Thomastown** · Obtain the linked Thomastown track-map.png and a matching adult lap with a width reference. Verify grid and direction.
+* **OZ-EKARTS Thomastown** · Check minimum width, stripe and full traversal against the diagram. Keep pit closed.
 * **PowerPlay Bibra Lake** · Check both ramps and underpass sequence against an uninterrupted adult lap at Bibra Lake.
 * **PowerPlay Welshpool** · Match a Welshpool plan to an uncut lap, including both ramps, bridge order and timing line.
 * **PowerPlay Joondalup** · Check both ramps and underpass sequence against an uninterrupted adult lap at Joondalup.
@@ -323,7 +333,7 @@ These observations keep conflicting figures and event directions separate. A mis
 * **Extreme Indoor Go Karting Sydney** · Obtain separate dated laps through the two underpasses and Sprint bypass plus bridge length.
 * **Karting Madness Braybrook** · Match the distinctive upper-right return to a complete lap and measure one straight.
 * **Pitstop Karting** · Obtain a stripe-to-stripe lap and photo of grid and pit joins.
-* **Karting Madness Bayswater** · Inspect the Standard plan and match a dated crossing-to-crossing lap to its direction and barriers. Confirm scale with a known span.
+* **Karting Madness Bayswater** · Check minimum width, stripe and full traversal against the diagram. Keep pit closed.
 * **PowerPlay Malaga** · Check both ramps and underpass sequence against an uninterrupted adult lap at Malaga.
 * **PowerPlay Campbellfield** · Check both ramps and underpass sequence against an uninterrupted adult lap at Campbellfield.
 * **PowerPlay Braybrook** · Check both ramps and underpass sequence against an uninterrupted adult lap at Braybrook.

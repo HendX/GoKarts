@@ -277,3 +277,9 @@ Bayswater Standard is discovery only. The published lower bound exceeds 600 m. N
 
 ### 30 December 2026 · Port Melbourne service road
 The [operator](https://www.auscarts.com.au/track/) describes a pit bridge. The generic CircuitPitLane fallback instead chose a flat offset using free space and proximity to the start. This is model behaviour without supporting route evidence. MobileReview at 0.90 entered it repeatedly at the stripe. Exclude that route entirely, including both mouths, while the real bridge connections are unknown. The accepted export changes only the two Port Melbourne pit sample counts from 45 to zero. Sequence and elevated study exports match. No change to main-loop scale, gates, width, elevation or direction. Layout 3 separates records, ghosts and mobile event saves. The new 4-stroke diagnostic still has a large time discrepancy. No confidence upgrade.
+
+### Holden Hill start approach follow-up
+
+The [staggered grid evidence](Validation/Circuits/HoldenHill.md) supersedes earlier single-file simulation boxes. The export widens only the approach and start area, up to an estimated 4.50 m. No change in route, direction, gradients, speed limit or confidence. The alternating short brackets and kart positions use the same coordinates. Pitch, count and the absolute calibration remain provisional.
+
+Holden Hill full lap follow-up supersedes the start-only revision. See [width review and export](Validation/Circuits/HoldenHill.md). Retain provisional status.

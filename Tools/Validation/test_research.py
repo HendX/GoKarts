@@ -91,6 +91,63 @@ class PolicyTests(unittest.TestCase):
             previous = i
         self.check_rail_faces(rows)
 
+    def test_victorian_map_returns_and_clearance(self):
+        cases = [
+            ('thomastown', (346,585), -1, [(97,491),(159,436),(308,522),(451,480),
+               (151,352),(187,163),(286,302),(363,302),(425,100),(540,132),
+               (442,196),(539,266),(448,340),(550,442),(452,585)]),
+            ('bayswater-customanticlockwise', (375,521), 1, [(443,521),(458,450),
+               (357,484),(259,336),(302,286),(340,391),(412,432),(505,338),
+               (383,91),(271,80),(359,139),(465,223),(381,352),(426,215),
+               (222,91),(182,121),(338,216),(353,262),(215,272),(220,409)])
+        ]
+        for stem,origin,axis,anchors in cases:
+            scale = float((audit.DATA/f'{stem}-scale.txt').read_text())
+            with (audit.DATA/f'{stem}.csv').open() as f:
+                rows = [{k:float(v) for k,v in row.items()} for row in csv.DictReader(f)]
+            self.check_rail_faces(rows)
+            points = [(origin[0]+axis*r['x']/scale,origin[1]-axis*r['y']/scale) for r in rows]
+            previous = -1
+            for anchor in anchors:
+                i = min(range(len(rows)),key=lambda j:math.dist(points[j],anchor))
+                self.assertLess(math.dist(points[i],anchor),12,(stem,anchor))
+                self.assertGreater(i,previous)
+                previous = i
+
+    def test_moore_park_fixed_routes(self):
+        # Compare the exported simulator path with ordered diagram landmarks.
+        # Pixel tolerances catch trace regressions, not real-world error.
+        cases = [
+            ('main2024', (392,364), [(440,326),(276,251),(585,286),(492,582),(744,500),
+                                    (588,706),(380,465),(280,709),(129,657),(250,525),(120,430)]),
+            ('infield', (406,359), [(455,330),(286,250),(605,286),(509,587),(765,505),
+                                    (600,721),(350,468),(286,517),(329,570),(362,610),(247,667),(212,430)]),
+            ('sprint', (55,266), [(118,185),(283,232),(164,315),(515,390),(700,550),
+                                  (637,694),(495,472),(390,684),(55,642),(225,596),(308,544),(104,498)])
+        ]
+        for stem,origin,anchors in cases:
+            scale = float((audit.DATA/f'moorepark-{stem}-scale.txt').read_text())
+            with (audit.DATA/f'moorepark-{stem}.csv').open() as f:
+                rows = [{k:float(v) for k,v in row.items()} for row in csv.DictReader(f)]
+            self.check_rail_faces(rows)
+            # Undo KartSiteFrame including the projection of the stripe
+            # onto the slightly angled Infield finish straight.
+            axis = {'main2024':1, 'infield':complex(396*1.035-265,364*1.035-10-359),
+                    'sprint':-1j}[stem]
+            axis /= abs(axis)
+            beam = complex(*origin)
+            if stem == 'infield':
+                anchor = complex(265,359)
+                beam = anchor + ((beam-anchor)/axis).real*axis
+            projected = [beam + axis*complex(r['x'],-r['y'])/scale for r in rows]
+            points = [(z.real,z.imag) for z in projected]
+            previous = -1
+            for anchor in anchors:
+                i = min(range(len(rows)),key=lambda j:math.dist(points[j],anchor))
+                self.assertLess(math.dist(points[i],anchor),12,(stem,anchor))
+                self.assertGreater(i,previous)
+                previous = i
+
     def test_every_output_current(self):
         for path, text in audit.build().items():
             self.assertEqual(path.read_text(), text)

@@ -26,13 +26,13 @@ enum CircuitAdmission: Equatable {
 
 extension EventTrack {
     var admission: CircuitAdmission { Self.researchIndex[name] ?? .prototype }
-    var allowsReverse: Bool { !isPowerPlay && self != .world(.ozEkarts) && self != .world(.oxley) && self != .world(.kingston) && self != .world(.powerKart) && self != .world(.nuriootpa) && admission != .study }
+    var allowsReverse: Bool { !isVictorianPlan && !isMoorePark && !isPowerPlay && self != .world(.ozEkarts) && self != .world(.oxley) && self != .world(.kingston) && self != .world(.powerKart) && self != .world(.nuriootpa) && admission != .study }
     var routeDisclosure: String {
         Self.disputedRoutes.contains(name) ? "Fictional route · Conflicts with route evidence" : admission.detail
     }
 
     static func onlineChoice(_ name: String, reverse: Bool) -> EventTrack? {
-        all.first { !$0.isPowerPlay && $0 != .world(.oxley) && !$0.isGP && $0.name == name && $0.admission.released &&
+        all.first { !$0.isVictorianPlan && !$0.isMoorePark && !$0.isPowerPlay && $0 != .world(.oxley) && !$0.isGP && $0.name == name && $0.admission.released &&
             (!reverse || $0.allowsReverse) }
     }
 

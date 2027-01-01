@@ -1,0 +1,73 @@
+format,duration,round,grid,points,layout,seconds,impacts
+race,laps,,,,Moore Park · Main 2024,61.20,1
+race,laps,,,,Moore Park · Infield,58.10,4
+race,laps,,,,Moore Park · Sprint,44.77,1
+race,timed,,,,Moore Park · Main 2024,61.20,1
+race,timed,,,,Moore Park · Infield,113.51,7
+race,timed,,,,Moore Park · Sprint,87.32,2
+meeting,laps,1,4,5,Moore Park · Main 2024,61.20,1
+meeting,laps,2,2,12,Moore Park · Main 2024,60.15,1
+meeting,laps,3,3,19,Moore Park · Main 2024,60.61,0
+meeting,laps,1,4,5,Moore Park · Infield,58.10,4
+meeting,laps,2,2,12,Moore Park · Infield,57.20,4
+meeting,laps,3,3,19,Moore Park · Infield,57.62,3
+meeting,laps,1,4,7,Moore Park · Sprint,44.77,1
+meeting,laps,2,3,14,Moore Park · Sprint,44.81,2
+meeting,laps,3,3,19,Moore Park · Sprint,44.75,2
+meeting,timed,1,4,10,Moore Park · Main 2024,61.20,1
+meeting,timed,2,2,20,Moore Park · Main 2024,60.16,0
+meeting,timed,3,1,30,Moore Park · Main 2024,118.10,0
+meeting,timed,1,4,5,Moore Park · Infield,113.51,7
+meeting,timed,2,2,12,Moore Park · Infield,112.61,7
+meeting,timed,3,3,19,Moore Park · Infield,113.03,6
+meeting,timed,1,4,7,Moore Park · Sprint,87.32,2
+meeting,timed,2,3,14,Moore Park · Sprint,87.36,3
+meeting,timed,3,3,19,Moore Park · Sprint,87.30,3
+sprint,laps,1,4,5,Moore Park · Main 2024,61.20,1
+sprint,laps,2,2,12,Moore Park · Main 2024,60.15,1
+sprint,laps,1,4,5,Moore Park · Infield,58.10,4
+sprint,laps,2,2,12,Moore Park · Infield,57.20,4
+sprint,laps,1,4,7,Moore Park · Sprint,44.77,1
+sprint,laps,2,3,14,Moore Park · Sprint,44.81,2
+sprint,timed,1,4,10,Moore Park · Main 2024,61.20,1
+sprint,timed,2,2,20,Moore Park · Main 2024,60.16,0
+sprint,timed,1,4,5,Moore Park · Infield,113.51,7
+sprint,timed,2,2,12,Moore Park · Infield,112.61,7
+sprint,timed,1,4,7,Moore Park · Sprint,87.32,2
+sprint,timed,2,3,14,Moore Park · Sprint,87.36,3
+gp,laps,1,4,0,Moore Park · Main 2024,119.56,1
+gp,laps,2,4,5,Moore Park · Main 2024,61.21,1
+gp,laps,1,4,0,Moore Park · Infield,113.51,7
+gp,laps,2,4,5,Moore Park · Infield,58.11,4
+gp,laps,1,4,0,Moore Park · Sprint,87.32,2
+gp,laps,2,4,7,Moore Park · Sprint,44.77,1
+gp,timed,1,4,0,Moore Park · Main 2024,119.56,1
+gp,timed,2,4,10,Moore Park · Main 2024,61.21,1
+gp,timed,1,4,0,Moore Park · Infield,113.51,7
+gp,timed,2,4,5,Moore Park · Infield,113.53,7
+gp,timed,1,4,0,Moore Park · Sprint,87.32,2
+gp,timed,2,4,7,Moore Park · Sprint,87.32,2
+custom,laps,1,4,0,Moore Park · Main 2024,177.91,1
+custom,laps,2,4,5,Moore Park · Main 2024,61.21,1
+custom,laps,3,3,12,Moore Park · Main 2024,60.61,0
+custom,laps,4,3,26,Moore Park · Main 2024,60.61,0
+custom,laps,1,4,0,Moore Park · Infield,168.93,10
+custom,laps,2,4,5,Moore Park · Infield,58.11,4
+custom,laps,3,3,12,Moore Park · Infield,57.62,3
+custom,laps,4,3,26,Moore Park · Infield,57.62,3
+custom,laps,1,4,0,Moore Park · Sprint,129.86,3
+custom,laps,2,4,7,Moore Park · Sprint,44.77,1
+custom,laps,3,1,14,Moore Park · Sprint,44.01,2
+custom,laps,4,2,34,Moore Park · Sprint,43.97,2
+custom,timed,1,4,0,Moore Park · Main 2024,177.91,1
+custom,timed,2,4,10,Moore Park · Main 2024,61.21,1
+custom,timed,3,2,20,Moore Park · Main 2024,60.16,0
+custom,timed,4,1,40,Moore Park · Main 2024,118.10,0
+custom,timed,1,4,0,Moore Park · Infield,168.93,10
+custom,timed,2,4,5,Moore Park · Infield,113.53,7
+custom,timed,3,3,12,Moore Park · Infield,113.03,6
+custom,timed,4,3,26,Moore Park · Infield,113.03,6
+custom,timed,1,4,0,Moore Park · Sprint,129.86,3
+custom,timed,2,4,7,Moore Park · Sprint,87.32,2
+custom,timed,3,1,14,Moore Park · Sprint,86.56,3
+custom,timed,4,2,34,Moore Park · Sprint,86.52,3

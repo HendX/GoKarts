@@ -4,6 +4,19 @@ import simd
 @testable import Apex
 
 final class PitBarrierTests: XCTestCase {
+    func testBayswaterDividerShellsFitBetweenReturns() {
+        let track = Circuit(world:.bayswater)
+        var minimum = Float.infinity
+        for i in 0..<track.count {
+            for j in (i+1)..<track.count {
+                let separation = min(j-i,track.count-(j-i))
+                guard Float(separation)*track.step > track.width*2.5 else { continue }
+                minimum = min(minimum,distance(track.road[i].point,track.road[j].point))
+            }
+        }
+        XCTAssertGreaterThan(minimum,2*(track.wallOffset+track.flatRailDepth))
+    }
+
     func testClosedMitresAndHardwareFollowTheCollisionRails() throws {
         let track = Circuit(.hindmarsh)
         for site in [track,track.reversed()] {

@@ -3860,11 +3860,12 @@
       "coverage": "Thomastown, VIC",
       "configuration": "Indoor circuit",
       "captured_or_published": null,
-      "accessed": "2026-12-30",
-      "reviewed": "2026-12-30",
-      "observations": "Operator gives 330 m and 14 turns. The labelled layout link resolves to https://ozekartsvic.com.au/__l5e/assets-v1/525f2cd7-71a7-42d6-82df-6e2e17118aa1/track-map.png but image pixels were unavailable for inspection.",
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Operator lists 14 turns, 330 m, nominal 6 m width, coated concrete, up to nine adult electric drift karts. Separate from Holden Hill.",
       "measurements": {
-        "length_m": 330
+        "length_m": 330,
+        "width_m": 6
       },
       "limitations": "Indexed public text only. No inspected continuous lap or measured route boundaries.",
       "rights": "Reference only. No reuse of media authorised.",
@@ -4157,8 +4158,8 @@
       "coverage": "Bayswater, VIC",
       "configuration": "Standard",
       "captured_or_published": null,
-      "accessed": "2026-12-30",
-      "reviewed": "2026-12-30",
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
       "observations": "Standard indoor course over 600 m. Lower bound only. Operator links a plan but its pixels were unavailable for inspection. 270 cc karts.",
       "measurements": {
         "length_lower_bound_m": 600
@@ -4209,14 +4210,14 @@
       "captured_or_published": null,
       "accessed": "2026-12-30",
       "reviewed": "2026-12-30",
-      "observations": "Local FFmpeg review. Filename suggests Jan 2023. Right turns either side of left return, chequer wall, grid, right sweeper into right hairpin then left. Consistent with numbered map at these landmarks. Low black rail with coloured top strip, black wrap bumper with white side accents, high rear number tab and separate low 26 marking.",
+      "observations": "Local FFmpeg review. Filename suggests Jan 2023. Right turns either side of left return, chequer wall, grid, right sweeper into right hairpin then left. Consistent with numbered map at these landmarks. Low black rail with coloured top strip, black wrap bumper with white side accents, high rear number tab and separate low 26 marking. At 141–144 s, staggered short white brackets. User still 1a46eade-9016-4fcf-8a67-e88afc8ecf21 corroborates grid pattern, unknown date and lineage. See HoldenHill.md.",
       "measurements": {
         "method": "600x338 frames. Approximate rail feet x span against visible rear bumper span at similar image height. Ratios are screen space only.",
         "140s": "y~122 rail x62–438, bumper 211–341, 2.89",
         "148s": "y~104 rail x206–468, bumper 251–346, 2.76",
         "152s": "y~151 rail x92–461, bumper 304–420, 3.18"
       },
-      "limitations": "Roll, wide lens, yaw, occlusion, bumper height and curve bias. No verified kart dimensions. Use median ratio with simulated 1.41 m bumper for a nominal 4.1 m target. No measured minimum, precise T8 width or current layout confirmation.",
+      "limitations": "Roll, wide lens, yaw, occlusion, bumper height and curve bias. No verified kart dimensions. Use median ratio with simulated 1.41 m bumper for a nominal 4.1 m original estimate. Review at 145–175 s and user feedback favour upper estimate 4.5 m, wider after T1. See HoldenHill.md for 147 and 153 s proxies. No measured minimum, precise T8 width or current layout confirmation.",
       "rights": "User supplied reference only, no redistribution.",
       "confidence": "medium",
       "lineage": "E1diHx1qdrQ",
@@ -4269,18 +4270,21 @@
     },
     "hyper-sydney.sprint": {
       "reference": "https://hyperkarting.com.au/cdn/shop/files/Sprint_3D.png?v=1792727041&width=1200",
-      "kind": "venue listing",
+      "kind": "trace record",
       "coverage": "Moore Park, NSW",
       "configuration": "Sprint",
       "captured_or_published": null,
-      "accessed": "2026-12-30",
+      "accessed": "2026-12-31",
       "reviewed": "2026-12-30",
-      "observations": "Operator homepage links Sydney Sprint artwork. No Main length carried across.",
+      "observations": "Nine numbered bends, upward stripe, upper switchback, east run and southern alternating lobes. See Validation/Circuits/MoorePark.md for image hash and trace.",
       "measurements": {},
-      "limitations": "Text and link review only. Route pixels not recovered. Direction, width and connections unresolved.",
+      "limitations": "Single diagram. No metric control, surveyed edges, verified operating date or pit connectivity.",
       "rights": "Reference only. No reuse of media authorised.",
       "confidence": "medium",
-      "lineage": "hyperkarting.com.au"
+      "lineage": "hyperkarting.com.au",
+      "supports": [
+        "Moore Park · Sprint"
+      ]
     },
     "gameover-oxley.1": {
       "reference": "https://www.gameoverbrisbane.com.au/go-karts",
@@ -4858,6 +4862,243 @@
       "supports": [
         "Moorabbin"
       ]
+    },
+    "hyper-sydney.rotation": {
+      "reference": "https://hyperkarting.com.au/pages/living-circuit",
+      "kind": "venue listing",
+      "coverage": "Moore Park, NSW",
+      "configuration": "Sprint, Icon",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Operator distinguishes Sprint and Icon and describes rotating layouts and reverse sessions.",
+      "measurements": {},
+      "limitations": "No route geometry established. Weekly schedule does not identify a filmed run.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "medium",
+      "lineage": "hyperkarting.com.au"
+    },
+    "hyper-sydney.plan24": {
+      "reference": "https://hyperkarting.com.au/cdn/shop/files/HK-Current_track_14-05-24.png?v=1728357292&width=1500",
+      "kind": "trace record",
+      "coverage": "Moore Park, NSW",
+      "configuration": "Main 2024",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Finish return to broad top loop, eastern point and long finger, western alternating hooks. See Validation/Circuits/MoorePark.md for image hash and trace.",
+      "measurements": {},
+      "limitations": "Single diagram. No metric control, surveyed edges, verified operating date or pit connectivity.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "medium",
+      "lineage": "hyperkarting.com.au",
+      "supports": [
+        "Moore Park · Main 2024"
+      ]
+    },
+    "hyper-sydney.timing": {
+      "reference": "https://faceracerlive.s3.amazonaws.com/uploads/track_trajectory/ba5/62b/159_trajectory_bb9a70a15e62a22a103638d56f8f74df.jpg",
+      "kind": "trace record",
+      "coverage": "Moore Park, NSW",
+      "configuration": "Infield",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Shared eastern sequence through 7 with distinct stepped rectangular west and upright return. See Validation/Circuits/MoorePark.md for image hash and trace.",
+      "measurements": {},
+      "limitations": "Single diagram. No metric control, surveyed edges, verified operating date or pit connectivity.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "medium",
+      "lineage": "hyperkarting.com.au",
+      "supports": [
+        "Moore Park · Infield"
+      ]
+    },
+    "hyper-sydney.sector1": {
+      "reference": "https://hyperkarting.com.au/cdn/shop/files/Sector_1.png?v=1716785123&width=1420",
+      "kind": "sector illustration",
+      "coverage": "Moore Park, NSW",
+      "configuration": "Main",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Sector crop agrees with plan24 western hooks. Same operator artwork.",
+      "measurements": {},
+      "limitations": "Not an independent dimensional check.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "medium",
+      "lineage": "hyperkarting.com.au"
+    },
+    "hyper-sydney.sector2": {
+      "reference": "https://hyperkarting.com.au/cdn/shop/files/Sector_2.jpg?v=1716785123&width=1420",
+      "kind": "sector illustration",
+      "coverage": "Moore Park, NSW",
+      "configuration": "Main",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Sector crop agrees with plan24 western hooks. Same operator artwork.",
+      "measurements": {},
+      "limitations": "Not an independent dimensional check.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "medium",
+      "lineage": "hyperkarting.com.au"
+    },
+    "hyper-sydney.sector3": {
+      "reference": "https://hyperkarting.com.au/cdn/shop/files/Sector_3.jpg?v=1716785123&width=1420",
+      "kind": "sector illustration",
+      "coverage": "Moore Park, NSW",
+      "configuration": "Main",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Sector crop agrees with plan24 western hooks. Same operator artwork.",
+      "measurements": {},
+      "limitations": "Not an independent dimensional check.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "medium",
+      "lineage": "hyperkarting.com.au"
+    },
+    "hyper-sydney.lap24": {
+      "reference": "https://www.youtube.com/watch?v=sRYSzBPtEps",
+      "kind": "video lead",
+      "coverage": "Moore Park, NSW",
+      "configuration": "Unconfirmed",
+      "captured_or_published": "2024-03-19",
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Staging exit 05:00–05:18. Repeat line passes near 10:05 and 10:40. See MoorePark.md.",
+      "measurements": {},
+      "limitations": "Sampled frames only. No complete turn match.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "unknown",
+      "lineage": "sRYSzBPtEps"
+    },
+    "hyper-sydney.heat26": {
+      "reference": "https://www.youtube.com/watch?v=MJ6tYc2dTW8",
+      "kind": "video lead",
+      "coverage": "Moore Park, NSW",
+      "configuration": "Unconfirmed",
+      "captured_or_published": "2026-06-21",
+      "accessed": null,
+      "reviewed": "2026-12-31",
+      "observations": "KP Racing Heat 1 title dates the race to 18 June. No Sprint attribution.",
+      "measurements": {},
+      "limitations": "No route geometry established. Index metadata only. Media not inspected. No layout match established.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "unknown",
+      "lineage": "MJ6tYc2dTW8"
+    },
+    "hyper-sydney.lap21": {
+      "reference": "https://www.youtube.com/watch?v=UkRHzuHda9g",
+      "kind": "video lead",
+      "coverage": "Moore Park, NSW",
+      "configuration": "Unconfirmed",
+      "captured_or_published": "2021-05-03",
+      "accessed": null,
+      "reviewed": "2026-12-31",
+      "observations": "Operator lap predates both later videos. Keep this era separate.",
+      "measurements": {},
+      "limitations": "No route geometry established. Index metadata only. Media not inspected. No layout match established.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "unknown",
+      "lineage": "UkRHzuHda9g"
+    },
+    "bayswater.diagram": {
+      "reference": "https://kartingmadness.com.au/wp-content/uploads/2022/10/Indoor-Go-Kart-Centre-Karting-Madness-Track-Layout.png",
+      "kind": "trace record",
+      "coverage": "Bayswater, VIC",
+      "configuration": "Standard",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Green corridor around central finger and paired upper hooks to pit-side return. Custom direction and timing. See Validation/Circuits/Victoria.md.",
+      "measurements": {},
+      "limitations": "Single diagram. Unsurveyed edges, timing and connections. Game direction only.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "medium",
+      "lineage": "kartingmadness.com.au",
+      "supports": [
+        "Bayswater · Custom anticlockwise"
+      ]
+    },
+    "oz-thomastown.diagram": {
+      "reference": "https://ozekartsvic.com.au/__l5e/assets-v1/525f2cd7-71a7-42d6-82df-6e2e17118aa1/track-map.png",
+      "kind": "trace record",
+      "coverage": "Thomastown, VIC",
+      "configuration": "Indoor circuit",
+      "captured_or_published": null,
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "Bottom dash to T1, diagonal, tall T6–8 fingers and three compact T10–12 returns to T14. Numbered direction. See Validation/Circuits/Victoria.md.",
+      "measurements": {},
+      "limitations": "Single diagram. Unsurveyed edges, timing and connections. Nominal dimensions.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "medium",
+      "lineage": "ozekartsvic.com.au",
+      "supports": [
+        "Thomastown"
+      ]
+    },
+    "bayswater.lap": {
+      "reference": "https://www.youtube.com/watch?v=9wAPTxDtymI",
+      "kind": "video lead",
+      "coverage": "Bayswater, VIC",
+      "configuration": "Unconfirmed",
+      "captured_or_published": "2025-11-24",
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "November 2025. Orange wall, display cars and pit sign. Victoria.md has time windows.",
+      "measurements": {},
+      "limitations": "No verified timing or turn match. Sampled frames.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "unknown",
+      "lineage": "9wAPTxDtymI"
+    },
+    "oz-thomastown.track": {
+      "reference": "https://www.youtube.com/watch?v=dhPgbRMjTvU",
+      "kind": "video lead",
+      "coverage": "Thomastown, VIC",
+      "configuration": "Unconfirmed",
+      "captured_or_published": null,
+      "accessed": null,
+      "reviewed": "2026-12-31",
+      "observations": "Operator embed labelled Track. Camera and continuity unresolved.",
+      "measurements": {},
+      "limitations": "Index only. Media not inspected. No route or direction credit.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "unknown",
+      "lineage": "ozekartsvic.com.au"
+    },
+    "bayswater.pov": {
+      "reference": "https://www.youtube.com/watch?v=V6aHgWBXOKU",
+      "kind": "video lead",
+      "coverage": "Bayswater, VIC",
+      "configuration": "Unconfirmed",
+      "captured_or_published": "2024-03-01",
+      "accessed": "2026-12-31",
+      "reviewed": "2026-12-31",
+      "observations": "RandomBS Bayswater. Visible grid slots, overhead finish banner, transverse stripe and timer starting around 01:15 and resetting around 02:10 before a left turn. See Victoria.md.",
+      "measurements": {},
+      "limitations": "Local silent samples. Overlay does not identify transponder location. Capture date and exact Standard correspondence unconfirmed. No direction or route credit.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "unknown",
+      "lineage": "V6aHgWBXOKU"
+    },
+    "oz-thomastown.night": {
+      "reference": "https://www.youtube.com/watch?v=-j3-5AHxujU",
+      "kind": "video lead",
+      "coverage": "Thomastown, VIC",
+      "configuration": "Unconfirmed",
+      "captured_or_published": null,
+      "accessed": null,
+      "reviewed": "2026-12-31",
+      "observations": "Operator embed labelled Track Night. Check for edits and lighting-only differences.",
+      "measurements": {},
+      "limitations": "Index only. Media not inspected. No route or direction credit.",
+      "rights": "Reference only. No redistribution.",
+      "confidence": "unknown",
+      "lineage": "ozekartsvic.com.au"
     }
   },
   "models": {
@@ -5585,7 +5826,7 @@
     },
     "OZ EKARTS · Holden Hill · Indoor": {
       "basis": "image estimate",
-      "uncertainty": "Numbered map, nominal scale. Onboard ratios suggest ~4.1 m with game kart, constrained near returns. Grid, gradient, joins and grip unmeasured.",
+      "uncertainty": "Numbered map, nominal scale. Onboard upper estimate ~4.5 m, broader T1 exit, constrained near returns. Box spacing, gradient, joins and grip unmeasured.",
       "environment": "indoor",
       "status": "provisional",
       "era": null,
@@ -5881,6 +6122,115 @@
         "pp-moorabbin.lap"
       ],
       "model_source": "Sources/RacingCore/DeckRoute.swift"
+    },
+    "Moore Park · Main 2024": {
+      "basis": "image estimate",
+      "status": "provisional",
+      "era": null,
+      "environment": "indoor",
+      "frame": "880 px wide, image Y down. Validation/Circuits/MoorePark.md",
+      "display": "Map estimate · Fixed layout",
+      "uncertainty": "Dimensions, barrier settings, grade, timing and hall unmeasured. Pit lane omitted.",
+      "evidence": {
+        "sequence": "hyper-sydney.plan24",
+        "connections": "hyper-sydney.plan24",
+        "closure": "hyper-sydney.plan24",
+        "centreline": "hyper-sydney.plan24",
+        "direction": "hyper-sydney.plan24",
+        "branches": "hyper-sydney.plan24"
+      },
+      "leads": [
+        "hyper-sydney.rotation",
+        "hyper-sydney.lap24"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift"
+    },
+    "Moore Park · Sprint": {
+      "basis": "image estimate",
+      "status": "provisional",
+      "era": null,
+      "environment": "indoor",
+      "frame": "880 px wide, image Y down. Validation/Circuits/MoorePark.md",
+      "display": "Map estimate · Fixed layout",
+      "uncertainty": "Dimensions, barrier settings, grade, timing and hall unmeasured. Pit lane omitted.",
+      "evidence": {
+        "sequence": "hyper-sydney.sprint",
+        "connections": "hyper-sydney.sprint",
+        "closure": "hyper-sydney.sprint",
+        "centreline": "hyper-sydney.sprint",
+        "direction": "hyper-sydney.sprint",
+        "branches": "hyper-sydney.sprint"
+      },
+      "leads": [
+        "hyper-sydney.rotation",
+        "hyper-sydney.lap24"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift"
+    },
+    "Moore Park · Infield": {
+      "basis": "image estimate",
+      "status": "provisional",
+      "era": null,
+      "environment": "indoor",
+      "frame": "880 px wide, image Y down. Validation/Circuits/MoorePark.md",
+      "display": "Map estimate · Fixed layout",
+      "uncertainty": "Dimensions, barrier settings, grade, timing and hall unmeasured. Pit lane omitted.",
+      "evidence": {
+        "sequence": "hyper-sydney.timing",
+        "connections": "hyper-sydney.timing",
+        "closure": "hyper-sydney.timing",
+        "centreline": "hyper-sydney.timing",
+        "direction": "hyper-sydney.timing",
+        "branches": "hyper-sydney.timing"
+      },
+      "leads": [
+        "hyper-sydney.rotation",
+        "hyper-sydney.lap24"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift"
+    },
+    "Thomastown": {
+      "basis": "image estimate",
+      "status": "provisional",
+      "era": null,
+      "environment": "indoor",
+      "frame": "Image Y down. Validation/Circuits/Victoria.md",
+      "display": "Map estimate · CW",
+      "uncertainty": "Single diagram. Unsurveyed edges, timing and connections. Nominal dimensions.",
+      "evidence": {
+        "sequence": "oz-thomastown.diagram",
+        "connections": "oz-thomastown.diagram",
+        "closure": "oz-thomastown.diagram",
+        "centreline": "oz-thomastown.diagram",
+        "branches": "oz-thomastown.diagram",
+        "direction": "oz-thomastown.diagram"
+      },
+      "leads": [
+        "oz-thomastown.track",
+        "oz-thomastown.night"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift"
+    },
+    "Bayswater · Custom anticlockwise": {
+      "basis": "image estimate",
+      "status": "provisional",
+      "era": null,
+      "environment": "indoor",
+      "frame": "Image Y down. Validation/Circuits/Victoria.md. Divider clearance is model-only.",
+      "display": "Map estimate · Custom anticlockwise",
+      "uncertainty": "Single diagram. Unsurveyed edges, timing and connections. Game direction only.",
+      "evidence": {
+        "sequence": "bayswater.diagram",
+        "connections": "bayswater.diagram",
+        "closure": "bayswater.diagram",
+        "centreline": "bayswater.diagram",
+        "branches": "bayswater.diagram"
+      },
+      "leads": [
+        "bayswater.lap",
+        "bayswater.pov"
+      ],
+      "model_source": "Sources/RacingCore/WorldCircuit.swift"
     }
   },
   "retired_models": {
