@@ -1,4 +1,4 @@
-# Platform readiness · local playtest cycle 163
+# Platform readiness · local playtest cycle 164
 
 Update this matrix every cycle with evidence and unresolved gates. Status applies to the specific environment named. T means tested within the stated scope, I implemented without that runtime test, P partial, L planned, B blocked by a prerequisite. Host tests for shared code never confer T on a target. A tested build does not imply shipping approval.
 
@@ -24,6 +24,8 @@ Update this matrix every cycle with evidence and unresolved gates. Status applie
 |PS5 Pro|B|L|L|L|L|L|L|L|B|B|B|
 
 ## Evidence and gates
+
+164 · 542 Mac XCTest passes, three skips (UDP, WindowServer, Metal). All five fleet tests passed separately including the new seat check. iOS and tvOS device and simulator SDK links passed. The Mac portable adapter rendered all 18 layouts, restored the mixed kit and completed GP, Cup and Custom. All eight kits passed colour checks with two cameras and five steering positions. Hardware motion, GPU cost and native Windows validation remain open.
 
 163 · 542 Mac XCTest passes, 3 skips (UDP, window server, Metal). iOS and tvOS device and simulator SDK links passed. The Mac portable adapter rendered 18 layouts and restored number 28 with mixed kit. All eight team kits passed the two-camera, five-steering-position colour checks. No Windows hardware, new console or distribution evidence.
 

@@ -2,6 +2,10 @@
 
 **Hold distribution.** This assessment grades readiness of the available experience. Unacceptable means a blocking failure or missing deliverable. Functional but unfinished means a working path with important gaps. Good means convincing evidence in the tested context. Release quality requires the device, reliability and presentation gates to pass. Excellent additionally requires outstanding player feedback. No area has earned either of the last two grades yet.
 
+## 164 · seat profile
+
+The [matched side views](Validation/ScreenTour/README.md) show a distinct raised head pad and continuous sloping back behind the driver. The exterior preview grew from 102,420 to 103,740 vertices with the driver. This measures geometry only. No change to release grade or new ScadBox finding.
+
 ## 163 · kart presentation
 
 [Five matched comparisons](Validation/ScreenTour/README.md) show a narrower centre shroud, eight vents per cover, front identification and a dark service deck. External venue-trim mesh including driver grew from 95,982 to 102,420 vertices. Full-lock geometry tests passed. Physical fleet dimensions, sustained GPU cost and native Windows output remain unverified. No ScadBox issue arose.

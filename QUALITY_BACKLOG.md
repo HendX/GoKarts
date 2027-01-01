@@ -1,5 +1,9 @@
 # Player experience priorities
 
+## 164 · fleet follow-up
+
+Check helmet clearance during shoulder checks and braking on hardware. Compare the profile against an unoccupied side photograph if one becomes available. The current references establish shape only.
+
 ## 163 · fleet follow-up
 
 Check the guarded kart on hardware with numbers 1, 9, 10 and 99 and with high-contrast custom boards. Measure eight-kart frame pacing and inspect clearance in motion. Keep the 162 junction and chicane checks open.

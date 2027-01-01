@@ -9,6 +9,9 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ["Seat · Side profile", "mac", "seatoldside", "mac", "seatnewside"],
+ ["Seat · Front quarter", "mac", "fleetnewfront", "mac", "seatnewfront"],
+ ["Seat · Seat supports", "mac", "fleetnewrear", "mac", "seatnewrear"],
  ["Fleet · Front quarter", "mac", "fleetoldfront", "mac", "fleetnewfront"],
  ["Fleet · Overhead", "mac", "fleetoldtop", "mac", "fleetnewtop"],
  ["Fleet · Rear housing", "mac", "fleetoldrear", "mac", "fleetnewrear"],
@@ -135,7 +138,7 @@ function panel(p,id) {
   const [,key,title,has] = row(id)
   const fig = document.createElement('figure')
   const caption = document.createElement('figcaption')
-  const info = key.startsWith('fleet') ? (key.endsWith('top') ? '550 × 790' : '900 × 510')+' · software preview' :
+  const info = (key.startsWith('fleet') || key.startsWith('seat')) ? (key.endsWith('top') ? '550 × 790' : '900 × 510')+' · software preview' :
     ['oldfork','fork','six','seven'].includes(key) ? '960 × 540 · software preview' : key === 'unlocks' ? 'Shared component only' :
     ['mix','cockpit'].includes(key) && p === 'mac' ? '1280 × 720 · offscreen' : source
   caption.innerHTML = '<strong>'+name+' / '+title+'</strong><small>'+info+'</small>'

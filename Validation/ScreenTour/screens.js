@@ -85,5 +85,9 @@ const screens = [
 ["Hindmarsh", "fleetolddriver", "Cockpit · 162", ["mac"]],
 ["Hindmarsh", "fleetnewdriver", "Cockpit · 163", ["mac"]],
 ["Hindmarsh", "fleetoldequipped", "Reef wrap · 162", ["mac"]],
-["Hindmarsh", "fleetnewequipped", "Reef wrap · 163", ["mac"]]
+["Hindmarsh", "fleetnewequipped", "Reef wrap · 163", ["mac"]],
+["Hindmarsh", "seatoldside", "Side profile · 163", ["mac"]],
+["Hindmarsh", "seatnewside", "Side profile · 164", ["mac"]],
+["Hindmarsh", "seatnewfront", "Front quarter · 164", ["mac"]],
+["Hindmarsh", "seatnewrear", "Seat supports · 164", ["mac"]]
 ]

@@ -12,7 +12,7 @@ import RacingCore
         let course = Course(track:Circuit(.hindmarsh),.electric,versus:.electric,previewOnly:true)
         let pose = course.lap.pose(at:0)
         let front = P(-3,4,1.8)
-        for (id,eye) in [("front",front),("top",P(0,-0.01,5)),("rear",P(3,-4,2.65)),
+        for (id,eye) in [("front",front),("side",P(-5,0,0.9)),("top",P(0,-0.01,5)),("rear",P(3,-4,2.65)),
                          ("driver",P.zero),("equipped",front)] {
             let driver = id == "driver"
             var scene = Scene(course:course,pose:pose,camera:driver ? .driver : .chase,

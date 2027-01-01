@@ -1,12 +1,16 @@
-# Screen tour · 1.0 (163) with 158–162 comparisons
+# Screen tour · 1.0 (164) with 158–163 comparisons
 
-Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 44 pairs.
+Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 47 pairs.
 
-The [manifest](screens.js) indexes 307 images at 87 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
+The [manifest](screens.js) indexes 311 images at 91 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
 
 ## Hindmarsh fleet · 162 and 163
 
-The last ten stops pair the [front](shots/mac-fleetnewfront.jpg), [overhead](shots/mac-fleetnewtop.jpg), [rear](shots/mac-fleetnewrear.jpg), [cockpit](shots/mac-fleetnewdriver.jpg) and [custom kit](shots/mac-fleetnewequipped.jpg) with the same five poses from 162. The final pair uses the equipped Reef kit. The other four isolate venue trim. The two supplied product photos guide silhouette and colour separation only. The photographed accessories are not confirmed on every kart. Emu branding and player identification remain. Run `bash Tools/Validation/run.sh FleetReview .build/fleet-reference --reference` after release tests. All five views use the software renderer.
+The ten fleet stops pair the [front](shots/mac-fleetnewfront.jpg), [overhead](shots/mac-fleetnewtop.jpg), [rear](shots/mac-fleetnewrear.jpg), [cockpit](shots/mac-fleetnewdriver.jpg) and [custom kit](shots/mac-fleetnewequipped.jpg) with the same five poses from 162. The final pair uses the equipped Reef kit. The other four isolate venue trim. The two supplied product photos guide silhouette and colour separation only. The photographed accessories are not confirmed on every kart. Emu branding and player identification remain. Run `bash Tools/Validation/run.sh FleetReview .build/fleet-reference --reference` after release tests. All views use the software renderer.
+
+## Hindmarsh seat · 163 and 164
+
+Compare the [old profile](shots/mac-seatoldside.jpg) and [new profile](shots/mac-seatnewside.jpg), front and rear under fixed software lighting. Check the gap beneath the headrest, shoulder support, straps and helmet clearance. The profile is now the sixth FleetReview camera. The front and rear comparisons reuse the 163 captures.
 
 ## Findings in priority order
 

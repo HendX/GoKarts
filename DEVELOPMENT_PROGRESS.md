@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (164) · Hindmarsh seat and silhouette
+
+Used the two supplied kart photographs to revise proportions. The supported oval head pad, rolled bucket shoulders, parallel straps and tapered side covers share the same model in the Garage and racing. The rear number remains a gameplay aid. Paint choices, physics, track geometry and accuracy ratings are unchanged. See [matched views](Validation/ScreenTour/README.md) and [checks](PLATFORM_COMPATIBILITY.md).
+
 ## Local 1.0 (163) · guarded electric fleet
 
 Used the supplied top and three-quarter views for proportions and panel breaks. Retained selectable colours, original branding, the existing contact envelope, tyre sizes and dynamics. No track changes. [Matched captures](Validation/ScreenTour/README.md) include the Reef kit. Both number panels use the same selected ink. Replaced coordinate-based number replacement in the portable export after it failed on the moved rear panel. See [platform checks](PLATFORM_COMPATIBILITY.md).

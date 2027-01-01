@@ -30,7 +30,7 @@ for (i,row) in rows.enumerated() {
     pdf.beginPDFPage(nil)
     pdf.setFillColor(color(0x081613))
     pdf.fill(bounds)
-    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (163)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
+    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (164)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
     label((row[0] as! String).uppercased()+"     /     "+(row[2] as! String).uppercased(),42,841,38,0xfff2d9,"Helvetica-BoldOblique")
     label(String(format:"%02d  /  %02d",i+1,rows.count),1510,848,25)
     for (j,(profile,title)) in profiles.enumerated() {
@@ -54,6 +54,7 @@ for (i,row) in rows.enumerated() {
     label("OFFSCREEN REVIEW    /    All views generated on macOS. Mobile and TV layouts are projections. Windows uses a Mac test adapter.",42,58,19,0x5edfc8)
     let note: String
     switch key {
+    case let id where id.hasPrefix("seat"): note = "Hindmarsh seat profile, 163 and 164. Software preview with unchanged venue trim."
     case let id where id.hasPrefix("fleet"): note = "Matched Hindmarsh software views, 162 and 163. Reef uses a player kit. Other pairs use venue trim."
     case "oldfork","fork": note = "Hindmarsh, two metres before the last apex. Compare 161 and 162 at the same station. Mac software preview."
     case "six","seven": note = "Hindmarsh chicane. Unchanged racing line. These Mac software previews do not measure barrier clearance at the real venue."

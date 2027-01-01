@@ -27,6 +27,7 @@ xcuserdata/
 /Get Oxley Lap.command
 
 # Reviewed, compact portable race evidence
+!/Validation/ScreenTour/shots/*.jpg
 !/Validation/Portable/weekend/*.jpg
 
 !/Validation/Portable/catalogue/*.jpg

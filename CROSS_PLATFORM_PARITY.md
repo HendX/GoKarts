@@ -1,6 +1,10 @@
-# Emu Karts parity register · local 1.0 (163)
+# Emu Karts parity register · local 1.0 (164)
 
 ## Latest review
+
+164 · The shared Hindmarsh mesh supplies the seat, supports and number to Apple and the portable export. Fixed software profile and rear views plus a Mac-hosted portable Garage capture show the new pad. Native Windows and device animation checks remain open.
+
+## Build 163
 
 163 · Guarded electric karts share HindmarshFleet in gameplay, the Garage and portable export. The previous hardcoded plate search failed after reshaping the head restraint. KartShellCache now accepts a number printer at construction so both plates use the model's transform and ink. EK35 wardrobe meshes pre-bake centred digits and pairs for shader selection. Replace shader and wardrobe together. Inspect native single-digit and two-digit presentation before shipping.
 
