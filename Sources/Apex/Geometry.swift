@@ -197,6 +197,9 @@ struct VenueEmitter {
 }
 
 final class Mesh {
+    // The exporter records the final rigid region separately from the
+    // steering samples, keeping vertex layout identical for every backend.
+    var helmetRange: Range<Int>?
     // Asset exporters can bake selectable digits inside the actual display
     // transform. Live meshes draw only the current reading.
     var instrumentDigits: ((Mesh, P) -> Void)?
@@ -213,6 +216,7 @@ final class Mesh {
         forward = ground(dir)
     }
     func resetTransform() {
+        helmetRange = nil
         place()
         rotation = matrix_identity_float3x3
         translation = .zero

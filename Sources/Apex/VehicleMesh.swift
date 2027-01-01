@@ -279,8 +279,10 @@ extension Mesh {
         }
         translation = base+frame*rider.head
         rotation = frame*rider.helmet
+        let start = vertices.count
         helmet(appearance?.stripe.paint ?? paint,scale:car ? 1 : 0.80,primary:appearance?.helmet.paint ?? rgb(0xf4f6fc),
                tint:appearance?.visor ?? .smoke,graphic:appearance?.graphic ?? .classic,style:appearance?.shell ?? .club)
+        helmetRange = start..<vertices.count
     }
 }
 

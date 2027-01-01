@@ -10,6 +10,35 @@ import RacingCore
             try bytes.write(to:root.appendingPathComponent(name+".png"))
         }
         let c = Course(track:Circuit(.hindmarsh),.electric,versus:.electric,previewOnly:true)
+        if CommandLine.arguments.contains("--attention") {
+            // Same inspection pose and gaze stimulus as the portable adapter.
+            let viewer = Drive(c.lap).pose
+            var peer = SprintRace(c.lap,difficulty:.club,opponents:7).entrants.first { $0.number == 1 }!
+            peer.pose = viewer
+            peer.pose.point += viewer.forward*1.85
+            peer.pose.forward = -viewer.forward*0.8 + left(viewer.forward)*0.6
+            peer.pose.input.steering = 0
+            peer.motion = Motion()
+            var scene = Scene(course:c,pose:viewer,camera:.driver,guide:false,compare:false,motion:Motion())
+            for (index,side) in [Float(0),-1,1,0].enumerated() {
+                peer.attention = DriverAttention()
+                for _ in 0..<24 {
+                    peer.attention.advance(1/120,road:0,speed:10,braking:0,overlap:side == 0 ? nil : 2,
+                                           lateral:side*1.4,aggression:0.6,contacts:0,impulse:0,pan:0)
+                }
+                scene.racers = [peer]
+                try save(scene.preview(960,540),"frame-\(700+index)")
+            }
+            let store = ClubStore()
+            var flow = StudioFlow(overview:true,entry:.details,draft:DriverLook(name:"WWilliams-McKenzie"))
+            flow.send(.accept,count:0,owned:false)
+            flow.select(.name)
+            for (w,h) in [(568,320),(1280,720)] {
+                let view = DriverStudio(store:store,reviewCourse:c,reviewFlow:flow).frame(width:CGFloat(w),height:CGFloat(h))
+                try save(ImageRenderer(content:view).cgImage!,"name-\(w)")
+            }
+            return
+        }
         if CommandLine.arguments.contains("--overview") {
             let store = ClubStore()
             store.saved = TeamKit.reef.applying(to:DriverLook())

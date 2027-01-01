@@ -31,9 +31,9 @@ void ekOverlay(const unsigned *pixels) {
     rivals=0;
     if(render)renderOverlay(pixels);
 }
-void ekRival(int n,float x,float y,float fx,float fy,float angle) {
+void ekRival(int n,float x,float y,float fx,float fy,float angle,const float *axes) {
     rivals++;
-    if(render)renderRival(n,x,y,fx,fy,angle);
+    if(render)renderRival(n,x,y,fx,fy,angle,axes);
 }
 int emuAudioReady(EmuWindow *o){return blocks<2;}
 void emuAudio(EmuWindow *o,const short *pcm){

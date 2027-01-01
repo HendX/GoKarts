@@ -38,6 +38,8 @@ layout(location=4) in vec4 normalB;
 layout(location=5) in vec2 packedUV;
 uniform vec2 poseMix;
 uniform vec4 rivalPose;
+uniform vec4 neckPivot;
+uniform vec4 helmetAxes[3];
 uniform vec4 roadPlane;
 uniform vec2 instruments;
 out vec3 world;
@@ -71,9 +73,15 @@ void main(){
         vec2 f=transform.zw;
         mat2 basis=mat2(f.y,-f.x,f.x,f.y);
         p=mix(p,pointB.xyz,poseMix.y);
+        if(attr.w>0.0) attr.xyz=mix(attr.xyz,normalB.xyz,poseMix.y);
+        if(vehicle==2 && float(gl_VertexID)>=neckPivot.w){
+            mat3 head=mat3(helmetAxes[0].xyz,helmetAxes[1].xyz,helmetAxes[2].xyz);
+            p=neckPivot.xyz+head*(p-neckPivot.xyz);
+            if(attr.w>0.0) attr.xyz=head*attr.xyz;
+        }
         p.z+=roadPlane.x+dot(roadPlane.yz,basis*p.xy);
         p.xy=basis*p.xy+transform.xy;
-        if(attr.w>0.0) attr.xy=basis*mix(attr.xy,normalB.xy,poseMix.y);
+        if(attr.w>0.0) attr.xy=basis*attr.xy;
     }
     world=p;
     paint=tint;

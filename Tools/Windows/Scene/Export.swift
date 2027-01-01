@@ -4,7 +4,7 @@ import AppKit
 import simd
 
 // Bake the production mesh builders once. All coordinates remain in metres.
-// EK34 is little endian, with the same 48-byte vertices and 41 float4 view as Metal.
+// EK35 is little endian, with the same 48-byte vertices and 41 float4 view as Metal.
 @main struct Export {
     @MainActor static func main() throws {
         let output = URL(fileURLWithPath:CommandLine.arguments[1])
@@ -51,7 +51,7 @@ import simd
         let pose = drive.pose
         let base = Scene(course:course,pose:pose,camera:.driver,guide:false,compare:false,motion:drive.motion,running:true)
         guard let atlas = SurfaceAtlas.shared else { throw CocoaError(.fileReadNoSuchFile) }
-        var data = Data((worldOnly ? "EKW2":"EK34").utf8)
+        var data = Data((worldOnly ? "EKW2":"EK35").utf8)
         func write<T>(_ value:T) { withUnsafeBytes(of:value) { data.append(contentsOf:$0) } }
         func mesh(_ vertices:[Vertex]) {
             precondition(vertices.count%3 == 0)
@@ -134,7 +134,7 @@ import simd
         let field = SprintRace(course.lap,difficulty:.club,opponents:7)
         for car in field.entrants.sorted(by:{ $0.number < $1.number }) {
             for step in -1...1 {
-                var local = pose, motion = drive.motion
+                var local = pose, motion = Motion()
                 local.forward = V(0,1)
                 local.point = .zero
                 local.input.steering = Float(step)
@@ -143,7 +143,13 @@ import simd
                 model.showroom = true
                 model.driverNumber = car.number
                 model.driverPaint = rgb(car.paint)
-                mesh(model.vehicle().vertices)
+                // EK35 adds a neck pivot and first helmet vertex before each
+                // rival mesh. The helmet is authored at rest, in kart space.
+                let baked = model.vehicle()
+                guard let range = baked.helmetRange, range.upperBound == baked.vertices.count,
+                      !range.isEmpty else { preconditionFailure("Expected terminal helmet geometry") }
+                write(Q(model.rider.neck,Float(range.lowerBound)))
+                mesh(baked.vertices)
             }
         }
         try data.write(to:output,options:.atomic)

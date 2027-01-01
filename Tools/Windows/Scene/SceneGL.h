@@ -32,7 +32,8 @@ EK_FUNCS(DECL)
 static unsigned program, resolveProgram, buffers[64], framebuffer, targets[4];
 static int targetWidth,targetHeight;
 static int counts[64],slopeUniform,rivalUniform,poseUniform;
-static int instruments;
+static int instruments,headUniform,neckUniform;
+static float necks[32][4];
 typedef struct { float x,y,z,r,first,count,limit,reserved; } EKBatch;
 static EKBatch *batches;
 static unsigned batchCount;
@@ -73,11 +74,13 @@ static int ekLink(const char *vs,const char *fs){
     }
     instruments=ekGetUniformLocation(program,"instruments");
     slopeUniform=ekGetUniformLocation(program,"roadPlane");
+    headUniform=ekGetUniformLocation(program,"helmetAxes[0]");
+    neckUniform=ekGetUniformLocation(program,"neckPivot");
     rivalUniform=ekGetUniformLocation(program,"rivalPose");
     poseUniform=ekGetUniformLocation(program,"poseMix");
     ekUniform1i(ekGetUniformLocation(program,"surfaces"),0);
     ekUniform1i(ekGetUniformLocation(program,"sky"),1);
-    return rivalUniform>=0 && poseUniform>=0;
+    return rivalUniform>=0 && poseUniform>=0 && headUniform>=0 && neckUniform>=0;
 }
 // Reuse the shadow texture, programs and vehicle buffers across layout changes.
 static unsigned shadow;
@@ -116,7 +119,7 @@ static int ekUpload(const unsigned char *data,size_t length){
     const size_t atlasBytes=256*256*40*4, skyBytes=512*256*8;
     if(length<4)return 0;
     int swap=!memcmp(data,"EKW2",4);
-    if(!swap && (length<4+atlasBytes+skyBytes || memcmp(data,"EK34",4)))return 0;
+    if(!swap && (length<4+atlasBytes+skyBytes || memcmp(data,"EK35",4)))return 0;
     size_t n=4;
     if(swap){
         if(!shadow || length-n<656)return 0;
@@ -166,11 +169,21 @@ static int ekUpload(const unsigned char *data,size_t length){
             memcpy(cameras[i==6],data+n,656);
             n+=656;
         }
+        if(i>=11){
+            if(length-n<16)return 0;
+            memcpy(necks[i],data+n,16); n+=16;
+            for(int j=0;j<4;j++)if(!isfinite(necks[i][j]))return 0;
+        }
         if(length-n<4)return 0;
         memcpy(&counts[i],data+n,4);
         n+=4;
         if(counts[i]<=0||counts[i]%3||counts[i]>(length-n)/48)return 0;
         if(i>1&&i!=6&&(i<11||(i-11)%3!=0)&&counts[i]!=counts[i-1])return 0;
+        if(i>=11){
+            float first=necks[i][3];
+            if(first<0 || first>=counts[i] || fmodf(first,3)!=0)return 0;
+            if((i-11)%3 && first!=necks[i-1][3])return 0;
+        }
         ekBindBuffer(0x8892,buffers[i]);
         ekBufferData(0x8892,counts[i]*48LL,data+n,0x88e4);
         n+=counts[i]*48LL;
@@ -224,17 +237,19 @@ static int ekBegin(int w,int h){
     targetWidth=w;targetHeight=h;
     return 1;
 }
-static struct { float pose[4],steer; int number; } grid[7];
+static struct { float pose[4],steer,axes[12]; int number; } grid[7];
 static int gridCount;
 static inline void ekOverlay(const unsigned *pixels) {
     ekActiveTexture(0x84c7);
     ekTexSubImage2D(0xde1,0,0,0,1280,720,0x1908,0x1401,pixels);
     gridCount=0;
 }
-static inline void ekRival(int number,float x,float y,float fx,float fy,float steer) {
+static inline void ekRival(int number,float x,float y,float fx,float fy,float steer,const float *axes) {
     if(number<1 || number>7 || gridCount>=7)return;
     float pose[]={x,y,fx,fy};
     memcpy(grid[gridCount].pose,pose,sizeof(pose));
+    static const float neutral[12]={1,0,0,0,0,1,0,0,0,0,1,0};
+    memcpy(grid[gridCount].axes,axes?axes:neutral,sizeof(neutral));
     grid[gridCount].number=number;
     grid[gridCount++].steer=steer;
 }
@@ -323,6 +338,13 @@ static int ekDraw(int w,int h,float x,float y,float fx,float fy,float steer,floa
         ekBind(a,a+1);
         ekUniform4fv(slopeUniform,1,road[grid[i].number]);
         ekUniform4fv(rivalUniform,1,grid[i].pose);
+        // The collar moves with steering. Interpolate its origin with the
+        // same blend as the vertices, then apply the live rigid head pose.
+        float neck[4];
+        for(int j=0;j<3;j++)neck[j]=necks[a][j]+(t-k)*(necks[a+1][j]-necks[a][j]);
+        neck[3]=necks[a][3];
+        ekUniform4fv(neckUniform,1,neck);
+        ekUniform4fv(headUniform,3,grid[i].axes);
         ekUniform2f(poseUniform,2,t-k);
         ekDrawArrays(4,0,counts[a]);
     }

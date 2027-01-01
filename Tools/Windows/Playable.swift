@@ -273,6 +273,18 @@ extension CoreSmoke {
             }
         }
         try prepare(game)
+        func submitRival(_ number:Int, _ p:Pose, _ motion:Motion?, _ gaze:DriverAttention, _ vehicle:Vehicle) {
+            let m = motion ?? Motion()
+            let steer = motion.map { $0.roadAngle/0.46 } ?? p.input.steering
+            let head = HelmetFrame(gaze:gaze.yaw,lean:m.lean(vehicle,.neutral),support:0,
+                                   pitch:m.riderPitch(vehicle),attention:gaze)
+            // Three padded shader columns in one fixed-size stack value.
+            var axes = (SIMD4<Float>(head.right,0), SIMD4<Float>(head.forward,0), SIMD4<Float>(head.up,0))
+            withUnsafeBytes(of:&axes) { bytes in
+                ekRival(Int32(number),p.point.x,p.point.y,p.forward.x,p.forward.y,steer,
+                        bytes.bindMemory(to:Float.self).baseAddress)
+            }
+        }
         func submit(_ game:Weekend,_ padHints:Bool) {
             overlay.draw(game,pad:padHints)
             ekOverlay(overlay.pixels)
@@ -288,15 +300,14 @@ extension CoreSmoke {
                 for i in 0..<n {
                     let p = game.previewPose(Float(i+1)*4.8)
                     road(i+1,p)
-                    ekRival(Int32(i+1),p.point.x,p.point.y,p.forward.x,p.forward.y,p.input.steering)
+                    ekRival(Int32(i+1),p.point.x,p.point.y,p.forward.x,p.forward.y,p.input.steering,nil)
                 }
                 return
             }
             for rival in game.run.mapCars {
                 let p = rival.pose
                 road(rival.number,p)
-                ekRival(Int32(rival.number),p.point.x,p.point.y,p.forward.x,p.forward.y,
-                        (rival.motion?.roadAngle ?? p.input.steering*0.46)/0.46)
+                submitRival(rival.number,p,rival.motion,rival.attention,game.course.lap.vehicle)
             }
         }
         #if TRIAL_ADAPTER
@@ -306,6 +317,26 @@ extension CoreSmoke {
                 submit(g,false)
                 let p = g.visiblePose
                 emuCapture(Int32(id),g.cameraMode,p.point.x,p.point.y,p.forward.x,p.forward.y,0,0,0)
+            }
+            if ProcessInfo.processInfo.environment["EMU_GAZE_CHECK"] != nil {
+                // Hold the camera, chassis and steering fixed. The only input
+                // that changes is the lane planner's neighbour observation.
+                let viewer = game.run.drive.pose
+                var peer = viewer
+                peer.point += viewer.forward*1.85
+                peer.forward = -viewer.forward*0.8 + left(viewer.forward)*0.6
+                for (index,side) in [Float(0),-1,1,0].enumerated() {
+                    var gaze = DriverAttention()
+                    for _ in 0..<24 {
+                        gaze.advance(1/120,road:0,speed:10,braking:0,overlap:side == 0 ? nil : 2,
+                                     lateral:side*1.4,aggression:0.6,contacts:0,impulse:0,pan:0)
+                    }
+                    ekOverlay(overlay.pixels)
+                    ekRoad(0,0,0,0,0,27)
+                    ekRoad(1,0,0,0,0,1)
+                    submitRival(1,peer,nil,gaze,.electric)
+                    emuCapture(Int32(700+index),0,viewer.point.x,viewer.point.y,viewer.forward.x,viewer.forward.y,0,0,0)
+                }
             }
             let suite = "EmuKarts.Adapter." + UUID().uuidString
             let preferences = UserDefaults(suiteName:suite)!
