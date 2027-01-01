@@ -15,14 +15,23 @@ import RacingCore
         WindowGroup {
             ZStack {
                 Color.base.ignoresSafeArea()
-                if session.settingsOpen {
+                if session.settingsOpen && session.phase != .menu {
                     CircuitLivery().ignoresSafeArea()
                     RaceSettings(session:session)
                 } else {
                     switch session.phase {
                     case .menu:
                         LaunchMenu(showingTitle:$showingTitle) {
+                            // Keep the current setup, scroll offset and opener while
+                            // Settings is presented from a controller shortcut.
                             GridMenu(session:session)
+                                .disabled(session.settingsOpen)
+                                .accessibilityHidden(session.settingsOpen)
+                                .opacity(session.settingsOpen ? 0 : 1)
+                            if session.settingsOpen {
+                                CircuitLivery().ignoresSafeArea()
+                                RaceSettings(session:session)
+                            }
                         }
                     case .loading, .failed:
                         CircuitLivery().ignoresSafeArea()
@@ -419,18 +428,23 @@ private struct GridMenu: View {
         }
     }
 
-    private func tile(_ item: Item, active: Bool, height: CGFloat, large: Bool) -> some View {
-        HStack(spacing:4) {
+    private func tile(_ item: Item, index: Int, active: Bool, height: CGFloat, large: Bool) -> some View {
+        func activate(_ step:Int) {
+            focus = index
+            padActive = false
+            item.change(step)
+        }
+        return HStack(spacing:4) {
             if item.stepper {
-                Button { item.change(-1) } label: {
+                Button { activate(-1) } label: {
                     Image(systemName:"minus").frame(width:48,height:height).background(Color.black.opacity(0.65),in:RacePlate())
                 }.disabled(laps <= RaceFormat.lengths.lowerBound).accessibilityLabel("Shorter race")
             }
             if item.stepper {
                 RaceLengthLabel(value:item.value,height:height,active:active)
-                    .accessibilityAdjustableAction { item.change($0 == .increment ? 1 : -1) }
+                    .accessibilityAdjustableAction { activate($0 == .increment ? 1 : -1) }
             } else {
-                Button { item.change(1) } label: {
+                Button { activate(1) } label: {
                     if large {
                         GridAction(name:item.label,icon:item.symbol,height:height,detail:item.value,
                                    selected:active,padConfirm:padActive && session.gamepad != nil)
@@ -441,7 +455,7 @@ private struct GridMenu: View {
                 }
             }
             if item.stepper {
-                Button { item.change(1) } label: {
+                Button { activate(1) } label: {
                     Image(systemName:"plus").frame(width:48,height:height).background(Color.black.opacity(0.65),in:RacePlate())
                 }.disabled(laps >= RaceFormat.lengths.upperBound).accessibilityLabel("Longer race")
             }
@@ -463,10 +477,10 @@ private struct GridMenu: View {
                 Image("Wordmark").resizable().scaledToFit().frame(height:head)
                     .rotationEffect(.degrees(-6)).padding(.leading,10).accessibilityLabel("Emu Karts")
             } else { header(tight).frame(height:head) }
-            MenuScroll(index:focus,count:list.count) {
+            MenuScroll(index:MenuFocus.scrollTarget(focus,count:list.count,directional:padActive),count:list.count) {
                     VStack(spacing:gap) {
                         ForEach(list.indices,id:\.self) { i in
-                            tile(list[i],active:padActive && session.gamepad != nil && focus == i,height:height,large:page == .home).id(i)
+                            tile(list[i],index:i,active:padActive && session.gamepad != nil && focus == i,height:height,large:page == .home).id(i)
                         }
                     }.padding(.bottom,5)
             }.id(page)
@@ -485,7 +499,7 @@ private struct GridMenu: View {
             let button = Item(done ? "Done" : RaceSetupField.launchTitle(title),done ? "checkmark" : "flag.checkered") { _ in
                 if done { back() } else { start() }
             }
-            tile(button,active:padActive && session.gamepad != nil && focus == items.count,height:tight ? 46 : 62,large:true)
+            tile(button,index:items.count,active:padActive && session.gamepad != nil && focus == items.count,height:tight ? 46 : 62,large:true)
         }
     }
 
@@ -522,6 +536,7 @@ private struct GridMenu: View {
             }.ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
         }
         .simultaneousGesture(DragGesture(minimumDistance:0).onChanged { _ in padActive = false })
+        .onChange(of:session.gamepad.map(ObjectIdentifier.init)) { _,_ in padActive = false }
         .modifier(PadMenu(horizontalNavigation:true,action:handle))
         .fullScreenCover(isPresented:$studio) { DriverStudio(store:ClubStore.shared,site:track) }
         .onAppear {
@@ -548,6 +563,7 @@ extension MobileSession {
 
     func chooseIntermission(_ action: EventMenuAction, run: SoloRun) {
         guard intermissionRows.contains(action) else { return }
+        intermissionSelection = action
         switch action {
         case .settings: settingsOpen = true
         case .resume: resume()
@@ -656,7 +672,6 @@ private struct Intermission: View {
         return rows[0]
     }
     private func perform(_ action: EventMenuAction) {
-        session.intermissionSelection = action
         session.chooseIntermission(action,run:run)
     }
     private func summary(_ width: CGFloat) -> some View {
@@ -1070,7 +1085,7 @@ private struct RaceSettings: View {
                     Button(action:back) { Label("Back",systemImage:"chevron.left").frame(minHeight:44) }
                     #endif
                 }
-                MenuScroll(index:index,count:rows.count) {
+                MenuScroll(index:MenuFocus.scrollTarget(index,count:rows.count,directional:padActive),count:rows.count) {
                         VStack(spacing:7) {
                             ForEach(rows.indices,id:\.self) { i in
                                 let row = rows[i]
@@ -1083,7 +1098,7 @@ private struct RaceSettings: View {
                                     if direction == .right { row.adjust(1) }
                                 }
                                 #else
-                                Button(action:row.action) {
+                                Button { index = i; padActive = false; row.action() } label: {
                                     rowLabel(row,height:height,active:padActive && session.gamepad != nil && index == i)
                                 }.buttonStyle(.plain).id(i)
                                 #endif
@@ -1102,9 +1117,14 @@ private struct RaceSettings: View {
              .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.leading)
         }
         #if os(tvOS)
+        .onChange(of:section,initial:true) { _,_ in
+            let rows = items
+            if rows.indices.contains(index) { focused = rows[index].title }
+        }
         .onExitCommand(perform:back)
         #else
         .simultaneousGesture(DragGesture(minimumDistance:0).onChanged { _ in padActive = false })
+        .onChange(of:session.gamepad.map(ObjectIdentifier.init)) { _,_ in padActive = false }
         .modifier(PadMenu(horizontalNavigation:true) { key in
             padActive = true
             switch key {

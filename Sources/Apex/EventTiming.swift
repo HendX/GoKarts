@@ -198,7 +198,10 @@ struct RaceEntry {
 /// A new session is ready to launch. Returning from a picker keeps
 /// focus on its opener, including when the layout row has appeared.
 enum SetupFocus {
-    case circuit, launch
+    case circuit, launch, rules, firstRule
+    static func returning(fromRules:Bool, editing:Bool, canDrive:Bool) -> Self {
+        fromRules ? .rules : landing(editing:editing,canDrive:canDrive)
+    }
     static func landing(editing: Bool, canDrive: Bool = true) -> Self {
         editing || !canDrive ? .circuit : .launch
     }
@@ -206,6 +209,11 @@ enum SetupFocus {
 
 // Ordinary lists wrap. Destructive confirmations retain their own clamped policy.
 enum MenuFocus {
+    // Do not move a touch user's scroll position just to update the target
+    // for the next controller press. The pinned footer is outside the list.
+    static func scrollTarget(_ index:Int, count:Int, directional:Bool) -> Int {
+        directional && (0..<count).contains(index) ? index : -1
+    }
     static func move(_ index: Int, by delta: Int, count: Int) -> Int {
         guard count > 0 else { return 0 }
         return (max(0,min(index,count-1)) + delta.signum() + count) % count

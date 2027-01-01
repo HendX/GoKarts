@@ -91,9 +91,7 @@ struct GridMenu: View {
     @State private var selected: Mode = .trial
     @Environment(\.accessibilityReduceMotion) private var still
     @FocusState private var homeFocus: HomeItem?
-    @FocusState private var circuitButton: Bool
-    @FocusState private var rulesButton: Bool
-    @FocusState private var startButton: Bool
+    @FocusState private var setupFocus: SetupFocus?
     @State private var editingCircuit = false
     private enum Screen { case home, setup, rules, circuits }
     private enum HomeItem: Hashable { case mode(Mode), resume, studio, settings }
@@ -110,8 +108,7 @@ struct GridMenu: View {
         if case .select(let name) = browser.send(action) {
             saved = name
             screen = .setup
-            if SetupFocus.landing(editing:editingCircuit,canDrive:session.canDrive) == .launch { startButton = true }
-            else { circuitButton = true }
+
         }
     }
 
@@ -120,9 +117,9 @@ struct GridMenu: View {
         switch screen {
         case .home: break
         case .circuits:
-            if editingCircuit { screen = .setup; circuitButton = true }
+            if editingCircuit { screen = .setup }
             else { screen = .home; homeFocus = .mode(selected) }
-        case .rules: screen = .setup; rulesButton = true
+        case .rules: screen = .setup
         case .setup: editingCircuit = false; browser.restore(layout:track.name); screen = .circuits
         }
     }
@@ -168,11 +165,14 @@ struct GridMenu: View {
         case .rules:
             ForEach(RaceMeeting.Rules.Field.allCases,id:\.self) { field in
                 let row = rules.choices(field)
-                TVAction(title:field.rawValue,value:row.titles[row.selected]) { editor.adjust(field,by:1) }
+                let button = TVAction(title:field.rawValue,value:row.titles[row.selected]) { editor.adjust(field,by:1) }
+                if field == RaceMeeting.Rules.Field.allCases.first {
+                    button.focused($setupFocus,equals:.firstRule)
+                } else { button }
             }
         case .setup:
             TVAction(title:"Circuit",value:track.venueTitle) { editingCircuit = true; browser.restore(layout:track.name); screen = .circuits }
-                .focused($circuitButton)
+                .focused($setupFocus,equals:.circuit)
             if layouts.count > 1 {
                 TVAction(title:"Layout",value:layoutName) {
                     let options = layouts
@@ -186,7 +186,7 @@ struct GridMenu: View {
                     case .preset:
                         TVAction(title:field.rawValue,value:preset.rawValue) { preset = preset.nextOption }
                     case .rules:
-                        TVAction(title:field.rawValue) { screen = .rules }.focused($rulesButton)
+                        TVAction(title:field.rawValue) { screen = .rules }.focused($setupFocus,equals:.rules)
                     case .format:
                         TVAction(title:field.rawValue,value:RaceFormat.modeLabel(timed)) {
                             let next = format.selecting(timed:!timed)
@@ -235,7 +235,7 @@ struct GridMenu: View {
                     TVAction(title:RaceSetupField.launchTitle(selected.rawValue)) {
                         session.start(track,mode:selected == .trial ? .trial : .race,laps:laps,difficulty:difficulty,
                                       event:selected == .event,preset:preset,rules:rules,timed:timed,eventGrid:eventGrid)
-                    }.disabled(!session.canDrive).focused($startButton)
+                    }.disabled(!session.canDrive).focused($setupFocus,equals:.launch)
                 }
             }.padding(.bottom,40).frame(width:700)
                 .frame(maxHeight:.infinity,alignment:.top).focusSection()
@@ -282,14 +282,29 @@ struct GridMenu: View {
                 session.reopenQuickSetup = false
                 selected = .race
                 screen = .setup
-                circuitButton = true
+                editingCircuit = true
             }
         }
-        .onExitCommand(perform:screen == .home ? nil : back)
+        .onChange(of:screen) { previous,current in
+            switch current {
+            case .rules: setupFocus = .firstRule
+            case .setup:
+                setupFocus = .returning(fromRules:previous == .rules,editing:editingCircuit,canDrive:session.canDrive)
+            default: break
+            }
+        }
+        .onChange(of:session.canDrive) { _,available in
+            if !available && screen == .setup && setupFocus == .launch { setupFocus = .circuit }
+        }
+        .onChange(of:session.settingsOpen) { _,open in
+            if !open && screen == .home { homeFocus = .settings }
+        }
+        .onExitCommand(perform:screen == .home || session.settingsOpen ? nil : back)
     }
 }
 
 struct Intermission: View {
+    @FocusState private var selectedAction: EventMenuAction?
     @ObservedObject var session: MobileSession
     @State private var reviewLap: Int?
     private var reviewing: Bool {
@@ -305,9 +320,9 @@ struct Intermission: View {
                     if session.phase == .paused && session.usingRemote { RemoteGuide(tilt:session.usingTilt) }
                     ForEach(session.intermissionRows,id:\.self) { action in
                         Button { session.chooseIntermission(action,run:run) } label: {
-                            GridAction(name:session.intermissionTitle(action),icon:action.icon,height:90,
+                            GridAction(name:session.intermissionTitle(action),icon:action.icon,height:90,selected:selectedAction == action,
                                        padConfirm:session.gamepad != nil && !session.usingRemote)
-                        }.buttonStyle(TVPlateStyle()).focusEffectDisabled()
+                        }.buttonStyle(TVPlateStyle()).focusEffectDisabled().focused($selectedAction,equals:action)
                             .disabled(!session.canDrive && [.resume,.restart,.nextRound].contains(action))
                     }
                 }
@@ -332,6 +347,11 @@ struct Intermission: View {
                 }
             }.monospacedDigit().padding(40).frame(maxWidth:.infinity).background(.black.opacity(0.68))
         }.foregroundStyle(Color.racingCream).padding(44)
+        .onAppear {
+            if let action = session.intermissionSelection, session.intermissionRows.contains(action) {
+                selectedAction = action
+            }
+        }
         .onExitCommand { if session.phase == .paused { session.resume() } else { session.exit() } }
     }
 }

@@ -46,3 +46,22 @@ extension SetupFocusTests {
         XCTAssertEqual(event.schedule(.laps(1)).last?.length,"1 lap")
     }
 }
+
+extension SetupFocusTests {
+    func testHandoffAndRulesReturn() {
+        for count in 1...12 {
+            for i in 0..<count {
+                XCTAssertEqual(MenuFocus.scrollTarget(i,count:count,directional:false),-1)
+                XCTAssertEqual(MenuFocus.scrollTarget(i,count:count,directional:true),i)
+            }
+            XCTAssertEqual(MenuFocus.scrollTarget(count,count:count,directional:true),-1)
+        }
+        for editing in [true,false] {
+            for connected in [true,false] {
+                XCTAssertEqual(SetupFocus.returning(fromRules:true,editing:editing,canDrive:connected),.rules)
+                XCTAssertEqual(SetupFocus.returning(fromRules:false,editing:editing,canDrive:connected),
+                               connected && !editing ? .launch : .circuit)
+            }
+        }
+    }
+}
