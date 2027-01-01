@@ -606,14 +606,17 @@ inline float3 surfaceLight(float4 paint,float4 attr,float2 uv,float3 face,float3
             // floor fragments and reject the other floor of a stacked track.
             for(int i=0;i<8;i+=2) {
                 float4 body=f.glow[i], lamp=f.glow[i+1];
-                if(lamp.w==0) break;
+                if(dot(lamp.yzw,lamp.yzw)==0.f) break;
                 float2 d=p.xy-body.xy;
                 if(dot(d,d)>2.25f || abs(p.z-lamp.x)>.33f) continue;
                 float2 local=abs(UV(dot(d,body.zw),dot(d,UV(-body.w,body.z))));
-                float2 edge=max(local-UV(.59f,.405f),UV(0.f,0.f));
-                float gap=abs(length(edge)-.23f);
-                float pool=.61f*exp(-gap*gap*66.f)*(1.f-smoothstep(.22f,.34f,gap));
-                result+=lamp.yzw*pool*(.72f+.28f*texture)*smoothstep(.29f,.59f,length(d));
+                // Nearest point on either recessed side rail, with wheel and skirt occlusion.
+                float lateral=local.y-.51f;
+                float beyond=max(local.x-.41f,0.f);
+                float pool=square(.0144f/(.0144f+lateral*lateral+beyond*beyond));
+                float skirt=1.f-smoothstep(.61f,.81f,local.y);
+                float wheel=1.f-.80f*smoothstep(.34f,.56f,local.x);
+                result+=lamp.yzw*(.48f*pool*skirt*wheel*(.70f+.30f*texture)*ao);
             }
         } else if(!kart && kind!=19 && kind!=24 && kind<32) {
             // Low, two-sided bounce on vertical scenery.
