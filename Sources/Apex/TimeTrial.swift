@@ -8,11 +8,12 @@ extension TrackConditions {
 }
 
 extension Circuit {
-    static let melbourneRevision = ".layout3"
     // Ghost points and timed corner attempts belong to the layout they used.
     var timingLayout: String {
         let course = deckRoute == .malaga ? name+".deck2" : venue == .auscarts ? name+Self.melbourneRevision : worldCircuit == .ozEkarts ? name+".rails2" : venue == .driftCity ? name+".rental2" : grandPrix == .adelaideMoto || worldCircuit == .nuriootpa || worldCircuit == .pooraka ? name+".layout2" : name
-        let layout = venueTerrain != nil ? course+".layout2" : terrain != nil ? course+".terrain1" : venue == .hindmarsh ? name+".layout4" : course
+        let geometry = venueTerrain != nil ? course+".layout2" : terrain != nil ? course+".terrain1" : venue == .hindmarsh ? name+".layout4" : course
+        // Preserve old ghosts on disk, but never compare across rental grip revisions.
+        let layout = deckRoute?.isPowerPlay == true ? geometry+".rental2" : geometry
         let surface = conditions.weather == .dry && conditions.tyres == .slick ? layout : layout+"."+conditions.weather.rawValue+"."+conditions.tyres.rawValue
         return conditions.timeOfDay == .day ? surface : surface+"."+conditions.timeOfDay.rawValue
     }
@@ -85,6 +86,25 @@ struct CornerSplit: Identifiable {
     private(set) var best: Ghost?
     private var gridTiming: Ghost?
     private var previousBenchmark: TimedLap?
+    private(set) var reward: ClubColour?
+    private(set) var rewardLap: Int?
+    private(set) var recordLap: Int?
+    private(set) var improvement: Int?
+    // Score against the pre-crossing PB, not the ghost, session leader or
+    // a record already overwritten by this lap. Match the displayed precision.
+    static func gainMS(_ time: Float, over prior: Float?, clean: Bool) -> Int? {
+        guard clean, let prior, time.isFinite, prior.isFinite, time > 0, prior > time else { return nil }
+        let ms = (prior*1000).rounded()-(time*1000).rounded()
+        return ms > 0 ? Int(exactly:ms) : nil
+    }
+    var lapCue: SoundCue {
+        improvement != nil ? .bestLap : .lap
+    }
+    var sectorCue: SoundCue? {
+        guard let i = splits.indices.last, sectorColours.indices.contains(i),
+              let mark = sectorColours[i] else { return nil }
+        return mark == .purple && records.fastest.first != nil ? .splitGain : .sector
+    }
     private(set) var latest: Ghost?
     private(set) var opponent: Ghost?
     private(set) var pace: Pace
@@ -271,10 +291,12 @@ struct CornerSplit: Identifiable {
             previous = splits.count == 2 ? splits+[time] : (1...3).map { recording.time(at:length*Float($0)/3) }
             let row = TimedLap(time:time,sectors:[previous[0],previous[1]-previous[0],time-previous[1]])
             let clean = drive.lastWasClean && row.valid
+            improvement = Self.gainMS(time,over:previousBenchmark?.time,clean:clean)
+            if improvement != nil { recordLap = drive.laps }
             if clean, player == 1, !experimentalContacts, let storage {
                 let route = EventTrack.model(lap.track)
                 if GameFeatures.shipping.admits(route,reverse:lap.track.isReversed || lap.track.anticlockwise) {
-                    Mastery.record(route.name,store:storage)
+                    if let earned = Mastery.record(route.name,store:storage) { reward = earned; rewardLap = drive.laps }
                 }
             }
             if clean {

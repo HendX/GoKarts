@@ -51,7 +51,9 @@ final class DrivingEventTests: XCTestCase {
         XCTAssertTrue(s.running); XCTAssertTrue(s.menu.isEmpty)
         s.advanceDrive(1.25,Controls(gas:0.6),digital:false)
         XCTAssertEqual(s.raceEvent?.time,0.25)
-        XCTAssertEqual(s.drive.pose.input.gas,0.6,accuracy:0.001)
+        // Pausing with the throttle held during red lights must not clear the launch penalty.
+        XCTAssertEqual(s.raceEvent?.launchMessage,"Early throttle")
+        XCTAssertEqual(s.drive.pose.input.gas,0.6 * 0.36,accuracy:0.001)
         s.restartEvent()
         XCTAssertEqual(s.raceEvent?.countdown,3)
         XCTAssertEqual(s.raceEvent?.entrants.count,3)

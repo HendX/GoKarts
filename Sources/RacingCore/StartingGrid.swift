@@ -14,9 +14,13 @@ extension Circuit {
         let width: Float = singleSeater ? 2.4 : 1.64
         let right = !position.isMultiple(of:2)
         if worldCircuit == .ozEkarts {
-            // Simulation grid only. Two kart boxes would overlap on this narrow trace.
-            let station = -1.5-Float(position)*2.55
-            return GridBox(station:station,lane:0,length:length,width:width,section:section(station))
+            // Short staggered brackets in oz.onboard. Pitch is a game fit
+            // allowing the inside file to clear the bend before the straight.
+            let station = -1.75-Float(position)*1.98
+            let lane: Float = right ? -0.96 : 0.96
+            let road = section(station)
+            return GridBox(station:station,lane:lane,length:length,width:width,
+                           section:Section(point:road.across(lane),forward:road.forward))
         }
         let row = singleSeater ? position : position/2
         let frontGap: Float = venue == .hindmarsh ? 0.63 : 0.9
@@ -51,7 +55,7 @@ public struct RaceMeeting: Equatable {
         }
         public enum SecondGrid: String, Codable, CaseIterable {
             case previous = "Finish", pair = "Flip 2", reverse = "Flip all"
-            var grid: Grid { self == .previous ? .previous : .reverse(self == .pair ? 2 : 4) }
+            func grid(_ count: Int) -> Grid { self == .previous ? .previous : .reverse(self == .pair ? 2 : count) }
         }
         public enum Finale: String, Codable, CaseIterable {
             case off = "Off", standard = "Normal", double = "Double"
@@ -59,6 +63,15 @@ public struct RaceMeeting: Equatable {
         /// Generic game scoring options, independent of venue regulations.
         public enum Scoring: String, Codable, CaseIterable {
             case classic = "Classic", close = "Close", wins = "Wins"
+            // Keep existing four-kart saves intact. Larger fields award every finisher.
+            func awards(for count: Int) -> [Int] {
+                guard count > 4 else { return awards }
+                switch self {
+                case .classic: return Array([15,12,10,8,6,4,2,1].prefix(count))
+                case .close: return Array((2...count+1).reversed())
+                case .wins: return Array([24,12,8,6,4,3,2,1].prefix(count))
+                }
+            }
             public var awards: [Int] {
                 switch self {
                 case .classic: return [10,7,5,3]
@@ -91,29 +104,49 @@ public struct RaceMeeting: Equatable {
     }
     public private(set) var customRules: Rules?
     public var qualifyingLaps: Int { qualifying ? customRules?.qualifier.laps ?? 2 : 0 }
-    public static func make(_ preset: Preset, rules: Rules = Rules()) -> RaceMeeting {
-        var rounds = [Round("Heat 1",grid:.previous,kind:.heat),Round("Heat 2",grid:.reverse(4),kind:.heat)]
+    public static func make(_ preset: Preset, rules: Rules = Rules(), opponents: Int = 3) -> RaceMeeting {
+        precondition([3,5,7].contains(opponents))
+        let count = opponents+1
+        let points = (preset == .custom ? rules.scoring : Rules.Scoring.classic).awards(for:count)
+        let second = preset == .custom ? rules.second.grid(count) : Grid.reverse(count)
+        var rounds = [Round("Heat 1",grid:.previous,kind:.heat,points:points),
+                      Round("Heat 2",grid:second,kind:.heat,points:points)]
         switch preset {
         case .custom:
-            rounds[0] = Round("Heat 1",grid:.previous,kind:.heat,points:rules.scoring.awards)
-            rounds[1] = Round("Heat 2",grid:rules.second.grid,kind:.heat,points:rules.scoring.awards)
             if rules.qualifier != .off {
                 rounds.insert(Round("Qualifying",grid:.previous,kind:.qualifying),at:0)
             }
             if rules.finale != .off {
                 let scale = rules.finale == .double ? 2 : 1
-                rounds.append(Round("Final",grid:.points,kind:.final,points:rules.scoring.awards.map { $0*scale }))
+                rounds.append(Round("Final",grid:.points,kind:.final,points:points.map { $0*scale }))
             }
         case .sprint: break
-        case .cup: rounds.append(Round("Final",grid:.points,kind:.final))
+        case .cup: rounds.append(Round("Final",grid:.points,kind:.final,points:points))
         case .grandPrix:
-            rounds = [Round("Qualifying",grid:.previous,kind:.qualifying),Round("Final",grid:.previous,kind:.final)]
+            rounds = [Round("Qualifying",grid:.previous,kind:.qualifying),Round("Final",grid:.previous,kind:.final,points:points)]
         }
-        var meeting = RaceMeeting(drivers:[3,2,1,27],rounds:rounds)
+        var meeting = RaceMeeting(drivers:Array((1...opponents).reversed())+[27],rounds:rounds)
         meeting.preset = preset
         if preset == .custom { meeting.customRules = rules }
         return meeting
     }
+    /// Replay the recorded rounds through the same scoring path as live
+    /// racing. Storage, content revision and entitlements stay with the host.
+    public static func resume(_ preset: Preset, rules: Rules?, opponents: Int,
+                              results: [[Int]], times: [Int:Float]) -> RaceMeeting? {
+        guard [3,5,7].contains(opponents), (preset == .custom) == (rules != nil) else { return nil }
+        var event = make(preset,rules:rules ?? .init(),opponents:opponents)
+        guard !results.isEmpty, results.count < event.rounds.count,
+              times.values.allSatisfy({ $0.isFinite && $0 > 0 && $0 < 86400 }),
+              event.qualifying || times.isEmpty else { return nil }
+        for (n,ids) in results.enumerated() {
+            if event.qualifying {
+                guard event.recordQualifying(round:n,best:times), event.results[n] == ids else { return nil }
+            } else if !event.record(round:n,finishers:ids) { return nil }
+        }
+        return event
+    }
+
     public private(set) var preset: Preset?
     public enum Kind { case qualifying, heat, race, final }
     public enum Grid: Equatable { case previous, reverse(Int), points }
@@ -160,6 +193,7 @@ public struct RaceMeeting: Equatable {
         guard let first = scoring.first else { return "" }
         let base = first.points.map(String.init).joined(separator:" / ")
         if let last = scoring.last, last.points != first.points {
+            if drivers.count > 4 { return "Points  "+base+"   ·   2× final" }
             return "Heats  "+base+"    Final  "+last.points.map(String.init).joined(separator:" / ")
         }
         return "Points  "+base
@@ -199,5 +233,72 @@ public struct RaceMeeting: Equatable {
         for (id,award) in zip(finishers,rounds[index].points) { scores[id,default:0] += award }
         results.append(finishers)
         return true
+    }
+}
+
+extension RaceMeeting {
+    /// A snapshot after a round. Rank in the event is distinct from the last
+    /// finishing place and the next starting place, especially after a reversal.
+    public struct Report: Equatable {
+        public struct Row: Equatable {
+            public let number, rank, total, earned: Int
+            public let finish, next: Int?
+            public let time: Float?
+        }
+        public let qualifying: Bool
+        public let rows: [Row]
+        public let winner: Int?
+        public let nextTitle: String?
+    }
+
+    public var report: Report? {
+        guard let finishers = results.last else { return nil }
+        let round = rounds[index-1]
+        let timed = round.kind == .qualifying
+        let next = grid
+        let order = timed ? next : standings
+        let rows = order.enumerated().map { offset, id in
+            let place = finishers.firstIndex(of:id)
+            let award = place.flatMap { round.points.indices.contains($0) ? round.points[$0] : nil }
+            return Report.Row(number:id,rank:offset+1,total:scores[id] ?? 0,earned:timed ? 0 : award ?? 0,
+                              finish:place.map { $0+1 },next:next.firstIndex(of:id).map { $0+1 },
+                              time:timed ? qualifyingTimes[id] : nil)
+        }
+        return Report(qualifying:timed,rows:rows,winner:winner,nextTitle:complete ? nil : rounds[index].title)
+    }
+}
+
+extension RaceMeeting.Rules {
+    /// Each option carries a complete draft so switching one field preserves
+    /// every other choice. Adapters may display a segmented row or a cycler.
+    public enum Field: String, CaseIterable {
+        case qualifier = "Qualify", second = "Heat 2", scoring = "Points", finale = "Final"
+    }
+
+    public struct Choices {
+        public let titles: [String]
+        public let drafts: [RaceMeeting.Rules]
+        public let selected: Int
+        public func step(_ delta: Int) -> RaceMeeting.Rules {
+            drafts[(selected + delta.signum() + drafts.count) % drafts.count]
+        }
+    }
+
+    public func choices(_ field: Field) -> Choices {
+        func options<T: CaseIterable & RawRepresentable & Equatable>(_ path: WritableKeyPath<Self,T>) -> Choices where T.RawValue == String {
+            let values = Array(T.allCases)
+            let drafts = values.map { value in
+                var draft = self
+                draft[keyPath:path] = value
+                return draft
+            }
+            return Choices(titles:values.map(\.rawValue),drafts:drafts,selected:values.firstIndex(of:self[keyPath:path])!)
+        }
+        switch field {
+        case .qualifier: return options(\.qualifier)
+        case .second: return options(\.second)
+        case .scoring: return options(\.scoring)
+        case .finale: return options(\.finale)
+        }
     }
 }

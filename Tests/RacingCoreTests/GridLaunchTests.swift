@@ -1,9 +1,60 @@
+import Combine
+import SwiftUI
 import XCTest
 import simd
 @testable import RacingCore
 @testable import Apex
 
 final class GridLaunchTests: XCTestCase {
+    private final class FrameClock: ObservableObject {
+        let objectWillChange = ObservableObjectPublisher()
+    }
+
+    private struct HandheldHUD: View {
+        @ObservedObject var clock: FrameClock
+        let run: SoloRun
+        var body: some View {
+            GeometryReader { _ in
+                SoloHeader(clock:clock,run:run).scaledRaceHUD(0.84)
+            }
+        }
+    }
+
+    // Keep the same view and SoloRun alive between ticks. Rendering a new
+    // view per sample would mask SwiftUI reusing the initial light state.
+    @MainActor func testHandheldLightsCountDownAndClearOnRelease() throws {
+        _ = NSApplication.shared
+        let course = Course(track:Circuit(world:.powerKart),.electric,versus:.electric)
+        for racing in [false,true] {
+            let run = SoloRun(course:course,racing:racing,laps:3,difficulty:.club,storage:nil)
+            let clock = FrameClock()
+            let host = NSHostingView(rootView:HandheldHUD(clock:clock,run:run).foregroundStyle(.white))
+            host.frame = CGRect(x:0,y:0,width:844,height:120)
+            let window = NSWindow(contentRect:host.frame,styleMask:.borderless,backing:.buffered,defer:false)
+            window.contentView = host
+            defer { window.contentView = nil }
+            for expected in [3,2,1,0,0] {
+                clock.objectWillChange.send()
+                host.layoutSubtreeIfNeeded()
+                RunLoop.main.run(until:Date(timeIntervalSinceNow:0.035))
+                host.layoutSubtreeIfNeeded()
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in:host.bounds))
+                host.cacheDisplay(in:host.bounds,to:bitmap)
+                let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
+                var lamps = 0
+                var red = false
+                for x in Int(350*scale)..<Int(494*scale) {
+                    let pixel = try XCTUnwrap(bitmap.colorAt(x:x,y:Int(21*scale))?.usingColorSpace(.sRGB))
+                    let lit = pixel.redComponent > 0.65 && pixel.greenComponent < 0.55 && pixel.blueComponent < 0.5
+                    if lit && !red { lamps += 1 }
+                    red = lit
+                }
+                XCTAssertEqual(lamps,expected,"racing = \(racing), simulation lights = \(String(describing:run.lights))")
+                for _ in 0..<60 { run.advance(1/60,input:Controls()) }
+            }
+        }
+    }
+
     func testThreeRedLightsReleaseBothRaceFormatsOnTheSameTick() throws {
         for mode in [GameMode.race,.duel] {
             let s = Session.mainMenu(storage:nil)
@@ -33,7 +84,7 @@ final class GridLaunchTests: XCTestCase {
     }
 
     func testRivalsLaunchFromThePaintAndStayInLaneAtWalkingPace() throws {
-        for track in [Circuit(.hindmarsh),Circuit(.hindmarsh).reversed(),Circuit(.auscarts)] {
+        for track in [Circuit(.hindmarsh),Circuit(.hindmarsh).reversed(),Circuit(.auscarts),Circuit(world:.ozEkarts)] {
             let lap = Lap(track,.electric)
             var race = SprintRace(lap,seed:17)
             let boxes = [2,1,0].map(track.gridBox)

@@ -1,0 +1,133 @@
+format,preset,round,grid,player_points,internal_layout,opponents,finish_s,impacts
+laps,sprint,1,4,5,P1 Hindmarsh,3,38.19,3
+laps,sprint,2,2,10,P1 Hindmarsh,3,37.75,2
+laps,sprint,1,4,7,Auscarts Port Melbourne,3,53.83,8
+laps,sprint,2,3,14,Auscarts Port Melbourne,3,53.23,12
+laps,sprint,1,4,3,Drift City · Onboard study,3,25.28,1
+laps,sprint,2,1,10,Drift City · Onboard study,3,23.27,0
+laps,sprint,1,4,5,OZ EKARTS · Holden Hill · Indoor,3,40.06,6
+laps,sprint,2,2,12,OZ EKARTS · Holden Hill · Indoor,3,37.47,3
+laps,sprint,1,4,10,Power Kart Raceway · Canberra,3,46.60,4
+laps,sprint,2,4,17,Power Kart Raceway · Canberra,3,46.56,3
+laps,sprint,1,4,7,Kingston · Indoor Sprint,3,36.59,3
+laps,sprint,2,3,12,Kingston · Indoor Sprint,3,36.69,3
+laps,cup,1,4,5,P1 Hindmarsh,3,38.19,3
+laps,cup,2,2,10,P1 Hindmarsh,3,37.75,2
+laps,cup,3,4,17,P1 Hindmarsh,3,38.16,3
+laps,cup,1,4,7,Auscarts Port Melbourne,3,53.83,8
+laps,cup,2,3,14,Auscarts Port Melbourne,3,53.23,12
+laps,cup,3,1,21,Auscarts Port Melbourne,3,52.78,8
+laps,cup,1,4,3,Drift City · Onboard study,3,25.28,1
+laps,cup,2,1,10,Drift City · Onboard study,3,23.27,0
+laps,cup,3,3,15,Drift City · Onboard study,3,23.81,2
+laps,cup,1,4,5,OZ EKARTS · Holden Hill · Indoor,3,40.06,6
+laps,cup,2,2,12,OZ EKARTS · Holden Hill · Indoor,3,37.47,3
+laps,cup,3,3,17,OZ EKARTS · Holden Hill · Indoor,3,37.83,3
+laps,cup,1,4,10,Power Kart Raceway · Canberra,3,46.60,4
+laps,cup,2,4,17,Power Kart Raceway · Canberra,3,46.56,3
+laps,cup,3,1,24,Power Kart Raceway · Canberra,3,45.96,1
+laps,cup,1,4,7,Kingston · Indoor Sprint,3,36.59,3
+laps,cup,2,3,12,Kingston · Indoor Sprint,3,36.69,3
+laps,cup,3,3,17,Kingston · Indoor Sprint,3,36.58,3
+laps,gp,1,4,0,P1 Hindmarsh,3,74.22,5
+laps,gp,2,4,5,P1 Hindmarsh,3,38.24,4
+laps,gp,1,4,0,Auscarts Port Melbourne,3,104.79,18
+laps,gp,2,4,7,Auscarts Port Melbourne,3,53.83,8
+laps,gp,1,4,0,Drift City · Onboard study,3,46.94,1
+laps,gp,2,4,5,Drift City · Onboard study,3,24.09,2
+laps,gp,1,4,0,OZ EKARTS · Holden Hill · Indoor,3,75.72,9
+laps,gp,2,4,3,OZ EKARTS · Holden Hill · Indoor,3,39.10,6
+laps,gp,1,4,0,Power Kart Raceway · Canberra,3,90.91,5
+laps,gp,2,4,10,Power Kart Raceway · Canberra,3,46.60,4
+laps,gp,1,4,0,Kingston · Indoor Sprint,3,70.79,5
+laps,gp,2,4,7,Kingston · Indoor Sprint,3,36.93,5
+laps,custom,1,4,0,P1 Hindmarsh,3,110.24,7
+laps,custom,2,4,5,P1 Hindmarsh,3,38.24,4
+laps,custom,3,3,12,P1 Hindmarsh,3,38.40,6
+laps,custom,4,3,26,P1 Hindmarsh,3,38.40,6
+laps,custom,1,4,0,Auscarts Port Melbourne,3,155.76,27
+laps,custom,2,4,7,Auscarts Port Melbourne,3,53.83,8
+laps,custom,3,1,14,Auscarts Port Melbourne,3,52.78,10
+laps,custom,4,2,34,Auscarts Port Melbourne,3,52.87,8
+laps,custom,1,4,0,Drift City · Onboard study,3,68.61,1
+laps,custom,2,4,5,Drift City · Onboard study,3,24.09,2
+laps,custom,3,3,10,Drift City · Onboard study,3,23.81,2
+laps,custom,4,3,20,Drift City · Onboard study,3,23.80,0
+laps,custom,1,4,0,OZ EKARTS · Holden Hill · Indoor,3,111.39,12
+laps,custom,2,4,3,OZ EKARTS · Holden Hill · Indoor,3,39.10,6
+laps,custom,3,4,8,OZ EKARTS · Holden Hill · Indoor,3,40.06,6
+laps,custom,4,3,18,OZ EKARTS · Holden Hill · Indoor,3,38.51,5
+laps,custom,1,4,0,Power Kart Raceway · Canberra,3,135.22,6
+laps,custom,2,4,7,Power Kart Raceway · Canberra,3,46.56,3
+laps,custom,3,1,14,Power Kart Raceway · Canberra,3,45.96,1
+laps,custom,4,2,28,Power Kart Raceway · Canberra,3,46.04,2
+laps,custom,1,4,0,Kingston · Indoor Sprint,3,104.99,7
+laps,custom,2,4,7,Kingston · Indoor Sprint,3,36.93,5
+laps,custom,3,1,14,Kingston · Indoor Sprint,3,36.08,2
+laps,custom,4,2,24,Kingston · Indoor Sprint,3,36.32,3
+timed,sprint,1,4,5,P1 Hindmarsh,3,74.22,5
+timed,sprint,2,2,10,P1 Hindmarsh,3,73.78,4
+timed,sprint,1,4,7,Auscarts Port Melbourne,3,104.79,18
+timed,sprint,2,3,14,Auscarts Port Melbourne,3,104.19,22
+timed,sprint,1,4,3,Drift City · Onboard study,3,68.61,1
+timed,sprint,2,1,6,Drift City · Onboard study,3,66.60,0
+timed,sprint,1,4,5,OZ EKARTS · Holden Hill · Indoor,3,75.72,9
+timed,sprint,2,2,12,OZ EKARTS · Holden Hill · Indoor,3,73.15,6
+timed,sprint,1,4,10,Power Kart Raceway · Canberra,3,90.91,5
+timed,sprint,2,4,17,Power Kart Raceway · Canberra,3,91.24,4
+timed,sprint,1,4,7,Kingston · Indoor Sprint,3,70.79,5
+timed,sprint,2,3,12,Kingston · Indoor Sprint,3,70.89,5
+timed,cup,1,4,5,P1 Hindmarsh,3,74.22,5
+timed,cup,2,2,10,P1 Hindmarsh,3,73.78,4
+timed,cup,3,4,17,P1 Hindmarsh,3,74.19,5
+timed,cup,1,4,7,Auscarts Port Melbourne,3,104.79,18
+timed,cup,2,3,14,Auscarts Port Melbourne,3,104.19,22
+timed,cup,3,1,21,Auscarts Port Melbourne,3,103.60,15
+timed,cup,1,4,3,Drift City · Onboard study,3,68.61,1
+timed,cup,2,1,6,Drift City · Onboard study,3,66.60,0
+timed,cup,3,4,9,Drift City · Onboard study,3,67.31,1
+timed,cup,1,4,5,OZ EKARTS · Holden Hill · Indoor,3,75.72,9
+timed,cup,2,2,12,OZ EKARTS · Holden Hill · Indoor,3,73.15,6
+timed,cup,3,3,17,OZ EKARTS · Holden Hill · Indoor,3,73.51,6
+timed,cup,1,4,10,Power Kart Raceway · Canberra,3,90.91,5
+timed,cup,2,4,17,Power Kart Raceway · Canberra,3,91.24,4
+timed,cup,3,1,27,Power Kart Raceway · Canberra,3,90.25,3
+timed,cup,1,4,7,Kingston · Indoor Sprint,3,70.79,5
+timed,cup,2,3,12,Kingston · Indoor Sprint,3,70.89,5
+timed,cup,3,3,17,Kingston · Indoor Sprint,3,70.77,5
+timed,gp,1,4,0,P1 Hindmarsh,3,74.22,5
+timed,gp,2,4,5,P1 Hindmarsh,3,74.27,6
+timed,gp,1,4,0,Auscarts Port Melbourne,3,104.79,18
+timed,gp,2,4,7,Auscarts Port Melbourne,3,104.79,18
+timed,gp,1,4,0,Drift City · Onboard study,3,46.94,1
+timed,gp,2,4,3,Drift City · Onboard study,3,67.42,2
+timed,gp,1,4,0,OZ EKARTS · Holden Hill · Indoor,3,75.72,9
+timed,gp,2,4,3,OZ EKARTS · Holden Hill · Indoor,3,74.78,9
+timed,gp,1,4,0,Power Kart Raceway · Canberra,3,90.91,5
+timed,gp,2,4,10,Power Kart Raceway · Canberra,3,90.91,5
+timed,gp,1,4,0,Kingston · Indoor Sprint,3,70.79,5
+timed,gp,2,4,7,Kingston · Indoor Sprint,3,71.14,7
+timed,custom,1,4,0,P1 Hindmarsh,3,110.24,7
+timed,custom,2,4,5,P1 Hindmarsh,3,74.27,6
+timed,custom,3,3,12,P1 Hindmarsh,3,74.42,8
+timed,custom,4,3,26,P1 Hindmarsh,3,74.42,8
+timed,custom,1,4,0,Auscarts Port Melbourne,3,155.76,27
+timed,custom,2,4,7,Auscarts Port Melbourne,3,104.79,18
+timed,custom,3,1,14,Auscarts Port Melbourne,3,103.75,19
+timed,custom,4,2,34,Auscarts Port Melbourne,3,103.69,15
+timed,custom,1,4,0,Drift City · Onboard study,3,68.61,1
+timed,custom,2,4,3,Drift City · Onboard study,3,67.42,2
+timed,custom,3,4,6,Drift City · Onboard study,3,68.61,1
+timed,custom,4,4,12,Drift City · Onboard study,3,67.18,2
+timed,custom,1,4,0,OZ EKARTS · Holden Hill · Indoor,3,111.39,12
+timed,custom,2,4,3,OZ EKARTS · Holden Hill · Indoor,3,74.78,9
+timed,custom,3,4,8,OZ EKARTS · Holden Hill · Indoor,3,75.72,9
+timed,custom,4,3,18,OZ EKARTS · Holden Hill · Indoor,3,74.18,8
+timed,custom,1,4,0,Power Kart Raceway · Canberra,3,135.22,6
+timed,custom,2,4,7,Power Kart Raceway · Canberra,3,90.86,4
+timed,custom,3,1,14,Power Kart Raceway · Canberra,3,90.26,2
+timed,custom,4,2,28,Power Kart Raceway · Canberra,3,90.35,3
+timed,custom,1,4,0,Kingston · Indoor Sprint,3,104.99,7
+timed,custom,2,4,7,Kingston · Indoor Sprint,3,71.14,7
+timed,custom,3,1,14,Kingston · Indoor Sprint,3,70.28,4
+timed,custom,4,2,24,Kingston · Indoor Sprint,3,70.52,5

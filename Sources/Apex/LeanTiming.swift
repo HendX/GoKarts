@@ -114,3 +114,26 @@ struct LeanAttempt {
         } else if cue == .centre || cue == .prepare { reset() }
     }
 }
+
+/// Strength relative to the original automatic weight shift. Manual lean
+/// keeps its own controls and always takes priority.
+enum AutoLean: Int, CaseIterable {
+    case off = 0, quarter = 25, half = 50, strong = 75, full = 100
+    static let key = "apex.autoLeanPercent"
+    var label: String { self == .off ? "Off" : "\(rawValue)%" }
+    static func saved(_ storage: UserDefaults?) -> Self {
+        if let number = storage?.object(forKey:key) as? Int, let value = Self(rawValue:number) { return value }
+        return storage?.bool(forKey:"apex.autoLean") == true ? .full : .off
+    }
+
+    func command(for car: Drive, course: Course) -> Float {
+        guard self != .off, car.lap.vehicle != .formula, car.pose.speed > 1,
+              !car.inReverse, !car.wrongWay else { return 0 }
+        let motion = car.motion
+        let baseline = LeanReading(motion,car.lap.vehicle).baseline
+        let cue = course.leanTiming.cue(at:car.lap.time(at:car.pose.station),
+                                        lateral:motion.lateral,insideLoad:baseline,repeating:nil)
+        guard cue == .shift else { return 0 }
+        return clamp(motion.lateral/9.81,-0.55,0.55)*Float(rawValue)/100
+    }
+}

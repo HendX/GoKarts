@@ -10,6 +10,15 @@ struct GameFeatures {
     enum Edition { case development, internalTest, circuitPreview, consumer, venue }
     let edition: Edition
     static let shipping = Self(edition:.consumer)
+    // A review archive has its own preferences and event saves. A copied
+    // review flag alone must never expand a consumer build's roster.
+    static func mobileEdition(identifier: String?, review: Bool) -> Self {
+        guard review, identifier == "local.apex.kartlab.indoorpreview" else { return .shipping }
+        return Self(edition:.circuitPreview)
+    }
+    static let mobile = mobileEdition(identifier:Bundle.main.bundleIdentifier,
+        review:Bundle.main.object(forInfoDictionaryKey:"EmuInternalCircuitReview") as? Bool == true)
+
     static let development = Self(edition:.development)
     var twoPlayer: Bool { edition == .development }
     var network: Bool { edition == .development }
@@ -32,10 +41,18 @@ struct GameFeatures {
         guard !track.isGP, track.admission.released, !reverse || track.allowsReverse else { return false }
         return researchAccess || (!reverse && Self.candidates.contains(track.name))
     }
+    // Offline catalogue shared by every consumer and playtest build. Keep
+    // these fixed configurations separate from mastery and network eligibility.
+    static let offlineAdditions: Set<EventTrack> = [
+        .world(.oxley), .world(.thomastown), .world(.bayswater),
+        .world(.moorePark), .world(.mooreInfield), .world(.mooreSprint),
+        .deck(.bibraLake), .deck(.joondalup), .deck(.malaga),
+        .deck(.braybrook), .deck(.campbellfield), .deck(.moorabbin)
+    ]
     // The user-supplied filmed loop is explicitly selectable offline.
     // Keep it outside candidate counts, online play, mastery and auto-resume.
     func admitsOffline(_ track: EventTrack, reverse: Bool = false) -> Bool {
-        if edition == .circuitPreview && (track == .world(.oxley) || track.isPowerPlay) { return !reverse && track.admission.released }
+        if electricOnly && Self.offlineAdditions.contains(track) { return !reverse && track.admission.released }
         if electricOnly && !reverse && track == .deck(.driftCity) && track.admission == .study {
             return true
         }
@@ -55,7 +72,7 @@ enum GameMode: String, CaseIterable, Codable {
     case trial = "Time Trial", race = "Race", duel = "Two-player race", online = "Online race", practice = "Practice"
     var isRace: Bool { self == .race || self == .duel || self == .online }
 }
-enum GamePage { case home, online, tracks, clubRecords, vehicles, kartPicker, kartSetup, pause, settings, assists, ghosts, sessionInfo, finish }
+enum GamePage { case home, online, tracks, clubRecords, vehicles, kartPicker, kartSetup, pause, settings, audio, display, assists, ghosts, sessionInfo, finish }
 
 enum EventMenuAction: String {
     case sessionInfo = "Session details", resume = "Resume", settings = "Settings", assists = "Assists", tools = "Practice tools", drills = "Formula drills"
@@ -63,6 +80,28 @@ enum EventMenuAction: String {
     case garage = "Race setup"
     case ghosts = "Choose ghost"
     case restart = "Restart", lobby = "Return to lobby", exit = "Main Menu"
+
+    static let pauseRows: [Self] = [.resume,.settings,.restart,.exit]
+
+    static func mobileRows(paused: Bool, hasNext: Bool) -> [Self] {
+        if paused { return pauseRows }
+        return (hasNext ? [.nextRound] : []) + [.restart,.settings,.exit]
+    }
+
+    func moving(_ delta: Int, in rows: [Self]) -> Self {
+        guard let i = rows.firstIndex(of:self) else { return rows.first ?? self }
+        return rows[min(rows.count-1,max(0,i+delta))]
+    }
+
+    func title(in meeting: RaceMeeting?) -> String {
+        if let meeting {
+            if self == .restart { return "Retry "+meeting.rounds[meeting.index].title.lowercased() }
+            if self == .nextRound, let next = meeting.rounds.dropFirst(meeting.index+1).first {
+                return "Start "+next.title.lowercased()
+            }
+        }
+        return rawValue
+    }
 
     var icon: String {
         switch self {
@@ -84,12 +123,16 @@ enum EventMenuAction: String {
 
 extension WorldCircuit {
     var localRoutes: [WorldCircuit] {
+        if isMoorePark { return [.moorePark,.mooreInfield,.mooreSprint] }
         if southern { return [.bolivar,.bolivarClassic] }
         if evanston { return [.xkarts,.xkartsJunior] }
         return [self]
     }
     var routeLabel: String {
         switch self {
+        case .moorePark: "Main 2024"
+        case .mooreInfield: "Infield"
+        case .mooreSprint: "Sprint"
         case .bolivar: "Championship"
         case .bolivarClassic: "Classic"
         case .xkarts: "Adult"
@@ -99,40 +142,33 @@ extension WorldCircuit {
     }
 }
 
-enum EventTrack: Hashable {
-    case kart(Venue), layout(KartLayout), deck(DeckRoute), world(WorldCircuit), gp(GrandPrix)
-    // Keep the original Australian list order and append the new rental venues together.
-    private static let northern: [WorldCircuit] = [.ozEkarts,.bolivar,.bolivarClassic,.xkarts,.xkartsJunior,.mallala]
-    static let all: [Self] = [.kart(.hindmarsh),.kart(.auscarts),.kart(.fortWayne)]
-        + KartLayout.allCases.map(Self.layout) + DeckRoute.allCases.filter { $0 != .driftCity && !$0.isPowerPlay }.map(Self.deck)
-        + WorldCircuit.allCases.filter { !northern.contains($0) && $0 != .powerKart && $0 != .kingston && $0 != .oxley }.map(Self.world)
-        + [.deck(.driftCity)] + northern.map(Self.world) + [.world(.powerKart),.world(.kingston),.world(.oxley),.deck(.bibraLake),.deck(.joondalup),.deck(.malaga),.deck(.braybrook),.deck(.campbellfield),.deck(.moorabbin)]
-    var name: String {
-        switch self {
-        case .world(let circuit): return circuit.rawValue
-        case .deck(let route): return route.name
-        case .kart(let venue): return venue.rawValue
-        case .layout(let layout): return layout.venue.rawValue+" · "+layout.rawValue
-        case .gp(let gp): return gp.rawValue
-        }
-    }
+typealias EventTrack = CircuitID
+
+extension EventTrack {
     static let sites = all.filter { item in
         if case .world(let route) = item { return route == route.localRoutes.first }
         if case .deck(let route) = item { return route == route.venue.deckRoutes.first }
         if case .layout(let route) = item { return route == route.venue.kartLayouts.first }
         return true
     }
+    var isVictorianPlan: Bool { self == .world(.thomastown) || self == .world(.bayswater) }
+    var isMoorePark: Bool {
+        if case .world(let route) = self { return route.isMoorePark }
+        return false
+    }
     var siteName: String {
         switch self {
         case .deck(let route): route.venue.rawValue
         case .layout(let route): route.venue.rawValue
+        case .world(let route) where route.isMoorePark: "Moore Park"
         case .world(let route) where route.southern: "Southern Go Kart Club"
         case .world(let route) where route.evanston: "X Karts · Evanston South"
         default: name
         }
     }
     func directionName(reverse: Bool) -> String {
-        if self == .world(.ozEkarts) { return "Clockwise" }
+        if self == .world(.bayswater) { return "Custom anticlockwise" }
+        if isMoorePark || self == .world(.thomastown) || self == .world(.ozEkarts) { return "Clockwise" }
         if self == .world(.oxley) { return "Custom clockwise" }
         if self == .deck(.campbellfield) { return "Clockwise" }
         if isPowerPlay || self == .world(.kingston) || self == .world(.powerKart) { return "Anticlockwise" }
@@ -159,11 +195,12 @@ enum EventTrack: Hashable {
         case .world(let site) where Self.northern.contains(site): "SA"
         case .world(.pooraka), .world(.kartmania), .deck(.driftCity),
              .kart(.hindmarsh), .world(.nuriootpa), .world(.portElliot): "SA"
-        case .kart(.auscarts): "VIC"
+        case .kart(.auscarts), .world(.bayswater), .world(.thomastown): "VIC"
         case .world(.powerKart): "ACT"
         case .world(.kingston): "TAS"
         case .deck(let route) where route.isPerth: "WA"
         case .deck(let route) where route.isVictorianRental: "VIC"
+        case .world(let route) where route.isMoorePark: "NSW"
         case .world(.oxley): "QLD"
         case .layout(let layout) where layout.venue == .monarto || layout.venue == .theBend: "SA"
         default: nil
@@ -227,14 +264,7 @@ enum EventTrack: Hashable {
     }
 
     func circuit(reverse: Bool, terrain: TerrainGrid?) -> Circuit {
-        var track: Circuit
-        switch self {
-        case .world(let site): track = Circuit(world:site)
-        case .deck(let route): track = Circuit(deckRoute:route)
-        case .kart(let venue): track = Circuit(venue)
-        case .gp(let gp): track = Circuit(grandPrix:gp)
-        case .layout(let layout): track = Circuit(kartLayout:layout,anticlockwise:reverse && isMonarto)
-        }
+        var track = makeCircuit(anticlockwise:reverse && isMonarto)
         track.terrain = hasTerrain ? terrain : nil
         return reverse && !isMonarto && allowsReverse ? track.reversed() : track
     }
@@ -253,27 +283,33 @@ enum CircuitFilter: String, CaseIterable {
     }
 }
 
+extension Circuit {
+    static let melbourneRevision = ".layout3.rental2"
+}
+
 /// Restore only accepted session boundaries. Rebuild the rules and score
 /// from validated results instead of trusting a persisted grid or points.
-struct MobileMeetingSave: Codable {
+struct LocalMeetingSave: Codable {
     static let key = "apex.mobileMeeting.v1"
     let circuit: String
     let preset: RaceMeeting.Preset
     let rules: RaceMeeting.Rules?
     let timingLayout: String?
     let timed: Bool?
+    let opponents: Int?
     let results: [[Int]]
     let times: [Int:Float]
     let difficulty: RaceDifficulty
     let laps: Int
     let night: Bool
 
-    init?(_ meeting: RaceMeeting, track: EventTrack, difficulty: RaceDifficulty, laps: Int, night: Bool, timed: Bool = false) {
+    init?(_ meeting: RaceMeeting, track: CircuitID, difficulty: RaceDifficulty, laps: Int, night: Bool, timed: Bool = false) {
         guard let preset = meeting.preset, !meeting.complete, meeting.index > 0 else { return nil }
         self.circuit = track.name
         self.preset = preset
         self.timed = timed
         self.rules = meeting.customRules
+        opponents = meeting.drivers.count-1
         timingLayout = track == .kart(.auscarts) ? Circuit.melbourneRevision : nil
         self.results = meeting.results
         self.times = meeting.qualifyingTimes
@@ -281,20 +317,61 @@ struct MobileMeetingSave: Codable {
         self.laps = laps
         self.night = night
     }
-    func restore(for track: EventTrack) -> RaceMeeting? {
-        if track == .kart(.auscarts), timingLayout != Circuit.melbourneRevision { return nil }
-        guard (preset == .custom) == (rules != nil) else { return nil }
-        var event = RaceMeeting.make(preset,rules:rules ?? .init())
-        guard track.name == circuit, GameFeatures.shipping.admitsOffline(track),
-              (1...12).contains(laps), !results.isEmpty, results.count < event.rounds.count,
-              times.values.allSatisfy({ $0.isFinite && $0 > 0 && $0 < 86400 }),
-              event.qualifying || times.isEmpty else { return nil }
-        for (n,ids) in results.enumerated() {
-            if event.qualifying {
-                guard event.recordQualifying(round:n,best:times), event.results[n] == ids else { return nil }
-            } else if !event.record(round:n,finishers:ids) { return nil }
+    static func load(from storage: UserDefaults) -> Self? {
+        storage.data(forKey:key).flatMap { try? PropertyListDecoder().decode(Self.self,from:$0) }
+    }
+
+    // A retry replaces the preceding result. Only the final of this event
+    // may consume its saved grid. Never remove a save on encoding failure.
+    static func commit(_ result: RaceMeeting, after previous: RaceMeeting, track: CircuitID,
+                         difficulty: RaceDifficulty, laps: Int, night: Bool, timed: Bool,
+                         storage: UserDefaults) throws -> Self? {
+        guard result.index == previous.index + 1, result.rounds == previous.rounds, result.drivers == previous.drivers,
+              result.results.dropLast().elementsEqual(previous.results) else {
+            throw CocoaError(.fileWriteUnknown)
         }
-        return event
+        if result.complete {
+            let saved = load(from:storage)
+            guard let saved, saved.rebuild(for:track) == previous,
+                  saved.laps == laps, (saved.timed ?? false) == timed,
+                  saved.night == night, saved.difficulty == difficulty else { return saved }
+            storage.removeObject(forKey:key)
+            return nil
+        }
+        guard let next = Self(result,track:track,difficulty:difficulty,laps:laps,night:night,timed:timed),
+              next.rebuild(for:track) == result else { throw CocoaError(.fileWriteUnknown) }
+        let data = try PropertyListEncoder().encode(next)
+        storage.set(data,forKey:key)
+        return next
+    }
+
+    func rebuild(for track: CircuitID) -> RaceMeeting? {
+        if track == .kart(.auscarts), timingLayout != Circuit.melbourneRevision { return nil }
+        guard track.name == circuit,
+              RaceFormat.lengths.contains(laps) else { return nil }
+        return RaceMeeting.resume(preset,rules:rules,opponents:opponents ?? 3,results:results,times:times)
+    }
+}
+
+// Preserve existing Apple callers and the on-disk v1 key. Admission is a host policy.
+typealias MobileMeetingSave = LocalMeetingSave
+
+extension LocalMeetingSave {
+    func resumeTrack(features: GameFeatures = .shipping) -> EventTrack? {
+        EventTrack.all.first { $0.name == circuit && restore(for:$0,features:features) != nil }
+    }
+
+    static func classify(_ result: RaceMeeting, after previous: RaceMeeting, track: EventTrack,
+                         difficulty: RaceDifficulty, laps: Int, night: Bool, timed: Bool,
+                         storage: UserDefaults, features: GameFeatures = .shipping) throws -> Self? {
+        guard features.electricOnly, features.admitsOffline(track) else { throw CocoaError(.fileWriteUnknown) }
+        return try commit(result,after:previous,track:track,difficulty:difficulty,laps:laps,
+                          night:night,timed:timed,storage:storage)
+    }
+
+    func restore(for track: EventTrack, features: GameFeatures = .shipping) -> RaceMeeting? {
+        guard features.electricOnly, features.admitsOffline(track) else { return nil }
+        return rebuild(for:track)
     }
 }
 
@@ -333,7 +410,7 @@ extension Session {
         }
         if let data = storage?.data(forKey:SavedKartEvent.key),
            let saved = try? PropertyListDecoder().decode(SavedKartEvent.self,from:data), saved.valid, !features.electricOnly || saved.vehicle == .electric,
-           let route = saved.circuit, features.admits(route,reverse:saved.reversed) {
+           let route = saved.circuit, route.admission.released, features.admitsOffline(route,reverse:saved.reversed) {
             s.lastKartEvent = saved
         }
         s.menu = [.home]
@@ -348,6 +425,9 @@ extension Session {
         pause()
         meeting = nil
         eventMode = mode
+        if mode == .trial, let storage = trial.storage {
+            nightLighting = storage.bool(forKey:"apex.trialNight")
+        }
         menu = mode == .online ? [.home,.online,.tracks] : [.home,.tracks]
         pickTrack(permitsTrack(eventTrack) ? eventTrack : .kart(.hindmarsh))
     }
@@ -379,7 +459,7 @@ extension Session {
     }
 
     func driveAgain() {
-        guard let saved = lastKartEvent, let circuit = saved.circuit, saved.valid, !features.electricOnly || saved.vehicle == .electric, features.admits(circuit,reverse:saved.reversed) else { return }
+        guard let saved = lastKartEvent, let circuit = saved.circuit, saved.valid, !features.electricOnly || saved.vehicle == .electric, features.admitsOffline(circuit,reverse:saved.reversed) else { return }
         chooseMode(saved.mode)
         circuitFilter = .all
         pickTrack(circuit)
@@ -409,6 +489,28 @@ extension Session {
         eventConditions.weather = weather
         eventConditions.tyres = weather.recommendedTyres
     }
+    // The electric browser prepares a race-ready course on its preview worker.
+    // Show setup immediately even when the driver beats the 65 ms debounce.
+    func selectCatalogueCircuit(_ site: EventTrack) {
+        guard features.electricOnly, menu.last == .tracks, permitsTrack(site) else { return }
+        browseSite(site)
+        selectedVehicle = .electric
+        garageTrack = eventTrack
+        awaitingCatalogueCourse = true
+        if let ready = catalogueCourse { acceptCatalogueCourse(ready) }
+        menu.append(.vehicles)
+    }
+
+    func acceptCatalogueCourse(_ ready: Course) {
+        guard features.electricOnly, menu.contains(.tracks), ready.lap.vehicle == .electric,
+              EventTrack.model(ready.lap.track) == eventTrack else { return }
+        catalogueCourse = ready
+        if awaitingCatalogueCourse {
+            course = ready
+            awaitingCatalogueCourse = false
+        }
+    }
+
     func enterGarage() {
         guard permitsTrack(eventTrack) else { return }
         if features.electricOnly || garageTrack != eventTrack {
@@ -435,6 +537,11 @@ extension Session {
     func startEvent() {
         guard !features.electricOnly || selectedVehicle == .electric else { return }
         guard eventMode.map(features.allows) ?? false else { return }
+        // Immediate Start must never launch the previously selected circuit.
+        if awaitingCatalogueCourse {
+            prepareVehicle(selectedVehicle)
+            awaitingCatalogueCourse = false
+        }
         guard features.researchAccess || (!reverseGrid && !track.isReversed && !track.anticlockwise) else { return }
         guard eventMode != .online, permitsTrack(eventTrack), permitsTrack(.model(track)) else { return }
         guard eventMode != .duel || enoughControllers else { return }
@@ -476,7 +583,7 @@ extension Session {
             return
         }
         pause()
-        raceEvent = eventMode?.isRace == true ? SprintRace(course.lap,withRivals:eventMode != .duel,format:meeting.flatMap { $0.qualifying ? .laps($0.qualifyingLaps) : nil } ?? raceFormat,difficulty:raceDifficulty,seed:fieldSeed,setup:retainedLab?.setup ?? FormulaSetup(),damage:formulaDamage,grid:meeting?.grid) : nil
+        raceEvent = eventMode?.isRace == true ? SprintRace(course.lap,withRivals:eventMode != .duel,format:raceFormat.session(meeting),difficulty:raceDifficulty,seed:fieldSeed,setup:retainedLab?.setup ?? FormulaSetup(),damage:formulaDamage,grid:meeting?.grid,opponents:vehicle == .formula ? 3 : quickGrid.opponents) : nil
         flagTime = nil
         resetDrive(gridPosition:raceEvent?.startingOrder.firstIndex(of:27))
         if eventMode == .trial, let saved = trial.storage?.string(forKey:"apex.trial.ghost"), let pace = Pace(rawValue:saved) {
@@ -504,7 +611,7 @@ extension Session {
             return meeting.index+1 < meeting.rounds.count ? [.nextRound,.restart,.exit] : [.restart,.exit]
         }
         guard menu.last == .pause else { return raceEvent == nil ? [.restart,.exit] : [.restart,.garage,.exit] }
-        if features.electricOnly { return [.resume,.settings,.exit] }
+        if features.electricOnly { return EventMenuAction.pauseRows }
         var actions: [EventMenuAction] = [.resume,.settings,.assists]
         if eventMode == .trial { actions.append(.ghosts) }
         if eventMode == .practice {
@@ -518,7 +625,13 @@ extension Session {
     func performEventAction(_ action: EventMenuAction) {
         switch action {
         case .nextRound:
-            guard menu.last == .finish, let result = classifiedMeeting, !result.complete else { return }
+            guard menu.last == .finish, eventMenuActions.contains(.nextRound), flagTime != nil else { return }
+            guard let result = classifiedMeeting else {
+                nextRoundQueued.toggle()
+                playSound(nextRoundQueued ? .confirm : .back)
+                return
+            }
+            guard !result.complete else { return }
             meeting = result
             restartEvent()
         case .resume: resumeEvent()
@@ -566,8 +679,11 @@ extension Session {
     func leaveEvent() {
         if eventMode == .online { online.close(); online = OnlineRace() }
         pause()
+        if features.electricOnly {
+            nav.returningMode = meeting != nil ? .event : eventMode == .race ? .quick : .trial
+        }
         meeting = nil; flagTime = nil
-        lab = nil; raceEvent = nil; second = nil; eventMode = nil; panel = nil
+        lab = nil; trialField = nil; raceEvent = nil; second = nil; eventMode = nil; panel = nil
         if let previous = inputBeforeDuel {
             chooseInput(previous,persist:false)
             inputBeforeDuel = nil
@@ -586,8 +702,15 @@ extension Session {
             else { leaveEvent() }
         case .pause: resumeEvent()
         case .finish:
-            if eventMode == .online { returnToOnlineLobby() } else { leaveEvent() }
-        case .sessionInfo,.settings,.assists,.ghosts,.tracks,.clubRecords,.vehicles,.kartPicker,.kartSetup: menu.removeLast()
+            if eventMode == .online { returnToOnlineLobby() }
+            else if nextRoundQueued {
+                nextRoundQueued = false
+                playSound(.back)
+            } else if meeting != nil && classifiedMeeting?.complete != true {
+                // Back should never erase a multi-round event by itself.
+                selectedEventAction = .exit
+            } else { leaveEvent() }
+        case .sessionInfo,.settings,.audio,.display,.assists,.ghosts,.tracks,.clubRecords,.vehicles,.kartPicker,.kartSetup: menu.removeLast()
         case .home,.none: break
         }
     }
@@ -604,13 +727,21 @@ extension Session {
         configureMeeting(preset:saved.flatMap(RaceMeeting.Preset.init(rawValue:)) ?? .cup)
     }
 
+    func setMeetingGrid(_ size: QuickGrid) {
+        guard let meeting, let preset = meeting.preset, meeting.index == 0, menu.last == .vehicles else { return }
+        trial.storage?.set(size.rawValue,forKey:"apex.meetingGrid")
+        self.meeting = .make(preset,rules:meeting.customRules ?? .init(),opponents:size.opponents)
+    }
+
     func configureMeeting(final: Bool) { configureMeeting(preset:final ? .cup : .sprint) }
 
     func configureMeeting(preset: RaceMeeting.Preset, rules: RaceMeeting.Rules? = nil) {
         guard eventMode == .race, menu.contains(.tracks) else { return }
         let key = "apex.eventRules.v1"
         let saved = trial.storage?.data(forKey:key).flatMap { try? PropertyListDecoder().decode(RaceMeeting.Rules.self,from:$0) }
-        meeting = .make(preset,rules:rules ?? saved ?? .init())
+        let savedGrid = trial.storage?.string(forKey:"apex.meetingGrid").flatMap(QuickGrid.init) ?? .four
+        let opponents = meeting.map { $0.drivers.count-1 } ?? savedGrid.opponents
+        meeting = .make(preset,rules:rules ?? saved ?? .init(),opponents:opponents)
         if let rules, let data = try? PropertyListEncoder().encode(rules) { trial.storage?.set(data,forKey:key) }
         trial.storage?.set(preset.rawValue,forKey:"apex.meetingPreset")
     }

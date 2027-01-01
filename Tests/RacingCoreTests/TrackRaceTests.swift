@@ -328,6 +328,18 @@ extension TrackRaceTests {
 }
 
 extension TrackRaceTests {
+    @MainActor func testReverseKeepsInstrumentSize() throws {
+        let pose = Lap(Circuit(.hindmarsh),.electric).pose(at:0)
+        for compact in [true,false] {
+            func size(_ reverse: Bool) throws -> CGSize {
+                let hud = DrivingInstruments(pose:pose,vehicle:.electric,formula:nil,showBattery:false,compact:compact,reverse:reverse)
+                let image = try XCTUnwrap(ImageRenderer(content:hud).cgImage)
+                return CGSize(width:image.width,height:image.height)
+            }
+            XCTAssertEqual(try size(false),try size(true))
+        }
+    }
+
     @MainActor func testThreeDigitHUDAndIndependentSecondViewRenderOffscreen() throws {
         let s = Session.mainMenu(storage:nil)
         s.padCount = 2

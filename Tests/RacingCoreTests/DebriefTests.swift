@@ -3,6 +3,27 @@ import XCTest
 import RacingCore
 
 final class DebriefTests: XCTestCase {
+    @MainActor func testLocalResultsAndTower() throws {
+        let s = Session.mainMenu(storage:nil)
+        var race = SprintRace(s.course.lap,opponents:7)
+        race.time = 10
+        let retired = try XCTUnwrap(race.tower(playerDistance:100,playerRetired:true).last)
+        XCTAssertEqual(retired.id,27)
+        XCTAssertEqual(retired.rank,8)
+        XCTAssertEqual(retired.interval,"DNF")
+        race.playerFinish = 10
+        let order = RaceOrder(race:race,drive:s.drive)
+        XCTAssertTrue(order.provisional)
+        XCTAssertEqual(order.rows.map(\.number),RaceOrder(s,race:race).rows.map(\.number))
+        race.time = 34.9
+        XCTAssertTrue(RaceOrder(race:race,drive:s.drive).provisional)
+        race.time = 35
+        let closed = RaceOrder(race:race,drive:s.drive)
+        XCTAssertFalse(closed.provisional)
+        XCTAssertEqual(closed.rows.count,8)
+        XCTAssertEqual(closed.gap(try XCTUnwrap(closed.rows.first(where: \.pending))),"—")
+    }
+
     @MainActor func testTimedClassificationKeepsPendingGapBlankAndUsesWholeLaps() throws {
         let s = Session.mainMenu(storage:nil)
         s.eventMode = .online

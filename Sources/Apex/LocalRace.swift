@@ -43,7 +43,7 @@ extension Session {
     var racingField: [RaceEntry] {
         if eventMode == .online { return online.seats.compactMap { online.peers[$0] }.filter { !$0.disconnected }.compactMap(\.entry) }
         if let second { return [humanEntry(second.drive,number:28,pose:second.visiblePose)] }
-        return raceEvent?.entrants ?? []
+        return raceEvent?.entrants ?? trialField?.entrants ?? []
     }
     func humanEntry(_ car: Drive,number: Int,pose: Pose) -> RaceEntry {
         RaceEntry(number:number,name:"Player "+String(number-26),
@@ -52,7 +52,7 @@ extension Session {
     func secondScene(_ player: LocalDriver, forecast: PedalForecast? = nil) -> Scene {
         var view = Scene(course:course,pose:player.visiblePose,camera:player.finish == nil ? player.camera : .chase,guide:player.finish == nil && !player.drive.inPitLane && guide,compare:false,motion:player.cooldown.map { course.lap.motion(at:$0.pose.station) } ?? player.drive.motion,
               livePedals:forecast,driverNumber:28,driverPaint:rgb(0x47bcec),running:playing || player.finish != nil,
-              racers:[humanEntry(drive,number:27,pose:pose)],trackside:player.finish != nil,lookingBack:player.finish == nil && player.lookingBack,timingScreenData:TimingScreenData(player.drive,player.timing),weatherTime:weatherElapsed,emission:WheelEmission(player.drive),driverLens:driverLens,startLights:raceEvent?.startLights)
+              racers:[humanEntry(drive,number:27,pose:pose)],trackside:player.finish != nil,lookingBack:player.finish == nil && player.lookingBack,timingScreenData:TimingScreenData(player.drive,player.timing),lapElapsed:player.drive.elapsed,weatherTime:weatherElapsed,emission:WheelEmission(player.drive),driverLens:driverLens,startLights:raceEvent?.startLights)
         sampleKarts(&view,local:player.drive,other:drive)
         return view
     }
@@ -78,9 +78,32 @@ extension Session {
         }
     }
 
+    func primaryControllerChanged(lostDriver: Bool) {
+        guard source == .gamepad, eventMode != .online, second == nil else { return }
+        if lostDriver {
+            stopPadRumble()
+            nextRoundQueued = false
+            if playing && menu.isEmpty && eventMode != nil { pauseMenu() }
+        }
+    }
+
+    // A fresh install has no driving profile. A connected pad must also
+    // work if the player used a mouse to launch the race.
+    func updateDefaultPad(connected: Bool) {
+        guard second == nil, !menu.isEmpty, menu.first == .home,
+              source == .keyboard || source == .gamepad,
+              trial.storage?.string(forKey:"apex.input") == nil else { return }
+        let next: Source = connected ? .gamepad : .keyboard
+        if source != next { chooseInput(next,persist:false) }
+    }
+
     func pollControllers(time: Double,dt: Float) {
         let devices = GCController.controllers().filter { $0.extendedGamepad != nil }
+        let previousDriver = seats.seats[0]
         seats.update(devices.map(ObjectIdentifier.init))
+        if previousDriver != seats.seats[0] {
+            primaryControllerChanged(lostDriver:previousDriver != nil)
+        }
         func pad(_ i: Int) -> GCExtendedGamepad? {
             devices.first { ObjectIdentifier($0) == seats.seats[i] }?.extendedGamepad
         }
@@ -89,6 +112,16 @@ extension Session {
             if first?.controller?.playerIndex != .index1 { first?.controller?.playerIndex = .index1 }
             if next?.controller?.playerIndex != .index2 { next?.controller?.playerIndex = .index2 }
         }
+        if previousDriver != seats.seats[0] {
+            updateDefaultPad(connected:first != nil)
+        }
+        #if DEBUG
+        if lastPadReport != true || previousDriver != seats.seats[0] {
+            lastPadReport = true
+            NSLog("[Drive] controllers %d · primary %@ · driving input %@",devices.count,
+                  first?.controller?.vendorName ?? "none",source.rawValue)
+        }
+        #endif
         firstPad = first
         secondPad = next
         if padCount != min(2,devices.count) { padCount = min(2,devices.count) }
@@ -96,13 +129,19 @@ extension Session {
         defer { lastSecondPad = state }
         if second != nil && !enoughControllers && playing { pauseMenu() }
         var primary = first.map { PadState($0,stickNavigation:!(settings && source == .gamepad)) } ?? PadState()
-        if primary.confirm || primary.back || primary.menu || max(abs(primary.x),abs(primary.y)) > 0.55 {
+        if previousDriver != seats.seats[0], first != nil {
+            // A held while reconnecting must not accept Resume or Retry.
+            previousPad = primary
+            nav.waitForNewDirection(primary)
+        }
+        let garageInput = studioCommand != nil && (primary.lt || primary.rt || primary.left || primary.right || primary.downshift || primary.upshift)
+        if garageInput || primary.confirm || primary.back || primary.menu || max(abs(primary.x),abs(primary.y)) > 0.55 {
             nav.wheelHints = false
         }
         var fromWheel = false
         if NSApp?.isActive == true && (source == .usb || !menu.isEmpty || settings || panel != nil) {
             let wheel = usb.menuButtons.nextFrame()
-            fromWheel = wheel.confirm
+            fromWheel = wheel.confirm || (studioCommand != nil && wheel.menu)
             if wheel.x != 0 || wheel.y != 0 || wheel.confirm || wheel.back || wheel.menu {
                 nav.wheelHints = true
             }
@@ -160,7 +199,8 @@ extension Session {
             race.advance(tick,player:race.playerFinish == nil && !primary.inPitLane ? primary.pose : nil,playerVelocity:primary.velocity)
             if fixed { race.time = Float(race.greenTicks-count+i+1)/120 }
             let previous = primary.laps
-            if race.playerFinish == nil && !primary.retired { primary.advance(tick,input,digital:digital) }
+            let priorDistance = Float(previous)*race.lap.track.length + primary.distanceRun
+            if race.playerFinish == nil && !primary.retired { primary.advance(tick,race.launch(input),digital:digital) }
             if var rival = other {
                 let otherLaps = rival.drive.laps
                 if rival.finish != nil { rival.cooldown?.advance(tick,lap:race.lap) }
@@ -176,11 +216,7 @@ extension Session {
                 }
                 other = rival
             } else { race.resolveContacts(with:&primary,playerActive:race.playerFinish == nil && !primary.retired) }
-            let crossing = race.time-primary.elapsed
-            if primary.laps > previous && race.format.takesFlag(laps:primary.laps,crossing:crossing) {
-                race.playerFinish = crossing
-                race.playerCooldown = CooldownKart(primary.pose,lap:race.lap)
-            }
+            race.recordPlayer(from:previous,distance:priorDistance,drive:primary,dt:tick)
         }
         if let rival = other, let before = second, before.finish == nil && !before.drive.retired {
             rival.timing.update(rival.drive,finished:before.drive.laps != rival.drive.laps,field:race,peer:trial.sessionBests)

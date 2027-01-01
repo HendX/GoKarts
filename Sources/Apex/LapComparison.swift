@@ -4,7 +4,7 @@ import RacingCore
 struct InvalidLapFlag: View {
     var body: some View {
         Canvas { ctx,size in
-            let flag = CGRect(x:2,y:1,width:size.width-3,height:size.height*0.71)
+            let flag = CGRect(x:1,y:1,width:size.width-2,height:size.height-2)
             ctx.fill(Path(flag),with:.color(.white))
             var black = Path()
             black.move(to:CGPoint(x:flag.maxX,y:flag.minY))
@@ -13,8 +13,14 @@ struct InvalidLapFlag: View {
             black.closeSubpath()
             ctx.fill(black,with:.color(.black))
             ctx.stroke(Path(flag),with:.color(.white),lineWidth:1)
-            ctx.fill(Path(CGRect(x:1,y:1,width:1.5,height:size.height-1)),with:.color(.white))
-        }.frame(width:19,height:16).accessibilityLabel("Invalid lap")
+        }.frame(width:19,height:14).accessibilityLabel("Invalid lap")
+    }
+}
+
+struct TimingPlate: ViewModifier {
+    func body(content: Content) -> some View {
+        content.foregroundStyle(Color.white).padding(.horizontal,16).padding(.vertical,9)
+            .modifier(InstrumentSurface())
     }
 }
 
@@ -24,34 +30,54 @@ struct InvalidationBanner: View {
         HStack(spacing:8) {
             InvalidLapFlag()
             Text("Lap Invalidated").font(.headline.bold())
-        }.modifier(Plate()).opacity(min(1,Double(remaining)*4))
+        }.modifier(TimingPlate()).opacity(max(0,min(1,Double(remaining)*4,Double(Drive.noticeDuration-remaining)/0.14)))
+    }
+}
+
+private struct GhostMark: View {
+    var body: some View {
+        Path { path in
+            path.move(to:CGPoint(x:1,y:17))
+            path.addLine(to:CGPoint(x:1,y:8))
+            path.addArc(center:CGPoint(x:9,y:8),radius:8,startAngle:.degrees(180),endAngle:.degrees(360),clockwise:false)
+            for x in [17,13,9,5,1] {
+                path.addLine(to:CGPoint(x:x,y:x % 8 == 1 ? 17 : 14))
+            }
+            path.closeSubpath()
+            for x in [5,10] {
+                path.addEllipse(in:CGRect(x:x,y:6,width:3,height:4))
+            }
+        }.fill(style:FillStyle(eoFill:true)).frame(width:18,height:17)
     }
 }
 
 struct LapComparison: View {
-    let drive: Drive
     let trial: TimeTrial
     var driver = ""
     var body: some View {
         Grid(alignment:.leading,horizontalSpacing:12,verticalSpacing:3) {
-            GridRow {
-                HStack(spacing:6) {
-                    if !driver.isEmpty { Text(driver).font(.system(size:23,weight:.black).width(.condensed).italic()).foregroundStyle(Color.acid) }
-                    if !trial.race && !drive.contactSectors.isEmpty { InvalidLapFlag() }
+            if !driver.isEmpty {
+                GridRow {
+                    Text(driver).font(.raceHeading(23))
+                        .foregroundStyle(Color.acid).gridCellColumns(2)
                 }
-
             }
-            GridRow {
-                Text("BEST")
+            GridRow(alignment:.firstTextBaseline) {
+                Text("Best").font(.raceHeading(15))
+                    .foregroundStyle(SplitColour.purple.tint)
                 Text(trial.records.fastest.first.map { clockText($0.time) } ?? "—")
-            }.foregroundStyle(SplitColour.purple.tint)
+                    .font(.raceTiming(20))
+                    .foregroundStyle(.white)
+            }
             if !trial.race && trial.pace != .solo {
                 GridRow {
-                    Text(trial.pace == .solo ? "Ghost" : "Ghost · "+trial.pace.rawValue)
-                    Text(trial.opponent.map { clockText($0.duration) } ?? (trial.pace == .solo ? "Off" : "Awaiting lap"))
+                    GhostMark().gridColumnAlignment(.center)
+                        .accessibilityLabel("Ghost · "+trial.pace.rawValue)
+                    Text(trial.opponent.map { clockText($0.duration) } ?? "—")
+                        .font(.raceTiming(20))
                 }.foregroundStyle(Color.ice)
             }
-        }.font(.system(size:14,weight:.semibold).monospacedDigit()).modifier(Plate())
+        }.font(.system(size:14,weight:.semibold).monospacedDigit()).modifier(TimingPlate())
     }
 }
 
@@ -62,26 +88,19 @@ struct CurrentLapTiming: View {
     var body: some View {
         VStack(alignment:.trailing,spacing:4) {
             Sectors(trial:trial,elapsed:drive.elapsed)
-            HStack(alignment:.lastTextBaseline,spacing:8) {
-                HStack(alignment:.lastTextBaseline,spacing:4) {
-                    Caption("vs PB")
-                    PersonalDeltaReadout(seconds:trial.personalDelta(drive,finished:finished))
-                        .font(.system(size:16,weight:.bold).monospacedDigit())
+            Rectangle().fill(.white.opacity(0.13)).frame(height:1)
+            HStack(spacing:8) {
+                if let delta = trial.personalDelta(drive,finished:finished) {
+                    PersonalDeltaReadout(seconds:delta)
+                        .font(.raceTiming(16,weight:.bold))
+                        .help("Time gained or lost against your fastest clean lap at this point on track.")
                 }
-                .accessibilityElement(children:.combine)
-                .help("Time gained or lost against your fastest clean lap at this point on track.")
                 if !trial.race && trial.pace != .solo { Caption("Lap \(drive.laps+1)") }
+                if !trial.race && !drive.contactSectors.isEmpty { InvalidLapFlag() }
                 Text(clockText(finished ? drive.lastTime ?? drive.elapsed : drive.elapsed))
-                    .font(.system(size:24,weight:.heavy).width(.condensed).italic().monospacedDigit())
+                    .font(.raceTiming(24))
             }
-            if !finished, let split = trial.recentCorner(drive) {
-                HStack(spacing:6) {
-                    Text(split.turn.code+" exit · vs PB")
-                    PersonalDeltaReadout(seconds:split.delta).bold()
-                }.font(.subheadline.monospacedDigit()).accessibilityElement(children:.combine)
-                    .help("Time gained or lost between this corner’s entry and exit.")
-            }
-        }.modifier(Plate())
+        }.fixedSize(horizontal:true,vertical:false).modifier(TimingPlate())
     }
 }
 
@@ -94,7 +113,7 @@ struct LapHighlights: View {
         VStack(alignment:.leading,spacing:3) {
             Text(label).font(.subheadline.bold().italic()).foregroundStyle(Color.racingCream)
             Text(value.map(clockText) ?? "—")
-                .font(.system(size:27,weight:.black,design:.rounded)).foregroundStyle(colour)
+                .font(.raceTiming(27)).foregroundStyle(colour)
                 .lineLimit(1).minimumScaleFactor(0.72)
         }.frame(maxWidth:.infinity,alignment:.leading).accessibilityElement(children:.combine)
     }
@@ -130,12 +149,6 @@ struct LastLapReadout: View {
     let drive: Drive
     let trial: TimeTrial
     var body: some View {
-        if let last = drive.lastTime, drive.elapsed < 4 {
-            HStack(spacing:8) {
-                Text("Last lap")
-                Text(clockText(last)).bold().monospacedDigit()
-                if !trial.race && !drive.lastWasClean { InvalidLapFlag() }
-            }.modifier(Plate()).opacity(min(1,Double(4-drive.elapsed)*3))
-        }
+        LapRibbon(drive:drive,trial:trial)
     }
 }

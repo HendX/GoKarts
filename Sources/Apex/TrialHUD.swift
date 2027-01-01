@@ -1,6 +1,7 @@
 import SwiftUI
 import RacingCore
 
+#if os(macOS)
 struct TrialHUD: View {
     let s: Session
     private var finish: Bool { s.drive.laps > 0 && s.drive.elapsed < 3 }
@@ -23,7 +24,7 @@ struct TrialHUD: View {
                 HStack {
                     Text(clockText(time))
                     if let delta { Text(String(format:"%+.2f",delta)).foregroundStyle(tint) }
-                }.font(.system(size:20,weight:.bold,design:.rounded))
+                }.font(.raceTiming(20))
             } else if s.drive.elapsed == 0 {
                 Label(s.source == .keyboard ? "W  /  ↑   Launch" : "Accelerate to launch",systemImage:"flag.checkered")
                     .foregroundStyle(Color.acid)
@@ -36,7 +37,7 @@ struct TrialHUD: View {
                     }
                     Spacer()
                     Text(String(format:"%+.2f",delta)).foregroundStyle(tint)
-                        .font(.system(size:25,weight:.bold,design:.rounded).italic())
+                        .font(.raceTiming(25))
                 }
                 GeometryReader { g in
                     let half = g.size.width/2
@@ -80,6 +81,8 @@ struct CornerDisplay: View {
         }.frame(minWidth:165,alignment:.leading).modifier(Plate())
     }
 }
+
+#endif
 
 extension SplitColour {
     var tint: Color {
@@ -129,7 +132,7 @@ struct Sectors: View {
                         PersonalDeltaReadout(seconds:split?.personalDelta)
                             .opacity(split?.personalDelta == nil ? 0 : 1)
                     }
-                }.font(.system(size:12,weight:.semibold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.85)
+                }.font(.raceTiming(12,weight:.bold)).lineLimit(1).minimumScaleFactor(0.85)
                     .frame(width:trial.race ? 64 : 76)
                     .foregroundStyle(mark?.tint ?? Color.muted)
                     .accessibilityElement(children:.combine)

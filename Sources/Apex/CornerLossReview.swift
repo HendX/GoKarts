@@ -19,7 +19,7 @@ struct CornerLossReview: View {
         VStack(alignment:.leading,spacing:6) {
             Text("Biggest corner losses").font(.headline)
             if !splits.isEmpty {
-                Text("Lap "+String(completed ?? lapNumber)+(completed == nil ? " so far" : "")+" · entry to exit vs PB")
+                Text("Lap "+String(completed ?? lapNumber)+(completed == nil ? " so far" : "")+" · entry to exit")
                     .font(.caption).foregroundStyle(Color.muted)
                 if let worst = ranked.first {
                     HStack(spacing:10) {

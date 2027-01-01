@@ -3,6 +3,38 @@ import XCTest
 @testable import RacingCore
 
 final class KartAssistsTests: XCTestCase {
+    func testTrialPreferencesAndBroadcast() throws {
+        let name = "test.trial."+UUID().uuidString
+        let storage = try XCTUnwrap(UserDefaults(suiteName:name))
+        defer { storage.removePersistentDomain(forName:name) }
+        storage.set(true,forKey:"apex.autoLean")
+        let s = Session.mainMenu(storage:storage,features:.shipping)
+        XCTAssertEqual(s.autoLean,.full)
+        s.autoLean = .half
+        s.chooseMode(.trial)
+        s.trialTraffic = .busy
+        s.nightLighting = true
+        s.chooseMode(.race)
+        s.nightLighting = false
+        let restored = Session.mainMenu(storage:storage,features:.shipping)
+        restored.chooseMode(.trial)
+        XCTAssertEqual(restored.autoLean,.half)
+        XCTAssertEqual(restored.trialTraffic,.busy)
+        XCTAssertTrue(restored.nightLighting)
+        var scene = restored.scene
+        scene.nightLighting = restored.nightLighting
+        for traffic in TrialTraffic.allCases {
+            let shot = HomeRace.replay(scene,seconds:0,traffic:traffic)
+            XCTAssertEqual(shot.racers.count,traffic.opponents)
+            XCTAssertTrue(shot.nightLighting)
+            XCTAssertNotEqual(shot.pose.point,HomeRace.replay(scene,seconds:1,traffic:traffic).pose.point)
+            for t in stride(from:0.0,to:42,by:0.5) {
+                let frame = HomeRace.replay(scene,seconds:t,traffic:traffic).frame(1.8)
+                XCTAssertTrue(frame.ahead.x.isFinite && frame.right.y.isFinite)
+            }
+        }
+    }
+
     func testControllerMapsAffectAccelerationAndLapPlanner() {
         var track = Circuit(.hindmarsh)
         let sprintLaunch = track.power(.two,at:8)
@@ -63,6 +95,7 @@ final class KartAssistsTests: XCTestCase {
             let car = Drive(rolling:lap,at:p.station)
             let command = s.leanCommand(for:car,manual:0)
             if command != 0 {
+                XCTAssertEqual(AutoLean.quarter.command(for:car,course:s.course),command*0.25,accuracy:0.00001)
                 XCTAssertGreaterThan(command*car.motion.lateral,0)
                 XCTAssertLessThanOrEqual(abs(command),0.55)
                 leanedLeft = leanedLeft || command < 0

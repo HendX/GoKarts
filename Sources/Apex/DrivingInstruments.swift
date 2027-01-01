@@ -75,10 +75,10 @@ struct DrivingInstruments: View {
             }
             HStack(spacing:compact ? 8 : 14) {
                 HStack(alignment:.lastTextBaseline,spacing:5) {
-                    SpeedReadout(speed:pose.speed,size:compact ? 32 : 45)
-                    if reverse || formula != nil {
-                        Text(reverse ? "R" : String(formula?.gear ?? 1)).font(.system(size:19,weight:.heavy))
-                            .foregroundStyle(reverse ? Color.orange : Color.ice)
+                    SpeedReadout(speed:pose.speed,size:compact ? 32 : 45,reverse:reverse)
+                    if let formula {
+                        Text(String(formula.gear)).opacity(reverse ? 0 : 1).font(.system(size:19,weight:.heavy))
+                            .foregroundStyle(Color.ice)
                     }
                 }.frame(minWidth:compact ? 70 : 85)
                  .accessibilityLabel("Speed, \(SpeedDisplay.current.label(pose.speed))"+(reverse ? ", reverse" : formula.map { ", gear \($0.gear)" } ?? ""))
@@ -95,8 +95,7 @@ struct DrivingInstruments: View {
             }
         }.foregroundStyle(.white).monospacedDigit().lineLimit(1).fixedSize(horizontal:true,vertical:true)
          .padding(.horizontal,compact ? 12 : 18).padding(.vertical,compact ? 6 : 8)
-         .background(.linearGradient(colors:[Color(white:0.12).opacity(0.96),Color.base.opacity(0.94)],startPoint:.top,endPoint:.bottom),in:DashPanel())
-         .overlay(DashPanel().stroke(.white.opacity(0.20),lineWidth:1))
+         .modifier(InstrumentSurface())
     }
 
     private func pedal(_ value: Float,brake: Bool) -> some View {
@@ -107,6 +106,14 @@ struct DrivingInstruments: View {
             DashStrip(value:value,tint:tint,reverse:false).frame(width:compact ? 46 : 65,height:6)
         }.accessibilityElement(children:.ignore).accessibilityLabel(brake ? "Brake" : "Throttle")
          .accessibilityValue("\(Int((100*value).rounded())) percent").help(brake ? "Brake pressure" : "Throttle opening")
+    }
+}
+
+struct InstrumentSurface: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .background(.linearGradient(colors:[Color(white:0.12).opacity(0.96),Color.base.opacity(0.94)],startPoint:.top,endPoint:.bottom),in:DashPanel())
+            .overlay(DashPanel().stroke(.white.opacity(0.20),lineWidth:1))
     }
 }
 

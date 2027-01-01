@@ -19,6 +19,7 @@ enum Channel: String, CaseIterable {
 
 
 @Observable final class Session {
+    @ObservationIgnored var introAdvance: (() -> Void)?
     @ObservationIgnored var studioCommand: ((StudioCommand) -> Void)?
     var identity: DriverLook?
     var reviewedLap = 0
@@ -28,12 +29,22 @@ enum Channel: String, CaseIterable {
         reviewedLap = (reviewedLap+step+count)%count
         playSound(.browse)
     }
+    var nextRoundQueued = false
     var selectedEventAction = EventMenuAction.resume {
-        didSet { if oldValue != selectedEventAction { playSound(.browse) } }
+        didSet {
+            if oldValue != selectedEventAction {
+                nextRoundQueued = false
+                playSound(.browse)
+            }
+        }
     }
     var menu = [GamePage]() {
         didSet {
             guard oldValue.last != menu.last else { return }
+            if !menu.contains(.tracks) { catalogueCourse = nil }
+            if !menu.contains(.vehicles) { awaitingCatalogueCourse = false }
+            nextRoundQueued = false
+            if !menu.isEmpty { stopPadRumble() }
             history.record("Menu · "+(menu.last.map { String(describing:$0) } ?? "returned to game"))
             nav.changePage(from:oldValue,to:menu)
             nav.waitForNewDirection(previousPad)
@@ -54,7 +65,8 @@ enum Channel: String, CaseIterable {
     var national = NationalSelection()
     @ObservationIgnored var browsedRoutes: [String:(track: EventTrack, reversed: Bool)] = [:]
     var trackSites: [EventTrack] {
-        EventTrack.sites.filter { permitsTrack($0) && circuitFilter.includes($0) && national.includes($0) }
+        let sites = features.electricOnly ? OfflineCircuits.sites : EventTrack.sites
+        return sites.filter { permitsTrack($0) && circuitFilter.includes($0) && national.includes($0) }
     }
     var features = GameFeatures.development
     var eventMode: GameMode?
@@ -70,6 +82,8 @@ enum Channel: String, CaseIterable {
         circuitPreview = (eventTrack,reverseGrid,circuit)
         return circuit
     }
+    @ObservationIgnored var catalogueCourse: Course?
+    var awaitingCatalogueCourse = false
     var garageTrack: EventTrack?
     var reverseGrid = false
     private var trialRunIn: TrialRunIn?
@@ -91,18 +105,28 @@ enum Channel: String, CaseIterable {
     var meeting: RaceMeeting?
     var flagTime: Float?
     var fieldSeed: UInt64 = 1
+    var quickGrid = QuickGrid.four {
+        didSet { trial.storage?.set(quickGrid.rawValue,forKey:"apex.quickGrid") }
+    }
+    var trialTraffic = TrialTraffic.solo {
+        didSet { trial.storage?.set(trialTraffic.rawValue,forKey:"apex.trialTraffic") }
+    }
+    var trialField: SprintRace?
     var raceEvent: SprintRace?
     var online = OnlineRace()
     var switchRoomInvite: RaceInvite?
     var roomHostKey = ""
     var second: LocalDriver?
+    #if DEBUG
+    @ObservationIgnored var lastPadReport = false
+    #endif
     var padCount = 0
     var inputBeforeDuel: Source?
     @ObservationIgnored var seats = ControllerSeats<ObjectIdentifier>()
     @ObservationIgnored weak var firstPad: GCExtendedGamepad?
     @ObservationIgnored weak var secondPad: GCExtendedGamepad?
-    let firstRumble = PadRumble()
-    let secondRumble = PadRumble()
+    let firstRumble: PadRumble
+    let secondRumble: PadRumble
     var rumbleStrength = RumbleStrength.normal {
         didSet {
             trial.storage?.set(rumbleStrength.rawValue,forKey:"apex.rumbleStrength")
@@ -206,7 +230,11 @@ enum Channel: String, CaseIterable {
     }
     var channel = Channel.brake
     var seatOffset: Float = 0
-    var nightLighting = false
+    var nightLighting = false {
+        didSet {
+            if eventMode == .trial { trial.storage?.set(nightLighting,forKey:"apex.trialNight") }
+        }
+    }
     var steadyView = false {
         didSet { trial.storage?.set(steadyView,forKey:"apex.steadyView") }
     }
@@ -218,8 +246,12 @@ enum Channel: String, CaseIterable {
     var guide = true {
         didSet { trial.storage?.set(guide,forKey:"apex.guide") }
     }
-    var automaticLean = false {
-        didSet { trial.storage?.set(automaticLean,forKey:"apex.autoLean") }
+    var autoLean = AutoLean.off {
+        didSet { trial.storage?.set(autoLean.rawValue,forKey:AutoLean.key) }
+    }
+    var automaticLean: Bool {
+        get { autoLean != .off }
+        set { autoLean = newValue ? .full : .off }
     }
     var electricPower = ElectricPower.full {
         didSet { trial.storage?.set(electricPower.rawValue,forKey:"apex.electricPower") }
@@ -257,6 +289,10 @@ enum Channel: String, CaseIterable {
     }
     var settings = false {
         didSet {
+            if settings != oldValue {
+                nav.replaceButtons(acceptDirection:settings || menu.last == .settings)
+                nav.waitForNewDirection(previousPad)
+            }
             nav.endAdjustment()
             usb.cancelLearning()
             tuningWheel = false
@@ -332,6 +368,12 @@ enum Channel: String, CaseIterable {
     @ObservationIgnored private var audibleImpacts = 0
     var soundError = ""
     var soundOutput = ""
+    var raceMix = RaceMix() {
+        didSet {
+            (audio as? GameSound)?.setMix(raceMix)
+            raceMix.save(trial.storage)
+        }
+    }
     var soundVolume: Float = 0.8 {
         didSet {
             audio?.setVolume(soundVolume)
@@ -348,6 +390,7 @@ enum Channel: String, CaseIterable {
             self.soundOutput = name
             self.soundError = error
         }
+        output.setMix(raceMix)
         output.setVolume(soundVolume)
         audio = output
         output.start()
@@ -370,6 +413,7 @@ enum Channel: String, CaseIterable {
                                wetness:circuit.conditions.weather.water,verge:vehicleDrive?.verge ?? 0,
                                scraping:vehicleDrive?.scraping ?? 0,
                                rainfall:circuit.conditions.weather.rainfall(at:weatherElapsed),indoor:circuit.venue.isIndoor)
+        if active { state.ventilation = course.ventilation(at:p) }
         if let hall = course.acoustics {
             state.reflections = hall.returns(at:p)
         }
@@ -395,6 +439,8 @@ enum Channel: String, CaseIterable {
     init(learn: Bool = false, storage: UserDefaults? = nil) {
         let history = DiagnosticHistory()
         self.history = history
+        firstRumble = PadRumble(history:history)
+        secondRumble = PadRumble(history:history)
         usb = USB(storage:storage,history:history)
         let course = learn ? Course(.hindmarsh,.electric,versus:.formula) : Course(.auscarts,.four,versus:.formula)
         self.course = course
@@ -426,8 +472,10 @@ enum Channel: String, CaseIterable {
             wheelCurve = previous ? 0.28 : 0
         }
         guide = storage?.object(forKey:"apex.guide") as? Bool ?? true
-        automaticLean = storage?.bool(forKey:"apex.autoLean") ?? false
+        autoLean = AutoLean.saved(storage)
         electricPower = storage?.string(forKey:"apex.electricPower").flatMap(ElectricPower.init) ?? .full
+        quickGrid = storage?.string(forKey:"apex.quickGrid").flatMap(QuickGrid.init) ?? .four
+        trialTraffic = storage?.string(forKey:"apex.trialTraffic").flatMap(TrialTraffic.init) ?? .solo
         raceDifficulty = storage?.string(forKey:"apex.raceDifficulty").flatMap(RaceDifficulty.init) ?? .sport
         formulaDamage = storage?.object(forKey:"apex.formulaDamage") as? Bool ?? true
         for kart in Vehicle.allCases where kart != .formula {
@@ -437,6 +485,7 @@ enum Channel: String, CaseIterable {
         }
         rumbleStrength = storage?.string(forKey:"apex.rumbleStrength").flatMap(RumbleStrength.init(rawValue:))
             ?? ((storage?.object(forKey:"apex.kerbRumble") as? Bool) == false ? .off : .normal)
+        raceMix = RaceMix.load(storage)
         if let saved = storage?.object(forKey:"apex.volume") as? NSNumber { soundVolume = clamp(saved.floatValue) }
         nav.feedback = { [weak self] cue in self?.playSound(cue) }
         if let raw = storage?.string(forKey:"apex.stickResponse"), let saved = StickResponse(rawValue:raw) {
@@ -514,10 +563,12 @@ enum Channel: String, CaseIterable {
             drive.gridLane(box.lane,station:box.station)
         }
         trialRunIn = nil
+        trialField = nil
         if eventMode == .trial && driving && drill == nil && vehicle != .formula {
             let approach = TrialRunIn(course.lap)
             drive = approach.startingDrive(course.lap)
             trialRunIn = approach
+            trialField = SprintRace.traffic(trialTraffic,lap:course.lap,difficulty:raceDifficulty,release:approach.releaseStation)
         }
         trial = TimeTrial(drive,pace:raceEvent == nil ? trial.pace : .solo,storage:trial.storage,race:raceEvent != nil)
         trace = []
@@ -617,16 +668,25 @@ enum Channel: String, CaseIterable {
                Self.handleFullScreenShortcut(event, toggle:{ window.toggleFullScreen(nil) }) {
                 return nil
             }
+            if let introAdvance {
+                guard !event.modifierFlags.contains(.command) else { return event }
+                if event.type == .keyDown, !event.isARepeat, [36,49,76].contains(event.keyCode) {
+                    introAdvance()
+                }
+                return nil
+            }
             if let studioCommand {
                 guard event.type == .keyDown else { keys.remove(event.keyCode); return event }
-                if event.keyCode == 53 { studioCommand(.cancel); return nil }
+                nav.showPadHints = false
+                if event.keyCode == 53 { if !event.isARepeat { studioCommand(.cancel) }; return nil }
                 if event.window?.firstResponder is NSTextView || event.modifierFlags.contains(.command) { return event }
                 switch event.keyCode {
-                case 123: studioCommand(.colour(-1))
-                case 124: studioCommand(.colour(1))
-                case 125: studioCommand(.part(1))
-                case 126: studioCommand(.part(-1))
-                case 36: if !event.isARepeat { studioCommand(.equip) }
+                case 123: studioCommand(.move(-1,0))
+                case 124: studioCommand(.move(1,0))
+                case 125: studioCommand(.move(0,1))
+                case 126: studioCommand(.move(0,-1))
+                case 36: if !event.isARepeat { studioCommand(.accept) }
+                case 33,30: studioCommand(.group(event.keyCode == 33 ? -1 : 1))
                 case 49: if !event.isARepeat { studioCommand(.rotate) }
                 default: return event
                 }
@@ -813,6 +873,8 @@ enum Channel: String, CaseIterable {
         if pollPad {
             pollControllers(time:now,dt:dt)
         }
+        // The title owns the motor voice until the dashboard takes over.
+        if introAdvance != nil { return }
         defer {
             if running && menu.isEmpty && !settings && (driving || lab != nil) {
                 driveDiagnostics.frame(at:ProcessInfo.processInfo.systemUptime-history.origin,interval:Double(elapsed)) {
@@ -838,7 +900,10 @@ enum Channel: String, CaseIterable {
         }
         if settings { return }
         if menu.last == .finish, raceEvent != nil {
-            if meeting != nil && classifiedMeeting != nil { return }
+            if meeting != nil && classifiedMeeting != nil {
+                if nextRoundQueued { performEventAction(.nextRound) }
+                return
+            }
             weatherElapsed += dt
             let simulationTime = raceTime(for:dt)
             if simulationTime > 0 { stepRace(simulationTime,input:Controls(),digital:false) }
@@ -907,13 +972,7 @@ enum Channel: String, CaseIterable {
     func leanCommand(for car: Drive, manual: Float) -> Float {
         guard car.lap.vehicle != .formula else { return 0 }
         if abs(manual) > 0.001 { return manual }
-        guard automaticLean, car.pose.speed > 1, !car.inReverse, !car.wrongWay else { return 0 }
-        let motion = car.motion
-        let baseline = LeanReading(motion,car.lap.vehicle).baseline
-        let cue = course.leanTiming.cue(at:car.lap.time(at:car.pose.station),
-                                        lateral:motion.lateral,insideLoad:baseline,repeating:nil)
-        guard cue == .shift else { return 0 }
-        return clamp(motion.lateral/9.81,-0.55,0.55)
+        return autoLean.command(for:car,course:course)
     }
 
     var fixedRaceClock: Bool { eventMode != .online && vehicle != .formula }
@@ -927,6 +986,9 @@ enum Channel: String, CaseIterable {
         guard driving, playing, !settings, (menu.isEmpty || (eventMode == .online && menu == [.pause])), frameTime > 0 else { return }
         let wasOutside = drive.outsideVenue
         weatherElapsed += frameTime
+        if eventMode == .race && meeting?.qualifying != true {
+            raceEvent?.stage(input,seconds:frameTime)
+        }
         let lights = raceEvent?.countdown ?? 0
         var dt = raceTime(for:frameTime)
         if var approach = trialRunIn, drive.awaitingTimingLine || approach.remaining == 0 {
@@ -971,7 +1033,7 @@ enum Channel: String, CaseIterable {
                 }
             }
         } else if raceEvent != nil { stepRace(dt,input:input,digital:digital) }
-        else { drive.advance(dt,input,digital:digital) }
+        else { SprintRace.advanceTrial(&trialField,drive:&drive,input:input,seconds:dt,digital:digital) }
         if !wasOutside && drive.outsideVenue && (eventMode == .trial || eventMode == .race) {
             pauseMenu()
             return
@@ -982,6 +1044,9 @@ enum Channel: String, CaseIterable {
         if drill != nil { return }
         let oldSplits = trial.splits.count
         if timingActive { trial.update(drive,finished:previous != drive.laps,field:raceEvent,peer:second?.timing.sessionBests) }
+        if let race = raceEvent, race.format.timed, previous != drive.laps, timingActive {
+            print("[Race] \(race.format.label) · lap \(drive.laps) · green ticks \(race.greenTicks) · crossing \(race.time-drive.elapsed) · flag \(race.playerFinish != nil)")
+        }
         let primaryDone = drive.retired || raceEvent?.playerFinish != nil
         let otherDone = second.map { $0.drive.retired || $0.finish != nil } ?? true
         if eventMode != .online && primaryDone && otherDone {
@@ -991,9 +1056,14 @@ enum Channel: String, CaseIterable {
             return
         }
         if previous != drive.laps {
-            playSound(trial.lapColour == .purple ? .bestLap : .lap)
+            if timingActive {
+                playSound(trial.lapCue)
+                if trial.improvement != nil, source == .gamepad, playing {
+                    firstRumble.recordTap(rumbleStrength)
+                }
+            }
             trace = []; nextSample = 0
-        } else if trial.splits.count > oldSplits { playSound(.sector) }
+        } else if trial.splits.count > oldSplits, let cue = trial.sectorCue { playSound(cue) }
         if drive.elapsed >= nextSample {
             trace.append(pose)
             if trace.count > 3000 { trace.removeFirst(500) }

@@ -4,6 +4,42 @@ import simd
 @testable import Apex
 
 final class WorldRaceTests: XCTestCase {
+    func testLocalRaceLengthControlsAndFlag() {
+        XCTAssertEqual(RaceFormat.laps(1).adjusted(by:-1),.laps(1))
+        XCTAssertEqual(RaceFormat.minutes(99).adjusted(by:1),.minutes(99))
+        XCTAssertEqual(RaceFormat.laps(13).selecting(timed:false),.laps(13))
+        XCTAssertEqual(RaceFormat.laps(13).selecting(timed:true),.minutes(5))
+        XCTAssertEqual(RaceFormat.minutes(5).selecting(timed:false),.laps(3))
+        for n in RaceFormat.lengths {
+            let format = RaceFormat.local(timed:true,amount:n)
+            XCTAssertFalse(format.takesFlag(laps:5,crossing:Float(n*60)-0.01))
+            XCTAssertTrue(format.takesFlag(laps:5,crossing:Float(n*60)))
+            XCTAssertEqual(RaceFormat.local(timed:false,amount:n),.laps(n))
+        }
+    }
+
+    @MainActor func testMooreParkVariantsStayAtOneSiteWithIndependentRecords() {
+        let game = Session.mainMenu(storage:nil,features:.shipping)
+        game.chooseMode(.trial)
+        let site = EventTrack.world(.moorePark)
+        XCTAssertEqual(game.trackSites.filter { $0.isMoorePark },[site])
+        XCTAssertEqual(site.routeCount,3)
+        var keys = Set<String>()
+        for layout in WorldCircuit.moorePark.localRoutes {
+            let choice = EventTrack.world(layout)
+            XCTAssertTrue(GameFeatures.shipping.admitsOffline(choice))
+            XCTAssertNil(EventTrack.onlineChoice(choice.name,reverse:false))
+            XCTAssertEqual(choice.australianState,"NSW")
+            game.pickTrack(choice)
+            game.browseSite(.kart(.hindmarsh))
+            game.browseSite(site)
+            XCTAssertEqual(game.eventTrack,choice)
+            XCTAssertEqual(game.previewCircuit.worldCircuit,layout)
+            keys.insert(Lap(game.previewCircuit,.electric).timingCombo)
+        }
+        XCTAssertEqual(keys.count,3)
+    }
+
     func testPortElliotSurveyRegistrationAndRegionalTerrain() throws {
         let circuit = EventTrack.world(.portElliot).circuit(reverse:false,terrain:nil)
         let site = try XCTUnwrap(circuit.siteFrame)
@@ -60,7 +96,7 @@ final class WorldRaceTests: XCTestCase {
                        .lonato:1200,.leMans:1384,.wackersdorf:1190,.asum:1234,.bahrain:1414,.trackhouse:1126.54,
                        .canary:600,.queenstown:293,.granja:1015,.killarney:1000,.nuriootpa:502,.portElliot:430,
                        .pooraka:393,.kartmania:600,.ozEkarts:188,.bolivar:982,.bolivarClassic:760,
-                       .xkarts:350,.xkartsJunior:220,.mallala:790,.powerKart:320,.kingston:250,.oxley:285]
+                       .xkarts:350,.xkartsJunior:220,.mallala:790,.powerKart:320,.kingston:250,.oxley:285,.moorePark:410,.mooreInfield:395,.mooreSprint:280,.thomastown:330,.bayswater:610]
         XCTAssertEqual(Set(weights.keys),Set(WorldCircuit.allCases))
         for (site,expected) in weights {
             for reverse in [false,true] {
@@ -73,7 +109,7 @@ final class WorldRaceTests: XCTestCase {
                 XCTAssertTrue(try XCTUnwrap(laps.last).clean,track.name)
                 XCTAssertEqual(laps.last?.apexTimes.count,track.corners.count,track.name)
                 XCTAssertEqual(item.environment,site == .kartmania ? "Hybrid" : track.venue.label)
-                XCTAssertEqual(item.fleet,[.volt,.canary,.queenstown,.ozEkarts,.xkartsJunior,.powerKart,.kingston,.oxley].contains(site) ? "Electric" : "Petrol")
+                XCTAssertEqual(item.fleet,[.volt,.canary,.queenstown,.ozEkarts,.xkartsJunior,.powerKart,.kingston,.oxley,.moorePark,.mooreInfield,.mooreSprint,.thomastown].contains(site) ? "Electric" : "Petrol")
             }
         }
     }
@@ -178,6 +214,41 @@ final class WorldRaceTests: XCTestCase {
         XCTAssertNil(s.raceEvent?.playerFinish)
     }
 
+    @MainActor func testFiveMinuteRaceDoesNotEndAfterFiveLaps() throws {
+        let s = Session.mainMenu(storage:nil)
+        s.chooseMode(.race)
+        s.raceFormat = .minutes(5)
+        s.quickGrid = .eight
+        s.enterGarage()
+        s.startEvent()
+        s.advanceDrive(3,Controls(),digital:false)
+        for _ in 0..<21600 where s.menu.isEmpty {
+            s.advanceDrive(1/60,steer(s.drive),digital:false)
+            if s.drive.laps == 5 { XCTAssertNil(s.raceEvent?.playerFinish) }
+        }
+        XCTAssertGreaterThan(s.drive.laps,5)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(s.raceEvent?.playerFinish),300)
+        XCTAssertEqual(s.menu,[.finish])
+    }
+
+    func testVisibleTowerAndMeasuredIntervals() {
+        let lap = Lap(Circuit(.hindmarsh),.electric)
+        var race = SprintRace(lap,opponents:7)
+        race.time = 10
+        for i in race.entrants.indices { race.entrants[i].distance = Float(7-i)*10 }
+        XCTAssertEqual(race.tower(playerDistance:35).map(\.rank),[3,4,5,6,7])
+        XCTAssertEqual(race.tower(playerDistance:35)[2].id,27)
+        XCTAssertEqual(race.tower(playerDistance:90).map(\.rank),[1,2,3,4,5])
+        XCTAssertEqual(race.tower(playerDistance:0).map(\.rank),[4,5,6,7,8])
+        XCTAssertEqual(SprintRace(lap).tower(playerDistance:0).count,4)
+        var a = PassageTimes(), b = PassageTimes()
+        a.record(from:9,to:11,time:5.1,dt:0.2)
+        b.record(from:9,to:11,time:6.1,dt:0.2)
+        XCTAssertEqual(b.interval(behind:a),1)
+        b.record(from:9,to:11,time:7.1,dt:0.2)
+        XCTAssertEqual(b.interval(behind:a),1)
+    }
+
     private func steer(_ drive: Drive) -> Controls {
         let p = drive.pose, lap = drive.lap
         let diff = lap.pose(at:p.station+3.6).point-p.point
@@ -191,6 +262,10 @@ final class WorldRaceTests: XCTestCase {
                       finished: Bool = false, retired: Bool = false) -> RaceProgress {
             RaceProgress(format:format,elapsed:time,completed:laps,finished:finished,retired:retired)
         }
+        XCTAssertEqual(progress(.minutes(5),179.9,5).readout,
+                       .init(caption:"Time remaining",value:"2:01",detail:"LAP 6"))
+        XCTAssertEqual(progress(.minutes(5),300,9).readout,.init(caption:"Lap 10",finalLap:true))
+        XCTAssertEqual(progress(.laps(3),64,2).readout,.init(finalLap:true,value:"3 / 3"))
         XCTAssertEqual(progress(.minutes(5),0,0),.timed(seconds:300,lap:1))
         XCTAssertEqual(progress(.minutes(5),179.9,5),.timed(seconds:121,lap:6))
         XCTAssertEqual(progress(.minutes(5),299.99,9),.timed(seconds:1,lap:10))

@@ -101,7 +101,7 @@ struct CompareLinesView: View {
         }.frame(maxWidth:330,alignment:.leading)
         .task(id:requested) {
             guard requested else { return }
-            let result = await Task.detached(priority:.userInitiated) { LineComparison(lap) }.value
+            let result = await Task.detached(priority:.userInitiated) { [lap] in LineComparison(lap) }.value
             if !Task.isCancelled { comparison = result }
         }
     }
