@@ -2,6 +2,18 @@ import XCTest
 @testable import Apex
 
 final class ControllerFlowTests: XCTestCase {
+    func testGarageOrbitAlwaysTakesOneQuarterTurn() {
+        var flow = StudioFlow(overview:true,draft:DriverLook())
+        for step in [-1,1] {
+            for _ in 0..<10 {
+                let previous = flow.angleStep
+                flow.send(.group(step),count:0,owned:false)
+                XCTAssertEqual(flow.angleStep-previous,step)
+                XCTAssertEqual(flow.rear,abs(flow.angleStep%4) == 2)
+            }
+        }
+    }
+
     func testCustomiseListVisitsEveryPartAndKeepsDraft() {
         var flow = StudioFlow(overview:true,entry:.details,draft:DriverLook())
         func send(_ command: StudioCommand) {

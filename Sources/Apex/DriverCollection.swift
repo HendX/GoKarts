@@ -556,7 +556,7 @@ struct StudioFlow: Equatable {
             let i = Entry.rows.firstIndex(of:entry) ?? 0
             if Entry.rows.indices.contains(i+y) { select(Entry.rows[i+y]) }
         case .move(let x,_) where x != 0: adjust(x)
-        case .group(let step), .cycle(let step): onboard = false; angleStep = (angleStep+step+4)%4
+        case .group(let step), .cycle(let step): onboard = false; angleStep += step
         case .rotate: onboard.toggle()
         case .unlocks: showShop()
         case .cancel:
@@ -601,7 +601,7 @@ struct StudioFlow: Equatable {
     var steeringStep = 0
     var cockpit: Bool { overview ? onboard : group == 5 || group == 3 }
     var rackPreview: Float { steeringStep == 1 ? 0.42 : steeringStep == 3 ? -0.42 : 0 }
-    var rear: Bool { angleStep % 4 == 2 }
+    var rear: Bool { angleStep % 4 == 2 || angleStep % 4 == -2 }
     var origin: Focus?
     var before: DriverLook?
     var cursor = 0
@@ -1023,7 +1023,10 @@ struct DriverStudio: View {
         // Start graphics at the side so the visor cannot hide the artwork.
         let step = flow.angleStep + (part == 14 ? 1 : 0)
         let turn = Float(step)*quarterTurn
-        let correction: Float = flow.group == 1 ? (step%4 == 1 ? -0.32 : step%4 == 2 ? 0.35 : 0) : 0
+        // Wrap the view identity only. Wrapping the animated angle would
+        // send the camera three quarters of a turn backwards across zero.
+        let view = (step % 4 + 4) % 4
+        let correction: Float = flow.group == 1 ? (view == 1 ? -0.32 : view == 2 ? 0.35 : 0) : 0
         scene.studioOrbit = initial + (turn+correction)/2.08 + rotation + dragAngle
         scene.studioDetail = part == 18 ? 0 : flow.group == 1 ? 2 : (flow.group == 2 || flow.group == 3 ? 1 : 0)
         scene.nightLighting = part == 3
@@ -1044,6 +1047,15 @@ struct DriverStudio: View {
         #else
         dismiss()
         #endif
+    }
+    // Pointer input may switch rows during a controller rename. Complete that
+    // transaction before routing the tap so it cannot edit the wrong field.
+    private func activate(_ row: StudioFlow.Entry, _ action: StudioCommand) {
+        if naming { finishName() }
+        if flow.focus == .rename { command(.accept) }
+        flow.select(row)
+        if row == .name && !remote { priorName = draft.name; naming = true }
+        else { command(action) }
     }
     private func command(_ action: StudioCommand) {
         if naming {
@@ -1589,15 +1601,13 @@ struct DriverStudio: View {
                 let active = flow.activeRow == item
                 HStack(spacing:0) {
                     Button {
-                        flow.select(item)
-                        if item == .name && !remote { priorName = draft.name; naming = true }
-                        else { command(.accept) }
+                        activate(item,.accept)
                     } label: {
                         HStack {
                             Text(item.title)
                             if item == .name && !naming {
                                 Spacer()
-                                if flow.focus == .rename { namePreview } else { Text(draft.name).padding(.trailing,14) }
+                                if flow.focus == .rename { namePreview } else { Text(draft.name).truncationMode(.middle).padding(.trailing,14) }
                             }
                             if item == .details { Spacer(); Image(systemName:"slider.horizontal.3").padding(.trailing,12) }
                         }.frame(maxWidth:.infinity,minHeight:row,alignment:.leading)
@@ -1611,10 +1621,10 @@ struct DriverStudio: View {
                             .onChange(of:draft.name) { _,v in flow.draft.name = String(v.prefix(18)) }
                     }
                     if let value = flow.value(item) {
-                        Button { flow.select(item); command(.move(-1,0)) } label: {
+                        Button { activate(item,.move(-1,0)) } label: {
                             Image(systemName:"chevron.left").frame(width:row*0.63,height:row).contentShape(Rectangle())
                         }.accessibilityLabel("Previous "+item.title)
-                        Button { flow.select(item); command(.move(1,0)) } label: {
+                        Button { activate(item,.move(1,0)) } label: {
                             HStack(spacing:0) {
                                 if case .part(let id) = item, let colour = flow.colour(id) {
                                     Circle().fill(shade(colour.paint)).frame(width:size,height:size)
@@ -1656,7 +1666,8 @@ struct DriverStudio: View {
             Spacer()
             VStack(alignment:.leading,spacing:4) {
                 if flow.editing {
-                    Text(StudioFlow.parts[part]+"    /    "+chosen.capitalized).foregroundStyle(Color.acid)
+                    Text(flow.detailRow == .name ? draft.name : StudioFlow.parts[part]+"    /    "+chosen.capitalized)
+                        .foregroundStyle(Color.acid)
                     Text(flow.focus == .rename ? prompt : status).font(.raceHeading(size*0.8))
                 } else {
                 Text((available ? draft == store.equipped ? "Equipped" : "Preview" : "Preview only")+"    /    "+(draft.teamKit?.rawValue ?? draft.body.rawValue.capitalized)+"   #"+String(draft.number))
