@@ -1,16 +1,24 @@
-# Screen tour · 1.0 (173) with 158–172 comparisons
+# Screen tour · 1.0 (174) with 158–173 comparisons
+
+## Pit procedure and title gate · 174
+
+Open the default [return](shots/small-pitreturned.jpg) and [miss](shots/small-missed.jpg) comparison. Both are 1000 × 700 EventTable components on Mac with eight drivers and raw scripted controls. The player set 30.455 twice. Only the next grid changed. These captures isolate the table from the results shell.
+
+The portable consumer journey follows Hindmarsh Custom qualifying for five minutes. Check [hold](shots/port-releasehold.jpg), release, final lap, in lap and approach in frames 622, 623, 263, 620 and 621 respectively with --portable-setup. The former grid hold and flag remain under Earlier sessions. This is the Mac adapter.
+
+Use StageReview with --input after the output path. The small window and phone projection show 1.35 and 2.68 seconds. Compare with the settled title. The production Mac callback rejected twelve early actions and accepted a fresh confirmation afterwards. Run CornerReview with --shoulders after its output path for opposite turn camera sweeps. These are software renders of sampled poses.
 
 ## Timing and qualifying · 173
 
 [Previous pause](shots/small-pre173pause.jpg) → [lap summary](shots/small-pause.jpg). Mac consumer MenuReview --paused drives two Elizabeth South laps. Phone, tablet and TV are Mac-hosted projections with the same recorded drive states and no native controller. Empty state uses Hindmarsh. Portable frame 605 is one Hindmarsh lap. Compare timing hierarchy, not identical values. Archived pause images retain earlier fixture differences.
 
-[Custom rules](shots/small-rules.jpg) now split durations across two lines. The portable adapter cycles a single value. Frames 252, 606 and 263 show [five minutes](shots/port-qualclock.jpg), [held on grid](shots/port-releasehold.jpg) and [expiry](shots/port-qualflag.jpg) on scripted input. These are additional --portable-setup checks. The eight-kart double final remains enabled. Existing mobile rule images do not verify selecting timed qualifying.
+[Custom rules](shots/small-rules.jpg) now split durations across two lines. The portable adapter cycles a single value. Frames 252, 606 and 263 show [five minutes](shots/port-qualclock.jpg), [held on grid](shots/port-pre174releasehold.jpg) and [expiry](shots/port-pre174qualflag.jpg) on scripted input. These are additional --portable-setup checks. The eight-kart double final remains enabled. Existing mobile rule images do not verify selecting timed qualifying.
 
 Run `bash Tools/Validation/run.sh CornerReview .build/turns` after release tests. Compare the same high-load window and XYZ camera bases. Each driven sequence contains 48 software frames at 24 fps. Keep real controller and GPU checks separate.
 
-Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 109 pairs.
+Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 115 pairs.
 
-The [manifest](screens.js) indexes 442 images at 145 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
+The [manifest](screens.js) indexes 453 images at 154 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
 
 ## Visual consistency matrix and acceptance rules
 

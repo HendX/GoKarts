@@ -1,5 +1,13 @@
 # Programme log
 
+## Local 1.0 (174) · Hindmarsh qualifying, shoulder checks and title input
+
+QualifyingPits uses the existing Hindmarsh lane in both directions. SprintRace stages the field at 1.5 second intervals, assists exit steering under player throttle and brakes, excludes the out lap and freezes best times at the flag. Follow the entry prompt and drive into the lane within the greater of 60 seconds or 2.5 reference laps. A miss costs three places on the next grid, bounded by the back row. RaceMeeting keeps the penalty in checkpoints. No circuit edits.
+
+Eight-kart five-minute scripted runs reached the flag after ten laps at 331.27 s. Returning at 364.84 s retained P1. Timeout at 395.96 s produced P4 with the same 30.455 best. The portable host also completed Grand Prix and Custom returns with seven rivals. See the [tour](Validation/ScreenTour/README.md).
+
+Rear checks choose a shoulder from turn rate or steering and retain it through the return. The Apple title requires a fresh confirmation after the wordmark settles. Studio credit skip remains available.
+
 ## Local 1.0 (173) · Timing, lighting and driver motion
 
 The [session tour](Validation/ScreenTour/README.md) covers the new pause board, Custom qualifying choices and portable release clock. The eight-kart adapter ran qualifying to 320.839 s, ten completed laps, two heats and a double-points final. GP and Cup completed with restart and checkpoint checks. Custom retains short lap options for compatibility. Staggered starts still use grid boxes. Physical release and pit returns remain open.

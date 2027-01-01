@@ -73,7 +73,7 @@ def main():
         frames = (("layout",608),("filterfocus",610),("filtered",611),("returned",612))
         if args.portable_setup:
             frames = (("trial",601),("race",602),("timed",39),("event",615),("rules",616),("rulesreturn",617),
-                      ("customsetup",250),("customrules",251),("qualclock",252),("releasehold",606),("qualflag",263),("pause",605),
+                      ("customsetup",250),("customrules",251),("qualclock",252),("releasehold",622),("pitdeparture",623),("inlap",620),("pitapproach",621),("qualflag",263),("pause",605),
                       ("editpreview",613),("editcancel",614),("returnsetup",46))
         if args.portable_garage:
             frames = (("kart",810),("secondary",811),("accent",812),("helmetpaint",813),
@@ -89,6 +89,8 @@ def main():
     elif args.repeat:
         for profile in "compact phone large tablet handheld small mac tele uhd wide".split():
             states = sorted(stages)
+            if profile in ("small","phone"):
+                states.extend(["pass", "settling"])
             if args.browser:
                 states = ["tracks", "layout"]
                 if profile not in ("mac", "small", "wide"):
@@ -123,7 +125,7 @@ def main():
                 if profile != "compact" and not change.getbbox():
                     failures.append(f"{profile}: missing circuit")
     for key in sorted([] if args.repeat or portable or args.mac_setup or args.compact_garage else keys):
-        if args.stages and key.split("-", 1)[1] not in stages:
+        if args.stages and key.split("-", 1)[1] not in stages | {"pass", "settling"}:
             continue
         if args.browser:
             profile, state = key.split("-", 1)

@@ -1,4 +1,10 @@
-# Emu Karts parity register · local 1.0 (173)
+# Emu Karts parity register · local 1.0 (174)
+
+## Pit and input matrix · 174
+
+* Race Event qualifying, high priority gameplay gap. Apple and portable use SprintRace and RaceMeeting for staging, in laps and next-grid penalties. Mac host exercised player timeout and return. Portable host exercised both qualifier lengths and HUD cues. The Mac table comparison is in the [tour](Validation/ScreenTour/index.html). Other venues retain grid starts pending validated routes.
+* Rear view, interaction defect. Shared Drive turn choice feeds Apple camera and pose. CornerReview software comparison only. Portable rear camera parity and physical controller checks remain open.
+* Title, navigation defect. Apple callback gate exercised on Mac, compact phone layout projected. Reduced motion retains the static reveal. Portable startup still lacks this sequence. No native remote test.
 
 ## Session evidence · 173
 

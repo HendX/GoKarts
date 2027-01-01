@@ -1,5 +1,7 @@
 const screens = [
 ["Start", "credit", "Studio credit", ["mac", "small", "phone", "tablet", "tele"]],
+["Start", "pass", "Kart pass", ["small", "phone"]],
+["Start", "settling", "Title settling", ["small", "phone"]],
 ["Start", "title", "Title", ["mac", "small", "phone", "tablet", "tele"]],
 ["Start", "home", "Main menu", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Start", "tracks", "Circuit browser", ["mac", "small", "phone", "tablet", "tele", "port"]],
@@ -66,7 +68,12 @@ const screens = [
 ["Race Event", "customrules", "Custom · double final", ["port"]],
 ["Race Event", "qualclock", "Five-minute qualifying", ["port"]],
 ["Race Event", "releasehold", "Qualifying · release hold", ["port"]],
+["Race Event", "pitdeparture", "Pit lane release", ["port"]],
 ["Race Event", "qualflag", "Qualifying · finish lap", ["port"]],
+["Race Event", "inlap", "Return to pits", ["port"]],
+["Race Event", "pitapproach", "Pit entry approach", ["port"]],
+["Race Event", "pitreturned", "Returned to pits", ["small"]],
+["Race Event", "missed", "Missed pit return", ["small"]],
 ["Race Event", "live", "Qualifying summary", ["mac", "small"]],
 ["Race Event", "field", "Waiting for field", ["port"]],
 ["Race Event", "qualifying", "Qualifying results", ["mac", "small", "phone", "tablet", "tele", "port"]],
@@ -143,5 +150,7 @@ const screens = [
 ["Earlier Garage", "pre172helmet", "Before visor · helmet", ["port"]],
 ["Earlier sessions", "pre173pause", "Previous · pause", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Earlier sessions", "pre173rules", "Previous · rules", ["mac", "small", "port"]],
-["Earlier sessions", "pre173customrules", "Previous · customrules", ["port"]]
+["Earlier sessions", "pre173customrules", "Previous · customrules", ["port"]],
+["Earlier sessions", "pre174releasehold", "Before pits · releasehold", ["port"]],
+["Earlier sessions", "pre174qualflag", "Before pits · qualflag", ["port"]]
 ]

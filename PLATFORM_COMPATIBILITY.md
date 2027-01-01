@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 173
+# Platform readiness · local playtest cycle 174
+
+## Validation delta · 174
+
+Mac signed offline playtest built and version label checked. Release suite ran 562 tests with three skips and zero failures. iOS and tvOS device and simulator SDK links passed. iPhone, iPad and TV execution remains open. Windows journey evidence comes from the Mac adapter. No native Windows, Android, Steam or console run, distribution or certification change.
 
 ## Session matrix update · 173
 

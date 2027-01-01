@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## Session evidence · 174
+
+Scripted return and timeout distinguished with identical best laps. Title callback and static camera samples checked. No hardware quality rating change. One intermediate concurrent run failed the settings focus test. The final suite passed including that case. Watch for timing sensitivity. No new ScadBox evidence.
+
 ## Session review · 173
 
 Hold. Two-lap pause comparisons and eight-kart timed qualifying improve readability and session coverage. No evidence yet for live TV navigation, native Windows lighting, sustained performance or complete pit procedures. [Motion comparisons and test limits](DEVELOPMENT_PROGRESS.md) are engineering evidence only. No subjective grade raised.

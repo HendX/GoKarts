@@ -1,5 +1,7 @@
 # One game across platforms
 
+For qualifying changes compare Hindmarsh Grand Prix and five-minute Custom with eight karts. Check both directions, out lap exclusion, return and timeout with identical best times, and checkpoint grid restoration. Run StageReview with --input for startup changes and CornerReview with --shoulders for rear checks.
+
 Before changing behaviour, content or presentation, identify its authoritative shared implementation. Fix common causes there. Reuse the game rules, assets, screen composition and interaction state across Apple, Windows and future authorised console targets. Adapt to active input, dimensions, accessibility and measured hardware capabilities. Keep native APIs in adapters. Preserve fidelity and performance.
 
 Check the affected platforms with comparable scenarios. Record justified differences, remaining gaps and validation evidence in [the parity register](CROSS_PLATFORM_PARITY.md). Distinguish host tests, SDK builds, simulator execution and hardware results. Keep the offline catalogue and release permissions separate. Never publish without explicit authorisation.

@@ -30,7 +30,7 @@ for (i,row) in rows.enumerated() {
     pdf.beginPDFPage(nil)
     pdf.setFillColor(color(0x081613))
     pdf.fill(bounds)
-    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (173)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
+    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (174)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
     label((row[0] as! String).uppercased()+"     /     "+(row[2] as! String).uppercased(),42,841,38,0xfff2d9,"Helvetica-BoldOblique")
     label(String(format:"%02d  /  %02d",i+1,rows.count),1510,848,25)
     for (j,(profile,title)) in profiles.enumerated() {
@@ -54,6 +54,7 @@ for (i,row) in rows.enumerated() {
     label("OFFSCREEN REVIEW    /    All views generated on macOS. Mobile and TV layouts are projections. Windows uses a Mac test adapter.",42,58,19,0x5edfc8)
     let note: String
     switch key {
+    case "pitreturned","missed": note = "Mac EventTable at 1000 × 700. Same best lap. Check grid position after return or penalty."
     case "focuspause","focusfirstrule","focusrulesreturn": note = "Requested focus shown in a Mac layout projection. Native TV focus and remote input require separate testing."
     case "handoff","tinyhandoff": note = "Host callbacks. Tap plus from three laps, then controller Right. Check five laps with Length focused."
     case "binding","visor","plate": note = "Apple shows Reef. Portable shows an edited mixed kit. Compare available controls and the selected surface."

@@ -9,6 +9,12 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Qualifying · return or penalty','small','pitreturned','small','missed'],
+ ['Pit release · before and after','port','pre174releasehold','port','releasehold'],
+ ['Pit lane · hold and depart','port','releasehold','port','pitdeparture'],
+ ['Pit return · flag to approach','port','inlap','port','pitapproach'],
+ ['Intro · pass to title','phone','pass','phone','title'],
+ ['Intro · input unlock','small','settling','small','title'],
  ['Trial · pause before and after','small','pre173pause','small','pause'],
  ['Trial · lap data','phone','pause','mac','pause'],
  ['Trial · no laps yet','tele','emptytrial','tele','pause'],
@@ -177,7 +183,9 @@ const notes = {
 }
 notes.racepause = notes.pause
 notes.pause = 'Elizabeth South, two completed laps. Apple layout projections use the Mac drive trace. The portable capture has one Hindmarsh lap and session times only.'
-notes.releasehold = 'Eight karts on the grid. This tests the release clock only. Pit departure is outstanding.'
+notes.releasehold = 'Hindmarsh qualifying queue. Releases are staggered by 1.5 seconds.'
+notes.pitreturned = notes.missed = 'Mac EventTable at 1000 × 700. Same scripted lap, different return. Compare grid position against qualifying rank.'
+notes.pass = notes.settling = 'Early confirm ignored. Wait for the settled title.'
 notes.qualflag = 'The five-minute clock has expired. Finish the current lap.'
 notes.emptytrial = 'Hindmarsh with no saved or completed laps. No coaching or empty record rows.'
 notes.racehud = notes.hud
@@ -319,7 +327,7 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('small','pre173pause','small','pause')
+} else openPair('small','pitreturned','small','missed')
 
 // Use the same manifest as the viewer and PDF. A missing image is never a pass.
 const header = document.createElement('tr')

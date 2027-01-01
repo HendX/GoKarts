@@ -1,5 +1,11 @@
 # Player experience priorities
 
+## Follow-up · 174
+
+1. Drive both Hindmarsh exits with a physical pad. All 16 scripted slot exits cleared without contact. The automated pilot using thumbstick shaping stalled on the circuit after steering handoff in both directions. Separate pilot tuning from manual control issues before changing handling.
+2. Check blocked releases and traffic at the merge. Current dispatch is time based. Validate each additional venue against the circuit protocol before enabling pit procedures.
+3. Check shoulder direction on real controllers and held Confirm on TV. Compare portable penalty presentation and startup against the Apple tour.
+
 ## Focused session register · 173
 
 |Severity / class|Screen, reproduction and cause|Resolution and next check|
