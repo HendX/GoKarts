@@ -75,7 +75,7 @@ The tvOS 17 device executable linked and the simulator sources type-checked. Can
 
 ## Developer workflow
 
-Edit targets, signing and file membership directly in Xcode. Include new shared Swift files in Mobile/shared.txt for the standalone SDK checks. Run `python3 Tools/Validation/apple_resources.py` after preparing TV assets to check the three schemes against those manifests. KartMac uses the full Apex source tree, the shared Optics library sources and Xcode’s default Metal library. Continue using `./build.sh playtest` for numbered local Mac tests with local playtest storage.
+Edit targets, signing and file membership directly in Xcode. Use direct checkout-relative references. Files in Game and Rendering belong to all three applications. From the repository root run `bash Mobile/generate.sh` to prepare TV artwork, then `python3 -B Tools/Validation/apple_resources.py`. Inspect a target with `python3 -B Tools/Validation/apple_sources.py KartTV`. The standalone SDK checks read Swift membership from the native project and skip asset catalog compilation and signing. KartMac uses the full Apex source tree, the shared Optics library sources and Xcode’s default Metal library. Continue using `./build.sh playtest` for numbered local Mac tests with local playtest storage.
 
 For SDK diagnostics without Xcode's build service run `bash Mobile/cross-check.sh iphonesimulator` then `bash Mobile/stage.sh iphonesimulator`. For a device link check substitute `iphoneos` in both commands. These scripts require Xcode, the Metal toolchain and Python 3. They compile and assemble local bundles only. The Xcode archive, team signing and device tests are separate release gates.
 

@@ -1,6 +1,7 @@
 """Check native Xcode scheme, source, library and resource membership."""
 import plistlib
 from pathlib import Path
+from apple_sources import memberships
 from apple_version import read_project, versions
 import sys
 import xml.etree.ElementTree as ET
@@ -12,25 +13,13 @@ if project.is_file():
 data = read_project(project)
 versions(data)
 targets = {t["name"]: t for t in data["targets"]}
-phases = {}
-
-
-def visit(entries, base=Path()):
-    for entry in entries:
-        path = base / entry.get("path", "")
-        visit(entry.get("children", []), path)
-        for membership in entry.get("target-membership", []):
-            key = membership if isinstance(membership, str) else membership["build-phase"]
-            phases.setdefault(key, set()).add(path)
-
-
-visit(data["files"])
+phases, shared = memberships(data, root)
 errors = []
 for name in ("KartMac", "RacingCoreMac"):
     if targets[name]["build-settings"].get("ARCHS") not in ("arm64", ["arm64"]):
         errors.append(f"{name} must target Apple silicon only")
 mobile = {Path("Mobile") / p.name for p in (root / "Mobile").glob("*.swift")}
-mobile.update(Path("Sources/Apex") / (n + ".swift") for n in (root / "Mobile/shared.txt").read_text().split())
+mobile.update(shared)
 mac = {p.relative_to(root) for p in (root / "Sources/Apex").glob("*.swift")} | {Path("Mobile/Bundle.swift")}
 core = {p.relative_to(root) for p in (root / "Sources/RacingCore").glob("*.swift")}
 for app, lib in [("KartMac", "RacingCoreMac"), ("KartMobile", "RacingCore"), ("KartTV", "RacingCoreTV")]:

@@ -44,13 +44,6 @@
                 "KartTV/compile-sources",
               ],
             }, {
-              "path": "Sources/Apex/StartScreen.swift",
-              "target-membership": [
-                "KartMac/compile-sources",
-                "KartMobile/compile-sources",
-                "KartTV/compile-sources",
-              ],
-            }, {
               "path": "Mobile/TVConsole.swift",
               "target-membership": [
                 "KartMobile/compile-sources",
@@ -67,7 +60,6 @@
               "name": "Input and audio",
               "children": [
                 { "path": "Sources/Apex/AudioOutput.swift", "target-membership": [ "KartMac/compile-sources" ] },
-                { "path": "Sources/Apex/ControllerInput.swift", "target-membership": [ "KartMac/compile-sources", "KartMobile/compile-sources", "KartTV/compile-sources" ] },
                 { "path": "Sources/Apex/DefaultAudioOutput.swift", "target-membership": [ "KartMac/compile-sources" ] },
                 { "path": "Sources/Apex/PadNavigation.swift", "target-membership": [ "KartMac/compile-sources" ] },
                 { "path": "Sources/Apex/PadRumble.swift", "target-membership": [ "KartMac/compile-sources" ] },
@@ -99,7 +91,6 @@
                 { "path": "Sources/Apex/RobinsonRecordsView.swift", "target-membership": [ "KartMac/compile-sources" ] },
                 { "path": "Sources/Apex/Session.swift", "target-membership": [ "KartMac/compile-sources" ] },
                 { "path": "Sources/Apex/Settings.swift", "target-membership": [ "KartMac/compile-sources" ] },
-                { "path": "Sources/Apex/SideWarnings.swift", "target-membership": [ "KartMac/compile-sources" ] },
                 { "path": "Sources/Apex/TrackBackdrop.swift", "target-membership": [ "KartMac/compile-sources" ] },
               ],
             }, {
@@ -165,7 +156,6 @@
         { "path": "Tools/Icon.swift" },
         { "path": "Tools/Info.plist" },
         { "path": "Mobile/Info.plist" },
-        { "path": "Mobile/shared.txt" },
         { "path": "Tools/TVAssets.swift" },
         { "path": "Mobile/TVInfo.plist" },
       ],
@@ -178,6 +168,13 @@
           "name": "Interface",
           "children": [
             {
+              "path": "Sources/Apex/ControllerInput.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
               "path": "Sources/Apex/Dashboard.swift",
               "target-membership": [
                 "KartMac/compile-sources",
@@ -199,6 +196,13 @@
                 "KartTV/compile-sources",
               ],
             }, {
+              "path": "Sources/Apex/MobileControls.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
               "path": "Sources/Apex/NationalBrowser.swift",
               "target-membership": [
                 "KartMac/compile-sources",
@@ -214,6 +218,20 @@
               ],
             }, {
               "path": "Sources/Apex/RaceHeader.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/SideWarnings.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/StartScreen.swift",
               "target-membership": [
                 "KartMac/compile-sources",
                 "KartMobile/compile-sources",
@@ -269,6 +287,13 @@
               ],
             }, {
               "path": "Sources/Apex/RivalTraffic.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/SideTraffic.swift",
               "target-membership": [
                 "KartMac/compile-sources",
                 "KartMobile/compile-sources",

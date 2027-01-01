@@ -6,7 +6,7 @@ import Foundation
         let g = Weekend()
         g.act(.down); g.act(.confirm); g.act(.up); g.act(.up); g.act(.up); g.act(.left); g.act(.down); g.act(.confirm)
         precondition(g.run.mapCars.count==7)
-        let o = try Overlay(URL(fileURLWithPath:"Scene/interface.bin"),track:g.course.lap.track)
+        let o = try Overlay(URL(fileURLWithPath:CommandLine.arguments[1]).appendingPathComponent("interface.bin"),track:g.course.lap.track)
         let clock = ProcessInfo.processInfo
         var sim=0.0,blend=0.0,sound=0.0
         var pcm = [Int16](repeating:0,count:1600), checksum = 0

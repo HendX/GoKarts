@@ -17,6 +17,6 @@ cat > "$root/Package.swift" <<'MANIFEST'
 import PackageDescription
 let package = Package(name:"Apex", platforms:[.macOS(.v14)],
     products:[.executable(name:"RaceCheck",targets:["RacingCore"])],
-    targets:[.executableTarget(name:"RacingCore",swiftSettings:[.define("PORTABLE_VECTORS")])])
+    targets:[.executableTarget(name:"RacingCore",swiftSettings:[.define("PORTABLE_VECTORS"), .define("BAKED_SCENE")])])
 MANIFEST
 swift build --build-system native --package-path "$root" --disable-sandbox --cache-path "$PWD/.build/cache" -c release --product RaceCheck "$@"
