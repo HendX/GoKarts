@@ -197,6 +197,9 @@ struct VenueEmitter {
 }
 
 final class Mesh {
+    // Asset exporters can bake selectable digits inside the actual display
+    // transform. Live meshes draw only the current reading.
+    var instrumentDigits: ((Mesh, P) -> Void)?
     var emitters = [VenueEmitter]()
     var instances: HallInstances?
     var mappedHorizon = false

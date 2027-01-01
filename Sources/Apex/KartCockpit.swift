@@ -417,12 +417,16 @@ extension Mesh {
                 tube(bolt,bolt-along*0.003,0.0043,graphite,6)
             }
         }
-        // A stationary centre spindle carries the dash in front of the
-        // rotating web. Keep the hands and saddle stitching in rim space.
-        rotation = chassis*KartSteeringPose(angle:0).axes
+        // Keep the screen, fasteners and text in rim space. Shrink around the
+        // mounting face so the housing still meets the hub at full steering lock.
         tube(P(0,-0.019,0),P(0,-0.032,0),0.019,graphite,16)
+        let rimAxes = rotation, hub = translation
+        let mount = P(0,-0.029,0.017)
+        rotation = rimAxes * Float(0.89)
+        translation = hub + rimAxes * mount - rotation * mount
         kartDisplay(speed:speed,elapsed:elapsed,detailed:detailed,ink:indexInk)
-        rotation = chassis*wheel.axes
+        rotation = rimAxes
+        translation = hub
         if detailed {
             // Interpolate the actual leather facets so the thread follows
             // variable grip thickness, including the corners of a D-cut.
@@ -459,7 +463,7 @@ extension Mesh {
     private func kartDisplay(speed: Float,elapsed: Float,detailed: Bool,ink: P) {
         let units = SpeedDisplay.current
         // Extrude an octagonal housing along the steering axis. The flange
-        // seats on the fixed spindle and the glass sits behind the raised sealing lip.
+        // seats on the rotating hub and the glass sits behind the raised sealing lip.
         let housing = P(0,-0.038,0.017)
         func edge(_ inset: Float,_ depth: Float) -> [P] {
             let x = 0.093-inset, z = 0.055-inset
@@ -493,7 +497,7 @@ extension Mesh {
                 tube(socket-along*0.001,socket-along*0.0012,0.0018,carbon,6)
             }
         }
-        // Inset registration strip on the fixed bezel, aligned with the
+        // Inset registration strip on the bezel, aligned with the
         // rotating centre marker at neutral. The rubber surround stays dark.
         for s: Float in [-1,1] {
             let a = housing+P(0.016*s,-0.0213,0.048)
@@ -502,10 +506,14 @@ extension Mesh {
         }
         let divider = screen-up*0.007
         quad(divider-across*0.067,divider+across*0.067,divider+across*0.067+up*0.001,divider-across*0.067+up*0.001,rgb(0x465660))
+        word(units == .metric ? "KM/H" : "MPH",screen+P(0.043,0,0.013),0.015,rgb(0xffbd42),material:22)
+        if let instrumentDigits {
+            instrumentDigits(self,screen)
+            return
+        }
         let seconds = Int(max(0,elapsed)*100)
         let time = String(format:"%d:%02d.%02d",seconds/6000,seconds/100%60,seconds%100)
         word(String(units.reading(speed)),screen+P(-0.026,0,0.015),0.034,rgb(0xd9e6ec),material:22)
-        word(units == .metric ? "KM/H" : "MPH",screen+P(0.043,0,0.013),0.015,rgb(0xffbd42),material:22)
         word(time,screen-up*0.023,0.021,rgb(0x54dfc3),material:22)
     }
 

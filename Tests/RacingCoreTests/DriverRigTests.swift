@@ -66,7 +66,7 @@ final class DriverRigTests: XCTestCase {
         XCTAssertEqual(gaze.dive,0,accuracy:0.001)
     }
 
-    func testInstrumentFaceStaysLevelThroughLock() {
+    func testInstrumentFaceStaysRigidInWheelSpaceThroughLock() {
         var reference = [P]()
         for rim in KartRim.allCases {
             for steering: Float in [0,-1,-0.5,0.5,1] {
@@ -76,8 +76,12 @@ final class DriverRigTests: XCTestCase {
                                detailed:true,rim:rim,speed:12,elapsed:24.82)
                 let digits = mesh.vertices.filter { $0.color.w == 22 }.map { P($0.position.x,$0.position.y,$0.position.z) }
                 XCTAssertFalse(digits.isEmpty)
-                if reference.isEmpty { reference = digits }
-                XCTAssertEqual(digits,reference)
+                let inverse = KartSteeringPose(angle:driver.handwheel,rim:rim).axes.transpose
+                let local = digits.map { inverse * ($0 - KartSteeringPose.hub) }
+                if reference.isEmpty { reference = local }
+                XCTAssertEqual(local.count,reference.count)
+                XCTAssertLessThan(zip(local,reference).map { distance($0,$1) }.max() ?? 1,0.00001)
+                XCTAssertTrue(local.allSatisfy { abs($0.x) < 0.076 })
             }
         }
     }

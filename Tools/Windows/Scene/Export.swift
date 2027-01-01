@@ -148,6 +148,25 @@ import simd
         }
         try data.write(to:output,options:.atomic)
     }
+    static func bakeDigits(_ dash: Mesh, _ screen: P) {
+        let white = rgb(0xd9e6ec), green = rgb(0x54dfc3)
+        // The vertex shader selects glyphs using live speed and centiseconds.
+        func digit(_ index:Int,_ center:P,_ size:Float,_ color:P) {
+            for value in 0...9 {
+                let start = dash.vertices.count
+                dash.word(String(value),center,size,color,material:22)
+                for j in start..<dash.vertices.count {
+                    dash.vertices[j].normal.w = -Float(100+index*10+value)
+                }
+            }
+        }
+        for i in 0..<2 { digit(i,screen+P(-0.026+(Float(i)-0.5)*6*0.034/7,0,0.015),0.034,white) }
+        for (i,slot) in [0,2,3,5,6].enumerated() {
+            digit(i+2,screen+P(Float(slot-3)*0.018,0,-0.023),0.021,green)
+        }
+        dash.word(" :  .  ",screen-up*0.023,0.021,green,material:22)
+    }
+
     static func sample(_ course:Course,_ drive:Drive,_ camera:Camera,_ step:Int,_ look:DriverLook?) -> [Vertex] {
         var motion = drive.motion
         let pose = drive.pose
@@ -160,7 +179,9 @@ import simd
         model.appearance = look
         model.driverPaint = look?.body.paint
         model.showroom = true // Exclude the fixed venue timing board.
-        var vertices = model.vehicle().vertices
+        let mesh = Mesh()
+        if camera == .driver { mesh.instrumentDigits = bakeDigits }
+        var vertices = model.vehicle(into:mesh).vertices
         if look != nil && camera == .chase {
             // Replace the stock rear number in-place, preserving each board's ink.
             let origin = P(0,-0.548,0.885)
@@ -185,33 +206,6 @@ import simd
                 }
             }
             vertices.replaceSubrange(range,with:glyphs.vertices)
-        }
-        if camera == .driver {
-            let dash = Mesh()
-            dash.rotation = KartSteeringPose(angle:0).axes
-            dash.translation = KartSteeringPose.hub
-            let screen = P(0,-0.0566,0.017)
-            let white = rgb(0xd9e6ec), green = rgb(0x54dfc3)
-            vertices.removeAll { v in
-                let c = P(v.color.x,v.color.y,v.color.z)
-                return v.color.w == 22 && (c == white || c == green)
-            }
-            // The vertex shader selects glyphs using live speed and centiseconds.
-            func digit(_ index:Int,_ center:P,_ size:Float,_ color:P) {
-                for value in 0...9 {
-                    let start = dash.vertices.count
-                    dash.word(String(value),center,size,color,material:22)
-                    for j in start..<dash.vertices.count {
-                        dash.vertices[j].normal.w = -Float(100+index*10+value)
-                    }
-                }
-            }
-            for i in 0..<2 { digit(i,screen+P(-0.026+(Float(i)-0.5)*6*0.034/7,0,0.015),0.034,white) }
-            for (i,slot) in [0,2,3,5,6].enumerated() {
-                digit(i+2,screen+P(Float(slot-3)*0.018,0,-0.023),0.021,green)
-            }
-            dash.word(" :  .  ",screen-up*0.023,0.021,green,material:22)
-            vertices += dash.vertices
         }
         return vertices
     }
