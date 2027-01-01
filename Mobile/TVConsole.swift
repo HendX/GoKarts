@@ -84,7 +84,7 @@ struct GridMenu: View {
     @AppStorage("mobile.grid") private var quickGrid = QuickGrid.four
     @AppStorage("mobile.traffic") private var traffic = TrialTraffic.solo
     @AppStorage("mobile.difficulty") private var difficulty = RaceDifficulty.club
-    @AppStorage("mobile.preset") private var preset = RaceMeeting.Preset.cup
+    @AppStorage("mobile.preset") private var preset = RaceMeeting.Preset.initial
     private var editor = MeetingEditor()
     @State private var screen: Screen = .home
     @State private var studio = false
@@ -179,15 +179,14 @@ struct GridMenu: View {
                     saved = options[((options.firstIndex(of:track) ?? 0)+1)%options.count].name
                 }
             }
-            if selected == .event {
-                TVAction(title:"Format",value:preset.rawValue) { preset = preset.nextOption }
-                if preset == .custom { TVAction(title:"Event rules") { screen = .rules }.focused($rulesButton) }
-            }
             if selected != .trial {
                 let format = RaceFormat.local(timed:timed,amount:laps)
-                // Three equal-width tiles truncated the format before the value.
-                ForEach(RaceSetupField.allCases,id:\.self) { field in
+                ForEach(RaceSetupField.rows(event:selected == .event ? preset : nil),id:\.self) { field in
                     switch field {
+                    case .preset:
+                        TVAction(title:field.rawValue,value:preset.rawValue) { preset = preset.nextOption }
+                    case .rules:
+                        TVAction(title:field.rawValue) { screen = .rules }.focused($rulesButton)
                     case .format:
                         TVAction(title:field.rawValue,value:RaceFormat.modeLabel(timed)) {
                             let next = format.selecting(timed:!timed)
@@ -224,7 +223,7 @@ struct GridMenu: View {
     private var setup: some View {
         HStack(spacing:94) {
             VStack(alignment:.leading,spacing:15) {
-                MenuMasthead(title:screen == .rules ? "Event rules" : selected.rawValue,height:114)
+                MenuMasthead(title:screen == .rules ? RaceSetupField.rules.rawValue : selected.rawValue,height:114)
                 ScrollView(.vertical,showsIndicators:false) {
                     VStack(spacing:12) { actions }.padding(.vertical,6)
                         .onGeometryChange(for:CGFloat.self) { $0.size.height } action: { optionHeight = $0 }

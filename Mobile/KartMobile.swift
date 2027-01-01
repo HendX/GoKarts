@@ -209,7 +209,7 @@ private struct GridMenu: View {
     @State private var browser = OfflineCircuits.menu(.kart(.hindmarsh))
     private static let library = OfflineCircuits.library
     private var layouts: [EventTrack] { OfflineCircuits.layouts(for:track) }
-    @AppStorage("mobile.preset") private var preset = RaceMeeting.Preset.cup
+    @AppStorage("mobile.preset") private var preset = RaceMeeting.Preset.initial
     private var editor = MeetingEditor()
     private var rules: RaceMeeting.Rules { editor.rules }
 
@@ -302,16 +302,14 @@ private struct GridMenu: View {
                 name = options[(index+delta+options.count)%options.count].name
             })
         }
-        if event {
-            list.append(Item("Format","trophy",preset.rawValue) { cycle($preset,$0) })
-            if preset == .custom {
-                list.append(Item("Event rules","list.number") { _ in open(.rules) })
-            }
-        }
         if mode == .race {
             let format = RaceFormat.local(timed:timed,amount:laps)
-            for field in RaceSetupField.allCases {
+            for field in RaceSetupField.rows(event:event ? preset : nil) {
                 switch field {
+                case .preset:
+                    list.append(Item(field.rawValue,"trophy",preset.rawValue) { cycle($preset,$0) })
+                case .rules:
+                    list.append(Item(field.rawValue,"list.number") { _ in open(.rules) })
                 case .format:
                     list.append(Item(field.rawValue,"flag.checkered",RaceFormat.modeLabel(timed)) { _ in
                         let next = format.selecting(timed:!timed)
@@ -364,7 +362,8 @@ private struct GridMenu: View {
         case .circuits:
             if editingCircuit { open(.setup) }
             else { open(.home,at:modeIndex) }
-        case .rules: open(.setup,at:layouts.count > 1 ? 3 : 2)
+        case .rules:
+            open(.setup,at:itemsForSetup.firstIndex { $0.label == RaceSetupField.rules.rawValue } ?? 0)
         }
     }
 
@@ -450,7 +449,7 @@ private struct GridMenu: View {
     }
 
     private func header(_ tight: Bool) -> some View {
-        MenuMasthead(title:page == .circuits ? title+" / Circuits" : page == .rules ? "Event rules" : title,
+        MenuMasthead(title:page == .circuits ? title+" / Circuits" : page == .rules ? RaceSetupField.rules.rawValue : title,
                      height:tight ? 44 : 60,back:back)
     }
 

@@ -39,6 +39,7 @@ extension Circuit {
 public struct RaceMeeting: Equatable {
     public enum Preset: String, CaseIterable, Codable {
         case sprint = "Sprint", cup = "Cup", grandPrix = "GP", custom = "Custom"
+        public static let initial: Self = .cup
         public var rule: String {
             switch self {
             case .sprint: return "Reverse the finish order for heat 2. Most points wins."

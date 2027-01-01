@@ -212,7 +212,35 @@ enum SetupFocus {
 enum RaceSetupField: String, CaseIterable {
     static func launchTitle(_ mode: String) -> String { "Start "+mode.lowercased() }
 
+    case preset = "Event", rules = "Event rules"
     case format = "Race", length = "Length", skill = "AI skill", grid = "Grid"
+
+    static func rows(event: RaceMeeting.Preset?, inlineRules: Bool = false) -> [Self] {
+        allCases.filter { field in
+            switch field {
+            case .preset: return event != nil
+            case .rules: return event == .custom && !inlineRules
+            default: return true
+            }
+        }
+    }
+}
+
+/// One schedule for the briefing and the portable overlay. Qualifying
+/// retains its own distance even when the following race is timed.
+extension RaceMeeting {
+    struct ScheduleRow {
+        let number, title, length: String
+        let current, doublePoints: Bool
+    }
+
+    func schedule(_ format: RaceFormat) -> [ScheduleRow] {
+        rounds.enumerated().map { i, round in
+            ScheduleRow(number:String(format:"%02d",i+1),title:round.title,
+                        length:round.kind == .qualifying ? RaceFormat.laps(qualifyingLaps).label : format.label,
+                        current:i == index,doublePoints:round.kind == .final && customRules?.finale == .double)
+        }
+    }
 }
 
 enum QuickGrid: String, CaseIterable {

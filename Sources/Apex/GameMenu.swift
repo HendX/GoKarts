@@ -655,13 +655,13 @@ struct GameMenu: View {
     private func startingGrid(_ layout: MenuLayout) -> some View {
         let compact = layout.compact
         return VStack(alignment:.leading,spacing:compact ? 8 : 11) {
-            if let meeting = s.meeting {
-                garageChoices("Event",RaceMeeting.Preset.allCases,meeting.preset ?? .cup,layout,label:{ $0.rawValue }) {
-                    s.configureMeeting(preset:$0)
-                }
-            }
-            ForEach(RaceSetupField.allCases,id:\.self) { field in
+            ForEach(RaceSetupField.rows(event:s.meeting?.preset,inlineRules:true),id:\.self) { field in
                 switch field {
+                case .preset:
+                    garageChoices(field.rawValue,RaceMeeting.Preset.allCases,s.meeting?.preset ?? .initial,layout,label:{ $0.rawValue }) {
+                        s.configureMeeting(preset:$0)
+                    }
+                case .rules: EmptyView() // The adjacent meeting board owns these controls.
                 case .format:
                     garageChoices(field.rawValue,[false,true],s.raceFormat.timed,layout,label:RaceFormat.modeLabel) {
                         s.raceFormat = s.raceFormat.selecting(timed:$0)

@@ -716,7 +716,7 @@ extension Session {
     func chooseMeeting() {
         chooseMode(.race)
         let saved = trial.storage?.string(forKey:"apex.meetingPreset")
-        configureMeeting(preset:saved.flatMap(RaceMeeting.Preset.init(rawValue:)) ?? .cup)
+        configureMeeting(preset:saved.flatMap(RaceMeeting.Preset.init(rawValue:)) ?? .initial)
     }
 
     func setMeetingGrid(_ size: QuickGrid) {

@@ -250,16 +250,15 @@ struct EventSchedule: View {
                 Spacer()
                 Text(meeting.preset?.rawValue.uppercased() ?? "")
             }.font(.raceHeading(size)).foregroundStyle(Color.racingCream)
-            ForEach(meeting.rounds.indices,id:\.self) { i in
-                let round = meeting.rounds[i]
-                let first = i == meeting.index
+            ForEach(meeting.schedule(format),id:\.number) { round in
+                let first = round.current
                 HStack(spacing:size*0.55) {
-                    Text(String(format:"%02d",i+1)).monospacedDigit()
+                    Text(round.number).monospacedDigit()
                         .foregroundStyle(first ? Color.paddockGreen : Color.racingOrange)
                     Text(round.title).font(.raceHeading(size))
                     Spacer(minLength:2)
-                    Text(round.kind == .qualifying ? "\(meeting.qualifyingLaps) laps" : format.label)
-                    if round.kind == .final && meeting.customRules?.finale == .double { Text("2×").bold() }
+                    Text(round.length)
+                    if round.doublePoints { Text("2×").bold() }
                 }.font(.system(size:size,weight:.semibold))
                     .padding(.horizontal,size).frame(height:size*2)
                     .foregroundStyle(first ? Color.paddockGreen : Color.racingCream)

@@ -247,7 +247,7 @@ import RacingCore
     // Avoid building multiple full venues simultaneously after a cancelled selection.
     private static let loader = DispatchQueue(label:"Apex.venue",qos:.userInitiated)
 
-    func start(_ track: EventTrack, mode: GameMode, laps: Int, difficulty: RaceDifficulty, event: Bool = false, preset: RaceMeeting.Preset = .cup, rules: RaceMeeting.Rules = .init(), timed: Bool = false, eventGrid: QuickGrid = .four) {
+    func start(_ track: EventTrack, mode: GameMode, laps: Int, difficulty: RaceDifficulty, event: Bool = false, preset: RaceMeeting.Preset = .initial, rules: RaceMeeting.Rules = .init(), timed: Bool = false, eventGrid: QuickGrid = .four) {
         guard phase == .menu, GameFeatures.mobile.allows(mode),
               GameFeatures.mobile.admitsOffline(track), RaceFormat.lengths.contains(laps) else { return }
         self.timed = timed
