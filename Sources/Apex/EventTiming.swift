@@ -195,6 +195,20 @@ struct RaceEntry {
 }
 
 /// Presentation order shared by native and portable race configuration.
+/// A new session is ready to launch. Returning from a picker keeps
+/// focus on its opener, including when the layout row has appeared.
+enum SetupFocus {
+    case circuit, launch
+    static func landing(editing: Bool, canDrive: Bool = true) -> Self {
+        editing || !canDrive ? .circuit : .launch
+    }
+
+    static func move(_ index: Int, by delta: Int, count: Int) -> Int {
+        guard count > 0 else { return 0 }
+        return (max(0,min(index,count-1)) + delta.signum() + count) % count
+    }
+}
+
 enum RaceSetupField: String, CaseIterable {
     static func launchTitle(_ mode: String) -> String { "Start "+mode.lowercased() }
 

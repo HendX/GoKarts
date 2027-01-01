@@ -151,6 +151,23 @@ struct MobileShowroom: View {
 }
 
 /// Same option artwork for touch and TV, with platform-specific focus owners.
+struct RaceLengthLabel: View {
+    let value: String
+    let height: CGFloat
+    var active = false
+    var body: some View {
+        HStack(spacing:height*0.24) {
+            Text(RaceSetupField.length.rawValue).font(.raceHeading(height*0.35))
+            Text(value).font(.raceHeading(height*0.37)).monospacedDigit()
+                .foregroundStyle(active ? Color.paddockGreen : Color.ice)
+        }.lineLimit(1).minimumScaleFactor(0.72)
+            .padding(.horizontal,height*0.23)
+            .frame(maxWidth:.infinity,minHeight:height)
+            .raceTile(focused:active,checks:height*1.5)
+            .accessibilityElement(children:.combine)
+    }
+}
+
 struct RaceOptionLabel: View {
     let title, value: String
     var icon: String? = nil
@@ -251,7 +268,7 @@ private struct GridMenu: View {
 
     private func choose(_ site: EventTrack) {
         name = site.name
-        open(.setup,at:editingCircuit ? 0 : itemsForSetup.count)
+        open(.setup,at:SetupFocus.landing(editing:editingCircuit) == .launch ? itemsForSetup.count : 0)
     }
 
     private func start() {
@@ -380,8 +397,10 @@ private struct GridMenu: View {
         let list = items
         let last = page == .home ? list.count-1 : list.count
         switch key {
-        case .previous: focus = max(0,focus-1)
-        case .next: focus = min(last,focus+1)
+        case .previous, .next:
+            let delta = key == .previous ? -1 : 1
+            focus = page == .home ? max(0,min(last,focus+delta))
+                : SetupFocus.move(focus,by:delta,count:last+1)
         case .accept:
             if list.indices.contains(focus) { list[focus].change(1) }
             else if page == .setup { start() }
@@ -408,13 +427,18 @@ private struct GridMenu: View {
                     Image(systemName:"minus").frame(width:48,height:height).background(Color.black.opacity(0.65),in:RacePlate())
                 }.disabled(laps <= RaceFormat.lengths.lowerBound).accessibilityLabel("Shorter race")
             }
-            Button { item.change(1) } label: {
-                if large {
-                    GridAction(name:item.label,icon:item.symbol,height:height,detail:item.value,
-                               selected:active,padConfirm:padActive && session.gamepad != nil)
-                } else {
-                    RaceOptionLabel(title:item.label,value:item.value,icon:item.symbol,height:height,
-                                    active:active,padConfirm:padActive && session.gamepad != nil)
+            if item.stepper {
+                RaceLengthLabel(value:item.value,height:height,active:active)
+                    .accessibilityAdjustableAction { item.change($0 == .increment ? 1 : -1) }
+            } else {
+                Button { item.change(1) } label: {
+                    if large {
+                        GridAction(name:item.label,icon:item.symbol,height:height,detail:item.value,
+                                   selected:active,padConfirm:padActive && session.gamepad != nil)
+                    } else {
+                        RaceOptionLabel(title:item.label,value:item.value,icon:item.symbol,height:height,
+                                        active:active,padConfirm:padActive && session.gamepad != nil)
+                    }
                 }
             }
             if item.stepper {
@@ -449,7 +473,9 @@ private struct GridMenu: View {
                     }.padding(.bottom,5)
                 }.scrollBounceBehavior(.basedOnSize)
                  .onChange(of:focus,initial:true) { _,i in
-                     if list.indices.contains(i) { reader.scrollTo(i) }
+                     if list.indices.contains(i) {
+                         reader.scrollTo(i,anchor:i == 0 ? .top : i == list.count-1 ? .bottom : .center)
+                     }
                  }
             }.id(page)
              .frame(maxHeight:page == .home ? CGFloat(list.count)*(height+gap)-gap+5 : .infinity)

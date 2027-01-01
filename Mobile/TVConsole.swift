@@ -110,7 +110,7 @@ struct GridMenu: View {
         if case .select(let name) = browser.send(action) {
             saved = name
             screen = .setup
-            if !editingCircuit && session.canDrive { startButton = true }
+            if SetupFocus.landing(editing:editingCircuit,canDrive:session.canDrive) == .launch { startButton = true }
             else { circuitButton = true }
         }
     }
@@ -170,7 +170,6 @@ struct GridMenu: View {
                 let row = rules.choices(field)
                 TVAction(title:field.rawValue,value:row.titles[row.selected]) { editor.adjust(field,by:1) }
             }
-            TVAction(title:"Done",action:back)
         case .setup:
             TVAction(title:"Circuit",value:track.venueTitle) { editingCircuit = true; browser.restore(layout:track.name); screen = .circuits }
                 .focused($circuitButton)
@@ -200,8 +199,7 @@ struct GridMenu: View {
                             TVAction(title:"Shorter race",stepIcon:"minus") { laps = format.adjusted(by:-1).amount }
                                 .frame(width:144).disabled(laps <= RaceFormat.lengths.lowerBound)
                                 .accessibilityLabel("Shorter race")
-                            Text(field.rawValue+"   "+format.label).font(.raceHeading(30))
-                                .lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth:.infinity)
+                            RaceLengthLabel(value:format.label,height:78)
                             TVAction(title:"Longer race",stepIcon:"plus") { laps = format.adjusted(by:1).amount }
                                 .frame(width:144).disabled(laps >= RaceFormat.lengths.upperBound)
                                 .accessibilityLabel("Longer race")
@@ -219,21 +217,29 @@ struct GridMenu: View {
                 TVAction(title:"Traffic",value:traffic.label) { traffic = traffic.nextOption }
             }
             TVAction(title:"Lights",value:session.nightLighting ? "Night" : "Standard") { session.toggleLights(trial:selected == .trial) }
-            TVAction(title:RaceSetupField.launchTitle(selected.rawValue)) {
-                session.start(track,mode:selected == .trial ? .trial : .race,laps:laps,difficulty:difficulty,
-                              event:selected == .event,preset:preset,rules:rules,timed:timed,eventGrid:eventGrid)
-            }.disabled(!session.canDrive).focused($startButton)
         }
     }
 
+    @State private var optionHeight: CGFloat?
     private var setup: some View {
         HStack(spacing:94) {
             VStack(alignment:.leading,spacing:15) {
                 MenuMasthead(title:screen == .rules ? "Event rules" : selected.rawValue,height:114)
                 ScrollView(.vertical,showsIndicators:false) {
                     VStack(spacing:12) { actions }.padding(.vertical,6)
+                        .onGeometryChange(for:CGFloat.self) { $0.size.height } action: { optionHeight = $0 }
                 }.scrollBounceBehavior(.basedOnSize)
-            }.frame(width:700).focusSection()
+                    .frame(maxHeight:optionHeight)
+                // Keep the primary action reachable while the options scroll.
+                if screen == .rules { TVAction(title:"Done",action:back) }
+                else {
+                    TVAction(title:RaceSetupField.launchTitle(selected.rawValue)) {
+                        session.start(track,mode:selected == .trial ? .trial : .race,laps:laps,difficulty:difficulty,
+                                      event:selected == .event,preset:preset,rules:rules,timed:timed,eventGrid:eventGrid)
+                    }.disabled(!session.canDrive).focused($startButton)
+                }
+            }.padding(.bottom,40).frame(width:700)
+                .frame(maxHeight:.infinity,alignment:.top).focusSection()
             VStack(alignment:.leading,spacing:22) {
                 SetupBriefing(track:track,size:66,meeting:selected == .event ? event : nil,
                               preset:preset,format:selected == .trial ? nil : RaceFormat.local(timed:timed,amount:laps))
