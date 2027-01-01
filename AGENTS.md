@@ -1,5 +1,7 @@
 # One game across platforms
 
+For project changes keep canonical direct references in KartMobile.xcodeproj. After TV artwork generation run apple_resources.py and unittest discovery for test_apple_sources.py under Tools/Validation. Use whole portable files where possible. Test both vector paths with Tools/Windows/compare.sh after simulation changes and review route deltas before refreshing exports. Keep temporary products and credentials out of Git.
+
 For pit and proximity changes run PitReview --sessions and compare_tour.py --pits per the tour guide. Check queue slots on both sides of station zero and wait for the real beam. Exercise inactive launch through StageReview --input for controller changes.
 
 For qualifying changes compare Hindmarsh Grand Prix and five-minute Custom with eight karts. Check both directions, out lap exclusion, return and timeout with identical best times, and checkpoint grid restoration. Run StageReview with --input for startup changes and CornerReview with --shoulders for rear checks.

@@ -1,5 +1,9 @@
 # Programme log
 
+## 178 · Consolidation
+
+Release suite before and after ran 569 tests, three skipped, zero failures. Six project membership tests, 18 research tests and three relay tests passed. Checked 509 tour links and navigation round trips. Compared 97 directional records with fresh 177 exports and refreshed stale model predictions without changing geometry or evidence grades. Both vector paths passed checkpoint comparisons. No new ScadBox issue reproduced. See the parity register for runtime gaps and the engineering decisions for ownership.
+
 ## Local 1.0 (177) · Moving pack, merge clearance and qualifying
 
 [Tour](Validation/ScreenTour/README.md) compares underglow, a rear crossing and provisional classification. SideTraffic fades lower-priority markers at the spacing and range boundaries. QualifyingPits projects the queue velocity along the departing kart and retains a conservative approach speed for angled through traffic. SprintRace previews the same grid calculation used at settlement, including a missed pit return. All seven scripted qualifying sessions checked the final snapshot against the recorded report. Three presets completed on the portable adapter.

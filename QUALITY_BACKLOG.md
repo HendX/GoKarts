@@ -1,5 +1,15 @@
 # Player experience priorities
 
+## Follow-up · 178
+
+| Priority / severity | Impact | Next check | Cost |
+|---|---|---|---|
+| P0 high | Xcode Metal resolution blocks native validation | Rebuild on configured Xcode host, check generated TV artwork, archive and sign | Medium |
+| P1 high | Portable source extraction can silently omit changes | Replace remaining text ranges when editing their owners, compare newly baked scenes on Windows | Medium |
+| P1 high | Pending heat actions and pack visibility | Continue 177 checks on hardware including arrow fades and queued starts | Medium |
+| P2 medium | Large Session and DriverCollection mix responsibilities | Separate state from views on next feature change, preserve tour references | Medium |
+| P2 medium | Review media dominates checkout | Inventory consumers before any archival move, keep reproducible reference pairs | Medium |
+
 ## Follow-up · 177
 
 Check the revised glow on a physical display with the lime kit in the supplied bend. Stress two simultaneous overtakes and a stop-start queue on actual controls. Align pending heat results and cancellation of queued starts across adapters. Keep the 568 × 320 comparison and test long localised names.

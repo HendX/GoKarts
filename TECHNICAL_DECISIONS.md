@@ -1,5 +1,13 @@
 # Engineering decisions
 
+## 178 · Build ownership and portability
+
+- Sources/RacingCore holds simulation and routes. Foundation and conditional simd are sufficient here. Use planarUnit for track and racing-line directions to keep long qualifying sessions reproducible. Keep the one-tick acceptance threshold.
+- Sources/Apex owns shared Swift presentation and session coordination. SideTraffic computes threats, SideWarnings draws them, MobileControls handles device policy. SoloRun forwards digital input through the same step on both paths. BAKED_SCENE omits live camera, recording and scene hooks for the portable adapter. Tools/Windows/shared.py now includes SoloRun and SideTraffic whole. Ten declaration slices still depend on source text. Extract cohesive files as those features change.
+- KartMobile.xcodeproj holds direct references and virtual groups for three apps and three simulation libraries. SwiftPM remains the Mac playtest route. Mobile/cross-check.sh reads the project instead of a second Swift inventory. Generated review links belong only in ignored output. Keep TV artwork generation explicit until integrated into clean builds.
+- Models and Tools/BakeHireKart.py feed runtime assets under Sources/Apex. Keep Scene.metal, shared lighting inputs and Optics distinct from backend translation and baked Tools/Windows/Scene output. TrialAdapter/bench.sh now compiles current sources against the supplied scene folder. Re-bake when content changes.
+- OnlineRelay provides experimental transport. Authoritative server simulation, Android packaging, Vulkan and console backends remain unverified. Keep experimental modes gated.
+
 ## 155 · one configured distance, one session override
 
 RaceFormat.session selects the current round length for Mac, Apple mobile and the portable runtime. Keep the configured race distance intact for saves and subsequent rounds. Use RaceMeeting.make, Rules.choices and Report for the schedule, editable rules and classification. The portable overlay owns raster placement and navigation bindings. It must never infer qualifying order from race position or calculate points from displayed ranks.

@@ -37,3 +37,13 @@ xcuserdata/
 !/Validation/Portable/event/*.jpg
 
 !/Validation/Portable/rounds/*.jpg
+
+# Local validation caches and signing material
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.p12
+*.mobileprovision
+*.xcuserstate

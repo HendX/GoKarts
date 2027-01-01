@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 177
+# Platform readiness · local playtest cycle 178
+
+## 178 · Validation scope
+
+Mac release tests passed. Clean checkout after TV artwork generation passed project audit and standalone arm64 links for iPhoneOS, iPhoneSimulator, AppleTVOS and AppleTVSimulator. Native iOS simulator scheme build still blocked by Metal tool resolution in XcodeDefault. Standalone checks could use the separate Metal toolchain. No simulator launch, signing or archive evidence from those checks. Windows changes exercised on Mac via portable compilation and baked scenes only. Steam, Android, handheld, TV hardware and console readiness unchanged.
 
 ## Validation delta · 177
 

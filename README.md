@@ -1,17 +1,12 @@
-# Apex Kart Lab
+# Emu Karts
 
-[Build 103 review](Validation/Presentation/README.md) · [Windows investigation](WINDOWS_ROADMAP.md). Open **Settings** from the menu or pause screen.
+Time Trial, Quick Race and Race Event are the consumer modes. [Release gates](RELEASE_READINESS.md) and the [platform matrix](PLATFORM_COMPATIBILITY.md) distinguish current builds from development targets.
 
-- **Controls** groups input settings by device. Select Gamepad for steering response and rumble on Mac, or USB axes for compatible wheel tuning. Touch and gamepad steering have separate responses on iPhone and iPad.
-- **Audio** balances your kart, opponents and race cues. Mac also has menu cues and a master output level. Reset mix restores the default balance and normal contact sounds.
-- **Assists** includes the racing line. Mac also offers lean, electric power and applicable ghost choices.
-- **Display** groups graphics, camera, cockpit movement and speed units. Mac adds HUD placement, size, minimap and driver field of view.
+- For a numbered offline Mac playtest run `./build.sh playtest` once and open `dist/Emu Karts.app`. Keep store builds separate.
+- For Xcode checkout preparation and mobile SDK checks follow [Apple setup](Mobile/README.md). Use `swift test -c release` for the Swift package and `bash Tools/Windows/compare.sh` for portable vector regression on the host.
+- Start with [engineering boundaries](TECHNICAL_DECISIONS.md), [current work](QUALITY_BACKLOG.md), the [screen tour](Validation/ScreenTour/README.md) and [circuit research protocol](CIRCUIT_RESEARCH_PROTOCOL.md).
 
-[Driver studio, clean laps, listening comparisons and local purchase tests](Validation/Consumer/README.md). Open Driver studio on Home. Directional up/down selects the colour slot, left/right previews colours, bumpers adjust the number, X rotates, A equips available choices and B cancels. Use the pointer for typing and store actions.
-
-Native Swift and Metal karting for Apple silicon Macs (macOS 14+) and an initial [iPhone and iPad build](Mobile/README.md) (17+). Open **dist/Apex Kart Lab.app** on Mac. [Consumer release status](RELEASE_READINESS.md) · [Seven candidate layouts](Validation/Release/README.md). The shipping configuration in 0.44.1 offers Time Trial and Race. Two-player, network play and Practice are disabled. Older training, Formula and multiplayer instructions below document retained developer functionality. [Release checks](Validation/Release/README.md).
-
-The catalogue below describes development history. The build 103 release list takes precedence.
+The entries below are historical. Their build names, controls and content lists can be obsolete.
 
 ## Power Kart Raceway · 0.40.14
 

@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (177)
+# Emu Karts parity register · local 1.0 (178)
+
+## 178 · Shared input, timing and warnings
+
+Fixed missing SideWarnings membership in KartMobile and KartTV exposed by comparing the native phases with standalone inputs. The portable overlay now fades premultiplied colour with opacity. Check moving packs on real Windows hardware. Five-minute qualifying drift of 83.320 ms fell to 0.000 ms reported across 15 scripted journeys after shared direction arithmetic. Host comparisons covered 24 pit, 19 setup and 69 repeat stage cases plus 28 gallery checks within tolerance. No approved images replaced. Native Apple runtime and Windows GPU comparison still outstanding.
 
 ## Provisional classification and pack review · 177
 

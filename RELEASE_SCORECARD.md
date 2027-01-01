@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 178 · Engineering evidence
+
+Baseline 1,730 tracked paths including 1,173 under Validation (about 232 MiB versus 8.6 MiB under Sources). No tracked symlinks. Removed one parallel Swift list and repaired one missing native file across two app targets. No rating increase for release, visuals or frame pacing. The eight-kart Swift host benchmark averaged 0.068 ms simulation, 0.440 ms overlay and 0.099 ms per 800 stereo samples over 600 frames. No GPU or sustained device timing.
+
 ## Session evidence · 177
 
 39 full-field merge checks across 13 directions cleared with zero player impacts. Synthetic train spacing 6 m at 12 m/s, three stick positions per direction. All seven AI returned in seven complete scripted qualifying runs. Peak opacity step in the controlled rear sweep fell from 1 to 0.05345 at 120 samples/s. These are scenario results, not hardware or frame pacing measurements.
