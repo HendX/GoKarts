@@ -251,8 +251,15 @@ extension CoreSmoke {
         guard stage.withUnsafeBytes({ ekPart(3,$0.bindMemory(to:UInt8.self).baseAddress,$0.count) }) != 0 else {
             throw Failure("Could not load inspection stage")
         }
+        let paint = try JSONDecoder().decode(PaintCatalogue.self,from:Data(contentsOf:root.appendingPathComponent("paint-v1.json")))
+        let stream = try Data(contentsOf:root.appendingPathComponent("paint-v1.bin"),options:.mappedIfSafe)
+        guard !paint.regions.isEmpty, paint.chips.count == paint.colours.count,
+              paint.regions.allSatisfy({ (0..<3).contains($0.part) && $0.defaults.count == kits.count &&
+                  $0.defaults.allSatisfy(paint.colours.contains) }) else { throw Failure("Invalid paint catalogue") }
+        game.paint = paint
         game.configure(entries,kits)
         var installed = [-1,-1,-1]
+        var installedTints = [String:String]()
         var world = Venue.hindmarsh.rawValue
         func prepare(_ game:Weekend) throws {
             if world != game.layout {
@@ -263,14 +270,29 @@ extension CoreSmoke {
                 world = game.layout
                 overlay.map = TrialFrame(game.course.lap.track,north:overlay.previews[game.layout]!.north)
             }
-            for (part,index) in game.displayedKit.enumerated() where installed[part] != index {
+            let colours = game.displayedTints
+            if installed == game.displayedKit && colours == installedTints { return }
+            for (part,index) in game.displayedKit.enumerated() {
+                let regions = paint.regions.indices.filter { paint.regions[$0].part == part }
+                guard installed[part] != index || regions.contains(where:{
+                    let name = paint.regions[$0].id
+                    return colours[name] != installedTints[name]
+                }) else { continue }
                 let file = kits[index][0]+"-\(part).ekp"
-                let blob = try Data(contentsOf:root.appendingPathComponent(file),options:.mappedIfSafe)
+                // Recolour a private copy. Mapped asset pages may be read-only.
+                var blob = try Data(contentsOf:root.appendingPathComponent(file))
+                for region in regions {
+                    let info = paint.regions[region]
+                    if let value = colours[info.id], value != info.defaults[index] {
+                        try paint.apply(paint.key(index,region,value),stream:stream,to:&blob)
+                    }
+                }
                 guard blob.withUnsafeBytes({ ekPart(Int32(part),$0.bindMemory(to:UInt8.self).baseAddress,$0.count) }) != 0 else {
                     throw Failure("Could not load "+file)
                 }
                 installed[part] = index
             }
+            installedTints = colours
         }
         try prepare(game)
         func submitRival(_ number:Int, _ p:Pose, _ motion:Motion?, _ gaze:DriverAttention, _ vehicle:Vehicle) {
@@ -342,6 +364,7 @@ extension CoreSmoke {
             let preferences = UserDefaults(suiteName:suite)!
             defer { preferences.removePersistentDomain(forName:suite) }
             let test = Weekend(preferences)
+            test.paint = paint
             test.configure(entries,kits)
             test.act(.up); test.act(.up); test.act(.confirm)
             try snap(test,80)
@@ -360,13 +383,28 @@ extension CoreSmoke {
                 }
             }
             test.act(.down); test.act(.confirm)
+            precondition(test.editing)
+            for (i,channel) in paint.regions.enumerated() {
+                let original = test.tint(channel)
+                test.act(.right)
+                precondition(test.tint(channel) != original && test.cockpit == channel.cockpit)
+                try snap(test,810+i)
+                test.act(.down)
+            }
+            test.act(.confirm)
+            precondition(!test.editing && test.items[test.focus] == .details)
+            test.act(.back); test.act(.up); test.act(.confirm)
+            precondition(test.page == .home && test.exitChoice == nil)
+            precondition(test.savedTints.count == paint.regions.count)
             precondition(test.equipped == [1,3,2] && test.displayedNumber == 28)
             test.act(.confirm); test.act(.right); test.act(.left)
             precondition(test.displayedKit == [1,3,2] && !test.garageDirty)
             test.act(.right); test.act(.back)
-            precondition(test.page == .garage && test.items[test.focus] == .discard && test.garageDirty)
+            precondition(test.page == .garage && test.exitChoice == .keep && test.garageDirty)
             try snap(test,84)
             test.act(.confirm)
+            precondition(test.garageDirty && test.exitChoice == nil)
+            test.act(.back); test.act(.down); test.act(.confirm)
             precondition(test.page == .home && !test.garageDirty && test.displayedKit == [1,3,2])
             test.act(.up); test.act(.up); test.act(.confirm)
             precondition(test.page == .venues)
@@ -384,7 +422,9 @@ extension CoreSmoke {
                 test.act(.back); test.act(.up); test.act(.confirm); test.act(.confirm)
             }
             let restored = Weekend(preferences)
+            restored.paint = paint
             restored.configure(entries,kits)
+            precondition(restored.savedTints == test.savedTints)
             precondition(restored.displayedNumber == 28 && restored.equipped == [1,3,2] && restored.layout == test.layout)
             report("Restored mixed kit, number 28 and last layout")
             report("Loaded and rendered all \(entries.flatMap(\.layouts).count) layouts with mixed garage parts")

@@ -6,7 +6,7 @@ final class Weekend {
     enum Mode: String, CaseIterable { case trial = "Time Trial", quick = "Quick Race", event = "Race Event" }
     enum Action { case up, down, left, right, confirm, back, camera, restart }
     enum Item: String {
-        case garage = "Garage", kit, body, helmet, suit, equip, number, discard = "Discard"
+        case garage = "Garage", kit, body, helmet, suit, equip, number, details = "Customise", discard = "Discard"
         case trial = "Time Trial", quick = "Quick Race", event = "Race Event", settings = "Settings"
         case preset = "Event", rules = "Event rules", qualifier, second, scoring, finale
         case start = "Start", grid, length, format, ai, traffic = "Traffic"
@@ -26,7 +26,7 @@ final class Weekend {
         default: preconditionFailure("Unmapped Quick Race action: \(action)")
         }
     }
-    private static let garageItems = GarageField.overview(field:garageItem,details:nil,discard:Item.discard)
+    private static let garageItems = GarageField.overview(field:garageItem,details:Item.details,discard:Item.discard)
     private static let pauseItems: [Item] = EventMenuAction.pauseRows.map { action in
         switch action {
         case .resume: return .resume
@@ -98,9 +98,51 @@ final class Weekend {
     var venueName: String { venue?.title ?? "Hindmarsh" }
     var kits = [[String]]()
     var equipped = [0,0,0], draft = [0,0,0]
-    private var kitStart: [Int]?
-    var garageDirty: Bool { draft != equipped || draftNumber != equippedNumber }
+    struct Combination: Equatable {
+        let parts: [Int]
+        var tints = [String:String]()
+    }
+    var paint: PaintCatalogue?
+    private var kitStart: Combination?
+    var editing = false
+    var region = 0
+    var exitChoice: GarageExit?
+    private(set) var tints = [String:String]()
+    private(set) var savedTints = [String:String]()
+    var displayedTints: [String:String] { page == .garage ? tints : savedTints }
+
+    func tint(_ channel:PaintCatalogue.Region) -> String {
+        tints[channel.id] ?? channel.defaults[draft[channel.part]]
+    }
+    private func requestExit() {
+        if garageDirty { exitChoice = .keep }
+        else { discardDraft() }
+    }
+    private func editColour(_ action:Action, _ palette:PaintCatalogue) {
+        switch action {
+        case .back: editing = false
+        case .up,.down:
+            region = min(palette.regions.count,max(0,region+(action == .up ? -1:1)))
+        case .left,.right,.confirm:
+            if region == palette.regions.count {
+                if action == .confirm { editing = false }
+                return
+            }
+            let channel = palette.regions[region]
+            let options = palette.colours
+            guard let i = options.firstIndex(of:tint(channel)) else { return }
+            let next = options[(i+options.count+(action == .left ? -1:1))%options.count]
+            tints[channel.id] = next == channel.defaults[draft[channel.part]] ? nil : next
+        default: return
+        }
+        if action == .up || action == .down || !editing {
+            cockpit = editing && palette.regions.indices.contains(region) && palette.regions[region].cockpit
+        }
+        mixer.trigger(action == .back ? .back : .browse)
+    }
+    var garageDirty: Bool { draft != equipped || draftNumber != equippedNumber || tints != savedTints }
     private func discardDraft() {
+        tints = savedTints
         draft = equipped
         draftNumber = equippedNumber
         kitStart = nil
@@ -116,6 +158,13 @@ final class Weekend {
         if let n = storage?.integer(forKey:"garage.number"), (1...99).contains(n) { equippedNumber = n }
         if let names = storage?.stringArray(forKey:"garage.parts.v1"), names.count == 3 {
             equipped = names.map { name in kits.firstIndex { $0[0] == name } ?? 0 }
+        }
+        if let paint, let values = storage?.dictionary(forKey:"garage.paint.v1") as? [String:String] {
+            for channel in paint.regions {
+                if let value = values[channel.id], paint.colours.contains(value) {
+                    savedTints[channel.id] = value
+                }
+            }
         }
         let last = storage?.string(forKey:"garage.layout.v1") ?? layout
         browser = VenueMenu(entries,layout:last)
@@ -293,7 +342,7 @@ final class Weekend {
         switch page {
         case .home: return "Race"
         case .venues: return mode.rawValue+"  /  Circuits"
-        case .garage: return "Garage"
+        case .garage: return editing ? Item.details.rawValue : "Garage"
         case .setup: return mode.rawValue
         case .rules: return "Event rules"
         case .settings: return "Settings"
@@ -323,7 +372,7 @@ final class Weekend {
         if let key = channel(item) { return String(Int((mixer.mix[keyPath:key]*100).rounded()))+"%" }
         switch item {
         case .number: return String(draftNumber)
-        case .kit: return Set(draft).count == 1 ? kits[draft[0]][0] : "Custom"
+        case .kit: return tints.isEmpty && Set(draft).count == 1 ? kits[draft[0]][0] : "Custom"
         case .body: return kits[draft[0]][1]
         case .helmet: return kits[draft[2]][3]
         case .suit: return kits[draft[1]][4]
@@ -363,9 +412,37 @@ final class Weekend {
         show(.driving)
         mixer.trigger(.countdown)
     }
+    private func equipDraft() {
+        savedTints = tints
+        storage?.set(savedTints,forKey:"garage.paint.v1")
+        equippedNumber = draftNumber
+        storage?.set(equippedNumber,forKey:"garage.number")
+        equipped = draft
+        storage?.set(equipped.map { kits[$0][0] },forKey:"garage.parts.v1")
+        mixer.trigger(.equip)
+        returnHome(to:.garage)
+    }
     func act(_ action: Action) {
         if page == .venues { browse(action); return }
+        if page == .garage, let choice = exitChoice {
+            switch action {
+            case .up,.down:
+                exitChoice = choice.moved(action == .up ? -1 : 1)
+                mixer.trigger(.browse)
+            case .back: exitChoice = nil
+            case .confirm:
+                exitChoice = nil
+                switch choice {
+                case .keep: break
+                case .discard: discardDraft()
+                case .equip: equipDraft()
+                }
+            default: break
+            }
+            return
+        }
         if page == .garage && action == .camera { cockpit.toggle(); return }
+        if page == .garage && editing, let paint { editColour(action,paint); return }
         if page == .driving {
             switch action {
             case .back,.confirm: suspend()
@@ -383,12 +460,7 @@ final class Weekend {
                 if settingsParent == .home { returnHome(to:.settings) }
                 else { show(.pause,Self.pauseItems.firstIndex(of:.settings) ?? 0) }
             case .pause: show(.driving)
-            case .garage:
-                // Back on a dirty draft reveals the destructive action first.
-                if garageDirty && items[focus] != .discard {
-                    focus = items.firstIndex(of:.discard)!
-                    kitStart = nil
-                } else { discardDraft() }
+            case .garage: requestExit()
             case .rules:
                 show(.setup)
                 focus = items.firstIndex(of:.rules) ?? 0
@@ -401,7 +473,7 @@ final class Weekend {
         }
         let rows = items
         if page == .results && history.count > 1 && (action == .left || action == .right) {
-            reviewing = (reviewing+history.count+(action == .left ? -1:1))%history.count
+            reviewing = LapSelection.moving(reviewing,by:action == .left ? -1:1,count:history.count)
             mixer.trigger(.browse)
             return
         }
@@ -434,12 +506,21 @@ final class Weekend {
         case .garage:
             guard !kits.isEmpty else { return }
             kitStart = nil
+            tints = savedTints; region = 0; editing = false
             draft = equipped; draftNumber = equippedNumber; cockpit = false; show(.garage)
         case .kit:
-            let start = kitStart ?? draft
+            let current = Combination(parts:draft,tints:tints)
+            let start = kitStart ?? current
             kitStart = start
-            draft = GarageField.cycleKit(kits.indices.map { [$0,$0,$0] },start:start,current:draft,step:step)
-        case .discard: discardDraft()
+            let next = GarageField.cycleKit(kits.indices.map { Combination(parts:[$0,$0,$0]) },
+                                           start:start,current:current,step:step)
+            draft = next.parts
+            tints = next.tints
+        case .discard: requestExit()
+        case .details:
+            editing = paint != nil
+            cockpit = paint?.regions.indices.contains(region) == true && paint?.regions[region].cockpit == true
+            angle = 2.3
         case .body,.helmet,.suit:
             let part = item == .body ? 0 : item == .helmet ? 2 : 1
             draft[part] = (draft[part]+kits.count+step)%kits.count
@@ -449,12 +530,7 @@ final class Weekend {
             angle = .pi/2
             cockpit = false
         case .equip:
-            equippedNumber = draftNumber
-            storage?.set(equippedNumber,forKey:"garage.number")
-            equipped = draft
-            storage?.set(equipped.map { kits[$0][0] },forKey:"garage.parts.v1")
-            mixer.trigger(.equip)
-            returnHome(to:.garage)
+            equipDraft()
         case .settings: settingsParent = page; show(.settings)
         case .preset:
             let options = RaceMeeting.Preset.allCases

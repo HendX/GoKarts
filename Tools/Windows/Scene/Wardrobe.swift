@@ -27,6 +27,18 @@ extension Export {
         }
         let swatches = looks.map { [chip($0.body),chip($0.secondary!),chip($0.pin!)] }
         try JSONEncoder().encode(swatches).write(to:root.appendingPathComponent("swatches.json"))
+        // Derive actual vertex colours from the production renderer, including
+        // highlights and shadows. Never recolour by matching an RGB value.
+        let colours = ClubColour.allCases.filter { $0.unlocked(0,owned:false) }
+        let channels = [(0,0),(9,0),(10,0),(4,2),(5,2),(6,1),(15,1),(7,1)]
+        var paints = PaintCatalogue(colours:colours.map(\.rawValue), chips:colours.map(chip),
+            regions:channels.map { id,part in
+                var flow = StudioFlow(draft:looks[0])
+                flow.part = id
+                return .init(id:String(id),name:StudioFlow.parts[id],part:part,cockpit:flow.cockpit,
+                    defaults:looks.map { $0[keyPath:flow.channel].rawValue })
+            })
+        var patches = [String:[UInt32]]()
         var files = Array(repeating:Data(),count:looks.count*3)
         for camera in [Camera.driver,.chase] {
             for step in -2...2 {
@@ -84,6 +96,48 @@ extension Export {
                     guard rebuilt == render(i,i,i) else {
                         throw NSError(domain:"Garage component mismatch / "+names[i],code:step)
                     }
+                    // Recompose a multi-region edit using the same code as the
+                    // runtime, including the mixed ink on Prism and rear braces.
+                    var check = sections
+                    var edited = looks[i]
+                    for (region,(id,part)) in channels.enumerated() {
+                        var flow = StudioFlow(draft:looks[i])
+                        flow.part = id
+                        let file = i*3+part
+                        let original = looks[i][keyPath:flow.channel]
+                        let testColour = colours.first { $0 != original }!
+                        edited[keyPath:flow.channel] = testColour
+                        for colour in colours where colour != original {
+                            var variant = looks[i]
+                            variant[keyPath:flow.channel] = colour
+                            let vertices = sample(course,drive,camera,step,variant)
+                            let key = paints.key(i,region,colour.rawValue)
+                            let runs = try vertices.withUnsafeBytes { bytes in
+                                try paints.diff(rebuilt,bytes,offset:files[file].count+4,
+                                    ranges:[0..<boundary,boundary..<(boundary+garment.count),
+                                            (rebuilt.count-cap.count)..<rebuilt.count],part:part)
+                            }
+                            patches[key,default:[]].append(contentsOf:runs)
+                            if colour == testColour {
+                                var local = runs
+                                for j in Swift.stride(from:0,to:local.count,by:5) { local[j] -= UInt32(files[file].count+4) }
+                                let sample = local.withUnsafeBytes { Data($0) }
+                                paints.runs[key] = 0..<sample.count
+                                try paints.apply(key,stream:sample,to:&check[part])
+                            }
+                        }
+                    }
+                    let combined = check[0].prefix(boundary)+check[1]+check[0].suffix(brace.count)+check[2]
+                    let reference = sample(course,drive,camera,step,edited)
+                    try combined.withUnsafeBytes { bytes in
+                        guard bytes.count == reference.count*48 else { throw CocoaError(.fileReadCorruptFile) }
+                        for j in reference.indices {
+                            let delta = bytes.loadUnaligned(fromByteOffset:j*48+16,as:SIMD4<Float>.self)-reference[j].color
+                            guard abs(delta.x)<0.00001 && abs(delta.y)<0.00001 && abs(delta.z)<0.00001 && delta.w == 0 else {
+                                throw NSError(domain:"Mixed paint mismatch / "+names[i]+" / "+String(describing:delta),code:j)
+                            }
+                        }
+                    }
                     for (part,data) in sections.enumerated() {
                         let file = i*3+part
                         withUnsafeBytes(of:UInt32(data.count/48)) { files[file].append(contentsOf:$0) }
@@ -92,8 +146,88 @@ extension Export {
                 }
             }
         }
+        print("Verified mixed colours on \(looks.count) kits in both cameras at five steering positions")
+        var stream = Data()
+        for key in patches.keys.sorted() {
+            let start = stream.count
+            patches[key]!.withUnsafeBytes { stream.append(contentsOf:$0) }
+            paints.runs[key] = start..<stream.count
+        }
+        try stream.write(to:root.appendingPathComponent("paint-v1.bin"),options:.atomic)
+        try JSONEncoder().encode(paints).write(to:root.appendingPathComponent("paint-v1.json"),options:.atomic)
         for (i,data) in files.enumerated() {
             try data.write(to:root.appendingPathComponent(names[i/3]+"-\(i%3).ekp"),options:.atomic)
+        }
+    }
+}
+
+// Portable paint metadata uses byte offsets into each ten-pose EKP stream.
+// A run adjusts RGB only. Geometry and material channels stay immutable.
+struct PaintCatalogue: Codable {
+    struct Region: Codable {
+        let id: String
+        let name: String
+        let part: Int
+        let cockpit: Bool
+        let defaults: [String]
+    }
+    let colours: [String]
+    let chips: [UInt32]
+    let regions: [Region]
+    var runs = [String:Range<Int>]()
+    func key(_ kit:Int,_ region:Int,_ colour:String) -> String { "\(kit)/\(region)/"+colour }
+    func apply(_ key:String, stream:Data, to mesh:inout Data) throws {
+        guard let range = runs[key], range.lowerBound >= 0, range.upperBound <= stream.count,
+              range.count % 20 == 0 else { throw CocoaError(.fileReadCorruptFile) }
+        try stream.withUnsafeBytes { bytes in
+            try mesh.withUnsafeMutableBytes { (vertices:UnsafeMutableRawBufferPointer) in
+                for i in stride(from:range.lowerBound,to:range.upperBound,by:20) {
+                    let offset = Int(bytes.loadUnaligned(fromByteOffset:i,as:UInt32.self))
+                    let count = Int(bytes.loadUnaligned(fromByteOffset:i+4,as:UInt32.self))
+                    guard count > 0, offset+48*(count-1)+12 <= vertices.count else {
+                        throw CocoaError(.fileReadCorruptFile)
+                    }
+                    for channel in 0..<3 {
+                        let change = bytes.loadUnaligned(fromByteOffset:i+8+channel*4,as:Float.self)
+                        for n in 0..<count {
+                            let pos = offset+n*48+channel*4
+                            let value = vertices.loadUnaligned(fromByteOffset:pos,as:Float.self)
+                            vertices.storeBytes(of:value+change,toByteOffset:pos,as:Float.self)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+extension PaintCatalogue {
+    func diff(_ base:Data,_ variant:UnsafeRawBufferPointer,offset:Int,ranges:[Range<Int>],part:Int) throws -> [UInt32] {
+        guard base.count == variant.count else { throw NSError(domain:"Paint changed topology",code:part) }
+        return try base.withUnsafeBytes { (raw:UnsafeRawBufferPointer) in
+            var result = [UInt32]()
+            let a = raw.baseAddress!, b = variant.baseAddress!
+            for pos in stride(from:0,to:raw.count,by:48) {
+                if memcmp(a+pos,b+pos,48) == 0 { continue }
+                // Bodywork also owns the rear braces following the suit.
+                let brace = part == 0 && (ranges[1].upperBound..<ranges[2].lowerBound).contains(pos)
+                guard memcmp(a+pos,b+pos,16) == 0, memcmp(a+pos+28,b+pos+28,20) == 0,
+                      brace || ranges[part].contains(pos) else {
+                    throw NSError(domain:"Paint crosses component at "+String(pos)+" in "+String(describing:ranges),code:part)
+                }
+                let start = UInt32(offset+pos-(brace ? ranges[1].count : ranges[part].lowerBound)+16)
+                // Prism mixes base and contrast in the same facets. Add
+                // changes relative to the baked kit so both edits survive.
+                let old = (a+pos+16).assumingMemoryBound(to:Float.self)
+                let new = (b+pos+16).assumingMemoryBound(to:Float.self)
+                let rgb = SIMD3((new[0]-old[0]).bitPattern,(new[1]-old[1]).bitPattern,(new[2]-old[2]).bitPattern)
+                let n = result.count
+                if n >= 5 && result[n-5]+result[n-4]*48 == start &&
+                    result[n-3] == rgb[0] && result[n-2] == rgb[1] && result[n-1] == rgb[2] {
+                    result[n-4] += 1
+                } else { result += [start,1,rgb[0],rgb[1],rgb[2]] }
+            }
+            return result
         }
     }
 }

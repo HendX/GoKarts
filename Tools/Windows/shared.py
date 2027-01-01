@@ -6,8 +6,8 @@ import sys
 out = Path(sys.argv[1])
 out.mkdir(parents=True,exist_ok=True)
 parts = ['import Foundation\n#if canImport(simd) && !PORTABLE_VECTORS\nimport simd\n#endif\n']
-def include(name,start=None,end=None):
-    source = Path('Sources/Apex',name+'.swift').read_text()
+def include(name,start=None,end=None,folder='Sources/Apex'):
+    source = Path(folder,name+'.swift').read_text()
     if start:
         source=source[source.index(start):]
     if end:
@@ -15,6 +15,7 @@ def include(name,start=None,end=None):
     parts.append('// '+name+'.swift\n'+re.sub(r'^import .*$', '', source, flags=re.M))
 for name in ['EventTiming','RivalDriver','RivalTraffic','RivalRecovery','SprintExhaust','Effects','TrafficSound','AcousticScreen']:
     include(name)
+include('Wardrobe','struct PaintCatalogue:', 'extension PaintCatalogue',folder='Tools/Windows/Scene')
 include('GameFlow','enum EventMenuAction:', 'extension WorldCircuit {')
 include('GameFlow','extension Circuit {\n    static let melbourneRevision', 'typealias MobileMeetingSave')
 include('Driver','struct DriverAttention')

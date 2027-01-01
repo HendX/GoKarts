@@ -264,31 +264,66 @@ final class Overlay {
             let status = game.garageDirty ? "Preview" : "Equipped"
             let item = game.items[game.focus]
             let index = item == .helmet ? 2 : item == .suit ? 1 : 0
-            if item == .number {
-                text("Rear plate",72,468,20,cream)
-                text(String(game.draftNumber),72,500,76,lime)
+            if let choice = game.exitChoice {
+                text(GarageExit.title,72,186,30,cream)
+                for (i,option) in GarageExit.allCases.enumerated() {
+                    let y = 254+i*65
+                    box(72,y,456,58,choice == option ? cream : 0xea100c07,cut:12)
+                    text(option.rawValue,96,y+14,24,choice == option ? green : cream)
+                }
+                text(pad ? "B   Keep editing" : "Esc   Keep editing",72,485,19,cyan)
+                return
+            } else if game.editing, let paint = game.paint {
+                for (i,channel) in paint.regions.enumerated() {
+                    let y = 138+i*45, active = game.region == i
+                    let colour = game.tint(channel)
+                    let chip = paint.chips[paint.colours.firstIndex(of:colour)!]
+                    let ink = active ? green : cream
+                    box(72,y,456,41,active ? cream : 0xda11100a,cut:11)
+                    box(94,y+9,30,23,chip,cut:5)
+                    text(channel.name,139,y+9,20,ink)
+                    text("<   "+colour.capitalized+"   >",503,y+10,18,ink,right:true)
+                    if active { box(72,y+38,445,4,orange) }
+                }
+                let bottom = 138+paint.regions.count*45
+                let done = game.region == paint.regions.count
+                box(72,bottom,456,41,done ? cream : 0xda11100a,cut:11)
+                text("Done",96,bottom+9,21,done ? green : cream)
+                if !done {
+                    let selected = game.tint(paint.regions[game.region])
+                    for (i,colour) in paint.colours.enumerated() {
+                        let x = 80+i*88
+                        if selected == colour { box(x,bottom+55,80,43,cream,cut:9) }
+                        box(x+4,bottom+59,72,35,paint.chips[i],cut:7)
+                    }
+                }
+            } else if item == .details {
+                text("Kart, helmet and suit colours",72,524,22,cream)
+            } else if item == .number {
+                text("Rear plate",72,504,20,cream)
+                text(String(game.draftNumber),72,532,65,lime)
             } else if item == .discard {
                 text(game.garageDirty ? "Discard changes?" : "Leave Garage",72,502,25,cream)
-                let saved = Set(game.equipped).count == 1 ? game.kits[game.equipped[0]][0] : "Custom"
+                let saved = game.savedTints.isEmpty && Set(game.equipped).count == 1 ? game.kits[game.equipped[0]][0] : "Custom"
                 text("Keep "+saved+"   #"+String(game.equippedNumber),72,545,19,lime)
             } else if item == .equip {
-                text("Save this combination?",72,474,26,cream)
-                text(pad ? "A   Equip       B   Back" : "Enter   Equip       Esc   Back",72,531,21,lime)
+                text("Save this combination?",72,506,26,cream)
+                text(pad ? "A   Equip       B   Back" : "Enter   Equip       Esc   Back",72,554,21,lime)
             } else {
                 let field = item == .body ? 1 : item == .helmet ? 3 : item == .suit ? 4 : 0
                 for i in game.kits.indices {
-                    let x = 72+(i%4)*117, y = 458+(i/4)*85
-                    let active = game.draft[index] == i && (item != .kit || Set(game.draft).count == 1)
-                    let saved = game.equipped[index] == i && (item != .kit || Set(game.equipped).count == 1)
+                    let x = 72+(i%4)*117, y = 492+(i/4)*70
+                    let active = game.draft[index] == i && (item != .kit || game.tints.isEmpty && Set(game.draft).count == 1)
+                    let saved = game.equipped[index] == i && (item != .kit || game.savedTints.isEmpty && Set(game.equipped).count == 1)
                     let palette = swatches[i]
-                    box(x,y,111,77,active ? cream : 0xea100c07,cut:8)
+                    box(x,y,111,67,active ? cream : 0xea100c07,cut:8)
                     box(x+11,y+6,94,22,palette[0],cut:6)
                     box(x+47,y+6,27,22,palette[1],cut:12)
                     box(x+65,y+6,18,22,palette[2],cut:12)
-                    text(game.kits[i][field],x+10,y+31,16,active ? green : cream)
-                    if saved { text("Equipped",x+10,y+54,13,active ? green : lime) }
-                    else if field != 0 { text(game.kits[i][0],x+10,y+54,13,active ? green : cyan) }
-                    if active { box(x,y+74,103,4,orange) }
+                    text(game.kits[i][field],x+10,y+29,16,active ? green : cream)
+                    if saved { text("Equipped",x+10,y+49,13,active ? green : lime) }
+                    else if field != 0 { text(game.kits[i][0],x+10,y+49,13,active ? green : cyan) }
+                    if active { box(x,y+64,103,4,orange) }
                 }
             }
             box(53,637,485,44,0xed0d0c08,cut:10)
@@ -305,7 +340,8 @@ final class Overlay {
             let x = results ? 768 : 72
             let ink = on ? green : cream
             if game.page == .garage {
-                let top = 137+i*45
+                if game.editing { continue }
+                let top = 133+i*44
                 box(x,top,456,41,on ? cream : 0xd811100a,cut:11)
                 text(game.title(item),x+23,top+9,21,ink)
                 if let value = game.value(item) {
