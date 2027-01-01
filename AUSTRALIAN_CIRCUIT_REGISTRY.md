@@ -142,7 +142,7 @@ Priority 1 includes blocked and modelled sites. Priority 2 covers promising addi
 |Port Elliot Pits|normal · provisional|—|430|—|429.92|14|86|
 |Pro Karts Pooraka|normal · provisional|393|393|0|392.91|12|67|
 |Nuriootpa · Robinson Park|normal · provisional|502|502|0|501.96|7|144|
-|Southern Go Kart Club · Championship|lab only · partial|982|982|0|981.94|15|65|
+|Southern Go Kart Club · Championship|lab only · partial|982|982|0|981.95|15|65|
 |Southern Go Kart Club · Classic|lab only · partial|760|760|0|759.97|9|65|
 |The Bend Kartdrome · Grand Prix|normal · provisional|1171|1172|+1|1171.94|16|166|
 |The Bend Kartdrome · Sprint|normal · provisional|440|440|0|439.98|6|123|

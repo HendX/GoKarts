@@ -1,5 +1,7 @@
 # Outstanding reference requests
 
+Build 178 model check. Shared planar normalisation changed rounded route samples across 97 direction records. Against a fresh 177 export the largest length changes were 1.1 mm on chords and 1.7 mm on racing lines. The old Joondalup planned time of 25.436607 s was already 21.74906 s in a fresh 177 export. Refreshing that stale prediction and rounding in the route and sequence tables changes no survey evidence, authored layout or confidence rating.
+
 1 January 2027 · Requests cover karting only. Research blocked where indicated. A dated image or clip for the named configuration is enough to reopen investigation. No need to research other venues. Preserve the source clock and tell us if a clip is mirrored, edited or from a different season.
 
 **Hindmarsh** · A dated overhead shot covering T5 through T8 with one known barrier spacing would resolve the apparent narrow T7. A view spanning the final tyre nose, both pit stripes and the grid boxes would locate the merge. The perspective illustration and onboard establish the branch order only.

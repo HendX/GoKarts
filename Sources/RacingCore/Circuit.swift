@@ -283,7 +283,7 @@ public struct Circuit {
         let u = wrap(s, length) / step
         let a = road[index(Int(u))], b = road[index(Int(u)+1)], t = u - floor(u)
         return Section(point: a.point + (b.point-a.point)*t,
-                       forward: normalize(a.forward + (b.forward-a.forward)*t))
+                       forward: planarUnit(a.forward + (b.forward-a.forward)*t))
     }
     public func delta(_ from: Float, _ to: Float) -> Float {
         wrap(to - from + length/2, length) - length/2
@@ -329,7 +329,7 @@ public struct Circuit {
         mapCenter = (low+high)/2
         mapSpan = high-low
         let sections = samples.indices.map { i in
-            Section(point:samples[i],forward:normalize(samples[(i+1)%count]-samples[(i+count-1)%count]))
+            Section(point:samples[i],forward:planarUnit(samples[(i+1)%count]-samples[(i+count-1)%count]))
         }
         road = sections
         let ds = step
@@ -465,7 +465,7 @@ public struct Circuit {
         var turns = [Corner](), pieces = [(Float, (Float) -> Section)]()
         var cursor: Float = 0, last = V.zero
         func line(to next: V) {
-            let origin = last, dir = normalize(next-last)
+            let origin = last, dir = planarUnit(next-last)
             pieces.append((cursor, { Section(point: origin + dir*$0, forward: dir) }))
             cursor += distance(last, next)
             last = next
@@ -475,7 +475,7 @@ public struct Circuit {
             return V(p.0, p.1)
         }
         for (i, item) in layout.enumerated() {
-            let p = point(i), incoming = normalize(p-point(i-1)), outgoing = normalize(point(i+1)-p)
+            let p = point(i), incoming = planarUnit(p-point(i-1)), outgoing = planarUnit(point(i+1)-p)
             let angle = acos(clamp(dot(incoming,outgoing), -1, 1))
             let sign: Float = dot(left(incoming),outgoing) > 0 ? 1 : -1
             let r = item.2, cut = r*tan(angle/2)

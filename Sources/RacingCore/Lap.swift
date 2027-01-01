@@ -301,14 +301,14 @@ public struct Lap {
         var curvature = [Float](), speed = [Float]()
         for i in p.indices {
             let a = p[i]-p[track.index(i-3)], b = p[track.index(i+3)]-p[i]
-            let curve = 2 * dot(left(normalize(a)), normalize(b)) / simd.length(a+b)
+            let curve = 2 * dot(left(planarUnit(a)), planarUnit(b)) / simd.length(a+b)
             curvature.append(curve)
 
         }
         // Smooth the curvature estimate used for grip and steering.
         let bankAssist: [Float] = p.indices.map { i in
             guard track.venue == .auscarts || track.deckRoute != nil, abs(curvature[i]) > 0.0001 else { return 0 }
-            let tangent = normalize(p[track.index(i+1)]-p[track.index(i-1)])
+            let tangent = planarUnit(p[track.index(i+1)]-p[track.index(i-1)])
             return -9.80665*dot(track.gradient(at:p[i],station:track.station(i)),left(tangent))*(curvature[i] < 0 ? -1 : 1)
         }
         let raw = curvature
@@ -417,7 +417,7 @@ public struct Lap {
             let gas = clamp((accel+coast)/((limits?.acceleration ?? track.power(vehicle,at:v))+coast))
             let steer = -atan(curvature[i]*vehicle.wheelbase)/0.46
             let controls = Controls(steering: steer, gas: gas, brake: brake)
-            poses.append(Pose(point: p[i], forward: normalize(p[next]-p[track.index(i-1)]),
+            poses.append(Pose(point: p[i], forward: planarUnit(p[next]-p[track.index(i-1)]),
                               speed: v, station: track.station(i), input: controls))
             clock.append(clock.last! + 2*ds[i]/(v+speed[next]))
         }
@@ -471,7 +471,7 @@ public struct Lap {
         let before = samples[track.index(i-1)], after = samples[(i+2)%samples.count]
         let point = cubic(before.point,a.point,b.point,after.point,f)
         let direction = cubic(before.forward,a.forward,b.forward,after.forward,f)
-        return Pose(point: point, forward: normalize(direction),
+        return Pose(point: point, forward: planarUnit(direction),
                     speed: lerp(a.speed,b.speed,f), station: station, input: control)
     }
 }

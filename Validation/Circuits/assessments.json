@@ -4148,7 +4148,7 @@
           "status": "insufficient evidence",
           "operational_evidence": null,
           "sequence": "LLLRLRRRR",
-          "closure_m": 0.4999,
+          "closure_m": 0.5,
           "nominal_m": 800.0
         },
         "reverse": {
@@ -6183,7 +6183,7 @@
           "status": "requires revalidation",
           "operational_evidence": null,
           "sequence": "RRRRLLRRRRRLLR",
-          "closure_m": 0.7998,
+          "closure_m": 0.7997,
           "nominal_m": 1234.0
         },
         "reverse": {
@@ -6912,7 +6912,7 @@
           "status": "requires revalidation",
           "operational_evidence": null,
           "sequence": "RRRRRLLRRRRLLRR",
-          "closure_m": 0.7997,
+          "closure_m": 0.7998,
           "nominal_m": 1015.0
         },
         "reverse": {
@@ -7965,7 +7965,7 @@
           "status": "partial",
           "operational_evidence": "bolivar.1",
           "sequence": "LRLLRRRLLLRLRLL",
-          "closure_m": 0.7997,
+          "closure_m": 0.7996,
           "nominal_m": 982.0
         },
         "reverse": {
