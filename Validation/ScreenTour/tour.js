@@ -9,6 +9,11 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['4K · scale','tele','oldbounds','tele','newbounds'],
+ ['568 pt · spacing','phone','oldbounds','phone','newbounds'],
+ ['Portable · layouts','port','oldbounds','port','layout'],
+ ['Portable · return','port','filtered','port','returned'],
+ ['NSW · focus','tele','filterfocus','port','filterfocus'],
  ['Browser · TV','tele','beforetracks','tele','tracks'],
  ['Browser · phone','phone','beforetracks','phone','tracks'],
  ['Layout · Mac','mac','beforelayout','mac','layout'],
@@ -98,9 +103,11 @@ const notes = {
  'Race Event':'Compare structure and actions. Mobile and TV now show both order and points. Portable shows your points and next grid slot alongside the finish, with the complete standings one step away.',
  pause:'Settings now follows Resume on both paths. The Windows adapter returns focus to Settings on Back. Compare the prior capture to see the restart risk.',
  prior:'The old Windows menu put Restart second, where Apple players expected Settings.',
+ oldbounds:'Previous foreground at 568 × 320 and 3840 × 2160. Portable shows its previous layout selector.',
+ newbounds:'Compact phone and logical UHD with the new foreground. Compare the gap after Select and the size of the card rail.',
  filterfocus:'Focus moved up to State. Infield stays checked and the current card retains its orange edge.',
  filtered:'NSW is active and State has focus. Only Moore Park remains in the shipping fixture.',
- returned:'After setup, check for card focus, NSW and Infield. Reducer replay on host.',
+ returned:'After setup, check for card focus, NSW and Infield. Apple reducer replay and portable scripted input.',
  tracks:'Hindmarsh. Apple Time Trial and portable Quick Race. The card rail and map are shared design anchors. Check filter prominence, selected card and map contrast. Phone omits the rail caption at this size.',
  hud:'Compare the lap and timing anchors. Touch needs clearance for pedals and steering. Grey is an isolated overlay. The Mac scene is a static preview and the portable scene is a rendered race.',
  unlocks:'Isolated content of the Apple Unlocks scroll area, flattened to show all milestones and Restore. No live product or purchase was supplied. The surrounding Garage is excluded.',
@@ -111,7 +118,7 @@ const notes = {
  classifying:'Staged Heat 2. The classification has no exit action until the results arrive.',
  failure:'Staged interruption. Main Menu is the only action.',
  longerror:'Staged checkpoint failure. Check line breaks and access to Main Menu.',
- layout:'Layout choices are embedded in the browser. Moore Park Infield. Mac shows card focus, touch and TV show layout focus, portable uses a cycle control in Quick Race.',
+ layout:'Layout choices are embedded in the browser. Moore Park Infield. Mac shows card focus, touch and TV show layout focus, portable shows the same options in Quick Race.',
  picker:'Direct Mac page fixture. Reachability from a shipping session was not verified.',
  ghosts:'Direct Mac page fixture. This does not establish a shipping navigation path.',
  tuning:'Direct Mac page fixture. This does not establish a shipping navigation path.',
@@ -166,7 +173,10 @@ function panel(p,id) {
   const [,key,title,has] = row(id)
   const fig = document.createElement('figure')
   const caption = document.createElement('figcaption')
-  const info = (key.startsWith('fleet') || key.startsWith('seat')) ? (key.endsWith('top') ? '550 × 790' : '900 × 510')+' · software preview' :
+  const stress = key === 'oldbounds' || key === 'newbounds'
+  const info = stress && p === 'tele' ? '3840 × 2160 · logical host preview' :
+    stress && p === 'phone' ? '568 × 320 · logical host preview' :
+    (key.startsWith('fleet') || key.startsWith('seat')) ? (key.endsWith('top') ? '550 × 790' : '900 × 510')+' · software preview' :
     ['oldfork','fork','six','seven'].includes(key) ? '960 × 540 · software preview' : key === 'unlocks' ? 'Shared component only' :
     ['mix','cockpit'].includes(key) && p === 'mac' ? '1280 × 720 · offscreen' : source
   caption.innerHTML = '<strong>'+name+' / '+title+'</strong><small>'+info+'</small>'
@@ -255,7 +265,7 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('tele','beforetracks','tele','tracks')
+} else openPair('port','oldbounds','port','layout')
 
 // Use the same manifest as the viewer and PDF. A missing image is never a pass.
 const header = document.createElement('tr')

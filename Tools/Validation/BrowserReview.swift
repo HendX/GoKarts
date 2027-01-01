@@ -53,9 +53,14 @@ import RacingCore
                             ZStack {
                                 Color.base
                                 CircuitLivery(lowStripes:true)
-                                VenueScreen(menu:browser,mode:"Time Trial",inset:inset,safe:EdgeInsets(),
-                                            direct:touch,previewCircuit:circuit,send:{ _ in })
+                                let picker = VenueScreen(menu:browser,mode:"Time Trial",inset:inset,safe:EdgeInsets(),
+                                                         direct:touch,previewCircuit:circuit,send:{ _ in })
                                     .foregroundStyle(Color.racingCream)
+                                if touch {
+                                    picker.frame(height:MenuViewport(size:CGSize(width:w,height:h)).browserHeight)
+                                } else {
+                                    MenuForeground { picker }
+                                }
                             }
                         }
                     }.frame(width:CGFloat(w),height:CGFloat(h)).environment(\.colorScheme,.dark)

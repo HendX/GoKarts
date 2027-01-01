@@ -12,10 +12,17 @@ keys = {f"{profile}-{key}" for _, key, _, profiles in rows for profile in profil
 stages = {"title", "loading", "emptyload", "failure", "longerror", "classifying"}
 
 
+def capture(path):
+    if path.suffix == ".rgba":
+        # TrialAdapter emits bottom-up pixels before the window compositor.
+        return Image.frombytes("RGBA", (960, 540), path.read_bytes()).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    return Image.open(path)
+
+
 def compare(reference, candidate):
     # Compare at a common scale, keeping aspect errors separate. The local
     # check also flags a missing action that occupies very little of a TV.
-    with Image.open(reference) as a, Image.open(candidate) as b:
+    with capture(reference) as a, capture(candidate) as b:
         if abs((a.width * b.height) / (a.height * b.width) - 1) > 0.003:
             return "aspect changed"
         def sample(im):
@@ -33,11 +40,21 @@ def main():
     subset = parser.add_mutually_exclusive_group()
     subset.add_argument("--stages", action="store_true")
     subset.add_argument("--browser", action="store_true")
+    subset.add_argument("--portable-browser", action="store_true", help="check TrialAdapter RGBA frames against the tour")
     parser.add_argument("--repeat", type=Path, help="compare two full review runs, including stress viewports")
     args = parser.parse_args()
     failures = []
     count = 0
-    if args.repeat:
+    if args.portable_browser:
+        if args.repeat:
+            parser.error("--portable-browser checks the gallery directly")
+        for state, index in (("layout",608),("filterfocus",610),("filtered",611),("returned",612)):
+            file = args.directory / f"frame-{index}.rgba"
+            issue = compare(tour / "shots" / f"port-{state}.jpg", file) if file.is_file() else "missing"
+            count += 1
+            if issue:
+                failures.append(f"{state}: {issue}")
+    elif args.repeat:
         for profile in "compact phone large tablet handheld small mac tele uhd wide".split():
             states = sorted(stages)
             if args.browser:
@@ -54,6 +71,16 @@ def main():
                 if issue:
                     failures.append(f"{name}: {issue}")
             if args.browser:
+                # The same 16:9 remote view should keep its visual proportions
+                # across display densities, even if both runs regress together.
+                if profile == "uhd":
+                    for stage in states:
+                        hd = args.directory / f"tele-{stage}.png"
+                        uhd = args.directory / f"uhd-{stage}.png"
+                        if hd.exists() and uhd.exists():
+                            issue = compare(hd, uhd)
+                            if issue:
+                                failures.append(f"HD vs UHD {stage}: {issue}")
                 continue
             # Ignore the right preview region. The venue, activity indicator
             # and primary action on the left must not move as the map arrives.
@@ -63,7 +90,7 @@ def main():
                     failures.append(f"{profile}: loading controls shifted")
                 if profile != "compact" and not change.getbbox():
                     failures.append(f"{profile}: missing circuit")
-    for key in sorted([] if args.repeat else keys):
+    for key in sorted([] if args.repeat or args.portable_browser else keys):
         if args.stages and key.split("-", 1)[1] not in stages:
             continue
         if args.browser:
