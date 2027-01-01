@@ -626,42 +626,36 @@ private struct Intermission: View {
         session.intermissionSelection = action
         session.chooseIntermission(action,run:run)
     }
-    private var summary: some View {
-        ScrollView {
-            VStack(spacing:8) {
+    private func summary(_ width: CGFloat) -> some View {
+        let type: CGFloat = width >= 1050 ? 20 : width >= 915 ? 16 : 14
+        return ScrollView {
+            VStack(alignment:.leading,spacing:8) {
                 Color.clear.frame(height:1).id("top")
-                Text(session.identity.badge).font(.headline)
-                if let colour = run.timing.reward {
-                    Label(colour.rawValue.capitalized+" paint unlocked",systemImage:"lock.open.fill")
-                        .foregroundStyle(Color.acid)
-                }
-                if let order = session.quickResult {
-                    QuickRaceSummary(order:order,size:14)
-                } else if let time = run.field?.playerFinish {
-                    Text(session.meeting?.qualifying == true ? "Q  "+(run.drive.best.map(clockText) ?? "No time") : "P\(run.position ?? 1)  ·  "+clockText(time)).font(.largeTitle.bold().monospacedDigit())
+                if session.phase == .finished {
+                    SoloClassification(run:run,quick:session.quickResult,meeting:session.meeting,
+                                       result:session.result,size:type)
                 } else {
-                    Text(run.drive.outsideVenue ? "OFF COURSE" : "PAUSED").font(.title.bold())
+                    Text(run.drive.outsideVenue ? "Off course" : EventTrack.publicLabel(run.course.lap.track.name))
+                        .font(.raceHeading(type*1.55))
                     if run.drive.outsideVenue {
                         Text("Resume to drive back. This lap cannot set a best time.")
                     }
                 }
-                if let meeting = session.meeting, session.phase == .finished {
-                    Text(meeting.rounds[meeting.index].title).font(.headline)
-                    if let report = session.result?.report {
-                        EventTable(report:report,size:16) { id in
-                            run.field?.entrants.first { $0.number == id }?.name ?? "You"
-                        }
-                    }
+                Text(session.identity.badge).font(.raceHeading(type)).foregroundStyle(Color.ice)
+                if let colour = run.timing.reward {
+                    Label(colour.rawValue.capitalized+" paint unlocked",systemImage:"lock.open.fill")
+                        .foregroundStyle(Color.acid)
                 }
                 if run.field == nil {
                     LapHighlights(records:run.timing.records,last:run.drive.lastTime,valid:run.drive.lastWasClean)
                 } else if let best = run.timing.sessionBests.fastest.first { Text("Best lap  "+clockText(best.time)) }
                 Color.clear.frame(height:1).id("bottom")
             }.padding(8)
-        }.frame(maxWidth:440,maxHeight:460)
+        }.frame(maxWidth:760,maxHeight:720).foregroundStyle(Color.racingCream)
     }
     private var buttons: some View {
-        VStack(spacing:8) {
+        VStack(alignment:.leading,spacing:8) {
+            MenuMasthead(title:session.phase == .paused ? "Paused" : RaceOrder.screenTitle(qualifying:session.meeting?.qualifying == true),height:42)
             ForEach(rows,id:\.self) { row in
                 let focused = session.gamepad != nil && row == selected
                 Button { perform(row) } label: {
@@ -673,9 +667,16 @@ private struct Intermission: View {
     }
     var body: some View {
         ScrollViewReader { scroll in
-            ViewThatFits(in:.horizontal) {
-                HStack(spacing:18) { buttons.frame(minWidth:210); summary.frame(minWidth:run.field == nil ? 346 : 276) }
-                VStack { summary; buttons }
+            GeometryReader { box in
+                let width = box.size.width
+                if width >= 550 {
+                    HStack(spacing:18) {
+                        buttons.frame(width:min(280,width*0.34))
+                        summary(width)
+                    }.frame(maxWidth:.infinity,maxHeight:.infinity)
+                } else {
+                    VStack { summary(width); buttons }
+                }
             }.padding(12)
             .modifier(PadMenu { key in
                 guard !session.settingsOpen else { return }
@@ -1019,7 +1020,7 @@ private struct RaceSettings: View {
             let height: CGFloat = large ? 78 : box.size.height < 460 ? 48 : 60
             VStack(alignment:.leading,spacing:10) {
                 HStack {
-                    Text(section?.rawValue ?? "Settings").font(.raceHeading(large ? 54 : height*0.65))
+                    MenuMasthead(title:section?.rawValue ?? "Settings",height:large ? 78 : height)
                     Spacer()
                     #if !os(tvOS)
                     Button(action:back) { Label("Back",systemImage:"chevron.left").frame(minHeight:44) }
@@ -1055,8 +1056,9 @@ private struct RaceSettings: View {
                 if section == .display && session.profile != session.graphics {
                     Text("Economy mode active to reduce heat or memory use.").font(.callout)
                 }
-            }.frame(maxWidth:large ? 760 : 520)
-             .frame(maxWidth:.infinity,maxHeight:.infinity)
+            }.frame(maxWidth:large ? 760 : min(560,max(360,box.size.width*0.46)))
+             .padding(.leading,max(0,min(box.size.width*0.05,box.size.width-560)))
+             .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.leading)
         }
         #if os(tvOS)
         .onExitCommand(perform:back)

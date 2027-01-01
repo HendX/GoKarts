@@ -80,9 +80,8 @@ struct Settings: View {
         let back = nav.showPadHints ? (nav.wheelHints ? "Back" : "B") : "Esc"
         return VStack(alignment:.leading,spacing:14) {
             HStack(spacing:17) {
-                GridMark()
-                Rectangle().fill(Color.dim).frame(width:1,height:28)
-                Text(tuning ? "Steering response" : "Controls").font(.raceHeading(32)).foregroundStyle(Color.racingCream)
+                MenuMasthead(title:tuning ? "Steering response" : SettingsCategory.controls.rawValue,
+                             height:48,back:{ s.backFromControls() })
                 Spacer()
                 if s.features.researchAccess { CopyDiagnosticsButton(session:s) }
                 Button { s.backFromControls() } label: {

@@ -39,9 +39,9 @@ struct GameMenu: View {
         case .kartPicker: return "Choose kart"
         case .kartSetup: return s.selectedVehicle.rawValue+" setup"
         case .settings: return "Settings"
-        case .audio: return "Audio"
-        case .display: return "Display"
-        case .assists: return "Assists"
+        case .audio: return SettingsCategory.audio.rawValue
+        case .display: return SettingsCategory.display.rawValue
+        case .assists: return SettingsCategory.assists.rawValue
         case .ghosts: return "Choose ghost"
         case .sessionInfo: return "Session details"
         case .pause: return "Paused"
@@ -125,11 +125,15 @@ struct GameMenu: View {
     }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var titledPage: Bool {
+        s.features.electricOnly && [.settings,.audio,.display,.assists,.ghosts,.kartPicker,.kartSetup,.finish].contains(page)
+    }
+
     private func header(_ layout: MenuLayout) -> some View {
         HStack(spacing:24) {
             if s.features.electricOnly {
-                MenuMasthead(title:page == .tracks || page == .vehicles || page == .pause ? s.modeTitle : "",
-                             height:70, back:{ s.menuBack() })
+                MenuMasthead(title:page == .finish ? RaceOrder.screenTitle(qualifying:s.meeting?.qualifying == true) : titledPage ? title : s.modeTitle,
+                             height:page == .finish ? 44 : 68, back:page == .finish ? nil : { s.menuBack() })
             } else { GridMark() }
             if !s.features.electricOnly && (page == .tracks || page == .vehicles) {
                 HStack(spacing:12) {
@@ -159,7 +163,7 @@ struct GameMenu: View {
                         .padding(.horizontal,12).frame(height:36).background(Color.dim)
                 }.buttonStyle(.plain)
             }
-        }.frame(height:s.features.electricOnly ? (page == .tracks || page == .vehicles || page == .pause ? 68 : 44) : 40)
+        }.frame(height:s.features.electricOnly ? (page == .finish ? 44 : 68) : 40)
     }
 
     private func content(_ layout: MenuLayout) -> some View {
@@ -178,7 +182,7 @@ struct GameMenu: View {
                         Text(route.consumerTitle)
                             .font(.system(size:34,weight:.heavy)).lineLimit(1).minimumScaleFactor(0.7)
                     }.padding(.bottom,8)
-                } else if page != .home && page != .finish {
+                } else if page != .home && page != .finish && !titledPage {
                     VStack(alignment:.leading,spacing:4) {
                         Text(title).font(.raceHeading(compact ? 38 : 48)).tracking(-1).foregroundStyle(Color.racingCream)
                     }

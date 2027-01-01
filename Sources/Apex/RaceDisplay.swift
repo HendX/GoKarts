@@ -325,6 +325,18 @@ struct RaceOrder {
     let length: Float
     var expired = false
     var provisional: Bool { !expired && rows.contains(where: \.pending) }
+    static func screenTitle(qualifying: Bool) -> String {
+        qualifying ? "Qualifying results" : "Race results"
+    }
+
+    // Never award a win from a provisional running order or a retirement.
+    func headline(qualifying: Bool, event: Bool, pending: Bool, eligible: Bool = true) -> (place:String,status:String,won:Bool) {
+        let driver = rows.first { $0.number == viewerNumber }
+        let place = qualifying ? "Q" : driver?.retired == true ? "DNF" : viewerRank.map { "P\($0)" } ?? "—"
+        let won = eligible && !pending && place == "P1" && driver?.finish != nil
+        return (place,pending ? "Provisional" : won ? "Race winner" : event ? "Classified" : "Final results",won)
+    }
+
     var viewerRank: Int? { rows.firstIndex { $0.number == viewerNumber }.map { $0+1 } }
 
     init(race: SprintRace, drive: Drive) {
@@ -428,9 +440,83 @@ struct QuickRaceSummary: View {
     let size: CGFloat
     var body: some View {
         VStack(alignment:.leading,spacing:6) {
-            Text(order.provisional ? "Provisional" : order.viewerRank == 1 ? "Race winner" : "Final results")
+            Text(order.headline(qualifying:false,event:false,pending:order.provisional).status)
                 .font(.raceHeading(size*1.3)).foregroundStyle(Color.racingCream)
             RaceResultsTable(order:order,closed:!order.provisional,type:size)
+        }
+    }
+}
+
+/// Use the same position, venue and classification hierarchy at every width.
+struct ClassificationHeading<Detail: View>: View {
+    let order: RaceOrder
+    let qualifying, event, pending, eligible: Bool
+    let caption, venue: String
+    let size: CGFloat
+    @ViewBuilder let detail: () -> Detail
+    @Environment(\.accessibilityReduceMotion) private var still
+    var body: some View {
+        let (place,title,won) = order.headline(qualifying:qualifying,event:event,pending:pending,eligible:eligible)
+        let type = max(11,size*0.46)
+        let retired = place == "DNF"
+        return HStack(spacing:size*0.55) {
+            Text(place).font(.system(size:size*2,weight:.black).italic())
+                .foregroundStyle(Color.racingCream).padding(.trailing,6)
+                .accessibilityLabel(qualifying ? "Qualifying" : retired ? "Did not finish" : "Position \(order.viewerRank ?? 0)")
+            VStack(alignment:.leading,spacing:4) {
+                Text(caption.uppercased())
+                    .font(.system(size:max(10,size*0.4),weight:.bold)).tracking(1.2).foregroundStyle(Color.muted)
+                Text(venue).font(.system(size:size,weight:.heavy).italic())
+                    .lineLimit(1).minimumScaleFactor(0.6)
+            }
+            Spacer(minLength:4)
+            VStack(alignment:.trailing,spacing:5) {
+                Label(title.uppercased(),systemImage:pending ? "stopwatch" : won ? "trophy.fill" : "flag.checkered")
+                    .font(.system(size:type,weight:.black).italic()).tracking(0.6)
+                    .padding(.horizontal,type).padding(.vertical,type*0.48)
+                    .foregroundStyle(won ? Color.base : Color.racingCream)
+                    .background(won ? Color.acid : Color.paddockGreen,in:RacePlate())
+                    .animation(still ? nil : RaceMotion.reveal,value:pending)
+                detail()
+            }
+        }.lineLimit(1).foregroundStyle(Color.racingCream)
+    }
+}
+
+/// A single read-only report for touch and remote intermissions. The event
+/// table is the authority for points and grids, even after a reverse grid.
+struct SoloClassification: View {
+    let run: SoloRun
+    let quick: RaceOrder?
+    let meeting: RaceMeeting?
+    let result: RaceMeeting?
+    let size: CGFloat
+
+    var body: some View {
+        if let field = run.field {
+            let order = quick ?? RaceOrder(race:field,drive:run.drive)
+            let qualifying = meeting?.qualifying == true
+            let pending = meeting == nil ? order.provisional : result == nil
+            VStack(alignment:.leading,spacing:size*0.55) {
+                ClassificationHeading(order:order,qualifying:qualifying,event:meeting != nil,
+                    pending:pending,eligible:true,
+                    caption:meeting.map { $0.rounds[$0.index].title } ?? "Quick Race",
+                    venue:EventTrack.publicLabel(run.course.lap.track.name),size:size*1.28) {
+                    if qualifying {
+                        Text(run.drive.best.map(clockText) ?? "No time").font(.raceTiming(size))
+                    } else if let finish = order.rows.first(where:{ $0.number == order.viewerNumber })?.finish {
+                        Text(clockText(finish)).font(.raceTiming(size))
+                    }
+                }
+                if let report = result?.report {
+                    EventTable(report:report,size:size) { id in
+                        order.rows.first { $0.number == id }?.name ?? "You"
+                    }
+                }
+                if !qualifying {
+                    RaceResultsTable(order:order,closed:!pending,type:size)
+                }
+            }
         }
     }
 }

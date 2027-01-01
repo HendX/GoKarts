@@ -50,29 +50,11 @@ struct RaceDebrief: View {
     }
 
     private func heading(_ order: RaceOrder,_ race: SprintRace) -> some View {
-        let retired = order.rows.first { $0.number == order.viewerNumber }?.retired == true
-        let place = s.meeting?.qualifying == true ? "Q" : retired ? "DNF" : order.viewerRank.map { "P\($0)" } ?? "—"
         let pending = s.meeting != nil ? s.classifiedMeeting == nil : order.provisional
-        let won = !pending && place == "P1" && race.playerFinish != nil && s.eventMode == .race
-        let title = pending ? "Provisional" : won ? "Race winner" : s.meeting != nil ? "Classified" : "Final results"
-        return HStack(spacing:compact ? 18 : 26) {
-            Text(place).font(.system(size:compact ? 66 : 86,weight:.black).italic())
-                .foregroundStyle(Color.racingCream).padding(.trailing,6)
-                .accessibilityLabel(s.meeting?.qualifying == true ? "Qualifying" : retired ? "Did not finish" : "Position \(order.viewerRank ?? 0)")
-            VStack(alignment:.leading,spacing:4) {
-                Text([s.meeting.map { $0.rounds[$0.index].title } ?? s.modeTitle,race.format.label,s.vehicle.rawValue].joined(separator:"   /   ").uppercased())
-                    .font(.system(size:compact ? 13 : 16,weight:.bold)).tracking(1.2).foregroundStyle(Color.muted)
-                Text(EventTrack.model(s.track).consumerTitle).font(.system(size:compact ? 32 : 44,weight:.heavy).italic())
-                    .lineLimit(1).minimumScaleFactor(0.6)
-            }
-            Spacer(minLength:4)
-            VStack(alignment:.trailing,spacing:5) {
-                Label(title.uppercased(),systemImage:pending ? "stopwatch" : won ? "trophy.fill" : "flag.checkered")
-                    .font(.system(size:type,weight:.black).italic()).tracking(0.6)
-                    .padding(.horizontal,22).padding(.vertical,9)
-                    .foregroundStyle(won ? Color.base : Color.racingCream)
-                    .background(won ? Color.acid : Color.paddockGreen,in:RacePlate())
-                    .animation(still ? nil : RaceMotion.reveal,value:pending)
+        let caption = [s.meeting.map { $0.rounds[$0.index].title } ?? s.modeTitle,race.format.label,s.vehicle.rawValue].joined(separator:"   /   ")
+        return ClassificationHeading(order:order,qualifying:s.meeting?.qualifying == true,
+            event:s.meeting != nil,pending:pending,eligible:s.eventMode == .race,
+            caption:caption,venue:EventTrack.model(s.track).consumerTitle,size:compact ? 32 : 44) {
                 if race.format.timed, let finish = race.playerFinish {
                     Text("\(s.drive.laps) laps  ·  "+clockText(finish))
                         .font(.raceTiming(compact ? 15 : 19)).foregroundStyle(Color.racingCream)
@@ -80,8 +62,7 @@ struct RaceDebrief: View {
                 if let colour = s.trial.reward {
                     Text(colour.rawValue.capitalized+" paint unlocked").font(.headline.bold()).foregroundStyle(Color.racingCream)
                 }
-            }
-        }.lineLimit(1)
+        }
     }
 
     @ViewBuilder private var cornerNotes: some View {

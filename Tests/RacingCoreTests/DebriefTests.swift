@@ -14,12 +14,20 @@ final class DebriefTests: XCTestCase {
         race.playerFinish = 10
         let order = RaceOrder(race:race,drive:s.drive)
         XCTAssertTrue(order.provisional)
+        let provisional = order.headline(qualifying:false,event:false,pending:true)
+        XCTAssertEqual(provisional.status,"Provisional")
+        XCTAssertFalse(provisional.won)
         XCTAssertEqual(order.rows.map(\.number),RaceOrder(s,race:race).rows.map(\.number))
         race.time = 34.9
         XCTAssertTrue(RaceOrder(race:race,drive:s.drive).provisional)
         race.time = 35
         let closed = RaceOrder(race:race,drive:s.drive)
         XCTAssertFalse(closed.provisional)
+        XCTAssertTrue(closed.headline(qualifying:false,event:false,pending:false).won)
+        let qualifying = closed.headline(qualifying:true,event:true,pending:false)
+        XCTAssertEqual(qualifying.place,"Q")
+        XCTAssertFalse(qualifying.won)
+        XCTAssertFalse(closed.headline(qualifying:false,event:false,pending:false,eligible:false).won)
         XCTAssertEqual(closed.rows.count,8)
         XCTAssertEqual(closed.gap(try XCTUnwrap(closed.rows.first(where: \.pending))),"—")
     }

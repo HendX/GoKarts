@@ -292,7 +292,7 @@ struct Intermission: View {
         HStack(spacing:90) {
             VStack(alignment:.leading,spacing:16) {
                 Group {
-                    Text(session.phase == .paused ? "Paused" : "Results").font(.largeTitle.bold().italic())
+                    MenuMasthead(title:session.phase == .paused ? "Paused" : RaceOrder.screenTitle(qualifying:session.meeting?.qualifying == true),height:84)
                     if !session.canDrive { Text("Reconnect your controller").foregroundStyle(Color.ice) }
                     if session.phase == .paused && session.usingRemote { RemoteGuide(tilt:session.usingTilt) }
                     ForEach(session.intermissionRows,id:\.self) { action in
@@ -305,18 +305,14 @@ struct Intermission: View {
                 }
             }.frame(width:650)
             VStack(alignment:.leading,spacing:18) {
-                Text(EventTrack.publicLabel(run.course.lap.track.name)).font(.largeTitle.bold())
-                if let m = session.meeting {
-                    Text(m.rounds[m.index].title).bold().foregroundStyle(Color.racingOrange)
-                    if let report = session.result?.report {
-                        EventTable(report:report,size:29) { id in
-                            run.field?.entrants.first { $0.number == id }?.name ?? "You"
-                        }
-                    }
-                } else if let flag = run.field?.playerFinish {
-                    if let order = session.quickResult {
-                        QuickRaceSummary(order:order,size:26)
-                    } else { Text(clockText(flag)).font(.raceTiming(32)) }
+                if session.phase == .finished {
+                    // Keep two eight-driver tables within the TV safe area.
+                    let crowded = session.meeting != nil && (run.field?.entrants.count ?? 0) > 3
+                    SoloClassification(run:run,quick:session.quickResult,meeting:session.meeting,
+                                       result:session.result,size:crowded ? 18 : 26)
+                } else {
+                    Text(EventTrack.publicLabel(run.course.lap.track.name)).font(.raceHeading(36))
+                    if let m = session.meeting { Text(m.rounds[m.index].title).foregroundStyle(Color.ice) }
                 }
                 if run.field == nil {
                     LapHighlights(records:run.timing.records,last:run.drive.lastTime,valid:run.drive.lastWasClean)
