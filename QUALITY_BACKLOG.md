@@ -1,6 +1,12 @@
 # Player experience priorities
 
-## 156 · next acceptance checks
+## 157 · next acceptance checks
+
+1. Verify Customise label versus arrow targets, long driver names, locked palettes and back focus with physical pad, touch and remote. Confirm the equipment survives relaunch.
+2. Compare the steering reversal with a live lap, especially in traffic and under opposite lock. Inspect other drivers at racing speed. Portable baked rigs need independent chest and helmet timing.
+3. Retain the device, event persistence and release checks below.
+
+## 156 · previous checks
 
 1. Check custom colours, race number, mixed outfits, back, controller reconnect and unsaved draft handling on a live Mac, compact phone and TV. Confirm the smaller timer stays legible at speed and full lock.
 2. Bring portable part selection closer to the Apple fine editor and verify equip across restart. Keep the simple landing list. Retain the event and performance checks below.

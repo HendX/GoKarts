@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (157) · shared screen titles and steering response
+
+[157 Customise and steering](Validation/Portable/garage157/README.md). Preserved the draft through palette changes and separated shoulder motion from the rack. No venue, accuracy, licensing or ScadBox findings.
+
 ## Local 1.0 (156) · garage and instruments
 
 [156 garage and cockpit evidence](Validation/Portable/garage156/README.md). Restored direct garage browsing on Apple, moved Time Trial laps to the left and attached the smaller display to the steering wheel across mesh consumers. No circuit, accuracy, commerce or ScadBox changes.

@@ -2,6 +2,10 @@
 
 **Hold distribution.** This assessment grades readiness of the available experience. Unacceptable means a blocking failure or missing deliverable. Functional but unfinished means a working path with important gaps. Good means convincing evidence in the tested context. Release quality requires the device, reliability and presentation gates to pass. Excellent additionally requires outstanding player feedback. No area has earned either of the last two grades yet.
 
+## 157 · evidence delta
+
+[157 Customise and steering](Validation/Portable/garage157/README.md). Navigation and rig regressions passed on the host. Movement quality and input comfort remain subjective pending real-time device review. Distribution remains on hold.
+
 ## 156 · evidence delta
 
 [156 garage and cockpit evidence](Validation/Portable/garage156/README.md). Menu navigation and instrument readability remain functional but unfinished pending actual pad and viewing-distance checks. No change to release status.

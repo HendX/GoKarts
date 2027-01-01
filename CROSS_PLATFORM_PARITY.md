@@ -1,6 +1,8 @@
-# Emu Karts parity register · local 1.0 (156)
+# Emu Karts parity register · local 1.0 (157)
 
 ## Latest review
+
+[157 Customise and steering](Validation/Portable/garage157/README.md). Apple mode and Garage headers now share title placement. Customise adopts the Garage list on Apple. Portable fine editing and independent dynamic rig response are temporary implementation gaps. The visual picker is retained for direct swatch selection.
 
 [156 garage and cockpit evidence](Validation/Portable/garage156/README.md) supersedes the tab-first Garage finding. Apple and portable share GarageField order, labels and race number wrapping. Apple adds Customise and explicit Discard. Portable uses Back to discard, has palette tiles and still lacks independent fine editing. Both put the solo lap above Best and use the same wheel-mounted screen transform. Windows hardware and Apple device validation remain open.
 
