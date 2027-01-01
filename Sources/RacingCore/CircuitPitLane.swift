@@ -219,3 +219,95 @@ public struct CircuitPitLane {
         return wrap(stations[i]+track.delta(stations[i],stations[i+1])*t,track.length)
     }
 }
+
+/// Operational policy for the surveyed two-mouth loop. Slot spacing and
+/// deadlines are game rules, not measurements or venue regulations.
+public struct QualifyingPits {
+    public var interval: Float = 1.5
+    public var grace: Float
+    public var missedReturnPlaces = 3
+    public let entry, exit: Float
+    private let path: [V]
+    private let merge: V
+
+    public init?(_ lap: Lap) {
+        let track = lap.track
+        guard track.venue == .hindmarsh, let lane = lap.pitLane else { return nil }
+        var points = lane.path.map(\.point)
+        if track.isReversed { points.reverse() }
+        // Authoring samples are sparse along the straights. Keep the pursuit
+        // target close through transitions without changing the physical rails.
+        var dense = [points[0]]
+        for (a,b) in zip(points,points.dropFirst()) {
+            let count = max(1,Int(ceil(distance(a,b)/0.5)))
+            for i in 1...count { dense.append(a+(b-a)*(Float(i)/Float(count))) }
+        }
+        path = dense
+        let fork = HindmarshPitLane.approach
+        let straight = V(HindmarshPitLane.exitX,0)
+        merge = track.isReversed ? fork : straight+V(2.8,0)
+        entry = track.isReversed ? -straight.x : track.corners.last!.apex
+        exit = track.isReversed ? track.length-track.reversed().corners.last!.apex : track.length+straight.x
+        grace = max(60,lap.duration*2.5)
+    }
+
+    public func slot(_ rank: Int) -> Section {
+        var remaining = Float(rank)*3.4+3
+        for i in (1..<path.count).reversed() {
+            let axis = path[i]-path[i-1], span = length(axis)
+            if span >= remaining {
+                let direction = axis/span
+                return Section(point:path[i]-direction*remaining,forward:direction)
+            }
+            remaining -= span
+        }
+        preconditionFailure("Qualifying queue exceeds pit road")
+    }
+
+    public func returned(_ d: Drive) -> Bool {
+        d.inPitLane && distance(d.pose.point,path[0]) < 4 && d.pose.point.y < path[0].y-1
+    }
+
+    /// Pure pursuit through the physical lane. The player controls departure
+    /// throttle and braking. Steering assistance ends at the exit mouth.
+    public func departure(_ d: Drive, input: Controls) -> Controls {
+        if !d.inPitLane {
+            var controls = input
+            let target = d.lap.pose(at:d.pose.station+2.6).point
+            controls.steering = steering(d,target)
+            if d.pose.speed > 4 { controls.gas = 0 }
+            return controls
+        }
+        let p = d.pose.point
+        var best = Float.infinity, target = merge
+        for i in 1..<path.count {
+            let axis = path[i]-path[i-1]
+            let t = clamp(dot(p-path[i-1],axis)/length_squared(axis))
+            let gap = distance_squared(p,path[i-1]+axis*t)
+            if gap >= best { continue }
+            best = gap
+            var j = i
+            while j < path.count && distance(path[j],p) < 1.8 { j += 1 }
+            target = j < path.count ? path[j] : merge
+        }
+        var controls = input
+        controls.steering = steering(d,target)
+        return controls
+    }
+
+    private func steering(_ d: Drive,_ point: V) -> Float {
+        let delta = point-d.pose.point
+        return clamp(-atan(2*d.lap.vehicle.wheelbase*dot(delta,left(d.pose.forward))/max(0.1,length_squared(delta)))/0.46,-1,1)
+    }
+
+    /// AI and the automated driving test take the same branch. Human drivers
+    /// must choose the fork themselves.
+    public func approach(_ d: Drive) -> Controls? {
+        let track = d.lap.track
+        let gap = track.delta(d.pose.station,entry)
+        guard d.inPitLane || (gap < 15 && gap > -8) else { return nil }
+        let target = gap > 2.5 && !d.inPitLane ? track.section(min(entry,d.pose.station+2.8)).point : path[0]+V(0,-4)
+        let speed: Float = gap > 8 ? 5 : 3
+        return Controls(steering:steering(d,target),gas:clamp(speed-d.pose.speed+0.2),brake:clamp(d.pose.speed-speed))
+    }
+}

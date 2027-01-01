@@ -34,8 +34,8 @@ struct RaceHeader: View {
             VStack(spacing:4) {
                 if let lit = race.startLights, !countdown || lit > 0 {
                     StartLights(lit:lit,handover:countdown)
-                } else { progress }
-                if let message = race.launchMessage { Text(message).bold().foregroundStyle(.orange).modifier(Plate()) }
+                } else if race.returnBy == nil { progress }
+                if let message = race.procedureMessage(drive) { Text(message).bold().foregroundStyle(.orange).modifier(Plate()) }
                 if paused { Text("Paused").modifier(Plate()) }
                 else if drive.atReturnBay { GridTransferBadge(drive:drive).modifier(Plate()) }
                 else if let zone = drive.pitSpeedZone { PitLimitBadge(zone:zone).modifier(Plate()) }
@@ -48,8 +48,14 @@ struct RaceHeader: View {
                 }
             }
             VStack(alignment:.trailing,spacing:4) {
-                CurrentLapTiming(drive:drive,trial:trial,finished:finished)
-                LastLapReadout(drive:drive,trial:trial)
+                if race.returnBy != nil {
+                    Text("IN LAP").font(.raceHeading(19)).modifier(Plate())
+                } else if race.pits != nil && drive.awaitingTimingLine {
+                    Text("OUT LAP").font(.raceHeading(19)).modifier(Plate())
+                } else {
+                    CurrentLapTiming(drive:drive,trial:trial,finished:finished)
+                    LastLapReadout(drive:drive,trial:trial)
+                }
             }.frame(maxWidth:.infinity,alignment:.trailing)
         }
     }

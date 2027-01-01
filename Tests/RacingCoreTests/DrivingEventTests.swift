@@ -6,6 +6,63 @@ import UniformTypeIdentifiers
 @testable import Apex
 
 final class DrivingEventTests: XCTestCase {
+    func testQualifyingQueueHandoffAndMissedDeadline() throws {
+        for reversed in [false,true] {
+            let base = Circuit(.hindmarsh)
+            let lap = Lap(reversed ? base.reversed() : base,.electric)
+            let event = RaceMeeting.make(.grandPrix,opponents:7)
+            var race = SprintRace(lap,format:.laps(2),grid:event.grid,qualifying:true)
+            let pits = try XCTUnwrap(race.pits)
+            for i in 0..<8 {
+                var d = Drive(lap)
+                d.stageInPit(pits.slot(i))
+                d.startClock(awaitBeam:true)
+                d.thumbstickSteering = true
+                race.time = 14
+                for _ in 0..<1800 {
+                    race.advancePlayer(&d,Controls(gas:1),dt:1/120,digital:false)
+                    if !d.inPitLane && lap.track.delta(pits.exit,d.pose.station) > 4 { break }
+                }
+                XCTAssertFalse(d.inPitLane)
+                XCTAssertTrue(d.thumbstickSteering)
+                XCTAssertTrue(d.awaitingTimingLine)
+                XCTAssertNil(d.best)
+                XCTAssertEqual(d.impactCount,0)
+                XCTAssertGreaterThan(lap.track.delta(pits.exit,d.pose.station),4)
+            }
+            var abandoned = SprintRace(lap,format:.minutes(5),grid:event.grid,qualifying:true)
+            var held = Drive(lap)
+            abandoned.preparePlayer(&held)
+            abandoned.time = 300+pits.grace
+            abandoned.recordPlayer(from:0,distance:0,drive:held,dt:1/120)
+            XCTAssertTrue(abandoned.missedReturn)
+            XCTAssertNotNil(abandoned.playerFinish)
+        }
+    }
+
+    func testPitDropSurvivesSaveButDoesNotRewriteQualifyingTimes() throws {
+        let rules = RaceMeeting.Rules(qualifier:.five)
+        var event = RaceMeeting.make(.custom,rules:rules)
+        XCTAssertTrue(event.recordQualifying(round:0,best:[27:20,1:21,2:22],pitDrop:3))
+        XCTAssertEqual(event.grid,[1,2,3,27])
+        XCTAssertEqual(event.report?.rows.last?.finish,1)
+        XCTAssertEqual(event.report?.rows.last?.next,4)
+        let saved = try XCTUnwrap(MobileMeetingSave(event,track:.kart(.hindmarsh),difficulty:.club,laps:3,night:false))
+        let copy = try PropertyListDecoder().decode(MobileMeetingSave.self,from:PropertyListEncoder().encode(saved))
+        XCTAssertEqual(copy.restore(for:.kart(.hindmarsh)),event)
+        XCTAssertTrue(event.record(round:1,finishers:[27,1,2,3]))
+        XCTAssertEqual(event.grid,[1,27,2,3])
+        XCTAssertEqual(event.report?.pitDrop,0)
+    }
+
+    func testCornerCheckFollowsYaw() {
+        for sign: Float in [-1,1] {
+            var d = Drive(Lap(Circuit(.hindmarsh),.electric))
+            d.advance(0.55,Controls(steering:sign,gas:1),digital:false)
+            XCTAssertEqual(d.checkSide,-sign)
+        }
+    }
+
     func testTimedQualifyingDoesNotConsumeRaceDistanceOrScoreTheRelease() {
         let course = Course(track:Circuit(.hindmarsh),.electric,versus:.electric,previewOnly:true)
         for (rule,minutes) in [(RaceMeeting.Rules.Qualifier.five,5),(.ten,10),(.fifteen,15)] {
@@ -16,6 +73,8 @@ final class DrivingEventTests: XCTestCase {
             let field = run.field!
             XCTAssertEqual(field.entrants.map(\.reaction).sorted(),[0,1.5,3])
             XCTAssertEqual(field.launch(Controls(gas:1)).gas,0)
+            XCTAssertTrue(run.drive.inPitLane)
+            XCTAssertTrue(field.entrants.allSatisfy { $0.dynamics?.inPitLane == true })
             XCTAssertTrue(run.drive.awaitingTimingLine)
             for _ in 0..<360 { run.advance(1/60,input:Controls(gas:1)) }
             XCTAssertEqual(run.drive.elapsed,0)

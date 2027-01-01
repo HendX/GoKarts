@@ -8,7 +8,7 @@ final class SoloRun {
     private(set) var field: SprintRace?
     private var trialField: SprintRace?
     let qualifying: Bool
-    var mapCars: [RaceEntry] { field?.entrants ?? trialField?.entrants ?? [] }
+    var mapCars: [RaceEntry] { field?.visibleEntrants ?? trialField?.entrants ?? [] }
     private(set) var approach: TrialRunIn?
     let timing: TimeTrial
     var camera = Camera.chase
@@ -27,7 +27,7 @@ final class SoloRun {
             car = Drive(lap)
             let box = lap.track.gridBox(race.startingOrder.firstIndex(of:27) ?? race.entrants.count)
             car.gridLane(box.lane,station:box.station)
-            car.startClock(awaitBeam:race.timedQualifying)
+            race.preparePlayer(&car)
         } else {
             let roll = TrialRunIn(lap)
             approach = roll
@@ -77,7 +77,7 @@ final class SoloRun {
                 race.time = Float(race.greenTicks-count+tick+1)/120
                 let priorLaps = drive.laps
                 let priorDistance = Float(priorLaps)*race.lap.track.length + drive.distanceRun
-                drive.advance(dt,race.launch(input),digital:false)
+                race.advancePlayer(&drive,input,dt:dt,digital:false)
                 race.resolveContacts(with:&drive)
                 race.recordPlayer(from:priorLaps,distance:priorDistance,drive:drive,dt:dt)
                 if race.playerFinish != nil { break }

@@ -248,6 +248,7 @@ private struct MeetingTransfer: Codable {
     let rules: RaceMeeting.Rules?
     let opponents: Int
     let results: [[Int]]
+    let pitDrop: Int?
     let times: [Int:Float]
 
     init(_ meeting: RaceMeeting, preset: RaceMeeting.Preset) {
@@ -257,11 +258,12 @@ private struct MeetingTransfer: Codable {
         opponents = meeting.drivers.count-1
         results = meeting.results
         times = meeting.qualifyingTimes
+        pitDrop = meeting.pitDrop
     }
 
     func restore() throws -> RaceMeeting {
         guard version == 1, let race = RaceMeeting.resume(preset,rules:rules,opponents:opponents,
-                                                          results:results,times:times)
+                                                          results:results,times:times,pitDrop:pitDrop ?? 0)
         else { throw CoreSmoke.Failure("Unsupported or invalid event snapshot") }
         return race
     }

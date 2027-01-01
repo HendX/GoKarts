@@ -280,7 +280,7 @@ struct EventTable: View {
                     Image(systemName:"trophy.fill").foregroundStyle(Color.racingOrange)
                     Text("Winner  "+name(winner))
                 } else {
-                    Text(report.qualifying ? "Starting grid" : report.nextTitle == nil ? "No classified finishers" : "Event standings")
+                    Text(report.pitDrop > 0 ? "Missed pit return · +\(report.pitDrop) grid places" : report.qualifying ? "Starting grid" : report.nextTitle == nil ? "No classified finishers" : "Event standings")
                 }
                 Spacer(minLength:3)
                 if !report.qualifying && report.nextTitle != nil {

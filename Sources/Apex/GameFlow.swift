@@ -290,6 +290,7 @@ struct LocalMeetingSave: Codable {
     let timed: Bool?
     let opponents: Int?
     let results: [[Int]]
+    let pitDrop: Int?
     let times: [Int:Float]
     let difficulty: RaceDifficulty
     let laps: Int
@@ -305,6 +306,7 @@ struct LocalMeetingSave: Codable {
         timingLayout = track == .kart(.auscarts) ? Circuit.melbourneRevision : nil
         self.results = meeting.results
         self.times = meeting.qualifyingTimes
+        pitDrop = meeting.pitDrop
         self.difficulty = difficulty
         self.laps = laps
         self.night = night
@@ -341,7 +343,7 @@ struct LocalMeetingSave: Codable {
         if track == .kart(.auscarts), timingLayout != Circuit.melbourneRevision { return nil }
         guard track.name == circuit,
               RaceFormat.lengths.contains(laps) else { return nil }
-        return RaceMeeting.resume(preset,rules:rules,opponents:opponents ?? 3,results:results,times:times)
+        return RaceMeeting.resume(preset,rules:rules,opponents:opponents ?? 3,results:results,times:times,pitDrop:pitDrop ?? 0)
     }
 }
 
@@ -591,7 +593,7 @@ extension Session {
             second = LocalDriver(drive:rival,camera:camera,timing:TimeTrial(rival,pace:.solo,storage:trial.storage,race:true,player:2))
         }
         if raceEvent != nil {
-            drive.startClock(awaitBeam:raceEvent?.timedQualifying == true)
+            raceEvent?.preparePlayer(&drive)
         }
         menu = []
         if raceEvent != nil || runInRemaining > 0 { playSound(.countdown) }

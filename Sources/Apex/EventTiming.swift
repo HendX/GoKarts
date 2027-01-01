@@ -170,6 +170,9 @@ struct PassageTimes {
 }
 
 struct RaceEntry {
+    var returning = false
+    var returned = false
+    var flaggedBest: Float?
     var attention = DriverAttention()
     var passages = PassageTimes()
     let number: Int
@@ -295,11 +298,67 @@ struct SprintRace {
     // the interlock progressively. Steering and brakes always remain live.
     private var preload: Float = 0
     let timedQualifying: Bool
+    private var staged: Bool { timedQualifying || pits != nil }
+    var pits: QualifyingPits?
+    private(set) var returnBy: Float?
+    private(set) var missedReturn = false
+    private var flaggedBest: Float?
+    private var entryDistance: Float = 0
+
+    func preparePlayer(_ drive: inout Drive) {
+        if let pits { drive.stageInPit(pits.slot(startingOrder.firstIndex(of:27) ?? 0)) }
+        drive.startClock(awaitBeam:staged)
+    }
+
+    // Lane guidance commands a rack angle, so applying device response curves
+    // a second time would push a stick user into the opposite wall at the merge.
+    func advancePlayer(_ drive: inout Drive, _ input: Controls, dt: Float, digital: Bool) {
+        if let pits, drive.awaitingTimingLine, drive.inPitLane ||
+            abs(lap.track.delta(pits.exit,drive.pose.station)) < 5 {
+            let stick = drive.thumbstickSteering
+            drive.thumbstickSteering = false
+            drive.advance(dt,pits.departure(drive,input:launch(input)),digital:false)
+            drive.thumbstickSteering = stick
+        } else {
+            drive.advance(dt,playerControls(input,drive:drive),digital:digital)
+        }
+    }
+
+    private func playerControls(_ input: Controls, drive: Drive) -> Controls {
+        let controls = launch(input)
+        if returnBy != nil && drive.pose.speed > 10 {
+            var limited = controls
+            limited.gas = 0
+            return limited
+        }
+        return controls
+    }
     private var release: Float = 0
+    // Karts that have checked in leave the live lane and remain on the timing sheet.
+    var visibleEntrants: [RaceEntry] {
+        pits == nil ? entrants : entrants.filter { !$0.returned }
+    }
+
+    func procedureMessage(_ drive: Drive) -> String? {
+        if let message = launchMessage { return message }
+        if pits != nil && drive.awaitingTimingLine {
+            if drive.inPitLane { return "Accelerate · Pit exit" }
+            return "Out lap"
+        }
+        return nil
+    }
+
     var launchMessage: String? {
-        if timedQualifying {
+        if let returnBy {
+            let left = max(0,Int(ceil(returnBy-time)))
+            if missedReturn { return "Missed pits · Grid +"+String(pits?.missedReturnPlaces ?? 0) }
+            if playerFinish != nil { return "Pit return complete" }
+            let direction = entryDistance < 20 || entryDistance > lap.track.length-8 ? (lap.track.isReversed ? "Turn left" : "Straight on") : String(Int(entryDistance))+" m"
+            return "PIT IN · "+direction+" · "+String(left)+" s"
+        }
+        if staged {
             if time < release { return "Wait · "+String(Int(ceil(release-time)))+" s" }
-            return time < release+2 ? "Go · Out lap" : nil
+            return time < release+2 ? (pits == nil ? "Go · Out lap" : "Go · Accelerate") : nil
         }
         guard preload > 0.06 else { return nil }
         if countdown > 0 { return "Lift off" }
@@ -312,7 +371,7 @@ struct SprintRace {
         preload = clamp(preload + duration * (pressure > 0 ? pressure*3 : -5))
     }
     func launch(_ input: Controls) -> Controls {
-        if timedQualifying { return time < release ? Controls() : input }
+        if staged { return time < release ? Controls() : input }
         guard preload > 0.06, time < 1 else { return input }
         var result = input
         let recovery = clamp((time-0.32)/0.68)
@@ -373,6 +432,25 @@ struct SprintRace {
     /// Use the same green clock as the countdown. A timed race has no lap cap.
     mutating func recordPlayer(from previous: Int, distance: Float, drive: Drive, dt: Float) {
         guard playerFinish == nil else { return }
+        if let pits {
+            entryDistance = wrap(pits.entry-drive.pose.station,lap.track.length)
+            if let deadline = returnBy {
+                let parked = pits.returned(drive)
+                if parked || time >= deadline {
+                    missedReturn = !parked
+                    playerFinish = time
+                }
+                return
+            }
+            // Bound an abandoned session even if the driver never crosses again.
+            if format.timed && time >= Float(format.amount*60)+pits.grace {
+                missedReturn = true
+                playerFinish = time
+                flaggedBest = drive.best
+                returnBy = time
+                return
+            }
+        }
         let end = Float(drive.laps)*lap.track.length + drive.distanceRun
         playerPassages.record(from:distance,to:end,time:time,dt:dt)
         guard drive.laps > previous else { return }
@@ -381,6 +459,11 @@ struct SprintRace {
         // Offline kart sessions must also have consumed the full green tick
         // budget, even if a frame boundary ever supplies a stale clock.
         if case .minutes(let minutes) = format, greenTicks > 0, greenTicks < minutes*60*120 { return }
+        if let pits {
+            flaggedBest = drive.best
+            returnBy = crossing+pits.grace
+            return
+        }
         playerFinish = crossing
         playerCooldown = CooldownKart(drive.pose,lap:lap)
     }
@@ -396,8 +479,9 @@ struct SprintRace {
         if let grid, grid.sorted() == normal.sorted() { startingOrder = grid }
         else { startingOrder = normal }
         timedQualifying = qualifying && format.timed
-        let interval: Float = 1.5
-        if timedQualifying { release = Float(startingOrder.firstIndex(of:27) ?? 0)*interval }
+        pits = qualifying ? QualifyingPits(lap) : nil
+        let interval = pits?.interval ?? 1.5
+        if qualifying && (format.timed || pits != nil) { release = Float(startingOrder.firstIndex(of:27) ?? 0)*interval }
         self.difficulty = difficulty
         self.format = format
         self.lap = lap
@@ -419,12 +503,13 @@ struct SprintRace {
                 (difficulty == .pro && lap.vehicle == .electric && lap.track.venue.isIndoor)
             drive.realisticDamage = damage
             drive.gridLane(box.lane,station:box.station)
-            drive.startClock(awaitBeam:timedQualifying)
+            if let pits { drive.stageInPit(pits.slot(startingOrder.firstIndex(of:i+1)!)) }
+            drive.startClock(awaitBeam:staged)
             let line = lap.pose(at:box.station)
             let relativeLane = dot(drive.pose.point-line.point,left(box.section.forward))
             entrants.append(RaceEntry(number:i+1,name:spec.0,paint:spec.1,pace:field.draw(difficulty.pace),
-                                      lane:field.draw(-0.22...0.22),distance:box.station,speed:0,pose:drive.pose,
-                                      trafficLane:relativeLane,reaction:timedQualifying ? Float(startingOrder.firstIndex(of:i+1)!)*interval : lap.vehicle == .formula ? 0 : starts.draw(delay),aggression:field.draw(difficulty.aggression),gridBox:box,
+                                      lane:field.draw(-0.22...0.22),distance:drive.distanceRun,speed:0,pose:drive.pose,
+                                      trafficLane:relativeLane,reaction:staged ? Float(startingOrder.firstIndex(of:i+1)!)*interval : lap.vehicle == .formula ? 0 : starts.draw(delay),aggression:field.draw(difficulty.aggression),gridBox:pits == nil ? box : nil,
                                       dynamics:drive,motion:drive.motion))
         }
     }
@@ -483,7 +568,23 @@ struct SprintRace {
                 entrants[i] = car
                 continue
             }
-            if time < car.reaction && car.speed == 0 { continue }
+            if car.returned || time < car.reaction && car.speed == 0 { continue }
+            if let pits, var d = car.dynamics {
+                if car.returning && pits.returned(d) {
+                    car.finish = time
+                    car.returned = true
+                    entrants[i] = car
+                    continue
+                }
+                let departing = d.awaitingTimingLine && d.inPitLane
+                if let input = departing ? pits.departure(d,input:Controls(gas:1)) : (car.returning ? pits.approach(d) : nil) {
+                    d.advance(dt,input,digital:false)
+                    car.sync(d)
+                    car.distance = d.distanceRun
+                    entrants[i] = car
+                    continue
+                }
+            }
             let formula = lap.vehicle == .formula
             let target = lap.pose(at:car.pose.station+max(1,car.speed*(formula ? 0.45 : 0.22)))
             let targetSpeed = formula ? min(target.speed,lap.pose(at:car.pose.station).speed) : target.speed
@@ -516,13 +617,14 @@ struct SprintRace {
                     lateralG:(drive?.motion.lateral ?? 0)/9.81,brakingG:drive.map { $0.motion.braking/9.81 })
             }
             let old = car.distance
-            car.driveToward(plan.aim,speed:plan.speed,dt:dt,field:traffic)
+            car.driveToward(plan.aim,speed:car.returning ? min(10,plan.speed) : plan.speed,dt:dt,field:traffic)
             let step = lap.track.delta(wrap(old,lap.track.length),car.pose.station)
             car.distance += step
             if !openPractice {
                 car.passages.record(from:old,to:car.distance,time:time+dt,dt:dt)
             }
             let nextGate = lap.track.length*Float(car.gate)/3
+            if car.returning { entrants[i] = car; continue }
             if !openPractice && car.distance >= nextGate {
                 let crossing = time+dt*clamp((nextGate-old)/max(0.001,step))
                 let sector = (car.gate-1)%3
@@ -536,9 +638,14 @@ struct SprintRace {
                     car.lapStart = crossing
                 }
                 if sector == 2 && format.takesFlag(laps:car.gate/3,crossing:crossing) {
-                    car.finish = crossing
-                    car.distance = nextGate
-                    car.cooldown = CooldownKart(car.pose,lap:lap)
+                    if pits != nil {
+                        car.returning = true
+                        car.flaggedBest = car.dynamics?.best
+                    } else {
+                        car.finish = crossing
+                        car.distance = nextGate
+                        car.cooldown = CooldownKart(car.pose,lap:lap)
+                    }
                 }
                 car.gate += 1
             }
@@ -587,8 +694,8 @@ extension RaceMeeting {
 extension SprintRace {
     func qualifyingTimes(playerBest: Float?) -> [Int:Float] {
         var times = [Int:Float]()
-        for entry in entrants { times[entry.number] = entry.dynamics?.best }
-        times[27] = playerBest
+        for entry in entrants { times[entry.number] = entry.returning ? entry.flaggedBest : entry.dynamics?.best }
+        times[27] = returnBy == nil ? playerBest : flaggedBest
         return times
     }
 
@@ -597,7 +704,7 @@ extension SprintRace {
         let pending = entrants.contains { $0.finish == nil && $0.dynamics?.retired != true }
         guard !pending || time-flagTime >= 25 else { return nil }
         if meeting.qualifying {
-            guard result.recordQualifying(round:meeting.index,best:qualifyingTimes(playerBest:playerBest)) else { return nil }
+            guard result.recordQualifying(round:meeting.index,best:qualifyingTimes(playerBest:playerBest),pitDrop:missedReturn ? pits?.missedReturnPlaces ?? 0 : 0) else { return nil }
             return result
         }
         var rows = [(number:Int,distance:Float,time:Float)]()

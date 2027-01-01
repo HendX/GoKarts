@@ -512,7 +512,8 @@ final class Overlay {
                 } else if let winner = report?.winner, let row = order.rows.first(where:{ $0.number == winner }) {
                     text(winner == 27 ? "You won the event" : "Winner   "+row.name,799,275,25,lime)
                 } else { text("Event complete",799,275,30,lime) }
-                if game.saveFailed { text("Could not save progress",799,332,17,orange) }
+                if let drop = report?.pitDrop, drop > 0 { text("Missed pits  +"+String(drop)+" grid places",799,306,18,orange) }
+                if game.saveFailed { text("Could not save progress",799,337,17,orange) }
                 else if !event.complete && game.checkpoint != nil { text("Progress saved",799,332,17,cyan) }
             } else if !game.pending, game.mode == .event, let scores = game.meeting?.report,
                       let mine = scores.rows.first(where:{ $0.number == order.viewerNumber }) {
@@ -572,7 +573,7 @@ final class Overlay {
                     text(row.interval,293,y+4,17,color,right:true)
                 }
             }
-            if run.lights == nil {
+            if run.lights == nil && field.returnBy == nil {
                 let display = RaceProgress(format:field.format,elapsed:field.time,completed:d.laps,
                     finished:field.playerFinish != nil,retired:d.retired).readout
                 panel(524,28,232,display.detail == nil ? 83 : 105)
@@ -585,8 +586,9 @@ final class Overlay {
                 if let value = display.value { text(value,640,61,31,lime,center:true) }
                 if let detail = display.detail { text(detail,640,101,15,cream,center:true) }
             }
-            if let message = field.launchMessage ?? field.notice(for:d,finished:field.playerFinish != nil)?.label {
-                panel(517,142,246,44)
+            if let message = field.procedureMessage(d) ?? field.notice(for:d,finished:field.playerFinish != nil)?.label {
+                let half = field.returnBy == nil ? 133 : 202
+                panel(640-half,142,half*2,44)
                 text(message,640,151,20,orange,center:true)
             }
         } else {
@@ -595,23 +597,28 @@ final class Overlay {
             text("Best",54,72,22,0xffff75de)
             text(clock(d.best),238,72,22,cream,right:true)
         }
-        panel(926,28,326,104)
-        for i in 0..<3 {
-            let x = 952+i*94
-            let current = game.splits.indices.contains(i)
-            let times = current ? game.splits : game.previous
-            let value = times.indices.contains(i) ? String(format:"%.3f",Double(times[i])) : "-"
-            let color:UInt32 = (current ? d.contactSectors : d.lastContactSectors).contains(i) ? orange : current ? lime : 0xffb9aba6
-            text("S\(i+1)  "+value,x,40,14,color)
-            box(x,64,86,4,color)
-        }
-        box(952,77,272,1,0x55404040)
-        if run.field != nil { text("LAP "+String(d.laps+1),956,94,15,cream) }
-        text(clock(d.elapsed),1223,84,29,right:true)
-        if !d.contactSectors.isEmpty {
-            box(1059,94,25,19,0xffffffff)
-            box(1061,96,21,15,0xff000000)
-            for i in 0..<15 { box(1061,96+i,21-i*21/15,1,0xffffffff) }
+        if let field = run.field, field.pits != nil && (field.returnBy != nil || d.awaitingTimingLine) {
+            panel(1040,28,212,62)
+            text(field.returnBy == nil ? "OUT LAP" : "IN LAP",1146,45,22,cream,center:true)
+        } else {
+            panel(926,28,326,104)
+            for i in 0..<3 {
+                let x = 952+i*94
+                let current = game.splits.indices.contains(i)
+                let times = current ? game.splits : game.previous
+                let value = times.indices.contains(i) ? String(format:"%.3f",Double(times[i])) : "-"
+                let color:UInt32 = (current ? d.contactSectors : d.lastContactSectors).contains(i) ? orange : current ? lime : 0xffb9aba6
+                text("S\(i+1)  "+value,x,40,14,color)
+                box(x,64,86,4,color)
+            }
+            box(952,77,272,1,0x55404040)
+            if run.field != nil { text("LAP "+String(d.laps+1),956,94,15,cream) }
+            text(clock(d.elapsed),1223,84,29,right:true)
+            if !d.contactSectors.isEmpty {
+                box(1059,94,25,19,0xffffffff)
+                box(1061,96,21,15,0xff000000)
+                for i in 0..<15 { box(1061,96+i,21-i*21/15,1,0xffffffff) }
+            }
         }
         panel(28,603,304,84)
         text(String(Int((Double(abs(car.kmh))*(game.mph ? 0.62137 : 1)).rounded())),144,611,54,right:true)

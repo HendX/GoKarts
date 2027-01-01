@@ -100,12 +100,12 @@ extension CoreSmoke {
             #if TRIAL_ADAPTER
             let movie = ProcessInfo.processInfo.environment["EMU_GAME_MOVIE"] != nil
             #endif
-            var sawExpiry = false, sawPending = false
+            var sawExpiry = false, sawPending = false, sawReturn = false, sawEntry = false
             let timedSession = g.run.field?.timedQualifying == true
             for frame in 0..<(timedSession ? 25200 : 14400) {
                 if timedSession && frame == 330 {
                     precondition(g.run.drive.awaitingTimingLine && g.run.drive.elapsed == 0)
-                    capture(g,606)
+                    capture(g,622)
                 }
                 if frame == 120 {
                     let pose = g.run.drive.pose.point
@@ -125,7 +125,21 @@ extension CoreSmoke {
                     precondition(pose == g.run.drive.pose.point)
                     press(.confirm)
                 }
-                let input = (g.run.lights ?? 0)>0 ? Controls() : pilot(g.run.drive)
+                let d = g.run.drive
+                var input = (g.run.lights ?? 0)>0 ? Controls() : pilot(d)
+                if let race = g.run.field, let pits = race.pits {
+                    if d.inPitLane && d.awaitingTimingLine {
+                        input = Controls(gas:1)
+                        if timedSession && frame == 930 { capture(g,623) }
+                    }
+                    if race.returnBy != nil {
+                        if !sawReturn { if timedSession { capture(g,620) }; sawReturn = true }
+                        if let approach = pits.approach(d) {
+                            if !sawEntry { if timedSession { capture(g,621) }; sawEntry = true }
+                            input = approach
+                        }
+                    }
+                }
                 g.advance(1/60,input,digital:false)
                 if !sawExpiry, let field = g.run.field, case .minutes(let minutes) = field.format,
                    field.time >= Float(minutes)*60, field.playerFinish == nil {
@@ -149,6 +163,10 @@ extension CoreSmoke {
             }
             if let folder, !audio.isEmpty {
                 try audio.write(to:URL(fileURLWithPath:folder).appendingPathComponent("race.pcm"))
+            }
+            if let field = g.run.field, field.pits != nil {
+                report("Returned player \(!field.missedReturn), rivals \(field.entrants.filter { $0.returned }.count)")
+                guard sawReturn, sawEntry, !field.missedReturn else { throw Failure("Pit return") }
             }
             let t = ProcessInfo.processInfo.systemUptime-start
             let d = g.run.drive

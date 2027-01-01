@@ -21,6 +21,29 @@ import simd
                 drive.advance(1/120,input,digital:false)
                 if step%5 == 0 { run.append(drive) }
             }
+            if indoor && CommandLine.arguments.contains("--shoulders") {
+                for sign: Float in [-1,1] {
+                    let sample = run.max { $0.yawRate*sign < $1.yawRate*sign }!
+                    precondition(sample.checkSide == sign)
+                    let key = sign > 0 ? "left" : "right"
+                    for camera in [Camera.chase,.driver] {
+                        var scene = Scene(course:course,pose:sample.pose,camera:camera,
+                                          guide:false,compare:false,motion:sample.motion)
+                        scene.running = true
+                        scene.rearSide = sample.checkSide
+                        for tick in 0...10 {
+                            scene.rearTurn = Float(tick)/10
+                            scene.lookingBack = tick >= 5
+                            if tick == 5 {
+                                let axis = scene.frame(16/9).ahead
+                                precondition(dot(V(axis.x,axis.y),left(sample.pose.forward))*sign > 0.5)
+                            }
+                            let view = camera == .driver ? "eye" : "chase"
+                            try save(scene,out,"\(key)-\(view)-\(tick)")
+                        }
+                    }
+                }
+            }
             let peak = (30..<run.count-30).max { abs(run[$0].motion.lateral) < abs(run[$1].motion.lateral) }!
             let key = indoor ? "hall" : "outdoor"
             for i in 0..<48 {

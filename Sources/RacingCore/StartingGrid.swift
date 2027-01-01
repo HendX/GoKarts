@@ -143,15 +143,15 @@ public struct RaceMeeting: Equatable {
     /// Replay the recorded rounds through the same scoring path as live
     /// racing. Storage, content revision and entitlements stay with the host.
     public static func resume(_ preset: Preset, rules: Rules?, opponents: Int,
-                              results: [[Int]], times: [Int:Float]) -> RaceMeeting? {
-        guard [3,5,7].contains(opponents), (preset == .custom) == (rules != nil) else { return nil }
+                              results: [[Int]], times: [Int:Float], pitDrop: Int = 0) -> RaceMeeting? {
+        guard (0...7).contains(pitDrop), pitDrop == 0 || preset == .grandPrix || (preset == .custom && rules?.qualifier != .off), [3,5,7].contains(opponents), (preset == .custom) == (rules != nil) else { return nil }
         var event = make(preset,rules:rules ?? .init(),opponents:opponents)
         guard !results.isEmpty, results.count < event.rounds.count,
               times.values.allSatisfy({ $0.isFinite && $0 > 0 && $0 < 86400 }),
               event.qualifying || times.isEmpty else { return nil }
         for (n,ids) in results.enumerated() {
             if event.qualifying {
-                guard event.recordQualifying(round:n,best:times), event.results[n] == ids else { return nil }
+                guard event.recordQualifying(round:n,best:times,pitDrop:pitDrop), event.results[n] == ids else { return nil }
             } else if !event.record(round:n,finishers:ids) { return nil }
         }
         return event
@@ -190,9 +190,11 @@ public struct RaceMeeting: Equatable {
         return seed.sorted { best[$0,default:.infinity] < best[$1,default:.infinity] }
     }
     public var qualifying: Bool { !complete && rounds[index].kind == .qualifying }
+    public private(set) var pitDrop = 0
     public private(set) var qualifyingTimes = [Int:Float]()
-    @discardableResult public mutating func recordQualifying(round: Int, best: [Int:Float]) -> Bool {
+    @discardableResult public mutating func recordQualifying(round: Int, best: [Int:Float], pitDrop: Int = 0) -> Bool {
         guard qualifying, round == index, best.keys.allSatisfy(drivers.contains) else { return false }
+        self.pitDrop = min(7,max(0,pitDrop))
         qualifyingTimes = best.filter { $0.value.isFinite && $0.value > 0 }
         let order = Self.qualifyingGrid(drivers,validTimes:qualifyingTimes.mapValues { [$0] })
         results.append(order.filter { qualifyingTimes[$0] != nil })
@@ -230,7 +232,13 @@ public struct RaceMeeting: Equatable {
         let missing = drivers.filter { !previous.contains($0) }
         switch rounds[index].grid {
         case .points: return standings
-        case .previous: return previous + missing
+        case .previous:
+            var order = previous + missing
+            if rounds[index-1].kind == .qualifying, pitDrop > 0, let slot = order.firstIndex(of:27) {
+                order.remove(at:slot)
+                order.insert(27,at:min(slot+pitDrop,order.count))
+            }
+            return order
         case .reverse(let count):
             let n = min(max(0,count),previous.count)
             return Array(previous.prefix(n).reversed()) + previous.dropFirst(n) + missing
@@ -255,6 +263,7 @@ extension RaceMeeting {
             public let finish, next: Int?
             public let time: Float?
         }
+        public let pitDrop: Int
         public let qualifying: Bool
         public let rows: [Row]
         public let winner: Int?
@@ -274,7 +283,7 @@ extension RaceMeeting {
                               finish:place.map { $0+1 },next:next.firstIndex(of:id).map { $0+1 },
                               time:timed ? qualifyingTimes[id] : nil)
         }
-        return Report(qualifying:timed,rows:rows,winner:winner,nextTitle:complete ? nil : rounds[index].title)
+        return Report(pitDrop:timed ? pitDrop : 0,qualifying:timed,rows:rows,winner:winner,nextTitle:complete ? nil : rounds[index].title)
     }
 }
 

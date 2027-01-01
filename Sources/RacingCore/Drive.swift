@@ -73,6 +73,23 @@ public struct Drive {
     private var reverseReady = false
     private var reverseTime: Float = 0
     private var hasStarted = false
+    public var checkSide: Float {
+        if abs(yawRate) > 0.12 { return yawRate > 0 ? 1 : -1 }
+        if abs(motion.roadAngle) > 0.035 { return motion.roadAngle > 0 ? -1 : 1 }
+        return 1
+    }
+
+    public mutating func stageInPit(_ slot: Section) {
+        guard let pit = lap.pitLane, pit.contains(slot.point) else { return }
+        pose.point = slot.point
+        pose.forward = slot.forward
+        pose.station = pit.gridStation(slot.point,track:lap.track)
+        distanceRun = pose.station-lap.track.length
+        travelDirection = slot.forward
+        motion.chaseDirection = slot.forward
+        inPitLane = true
+    }
+
     public mutating func startClock(awaitBeam: Bool = false) {
         hasStarted = true
         if awaitBeam { awaitingTimingLine = true }

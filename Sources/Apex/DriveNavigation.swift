@@ -51,6 +51,7 @@ extension Session {
         view.driverLens = driverLens
         view.startLights = raceEvent?.startLights
         if !view.trackside {
+            view.rearSide = rearSide
             view.rearTurn = steadyView || view.camera.framesHUD ? (lookingBack ? 1 : 0) : rearTurn
             view.lookingBack = view.rearTurn >= 0.5
         }

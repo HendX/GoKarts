@@ -201,6 +201,7 @@ struct Scene {
     var broadcastTime: Double?
     var trackside = false
     var lookingBack = false
+    var rearSide: Float = 1
     var rearTurn: Float = 0
     var gates: Mesh?
     var trainingLine: Mesh?
@@ -395,7 +396,7 @@ struct Scene {
                 let from = V(front.ahead.x,front.ahead.y)
                 let base = length(from) > 0.001 ? normalize(from) : pose.forward
                 let correction = atan2(dot(left(base),pose.forward),dot(base,pose.forward))
-                let angle = t*(Float.pi+correction)
+                let angle = t*(rearSide*Float.pi+correction)
                 let heading = base*cos(angle)+left(base)*sin(angle)
                 let pitch = lerp(asin(clamp(front.ahead.z,-1,1)),asin(ahead.z),t)
                 let axis = ground(heading*cos(pitch),sin(pitch))
@@ -511,7 +512,7 @@ struct Scene {
             var displayed = pose
             if showroom { displayed.speed = 0 }
             var glance = motion
-            glance.look = lerp(motion.look,0.62,clamp(rearTurn*2.5))
+            glance.look = lerp(motion.look,rearSide*0.62,clamp(rearTurn*2.5))
             let occupant = rearTurn == 0 ? rider : Driver(glance,model,posture,seatOffset:seatOffset,steering:column(pose,motion))
             mesh.buildVehicle(displayed,model,camera,motion,posture,occupant,lean:lean,
                           kartPaint:defaultPaint,livery:driverPaint,protection:protection,raceNumber:driverNumber,shells:course.kartShells,appearance:appearance,lapElapsed:lapElapsed)

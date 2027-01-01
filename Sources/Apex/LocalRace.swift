@@ -43,7 +43,7 @@ extension Session {
     var racingField: [RaceEntry] {
         if eventMode == .online { return online.seats.compactMap { online.peers[$0] }.filter { !$0.disconnected }.compactMap(\.entry) }
         if let second { return [humanEntry(second.drive,number:28,pose:second.visiblePose)] }
-        return raceEvent?.entrants ?? trialField?.entrants ?? []
+        return raceEvent?.visibleEntrants ?? trialField?.entrants ?? []
     }
     func humanEntry(_ car: Drive,number: Int,pose: Pose) -> RaceEntry {
         RaceEntry(number:number,name:"Player "+String(number-26),
@@ -200,7 +200,7 @@ extension Session {
             if fixed { race.time = Float(race.greenTicks-count+i+1)/120 }
             let previous = primary.laps
             let priorDistance = Float(previous)*race.lap.track.length + primary.distanceRun
-            if race.playerFinish == nil && !primary.retired { primary.advance(tick,race.launch(input),digital:digital) }
+            if race.playerFinish == nil && !primary.retired { race.advancePlayer(&primary,input,dt:tick,digital:digital) }
             if var rival = other {
                 let otherLaps = rival.drive.laps
                 if rival.finish != nil { rival.cooldown?.advance(tick,lap:race.lap) }
