@@ -192,6 +192,11 @@ import ucrt
         }
         #endif
         guard (2...3).contains(args.count) else { throw Failure("Usage: Smoke <asset-root> [reference.txt]") }
+        guard Overlay.scale(0xff1400ff,0) == 0,
+              Overlay.scale(0xff1400ff,128) == 0x7f0a007f,
+              Overlay.scale(0xff1400ff,256) == 0xff1400ff else {
+            throw Failure("Premultiplied warning fade mismatch")
+        }
         try checkAssets(URL(fileURLWithPath:args[1],isDirectory:true))
         var lines = [String]()
         var event = RaceMeeting(drivers:[3,2,1,27],rounds:[.init("Heat",grid:.previous),.init("Final",grid:.reverse(4))])

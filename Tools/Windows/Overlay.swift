@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
+import simd
+#endif
 
 /// Top-down premultiplied RGBA, composed over the resolved HDR scene.
 final class Overlay {
@@ -38,7 +41,7 @@ final class Overlay {
         }
     }
     // Blend two channels at a time with no cross-channel carry.
-    func scale(_ v:UInt32,_ a:UInt32) -> UInt32 {
+    static func scale(_ v:UInt32,_ a:UInt32) -> UInt32 {
         let mask:UInt32 = 0x00ff00ff
         return (((v & mask)*a)>>8 & mask) | ((((v>>8) & mask)*a) & 0xff00ff00)
     }
@@ -51,8 +54,8 @@ final class Overlay {
                 let v = g.data[row+i*g.w/w], a = v>>24
                 if a == 0 { continue }
                 let k = (y+j)*1280+x+i
-                let src = tint.map { scale($0,a+1) } ?? v
-                pixels[k] = src &+ scale(pixels[k],255-a)
+                let src = tint.map { Self.scale($0,a+1) } ?? v
+                pixels[k] = src &+ Self.scale(pixels[k],255-a)
             }
         }
     }
@@ -246,7 +249,7 @@ final class Overlay {
         if game.page == .garage {
             for y in 0..<720 {
                 let row = y*1280
-                for x in 392..<648 { pixels[row+x] = scale(pixels[row+x],UInt32(648-x)) }
+                for x in 392..<648 { pixels[row+x] = Self.scale(pixels[row+x],UInt32(648-x)) }
                 pixels.withUnsafeMutableBufferPointer { buf in
                     buf.baseAddress!.advanced(by:row+648).update(repeating:0,count:632)
                 }
@@ -649,8 +652,11 @@ final class Overlay {
                 let centre = V(640,360)+signal.location(half:half)
                 let rgb = signal.colour
                 let ink: UInt32 = 0xff140000 | UInt32(rgb.x*255) | (UInt32(rgb.y*255)<<8)
-                let alpha = UInt32((255*signal.opacity).rounded()) << 24
-                let disc = UInt32((191*signal.opacity).rounded()) << 24
+                // The compositor adds premultiplied RGB. Fading just alpha
+                // leaves a bright chevron even as its backing disappears.
+                let weight = UInt32((256*signal.opacity).rounded())
+                let arrow = Self.scale(ink,weight)
+                let disc = Self.scale(0xbf000000,weight)
                 let axis = V(cos(signal.bearing),sin(signal.bearing))
                 // Draw one oriented chevron in the native overlay buffer.
                 for y in -21...21 {
@@ -658,7 +664,7 @@ final class Overlay {
                         let p = V(Float(x),Float(y))
                         let across = abs(dot(p,V(-axis.y,axis.x)))
                         let mark = across < 12 && abs(dot(p,axis)+across-6)<3.6
-                        pixels[(Int(centre.y)+y)*1280+Int(centre.x)+x] = mark ? (ink & 0x00ffffff) | alpha : disc
+                        pixels[(Int(centre.y)+y)*1280+Int(centre.x)+x] = mark ? arrow : disc
                     }
                 }
             }
