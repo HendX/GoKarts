@@ -9,6 +9,12 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Title · touch','phone','beforetitle','phone','title'],
+ ['Loading · TV','tele','beforeloading','tele','loading'],
+ ['Recovery · phone','phone','beforefailure','phone','failure'],
+ ['Map arrival','tablet','emptyload','tablet','loading'],
+ ['Long message','phone','longerror','tele','longerror'],
+ ['Event pending → order','tele','classifying','tele','heat'],
  ["Setup · Apple TV", "tele", "pre165race", "tele", "race"],
  ["Setup · Phone", "phone", "pre165race", "phone", "race"],
  ["Setup · Desktop", "mac", "pre165race", "mac", "race"],
@@ -89,8 +95,13 @@ const notes = {
  tracks:'The card rail and map are shared design anchors. Check filter prominence, selected card and map contrast. Phone omits the rail caption at this size.',
  hud:'Compare the lap and timing anchors. Touch needs clearance for pedals and steering. Grey is an isolated overlay. The Mac scene is a static preview and the portable scene is a rendered race.',
  unlocks:'Isolated content of the Apple Unlocks scroll area, flattened to show all milestones and Restore. No live product or purchase was supplied. The surrounding Garage is excluded.',
- title:'The shared Apple title says PRESS START TO CONTINUE, including the touch layout. Verify the prompt with no controller connected.',
- loading:'Staged loading layout. Native progress indicators cannot be judged in this offscreen capture.',
+ title:'Continue works with the existing tap, click, remote, keyboard and controller entry points. Check input handoff on hardware.',
+ 'Earlier session':'Build 165 tour archive. The old mobile host could not render the native spinner.',
+ loading:'Fixed map, reduced motion. Compare with the empty frame to check that Cancel stays put.',
+ emptyload:'The map is pending. The right column stays reserved.',
+ classifying:'Staged Heat 2. The classification has no exit action until the results arrive.',
+ failure:'Staged interruption. Main Menu is the only action.',
+ longerror:'Staged checkpoint failure. Check line breaks and access to Main Menu.',
  layout:'Layout choices are embedded in the browser. Different venues are selected here. This is a composition comparison only.',
  picker:'Direct Mac page fixture. Reachability from a shipping session was not verified.',
  ghosts:'Direct Mac page fixture. This does not establish a shipping navigation path.',
@@ -235,4 +246,39 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('mac','settings','port','settings')
+} else openPair('tele','beforeloading','tele','loading')
+
+// Use the same manifest as the viewer and PDF. A missing image is never a pass.
+const header = document.createElement('tr')
+for (const label of ['Screen', ...Object.values(profiles).map(p=>p[0])]) {
+  const th = document.createElement('th')
+  th.textContent = label
+  header.append(th)
+}
+$('columns').append(header)
+for (const [group,key,label,has] of screens) {
+  const tr = document.createElement('tr')
+  const th = document.createElement('th')
+  th.textContent = group+' / '+label
+  tr.append(th)
+  for (const p of Object.keys(profiles)) {
+    const td = document.createElement('td')
+    if (!has.includes(p)) td.textContent = '—'
+    else {
+      const peer = has.find(other=>other!==p) || 'none'
+      const a = document.createElement('a')
+      a.href = '#'+[p,key,peer,key,'match'].join('/')
+      a.textContent = p==='port' ? 'Adapter' : p==='mac'||p==='small' ? 'Mac preview' : 'Projection'
+      a.setAttribute('aria-label',label+' / '+profiles[p][0]+' / '+a.textContent)
+      a.onclick = event=>{
+        event.preventDefault()
+        $('evidence').open = false
+        openPair(p,key,peer,key)
+        $('jump').focus()
+      }
+      td.append(a)
+    }
+    tr.append(td)
+  }
+  $('rows').append(tr)
+}

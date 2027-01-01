@@ -8,8 +8,10 @@ const screens = [
 ["Start", "picker", "Choose kart", ["mac", "small"]],
 ["Start", "tuning", "Electric setup", ["mac", "small"]],
 ["Start", "ghosts", "Ghost choices", ["mac", "small"]],
+["Start", "emptyload", "Waiting for map", ["phone", "tablet", "tele"]],
 ["Start", "loading", "Preparing circuit", ["phone", "tablet", "tele"]],
 ["Start", "failure", "Session interrupted", ["phone", "tablet", "tele"]],
+["Start", "longerror", "Checkpoint error", ["phone", "tablet", "tele"]],
 ["Start", "hud", "Time Trial HUD", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Start", "pause", "Time Trial pause", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Garage", "garage", "Team kit", ["mac", "small", "phone", "tablet", "tele", "port"]],
@@ -47,6 +49,7 @@ const screens = [
 ["Race Event", "field", "Waiting for field", ["port"]],
 ["Race Event", "qualifying", "Qualifying results", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Race Event", "resume", "Resume from home", ["port"]],
+["Race Event", "classifying", "Heat 2 · pending", ["phone", "tablet", "tele"]],
 ["Race Event", "heat", "First heat", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Race Event", "points", "Points after heat", ["port"]],
 ["Race Event", "second", "Second heat", ["mac", "small", "phone", "tablet", "tele", "port"]],
@@ -90,5 +93,8 @@ const screens = [
 ["Hindmarsh", "seatnewside", "Side profile · 164", ["mac"]],
 ["Hindmarsh", "seatnewfront", "Front quarter · 164", ["mac"]],
 ["Hindmarsh", "seatnewrear", "Seat supports · 164", ["mac"]],
-["Previous setup", "pre165race", "Quick Race · previous", ["mac", "small", "phone", "tablet", "tele", "port"]]
+["Previous setup", "pre165race", "Quick Race · previous", ["mac", "small", "phone", "tablet", "tele", "port"]],
+["Earlier session", "beforetitle", "Title · previous", ["mac", "small", "phone", "tablet", "tele"]],
+["Earlier session", "beforeloading", "Preparing circuit · previous", ["phone", "tablet", "tele"]],
+["Earlier session", "beforefailure", "Session interrupted · previous", ["phone", "tablet", "tele"]]
 ]

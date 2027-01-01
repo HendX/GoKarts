@@ -1,8 +1,42 @@
-# Screen tour · 1.0 (165) with 158–164 comparisons
+# Screen tour · 1.0 (166) with 158–165 comparisons
 
-Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 52 pairs.
+Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 58 pairs.
 
-The [manifest](screens.js) indexes 320 images at 92 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
+The [manifest](screens.js) indexes 340 images at 98 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
+
+## Visual consistency matrix and acceptance rules
+
+Open **Screen coverage matrix** in the [viewer](index.html). It reads the same rows as the PDF. Each link identifies a Mac implementation preview, mobile or TV projection, or portable adapter frame. Missing evidence stays blank (—). All entries lack device sign-off. A host image verifies only the depicted state. [Platform matrix](../../PLATFORM_COMPATIBILITY.md) tracks execution separately. Commercial transactions and post-release lobbies have no live acceptance here.
+
+### Reference conventions by screen family
+
+|Family and reference|Composition and interaction contract|
+|---|---|
+|Credits, title and [home](shots/mac-home.jpg)|Wordmark leads. One Continue action on title. Home restores the last mode. Use GridAction for primary actions and the current input for hints. Never require a specific controller brand to proceed.|
+|[Browser](shots/tablet-tracks.jpg), layouts, kart and [setup](shots/tele-timed.jpg)|MenuMasthead, filter or option group, venue identity, preview and launch. Focus changes the preview. Confirm commits. Keep launch reachable when options scroll. Back restores the previous group.|
+|[Loading](shots/tele-loading.jpg), [recovery](shots/phone-longerror.jpg), [classification](shots/tablet-classifying.jpg)|Use SessionStageView. Reserve map space before arrival. Omit the map on narrow layouts. Pin the single exit below content with the footer clear. Waiting for classification offers no exit.|
+|[Garage](shots/mac-garage.jpg), equipment, team colours, unlocks and [discard](shots/phone-discard.jpg)|Persistent preview and category order from GarageField. Preview must preserve inventory. Equip commits an owned choice. Locked content keeps its ownership indicator. Discard starts on Keep editing. Store prices and restoration still require live tests.|
+|[Settings](shots/tablet-settings.jpg), bindings and [pause](shots/mac-racepause.jpg)|Category before adjustment. Preserve selected values independently of focus. Scroll focused controls into view. Back returns to the originating action. Never put restart ahead of Settings.|
+|HUD, [classification](shots/phone-classified.jpg), lap review, qualifying, heats and standings|Reserve pedal space only for touch. Keep timing in tabular numerals. Mark provisional order separately from points and next grid. Keep RaceLapReader and EventMenuAction authoritative. Restore selected lap when returning focus.|
+|Experimental lobbies|Keep gated. Apply the same masthead and explicit action order when brought into scope. No release reference.|
+
+Use racingCream on paddockGreen and the existing RacePlate silhouette. Use raceHeading for emphasis, raceTiming for numeric fields, GridAction for verbs and RaceOptionLabel for adjustable choices. Keep orange for accents and selection bars. Disabled actions must not activate. Keep focus transitions short through RaceMotion and respect reduced motion. Use existing confirmation, browse and back cues only once per action. Check sound, gesture handling and transitions in motion separately.
+
+### Staged visual regression
+
+After release tests, run these from the repository root into fresh output directories. Keep approved references read-only until differences have been inspected.
+
+```sh
+bash Tools/Validation/run.sh StageReview .build/stages-a
+.build/check-StageReview .build/stages-b
+python3 Tools/Validation/compare_tour.py .build/stages-a --repeat .build/stages-b
+python3 Tools/Validation/compare_tour.py .build/stages-a --stages
+node Tools/Validation/check_tour.js
+```
+
+StageReview uses the shipping SwiftUI components, fixed title time, Hindmarsh, stationary map, deterministic activity indicator and no input. It samples 568×320, 844×390 at 2×, 932×430, 1194×834, 1280×800, 1000×700, two 1920×1080 profiles, 3840×2160 and 3440×1440. Only title, empty and populated loading, short and longer error, and pending Heat 2 have this sweep. The 4K and handheld samples exercise layout only. The staged background omits the live race for pending results.
+
+With Pillow, compare_tour.py also accepts a full candidate directory without flags. It compares each matching profile at a common size and flags aspect drift over 0.3%, mean channel-weighted difference over 3/255 or local tile difference over 32/255. These are review triggers, not perceptual scores. Repeat mode checks that a map appears where expected without moving left-side controls. The Node check uses a DOM stub for viewer navigation. Neither test certifies native focus, font fallback, animation or physical input.
 
 ## Hindmarsh fleet · 162 and 163
 
@@ -22,7 +56,7 @@ Compare the [old profile](shots/mac-seatoldside.jpg) and [new profile](shots/mac
 |Race Event|[TV](shots/tele-heat.jpg) and [portable standings](shots/port-points.jpg) share Start, Retry and Main Menu. Portable still separates the full standings from race order. [Final](shots/port-standings.jpg) offers Retry and Main Menu.|Verify compact scrolling and TV focus. Host phone projections can clip bottom rows. Check retry after termination separately.|
 |Garage|[Portable before](shots/port-wasgarage.jpg) → [after](shots/port-garage.jpg). [Customise](shots/port-kart.jpg) offers eight independent starter colour channels and the [glove camera](shots/port-gloves.jpg). [Apple](shots/mac-discard.jpg) and [portable](shots/port-discard.jpg) default to Keep editing.|Portable lacks the independent equipment selectors, earned and premium library, and live store. Verify GPU buffer updates and persistence on native Windows.|
 |Race setup and browser|[TV before](shots/tele-pre165race.jpg) → [after](shots/tele-race.jpg). Race and Length have separate rows. [Phone](shots/phone-timed.jpg), [tablet](shots/tablet-timed.jpg), [TV](shots/tele-timed.jpg), [Mac](shots/mac-timed.jpg) and [portable](shots/port-timed.jpg) show the same five-minute finish rule. Mac retains its kart preview.|Test setup focus after changing layout, TV length limits, scrolling through custom rules and touch clearance on devices. Portable still lacks lighting controls.|
-|HUD and launch|[Touch](shots/phone-racehud.jpg) moves the minimap up to clear pedals. [TV](shots/tele-racehud.jpg) leaves it low. This has a functional reason. The [title](shots/phone-title.jpg) requests Start even in the phone layout.|Keep the touch clearance. Check Start, tap and keyboard prompts with active input changes. Compare legibility over the same live circuit.|
+|HUD and launch|[Touch](shots/phone-racehud.jpg) moves the minimap up to clear pedals. [TV](shots/tele-racehud.jpg) leaves it low. This has a functional reason. The [title](shots/phone-title.jpg) now uses Continue across Apple layouts.|Keep the touch clearance. Check live input handoff and VoiceOver. Compare legibility over the same live circuit.|
 |Alternate layouts|Mac and portable samples show different venues. The common rail, map and filters are recognisable. A difference in the selected layout does not prove a catalogue mismatch.|Replay the same selected venue with identical filters and input. Record opening, preview, confirmation and returning to the previous card.|
 
 ## Setup comparisons · 165
