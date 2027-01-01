@@ -263,6 +263,22 @@ final class Overlay {
         }
         let eventSetup = game.page == .setup && game.mode == .event
         if !home { text(game.title.uppercased(),322,62,24,cream) }
+        if game.page == .pause && game.mode == .trial {
+            let d = game.run.drive
+            box(644,134,580,65,0xea1e4732,cut:14)
+            text("SESSION",681,152,23,cream)
+            text("LAP  "+String(d.laps+1),1181,152,23,cream,right:true)
+            if let last = d.lastTime {
+                box(644,206,580,144,0xea100c08,cut:18)
+                text(d.lastWasClean ? "Last lap" : "Invalid lap",681,225,20,cream)
+                text(clock(last),681,260,27,d.lastWasClean ? cream : orange)
+                if let best = d.best {
+                    text("Session best",1181,225,20,cream,right:true)
+                    text(clock(best),1181,260,27,lime,right:true)
+                    if d.lastWasClean { text(String(format:"%+.3f",last-best),681,305,18,cyan) }
+                }
+            }
+        }
         if eventSetup || game.page == .rules {
             let plan = game.plan
             let format = RaceFormat.local(timed:game.timed,amount:game.length)

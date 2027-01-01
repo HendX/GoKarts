@@ -338,7 +338,7 @@ struct Intermission: View {
                     if let m = session.meeting { Text(m.rounds[m.index].title).foregroundStyle(Color.ice) }
                 }
                 if run.field == nil {
-                    LapHighlights(records:run.timing.records,last:run.drive.lastTime,valid:run.drive.lastWasClean)
+                    LapHighlights(trial:run.timing,last:run.drive.lastTime,valid:run.drive.lastWasClean)
                 } else if reviewing {
                     SoloLapReader(trial:run.timing,selection:$reviewLap,size:22)
                 } else {

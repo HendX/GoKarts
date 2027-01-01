@@ -738,8 +738,13 @@ struct GameMenu: View {
             if let rules = meeting.customRules {
                 ForEach(RaceMeeting.Rules.Field.allCases,id:\.self) { field in
                     let row = rules.choices(field)
-                    garageChoices(field.rawValue,Array(row.titles.indices),row.selected,layout,label:{ row.titles[$0] }) {
-                        s.configureMeeting(preset:.custom,rules:row.drafts[$0])
+                    // Keep long option lists readable and give each line its own focus group.
+                    let width = row.titles.count > 4 ? 3 : 4
+                    ForEach(Array(stride(from:0,to:row.titles.count,by:width)),id:\.self) { start in
+                        let indices = Array(row.titles.indices.dropFirst(start).prefix(width))
+                        garageChoices(start == 0 ? field.rawValue : "Time",indices,row.selected,layout,label:{ row.titles[$0] }) {
+                            s.configureMeeting(preset:.custom,rules:row.drafts[$0])
+                        }
                     }
                 }
             }
@@ -1018,8 +1023,6 @@ struct GameMenu: View {
                         .font(.headline.bold()).foregroundStyle(Color.acid)
                 }
                 pauseDetails
-                cornerReview
-                pauseConditions
             }.frame(maxWidth:460).font(.system(size:14))
         }.padding(.bottom,24)
     }
@@ -1071,7 +1074,7 @@ struct GameMenu: View {
     private var pauseDetails: some View {
         VStack(alignment:.leading,spacing:10) {
             if s.eventMode == .trial {
-                LapHighlights(records:s.trial.records,last:s.drive.lastTime,valid:s.drive.lastWasClean)
+                LapHighlights(trial:s.trial,last:s.drive.lastTime,valid:s.drive.lastWasClean)
             } else if s.raceEvent != nil {
                 RaceClassification(session:s)
             }

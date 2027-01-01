@@ -700,7 +700,7 @@ private struct Intermission: View {
                         .foregroundStyle(Color.acid)
                 }
                 if run.field == nil {
-                    LapHighlights(records:run.timing.records,last:run.drive.lastTime,valid:run.drive.lastWasClean)
+                    LapHighlights(trial:run.timing,last:run.drive.lastTime,valid:run.drive.lastWasClean)
                 } else if !reviewing, let best = run.timing.sessionBests.fastest.first { Text("Best lap  "+clockText(best.time)) }
                 Color.clear.frame(height:1).id("bottom")
             }.padding(8)

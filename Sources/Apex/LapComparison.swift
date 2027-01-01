@@ -111,43 +111,66 @@ struct CurrentLapTiming: View {
 }
 
 struct LapHighlights: View {
-    let records: LapRecords
+    let trial: TimeTrial
     let last: Float?
     let valid: Bool
 
-    private func time(_ label:String,_ value:Float?,_ colour:Color) -> some View {
+    private func time(_ label:String,_ value:Float,_ colour:Color) -> some View {
         VStack(alignment:.leading,spacing:3) {
-            Text(label).font(.subheadline.bold().italic()).foregroundStyle(Color.racingCream)
-            Text(value.map(clockText) ?? "—")
-                .font(.raceTiming(27)).foregroundStyle(colour)
-                .lineLimit(1).minimumScaleFactor(0.72)
-        }.frame(maxWidth:.infinity,alignment:.leading).accessibilityElement(children:.combine)
+            Text(label).font(.raceHeading(15)).foregroundStyle(Color.racingCream)
+            Text(clockText(value)).font(.raceTiming(23)).foregroundStyle(colour)
+        }.lineLimit(1).minimumScaleFactor(0.65).frame(maxWidth:.infinity,alignment:.leading)
+            .accessibilityElement(children:.combine)
     }
 
     var body: some View {
-        let invalid = last != nil && !valid
-        VStack(alignment:.leading,spacing:12) {
-            HStack(spacing:14) {
-                time("Personal best",records.fastest.first?.time,.mint)
-                time(invalid ? "Last lap · Invalid" : "Last lap",last,invalid ? .racingOrange : .white)
-            }
-            if records.sectorBests.contains(where:{ $0 != nil }) {
-                Divider()
-                Text("Best sectors").font(.subheadline.bold().italic()).foregroundStyle(Color.racingCream)
-                HStack(spacing:10) {
-                    ForEach(0..<3,id:\.self) { i in
-                        HStack(spacing:6) {
-                            Text("S"+String(i+1)).font(.caption.bold()).foregroundStyle(Color.muted)
-                            Text(records.sectorBests[i].map { String(format:"%.3f",$0) } ?? "—")
-                                .font(.headline.bold())
-                        }.frame(maxWidth:.infinity,alignment:.leading).accessibilityElement(children:.combine)
+        let records = trial.records
+        let best = records.fastest.first?.time
+        let session = trial.sessionBests.fastest.first?.time
+        if best != nil || session != nil || last != nil || records.combinedSectors != nil {
+            VStack(alignment:.leading,spacing:10) {
+                HStack {
+                    if let best { time(session == best ? "Session & personal best" : "Personal best",best,.mint) }
+                    if let session, session != best { time("Session best",session,.white) }
+                }
+                if let last {
+                    HStack {
+                        time(valid ? "Last lap" : "Invalid lap",last,valid ? .white : .racingOrange)
+                        if valid, let best, last != best {
+                            Text(String(format:"%+.3f vs PB",last-best)).font(.raceTiming(17))
+                                .foregroundStyle(last <= best ? Color.mint : Color.racingCream)
+                        }
                     }
                 }
-            } else {
-                Text("Finish a clean lap to set a personal best.").foregroundStyle(Color.muted)
-            }
-        }.monospacedDigit().padding(16).frame(minWidth:330,maxWidth:460,alignment:.leading)
-            .background(Color.glass,in:RoundedRectangle(cornerRadius:12))
+                if let ideal = records.combinedSectors {
+                    Divider()
+                    HStack {
+                        time("Ideal lap",ideal,.acid)
+                        ForEach(0..<3,id:\.self) { i in
+                            if let split = records.sectorBests[i] {
+                                VStack {
+                                    Text("S"+String(i+1)).font(.raceHeading(13)).foregroundStyle(Color.muted)
+                                    Text(String(format:"%.3f",split)).font(.raceTiming(16))
+                                }.lineLimit(1).minimumScaleFactor(0.65)
+                            }
+                        }
+                    }
+                }
+                if trial.recentLaps.count > 1 {
+                    Divider()
+                    HStack {
+                        ForEach(trial.recentLaps.dropLast(),id:\.number) { lap in
+                            VStack(alignment:.leading) {
+                                Text("Lap "+String(lap.number)).font(.raceHeading(13))
+                                Text(lap.clean ? clockText(lap.timing.time) : "Invalid")
+                                    .font(.raceTiming(16)).foregroundStyle(lap.clean ? Color.white : Color.racingOrange)
+                            }.frame(maxWidth:.infinity,alignment:.leading).lineLimit(1).minimumScaleFactor(0.65)
+                        }
+                    }
+                }
+            }.monospacedDigit().padding(19).frame(maxWidth:460,alignment:.leading)
+                .background(Color.glass,in:RacePlate())
+        }
     }
 }
 

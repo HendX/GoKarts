@@ -77,6 +77,7 @@ struct CornerSplit: Identifiable {
         let corners: [CornerSplit]
     }
     // A complete, session-local record, including laps excluded from PBs.
+    private(set) var recentLaps: [RaceLap] = []
     private(set) var raceLaps: [RaceLap] = []
     private(set) var sessionBests = LapRecords()
     private(set) var sectorColours = [SplitColour?](repeating:nil,count:3)
@@ -306,6 +307,12 @@ struct CornerSplit: Identifiable {
                     lastCornerLap = drive.laps
                     lastCornerSplits = cornerSplits
                 }
+            }
+            // Keep chronological form separate from the clean, sorted record book.
+            if !race, recentLaps.last?.number != drive.laps {
+                recentLaps.append(RaceLap(number:drive.laps,timing:row,clean:clean,
+                                          affected:Set(drive.lastContactSectors),corners:[]))
+                if recentLaps.count > 3 { recentLaps.removeFirst() }
             }
             if race, raceLaps.last?.number != drive.laps {
                 raceLaps.append(RaceLap(number:drive.laps,timing:row,clean:clean,
