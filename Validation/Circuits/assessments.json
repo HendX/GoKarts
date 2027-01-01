@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-30",
+  "reviewed": "2027-01-01",
   "method": "CIRCUIT_RESEARCH_PROTOCOL.md",
   "weights": {
     "topology": [
@@ -1318,7 +1318,7 @@
       "status": "provisional",
       "basis": "image estimate",
       "era": null,
-      "uncertainty": "Tyre islands and grid visible. Radii, widths, charging and pit path unmeasured.",
+      "uncertainty": "Entry continuation and separate grid release visible. Gate positions, pit depth, charging equipment, chicane widths and radii unmeasured.",
       "availability": "normal",
       "directions": {
         "base": {
@@ -1339,7 +1339,7 @@
         }
       },
       "assessment": {
-        "coverage_pct": 33.77,
+        "coverage_pct": 39.04,
         "tested_pct": 0.0,
         "accuracy_pct": null,
         "possible_pass_pct": [
@@ -1437,14 +1437,25 @@
             "accuracy_pct": null
           },
           "access": {
-            "observed": {},
+            "observed": {
+              "entry": {
+                "source": "p1.perspective",
+                "confidence": "medium",
+                "interpretation": "perspective illustration",
+                "accuracy": "unmeasured"
+              },
+              "exit": {
+                "source": "p1.lap",
+                "confidence": "medium",
+                "interpretation": "video",
+                "accuracy": "unmeasured"
+              }
+            },
             "missing": [
-              "entry",
-              "exit",
               "staging",
               "pitStructures"
             ],
-            "coverage_pct": 0.0,
+            "coverage_pct": 50.0,
             "accuracy_pct": null
           },
           "kerbs": {

@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-30",
+  "reviewed": "2027-01-01",
   "sources": {
     "p1.plan": {
       "reference": "Sources/RacingCore/Circuit.swift",
@@ -207,8 +207,8 @@
       "coverage": "P1 indoor",
       "configuration": "P1 indoor",
       "captured_or_published": null,
-      "accessed": "2026-12-29",
-      "reviewed": "2026-12-29",
+      "accessed": "2027-01-01",
+      "reviewed": "2027-01-01",
       "observations": "Local frame inspection, timestamps approximate from file start.",
       "measurements": {},
       "limitations": "One-second visual samples. Traffic obscures apexes. No scale, radii or official turn numbering inferred.",
@@ -221,7 +221,9 @@
         "05:23–05:26": "Right island then narrowing alternating passage.",
         "05:27–05:31": "Wall-side run, left around stacked tyres.",
         "05:32–05:37": "Red and black outer wall, right island and return.",
-        "05:38–05:44": "Final left around island to chequered stripe."
+        "05:38–05:44": "Final left around island to chequered stripe.",
+        "00:00–00:09": "Blue apron on left, chequers across release, right onto marked grid before the main stripe.",
+        "10:21–10:28": "Half-second samples. Kart passes left tyre nose, continues along outside wall through pit chequers with parked karts left."
       },
       "supports": [
         "P1 Hindmarsh"
@@ -5099,12 +5101,30 @@
       "rights": "Reference only. No redistribution.",
       "confidence": "unknown",
       "lineage": "ozekartsvic.com.au"
+    },
+    "p1.perspective": {
+      "reference": "User attachment 73BD99DE-A74C-47B3-BB10-FD7C32D2CD32/1-Pasted-Image-1.jpg",
+      "kind": "perspective illustration",
+      "coverage": "P1 Hindmarsh indoor",
+      "configuration": "P1 Hindmarsh indoor",
+      "captured_or_published": null,
+      "accessed": "2027-01-01",
+      "reviewed": "2027-01-01",
+      "observations": "1280 × 786. From the final red nose near (829,443) the outer lane continues past the grid bend to the right-hand loop. The return joins farther up the grid. The alternating throat leads into a continuous tyre island at T7–8.",
+      "measurements": {},
+      "limitations": "Assume common plan lineage. No verified scale, date, gate widths or independent survey.",
+      "rights": "Reference only. Reproduction rights not established.",
+      "confidence": "medium",
+      "lineage": "p1.plan",
+      "supports": [
+        "P1 Hindmarsh"
+      ]
     }
   },
   "models": {
     "P1 Hindmarsh": {
       "basis": "image estimate",
-      "uncertainty": "Tyre islands and grid visible. Radii, widths, charging and pit path unmeasured.",
+      "uncertainty": "Entry continuation and separate grid release visible. Gate positions, pit depth, charging equipment, chicane widths and radii unmeasured.",
       "environment": "indoor",
       "status": "provisional",
       "era": null,
@@ -5118,7 +5138,9 @@
         "direction": "p1.lap",
         "grid": "p1.lap",
         "barriers": "p1.lap",
-        "length": "p1.1"
+        "length": "p1.1",
+        "entry": "p1.perspective",
+        "exit": "p1.lap"
       },
       "leads": [],
       "diagnostics": {

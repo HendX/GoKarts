@@ -1,6 +1,8 @@
 # Outstanding reference requests
 
-31 December 2026 · Requests cover karting only. Research blocked where indicated. A dated image or clip for the named configuration is enough to reopen investigation. No need to research other venues. Preserve the source clock and tell us if a clip is mirrored, edited or from a different season.
+1 January 2027 · Requests cover karting only. Research blocked where indicated. A dated image or clip for the named configuration is enough to reopen investigation. No need to research other venues. Preserve the source clock and tell us if a clip is mirrored, edited or from a different season.
+
+**Hindmarsh** · A dated overhead shot covering T5 through T8 with one known barrier spacing would resolve the apparent narrow T7. A view spanning the final tyre nose, both pit stripes and the grid boxes would locate the merge. The perspective illustration and onboard establish the branch order only.
 
 For the six mapped PowerPlay venues, the dark pit areas are visible. Seek a continuous departure, one full lap and re-entry showing both gate locations and the lower approach to each crossing. A side view of Malaga’s second elevated turn would help locate the descent.
 

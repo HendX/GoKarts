@@ -27,6 +27,16 @@ The lower maps are simulator settings. The venue controller settings used in the
 | Club | 78% | 42.0 km/h | 40.4 km/h | 28.595 s |
 | Full | 100% | 50.0 km/h | 48.2 km/h | 27.216 s |
 
+### Hindmarsh junction review
+
+1 January 2027 · [Projected model](Validation/Circuits/hindmarsh-review.svg) · [Path and rail vertices](Validation/Circuits/hindmarsh-pit.csv) · [161](Validation/ScreenTour/shots/mac-oldfork.jpg) / [162](Validation/ScreenTour/shots/mac-fork.jpg)
+
+The user's 1280 × 786 perspective shows an outside continuation opposite the final tyre nose and a separate return closer to the timing stripe. Treat this as related to the earlier illustration. The [session](https://www.youtube.com/watch?v=iJTRRbRw_NI&t=621s) shows pit entry at 10:21–10:28 and a right turn from the release onto marked grid positions at 00:00–00:09. The chequers across the pit mouths are separate from lap timing. Neither reference fixes the exact gates or the charging loop dimensions. The reverse direction is a game configuration.
+
+In the model, entry X moves from −32 to −38.17 m at the final bend, with the estimated 10 m lane spacing retained. The old barrier intercepted the straight continuation. A 3 m/s start at the fork now reaches the release without a strike, lap award or stuck limiter. Four joins meet retained faces in both directions. The exported coordinates use track metres and the frozen 950 × 612 illustration frame below. CircuitReview checks reverse geometry against forward. The main route, grid, records and ghosts stay unchanged. All 97 route geometries and turn sequences matched the baseline. Eight unrelated planned times differ, so the old summary remains for historical comparison.
+
+[Turn 6](Validation/ScreenTour/shots/mac-six.jpg) changes right then [T7](Validation/ScreenTour/shots/mac-seven.jpg) left into the continuous T7–8 island. In build 162 the driven T6–8 split of 1.62 s fits both onboard brackets. The 3.19 s T8–9 split falls 0.06 s short of the second bracket. At illustration x=291 the projected T7 span is 46.72% below the drawn span, versus 7.22% at the next link. This is a discrepancy worth investigating. Neither the perspective nor the split establishes how many metres to move a barrier. Keep the racing ribbon provisional.
+
 ### P1 section measurements
 
 The old T7–T8 centreline included a 5.00 m straight. Two passes show the left-hand tyre island continuing towards the roller-door straight. The revised fillets leave 0.16 m of tangent, with 8.50 m between their geometric apexes. The physical benchmark measures elapsed time between interpolated station crossings at 120 Hz. Video observations use half-second windows around passing the inside island ends. Racing line and head movement limit the correspondence between those landmarks and geometric apexes. [Lap 19 at 8:39](https://www.youtube.com/watch?v=iJTRRbRw_NI&t=519s) · [Second session at 5:11](https://www.youtube.com/watch?v=uQUkzEt5B70&t=311s)

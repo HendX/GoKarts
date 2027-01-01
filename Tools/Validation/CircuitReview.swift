@@ -116,6 +116,25 @@ import simd
                 }
                 if t.deckRoute == .driftCity { try save("drift-study.csv",trace) }
                 let lap = Lap(t,event.recommended)
+                // The route summary counts samples, so a displaced loop
+                // otherwise passes review whenever its point count is stable.
+                if t.venue == .hindmarsh, let pit = lap.pitLane {
+                    var data = "part,index,x_m,y_m,illustration_x_px,illustration_y_px\n"
+                    func record(_ name:String,_ points:[V]) {
+                        for (index,p) in points.enumerated() {
+                            let q = P1Accuracy.plan(p)
+                            data += "\(name),\(index),\(p.x),\(p.y),\(q.x),\(q.y)\n"
+                        }
+                    }
+                    record("path",pit.path.map(\.point))
+                    for (i,wall) in pit.rails.enumerated() { record("rail\(i)",wall) }
+                    if reverse {
+                        let forward = try String(contentsOf:root.appendingPathComponent("hindmarsh-pit.csv"),encoding:.utf8)
+                        precondition(forward == data,"Reverse pit walls differ from forward geometry")
+                    } else {
+                        try save("hindmarsh-pit.csv",data)
+                    }
+                }
                 precondition(lap.duration.isFinite && lap.duration > 0 && maxStep < t.step*1.1,"Check route \(t.name)")
                 let seam = distance(t.road.first!.point,t.road.last!.point)
                 let data: [Float] = [t.length,chords,maxStep/t.step,seam,maxTurn*180 / .pi,narrow,wide,low,high,grade*100,Float(l)*t.step,Float(r)*t.step]
