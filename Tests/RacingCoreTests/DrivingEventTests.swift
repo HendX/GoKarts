@@ -6,6 +6,27 @@ import UniformTypeIdentifiers
 @testable import Apex
 
 final class DrivingEventTests: XCTestCase {
+    func testTimedQualifyingDoesNotConsumeRaceDistanceOrScoreTheRelease() {
+        let course = Course(track:Circuit(.hindmarsh),.electric,versus:.electric,previewOnly:true)
+        for (rule,minutes) in [(RaceMeeting.Rules.Qualifier.five,5),(.ten,10),(.fifteen,15)] {
+            var event = RaceMeeting.make(.custom,rules:.init(qualifier:rule))
+            XCTAssertEqual(RaceFormat.laps(3).session(event),.minutes(minutes))
+            let run = SoloRun(course:course,racing:true,laps:minutes,difficulty:.club,storage:nil,
+                              grid:event.grid,timed:true,qualifying:true)
+            let field = run.field!
+            XCTAssertEqual(field.entrants.map(\.reaction).sorted(),[0,1.5,3])
+            XCTAssertEqual(field.launch(Controls(gas:1)).gas,0)
+            XCTAssertTrue(run.drive.awaitingTimingLine)
+            for _ in 0..<360 { run.advance(1/60,input:Controls(gas:1)) }
+            XCTAssertEqual(run.drive.elapsed,0)
+            XCTAssertEqual(run.drive.pose.speed,0)
+            XCTAssertNil(run.drive.best)
+            XCTAssertTrue(event.recordQualifying(round:0,best:[1:22,27:21]))
+            XCTAssertEqual(RaceFormat.laps(3).session(event),.laps(3))
+            XCTAssertEqual(event.grid.first,27)
+        }
+    }
+
     func testPadDrivesMenusPausesAndRestoresCameraOnRelease() throws {
         let s = Session.mainMenu(storage:nil)
         var pad = PadState()

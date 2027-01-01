@@ -575,7 +575,7 @@ extension Session {
             return
         }
         pause()
-        raceEvent = eventMode?.isRace == true ? SprintRace(course.lap,withRivals:eventMode != .duel,format:raceFormat.session(meeting),difficulty:raceDifficulty,seed:fieldSeed,setup:retainedLab?.setup ?? FormulaSetup(),damage:formulaDamage,grid:meeting?.grid,opponents:vehicle == .formula ? 3 : quickGrid.opponents) : nil
+        raceEvent = eventMode?.isRace == true ? SprintRace(course.lap,withRivals:eventMode != .duel,format:raceFormat.session(meeting),difficulty:raceDifficulty,seed:fieldSeed,setup:retainedLab?.setup ?? FormulaSetup(),damage:formulaDamage,grid:meeting?.grid,opponents:vehicle == .formula ? 3 : quickGrid.opponents,qualifying:meeting?.qualifying == true) : nil
         flagTime = nil
         resetDrive(gridPosition:raceEvent?.startingOrder.firstIndex(of:27))
         if eventMode == .trial, let saved = trial.storage?.string(forKey:"apex.trial.ghost"), let pace = Pace(rawValue:saved) {
@@ -591,7 +591,7 @@ extension Session {
             second = LocalDriver(drive:rival,camera:camera,timing:TimeTrial(rival,pace:.solo,storage:trial.storage,race:true,player:2))
         }
         if raceEvent != nil {
-            drive.startClock()
+            drive.startClock(awaitBeam:raceEvent?.timedQualifying == true)
         }
         menu = []
         if raceEvent != nil || runInRemaining > 0 { playSound(.countdown) }

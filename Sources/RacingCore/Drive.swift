@@ -73,7 +73,10 @@ public struct Drive {
     private var reverseReady = false
     private var reverseTime: Float = 0
     private var hasStarted = false
-    public mutating func startClock() { hasStarted = true }
+    public mutating func startClock(awaitBeam: Bool = false) {
+        hasStarted = true
+        if awaitBeam { awaitingTimingLine = true }
+    }
     public private(set) var frontTread, rearTread: TreadState
     public private(set) var verge: Float = 0
     public private(set) var impactSpeed: Float = 0

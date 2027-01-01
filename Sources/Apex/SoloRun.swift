@@ -22,12 +22,12 @@ final class SoloRun {
         let lap = course.lap
         var car: Drive
         if racing {
-            let race = SprintRace(lap,format:timed ? .minutes(laps) : .laps(laps),difficulty:difficulty,grid:grid,opponents:quickGrid.opponents)
+            let race = SprintRace(lap,format:timed ? .minutes(laps) : .laps(laps),difficulty:difficulty,grid:grid,opponents:quickGrid.opponents,qualifying:qualifying)
             field = race
             car = Drive(lap)
             let box = lap.track.gridBox(race.startingOrder.firstIndex(of:27) ?? race.entrants.count)
             car.gridLane(box.lane,station:box.station)
-            car.startClock()
+            car.startClock(awaitBeam:race.timedQualifying)
         } else {
             let roll = TrialRunIn(lap)
             approach = roll

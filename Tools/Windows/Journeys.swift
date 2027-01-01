@@ -101,7 +101,12 @@ extension CoreSmoke {
             let movie = ProcessInfo.processInfo.environment["EMU_GAME_MOVIE"] != nil
             #endif
             var sawExpiry = false, sawPending = false
-            for frame in 0..<14400 {
+            let timedSession = g.run.field?.timedQualifying == true
+            for frame in 0..<(timedSession ? 25200 : 14400) {
+                if timedSession && frame == 330 {
+                    precondition(g.run.drive.awaitingTimingLine && g.run.drive.elapsed == 0)
+                    capture(g,606)
+                }
                 if frame == 120 {
                     let pose = g.run.drive.pose.point
                     let originalRun = g.run
@@ -157,6 +162,9 @@ extension CoreSmoke {
             }
         }
         try race(30)
+        g.suspend()
+        capture(g,605)
+        press(.confirm)
         press(.back,.up,.confirm,.down,.confirm)
         precondition(g.page == .venues)
         press(.confirm)
@@ -276,6 +284,9 @@ extension CoreSmoke {
                 capture(g,251)
                 precondition(g.rules.qualifier == .three && g.rules.finale == .double)
                 precondition(Weekend(prefs).rules == g.rules)
+                press(.up,.up,.up,.right)
+                precondition(g.rules.qualifier == .five)
+                capture(g,252)
                 press(.back)
                 precondition(g.items[g.focus] == .rules)
             }
@@ -286,7 +297,7 @@ extension CoreSmoke {
                 guard let before = g.meeting, before.index == round else { throw Failure("Unexpected event session") }
                 press(.restart)
                 precondition(g.meeting == before && g.run.field?.startingOrder == before.grid)
-                if before.qualifying { precondition(g.run.field?.format == .laps(before.qualifyingLaps)) }
+                if before.qualifying { precondition(g.run.field?.format == before.qualifyingFormat) }
                 else if preset == .grandPrix { precondition(g.run.field?.format == .minutes(1)) }
                 try race(id)
                 if !before.qualifying { press(.confirm) }

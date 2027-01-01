@@ -58,7 +58,7 @@ enum RaceFormat: Equatable, Codable {
     // Qualifying replaces the session distance without changing the race settings.
     func session(_ meeting: RaceMeeting?) -> Self {
         guard let meeting, meeting.qualifying else { return self }
-        return .laps(meeting.qualifyingLaps)
+        return meeting.qualifyingFormat
     }
     func selecting(timed next: Bool) -> Self {
         next == timed ? self : next ? .minutes(5) : .laps(3)
@@ -240,6 +240,11 @@ enum RaceSetupField: String, CaseIterable {
 /// One schedule for the briefing and the portable overlay. Qualifying
 /// retains its own distance even when the following race is timed.
 extension RaceMeeting {
+    var qualifyingFormat: RaceFormat {
+        if let minutes = customRules?.qualifier.minutes { return .minutes(minutes) }
+        return .laps(customRules?.qualifier.laps ?? 2)
+    }
+
     struct ScheduleRow {
         let number, title, length: String
         let current, doublePoints: Bool
@@ -248,7 +253,7 @@ extension RaceMeeting {
     func schedule(_ format: RaceFormat) -> [ScheduleRow] {
         rounds.enumerated().map { i, round in
             ScheduleRow(number:String(format:"%02d",i+1),title:round.title,
-                        length:round.kind == .qualifying ? RaceFormat.laps(qualifyingLaps).label : format.label,
+                        length:round.kind == .qualifying ? qualifyingFormat.label : format.label,
                         current:i == index,doublePoints:round.kind == .final && customRules?.finale == .double)
         }
     }
@@ -289,7 +294,13 @@ struct SprintRace {
     // Sample only the red portion of a frame. Lifting before release clears
     // the interlock progressively. Steering and brakes always remain live.
     private var preload: Float = 0
+    let timedQualifying: Bool
+    private var release: Float = 0
     var launchMessage: String? {
+        if timedQualifying {
+            if time < release { return "Wait · "+String(Int(ceil(release-time)))+" s" }
+            return time < release+2 ? "Go · Out lap" : nil
+        }
         guard preload > 0.06 else { return nil }
         if countdown > 0 { return "Lift off" }
         return time < 1.1 ? "Early throttle" : nil
@@ -301,6 +312,7 @@ struct SprintRace {
         preload = clamp(preload + duration * (pressure > 0 ? pressure*3 : -5))
     }
     func launch(_ input: Controls) -> Controls {
+        if timedQualifying { return time < release ? Controls() : input }
         guard preload > 0.06, time < 1 else { return input }
         var result = input
         let recovery = clamp((time-0.32)/0.68)
@@ -377,12 +389,15 @@ struct SprintRace {
     let lap: Lap
 
     init(_ lap: Lap, withRivals: Bool = true, format: RaceFormat = .laps(3),
-         difficulty: RaceDifficulty = .sport, seed: UInt64 = 1, setup: FormulaSetup = FormulaSetup(), damage: Bool = false, grid: [Int]? = nil, opponents: Int = 3) {
+         difficulty: RaceDifficulty = .sport, seed: UInt64 = 1, setup: FormulaSetup = FormulaSetup(), damage: Bool = false, grid: [Int]? = nil, opponents: Int = 3, qualifying: Bool = false) {
         // Multi-session grids retain the roster in the meeting checkpoint.
         let size = min(7,max(1,grid.map { $0.count-1 } ?? opponents))
         let normal = withRivals ? Array((1...size).reversed())+[27] : [27]
         if let grid, grid.sorted() == normal.sorted() { startingOrder = grid }
         else { startingOrder = normal }
+        timedQualifying = qualifying && format.timed
+        let interval: Float = 1.5
+        if timedQualifying { release = Float(startingOrder.firstIndex(of:27) ?? 0)*interval }
         self.difficulty = difficulty
         self.format = format
         self.lap = lap
@@ -404,12 +419,12 @@ struct SprintRace {
                 (difficulty == .pro && lap.vehicle == .electric && lap.track.venue.isIndoor)
             drive.realisticDamage = damage
             drive.gridLane(box.lane,station:box.station)
-            drive.startClock()
+            drive.startClock(awaitBeam:timedQualifying)
             let line = lap.pose(at:box.station)
             let relativeLane = dot(drive.pose.point-line.point,left(box.section.forward))
             entrants.append(RaceEntry(number:i+1,name:spec.0,paint:spec.1,pace:field.draw(difficulty.pace),
                                       lane:field.draw(-0.22...0.22),distance:box.station,speed:0,pose:drive.pose,
-                                      trafficLane:relativeLane,reaction:lap.vehicle == .formula ? 0 : starts.draw(delay),aggression:field.draw(difficulty.aggression),gridBox:box,
+                                      trafficLane:relativeLane,reaction:timedQualifying ? Float(startingOrder.firstIndex(of:i+1)!)*interval : lap.vehicle == .formula ? 0 : starts.draw(delay),aggression:field.draw(difficulty.aggression),gridBox:box,
                                       dynamics:drive,motion:drive.motion))
         }
     }

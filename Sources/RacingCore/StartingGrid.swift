@@ -52,7 +52,16 @@ public struct RaceMeeting: Equatable {
     public struct Rules: Codable, Equatable {
         public enum Qualifier: String, Codable, CaseIterable {
             case off = "Off", two = "2 laps", three = "3 laps"
-            public var laps: Int { self == .off ? 0 : self == .two ? 2 : 3 }
+            case five = "5 min", ten = "10 min", fifteen = "15 min"
+            public var minutes: Int? {
+                switch self {
+                case .five: return 5
+                case .ten: return 10
+                case .fifteen: return 15
+                default: return nil
+                }
+            }
+            public var laps: Int { self == .two ? 2 : self == .three ? 3 : 0 }
         }
         public enum SecondGrid: String, Codable, CaseIterable {
             case previous = "Finish", pair = "Flip 2", reverse = "Flip all"
