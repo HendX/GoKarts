@@ -14,15 +14,36 @@ extension SprintRace {
                              desiredSpeed: Float, dt: Float) -> (aim: V,speed: Float) {
         let track = lap.track, vehicle = lap.vehicle
         let space = vehicle.clearance*2+0.12
-        let closeHairpins = (track.worldCircuit == .pooraka && vehicle == .four) || ((track.deckRoute?.isPowerPlay == true || track.worldCircuit == .oxley || track.worldCircuit == .kingston || track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts) && vehicle == .electric)
+        let closeHairpins = (track.worldCircuit == .pooraka && vehicle == .four) || ((track.deckRoute?.isPowerPlay == true || track.worldCircuit?.isVictorianPlan == true || track.worldCircuit?.isMoorePark == true || track.worldCircuit == .oxley || track.worldCircuit == .kingston || track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts) && vehicle == .electric)
         let body: Float = vehicle == .formula ? 4.6 : 2.15
         let horizon = body + max(10,car.speed*2.0)
-        let margin = lerp(0.90,0.46,car.aggression)
+        let attack = track.venue.isIndoor && vehicle == .electric && difficulty == .pro ? car.aggression : 0
+        // On the offset Holden Hill barriers keep the normal follow gap.
+        let offsetWalls = track.worldCircuit == .ozEkarts
+        let margin = lerp(0.90,0.46,car.aggression)-(offsetWalls ? 0 : 0.13)*attack
         let braking = max(1,vehicle.braking(car.speed)*track.grip*0.66)
         // Preview the tightest part of a linked sequence even when the
         // guide is already accelerating out of the first corner. Work back
         // from each local speed limit using the available braking distance.
-        var cruise = desiredSpeed
+        // Use more exit throttle on the guide than on a parallel line.
+        // Keep the linked Dock bends at guide speed.
+        let dock = track.venue == .indoor && track.worldCircuit == nil
+        let tight = offsetWalls || track.deckRoute?.isPowerPlay == true
+        // On the open indoor profiles, carry an overlap towards the guide
+        // within the reserved lane. Keep the existing hairpin policy where
+        // a short centreline interval can represent a very different arc.
+        let pursuit: Float = !closeHairpins && !tight ? attack : 0
+        let inTraffic = !car.alongsideSides.isEmpty || abs(car.trafficLane) > 0.55
+        let driveOut: Float
+        if dock { driveOut = 0 }
+        else if offsetWalls && inTraffic { driveOut = 0.09 }
+        else if tight { driveOut = 0.20 }
+        else { driveOut = inTraffic ? 0.12 : 0.22 }
+        let cornerReserve: Float
+        if track.venue == .hindmarsh { cornerReserve = 0.17 }
+        else if track.worldCircuit == .powerKart { cornerReserve = 0.12 }
+        else { cornerReserve = inTraffic ? 0 : tight ? 0.03 : 0.06 }
+        var cruise = desiredSpeed*(1+driveOut*attack)
         let sprint = vehicle == .two && !track.venue.isIndoor
         if vehicle != .formula && (track.venue.isIndoor || sprint) {
             let available = vehicle.lateral(car.speed)*track.grip*(car.dynamics?.tyreGrip ?? 1)
@@ -44,7 +65,7 @@ extension SprintRace {
                 let bend = 2*abs(dot(left(ab),bc))/max(0.1,length(ab)*length(bc)*distance(p,r))
                 if bend > 0.004 {
                     let radius = max(1,1/bend-clamp(abs(car.trafficLane),0,1.2))
-                    cruise = min(cruise,sqrt(radius*available*0.80+2*braking*room))
+                    cruise = min(cruise,sqrt(radius*available*(0.80+cornerReserve*attack)+2*braking*room))
                 }
                 p = q
                 q = r
@@ -259,7 +280,7 @@ extension SprintRace {
             let heldLane = car.alongsideLane ?? currentLane
             car.alongsideLane = heldLane
             let lateralDrift = dot(car.dynamics?.velocity ?? .zero,left(current.forward))
-            let parallelLane = heldLane-clamp(lateralDrift*0.34,-0.65,0.65)
+            let parallelLane = lerp(heldLane,aimLine,pursuit*0.5)-clamp(lateralDrift*0.34,-0.65,0.65)
             var aimLane = lower <= upper ? clamp(parallelLane,lower,upper) : clamp((lower+upper)/2,-roadLimit,roadLimit)
             let grip = vehicle.lateral(car.speed)*track.grip*(car.dynamics?.tyreGrip ?? 1)
             // Reservations persist past physical overlap. Following a pass,
@@ -292,8 +313,11 @@ extension SprintRace {
             let preview = max(body,car.speed*0.40)
             let here = curvature(car.pose.station), next = curvature(aimStation), beyond = curvature(aimStation+preview)
             let steeringChange = vehicle.wheelbase*max(abs(next-here),abs(beyond-next))
-            let reserve = clamp(0.78-steeringChange,0.48,0.78)
-            for (bend,brakingRoom) in [(here,Float(0)),(next,0),(beyond,preview)] where abs(bend) > 0.005 {
+            let reserve = clamp(0.78+(tight ? 0 : attack*0.06)-steeringChange,0.48,0.84)
+            // The curvature at the steering target is still ahead. Allow
+            // a fraction of that travel for braking, none at the current axle.
+            let approach = pursuit*car.speed*0.12
+            for (bend,brakingRoom) in [(here,Float(0)),(next,approach),(beyond,preview+approach)] where abs(bend) > 0.005 {
                 let radius = max(1,(1-bend*aimLane)/abs(bend))
                 speed = min(speed,sqrt(radius*grip*reserve+2*braking*brakingRoom))
             }
@@ -337,20 +361,44 @@ extension SprintRace {
                 return !passesThrough && (abs(end-other.lateral) >= space || abs(end-other.lateral) >= abs(now-other.lateral))
             }
         }
-        var goal = car.trafficLane, score = safeSpeed(lineOffset:goal)
-        // Prefer the normal line unless moving out materially improves the pass.
-        if clearToMove(car.lane) && safeSpeed(lineOffset:car.lane) >= score-0.15 {
-            goal = car.lane
-            score = safeSpeed(lineOffset:goal)
-        }
+        // Choose a lane before a catch forces us onto the brakes. Project
+        // closure over the time needed to pull out, but keep the actual
+        // pedal request on the present lane's braking envelope.
         let blocker = neighbours.filter { $0.gap > 0 }.min { $0.gap < $1.gap }
-        let around = blocker.map { $0.lateral-$0.line } ?? 0
-        let passingOffsets = [around-space-0.30,around+space+0.30]
-        for candidate in passingOffsets where clearToMove(candidate) {
-            let improvement = safeSpeed(lineOffset:candidate)
-            if improvement > score+lerp(0.55,0.22,car.aggression) { goal = candidate; score = improvement }
+        let turn = dot(left(current.forward),aimRoad.forward)
+        // Project closure on straights. On turn-in the leader may already
+        // be at the apex, making the apparent speed difference temporary.
+        let project = pursuit == 0 || abs(turn) < 0.40
+        func laneScore(_ lane: Float) -> Float {
+            let speed = safeSpeed(lineOffset:lane)
+            guard attack > 0, project, let lead = blocker, along > lead.speed+0.25,
+                  lead.speed > 1, car.speed > 5 else { return speed }
+            let offset = clamp(lead.line+lane,-lead.room,lead.room)
+            guard abs(offset-lead.lateral) < space else { return speed }
+            let remaining = lead.gap-body-margin-(along-lead.speed)*1.8
+            return min(speed,lead.speed+max(0,remaining)/0.65)
         }
-        let slew = min(2.1,car.speed*0.75)*dt
+        var goal = car.trafficLane, score = laneScore(goal)
+        if clearToMove(car.lane) {
+            let normal = laneScore(car.lane)
+            if normal >= score-0.15 {
+                goal = car.lane
+                score = normal
+            }
+        }
+        let around = blocker.map { $0.lateral-$0.line } ?? 0
+        // Prefer the inside, but finish a move on an open side instead of
+        // switching back across the leader when the next bend changes sign.
+        var side: Float = attack > 0 && turn > 0 ? 1 : -1
+        if attack > 0 && abs(car.trafficLane-around) > space*0.4 {
+            side = car.trafficLane > around ? 1 : -1
+        }
+        let move = side*(space+0.30-0.15*attack)
+        for candidate in [around+move,around-move] where clearToMove(candidate) {
+            let improvement = laneScore(candidate)
+            if improvement > score+pursuit*0.35+lerp(0.55,0.22,car.aggression)-0.14*attack { goal = candidate; score = improvement }
+        }
+        let slew = min(2.1+(tight ? 0.6 : 1.35)*attack,car.speed*0.75)*dt
         let lane = car.trafficLane+clamp(goal-car.trafficLane,-slew,slew)
         var aimLane = clamp(aimLine+lane,-roadLimit,roadLimit)
         if let box = car.gridBox {

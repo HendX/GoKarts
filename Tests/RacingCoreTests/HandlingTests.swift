@@ -9,7 +9,13 @@ final class HandlingTests: XCTestCase {
             for side: Float in [-1,1] {
                 // The filmed stripe is already curving. Run the unsteered
                 // test along the upper straight in its own local frame.
-                let s: Float = venue == .driftCity ? 75 : 3
+                // Centre the 7.2 m run on each short rental straight.
+                // Starting 3 m past the stripe runs into the first bend.
+                let s: Float
+                if venue == .driftCity { s = 75 }
+                else if track.deckRoute?.isPowerPlay == true {
+                    s = venue == .braybrook ? -1.5 : -4
+                } else { s = 3 }
                 let road = track.section(s)
                 var p = lap.pose(at:s)
                 let offset = side*(track.hasKerb(at:s) ? track.kerbStart+min(track.kerbWidth*0.64,0.33)-0.68 : track.kerbStart-0.81)
@@ -17,7 +23,7 @@ final class HandlingTests: XCTestCase {
                 p.forward = venue == .driftCity ? normalize(track.section(s+7.2).point-road.point) : V(1,0)
                 var d = Drive(lap,start:p,speed:12)
                 d.advance(0.6,Controls(),digital:true)
-                XCTAssertEqual(d.contact,0)
+                XCTAssertEqual(d.contact,0,venue.rawValue)
                 if !track.hasKerb(at:s) { XCTAssertEqual(d.kerb,0) }
                 else { XCTAssertGreaterThan(d.kerb,0.9) }
                 if venue == .driftCity {

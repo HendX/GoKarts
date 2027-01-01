@@ -1,9 +1,82 @@
+import CoreHaptics
 import XCTest
 import GameController
 @testable import Apex
 @testable import RacingCore
 
+private final class TestPulse: NSObject, CHHapticPatternPlayer {
+    var isMuted = false
+    var pending = false
+    var active = false
+    var failCancel = false
+    var stoppedWhileMuted = false
+    func start(atTime time: TimeInterval) throws {
+        pending = time > CHHapticTimeImmediate
+        active = !pending
+    }
+    func stop(atTime time: TimeInterval) throws { stoppedWhileMuted = isMuted; active = false }
+    func cancel() throws {
+        if failCancel { throw NSError(domain:"TestPulse",code:1) }
+        pending = false
+        active = false
+    }
+    func sendParameters(_ parameters: [CHHapticDynamicParameter],atTime time: TimeInterval) throws {}
+    func scheduleParameterCurve(_ parameterCurve: CHHapticParameterCurve,atTime time: TimeInterval) throws {}
+}
+
 final class PadRumbleTests: XCTestCase {
+    func testCancelStopsCurrentAndQueuedRoadAndKerbPulses() throws {
+        let road = TestPulse(), queued = TestPulse(), kerb = TestPulse(), interrupted = TestPulse()
+        try queued.start(atTime:0.04)
+        for pulse in [road,kerb,interrupted] { try pulse.start(atTime:CHHapticTimeImmediate) }
+        interrupted.failCancel = true
+        var textures: [CHHapticPatternPlayer] = [road,queued]
+        var taps: [Int:CHHapticPatternPlayer] = [1:kerb,2:interrupted]
+        PadRumble.cancelPlayers(textures:&textures,taps:&taps)
+        XCTAssertFalse(queued.pending)
+        XCTAssertFalse(road.active || kerb.active || interrupted.active)
+        XCTAssertTrue([road,queued,kerb,interrupted].allSatisfy { $0.isMuted && $0.stoppedWhileMuted })
+        XCTAssertTrue(textures.isEmpty && taps.isEmpty)
+    }
+
+    func testMovingTimeTrialCannotRestartRumbleAfterExit() {
+        let session = Session.mainMenu(storage:nil,features:.shipping)
+        session.chooseMode(.trial)
+        session.enterGarage()
+        session.chooseInput(.gamepad,persist:false)
+        session.startEvent()
+        session.drive = Drive(session.course.lap,start:session.drive.pose,speed:8)
+        XCTAssertNotNil(session.padRumbleDrives.first)
+        session.pauseMenu()
+        XCTAssertNil(session.padRumbleDrives.first)
+        session.resumeEvent()
+        XCTAssertNotNil(session.padRumbleDrives.first)
+        session.pauseMenu()
+        session.leaveEvent()
+        XCTAssertEqual(session.menu.last,.home)
+        XCTAssertNil(session.padRumbleDrives.first)
+        XCTAssertNil(session.padRumbleDrives.second)
+    }
+
+    func testRaceSilencesMovingKartOnPauseAndFinish() throws {
+        let session = Session.mainMenu(storage:nil,features:.shipping)
+        session.chooseMode(.race)
+        session.enterGarage()
+        session.chooseInput(.gamepad,persist:false)
+        session.startEvent()
+        session.raceEvent?.countdown = 0
+        session.drive = Drive(session.course.lap,start:session.drive.pose,speed:8)
+        XCTAssertNotNil(session.padRumbleDrives.first)
+        session.pauseMenu()
+        XCTAssertNil(session.padRumbleDrives.first)
+        session.resumeEvent()
+        XCTAssertNotNil(session.padRumbleDrives.first)
+        session.raceEvent?.playerFinish = 60
+        session.advanceDrive(1/60,Controls(),digital:false)
+        XCTAssertEqual(session.menu.last,.finish)
+        XCTAssertNil(session.padRumbleDrives.first)
+    }
+
     func testPulseCadenceAndStrengthFollowSpeedAndTyreContact() throws {
         func pulses(speed: Float, hz: Int) -> Int {
             var train = KerbPulseTrain()

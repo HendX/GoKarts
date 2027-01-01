@@ -15,6 +15,19 @@ public struct Motion {
     public var torsoShift: Float = 0
     public var lateral: Float = 0
     public var braking: Float = 0
+    // Presentation only. Slower muscle response than the initial chassis
+    // load. Never used to calculate lean input, grip or axle forces.
+    public private(set) var cornerSupport: Float = 0
+    public private(set) var brakeSupport: Float = 0
+    public private(set) var supportedPitch: Float?
+    mutating func followDriverLoads(_ dt: Float, moving: Float) {
+        let corner = clamp(lateral/9.81,-1,1)*moving
+        let brake = clamp(braking/9.81,0,1)*moving
+        cornerSupport += (corner-cornerSupport)*(1-exp(-dt*8))
+        brakeSupport += (brake-brakeSupport)*(1-exp(-dt*(brake > brakeSupport ? 13 : 6)))
+        let last = supportedPitch ?? 0
+        supportedPitch = last + (clamp(braking/9.81,-0.55,1)*0.14-last)*(1-exp(-dt*15))
+    }
     public var look: Float = 0
     public var lag: Float = 0
     public var roadAngle: Float = 0

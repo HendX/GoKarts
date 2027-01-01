@@ -3,26 +3,56 @@ import Foundation
 import simd
 #endif
 
+/// Game response presets, not measured barrier certification data.
+/// Only assign a specific construction when the mesh identifies it.
+public enum BarrierResponse: CaseIterable {
+    case modular, plastic, tyres, concrete, metal
+    var coefficients: (friction: Float, restitution: Float) {
+        switch self {
+        case .modular: (0.16,0.045)
+        case .plastic: (0.14,0.07)
+        case .tyres: (0.28,0.025)
+        case .concrete: (0.32,0.06)
+        case .metal: (0.19,0.10)
+        }
+    }
+
+    public static func hindmarshBlock(_ point: V, side: Float) -> Bool {
+        let nearWall = point.x > 18 || point.x < -35 || point.y > 37
+        let onGrid = abs(point.y)<0.3 && point.x<0.5
+        return side < 0 && (nearWall || onGrid)
+    }
+}
+
+public struct WallStrike {
+    public let point, inward, impulse, before, after: V
+    public let yawBefore, yawAfter, penetration, lostJoules: Float
+    public let material: BarrierResponse
+}
+
 /// Quantities in the solver are per kg of vehicle, including force and moment.
 /// x forward, y left. Offsets are measured to the right, matching frontWheelAngle.
 struct KartContacts {
     static let halfTrack: Float = 0.57
 
-    // Solve both impulse components at the bumper. A tangential reaction
-    // also changes the closing speed through yaw. Stick when possible, else
-    // slide at the Coulomb bound while keeping normal velocity at zero.
-    static func wallReaction(closing: Float, slip: Float, arm: Float, tangentArm: Float,
-                             inertia: Float) -> (normal: Float, friction: Float) {
+    // Invert the contact-space effective mass. Try sticking first, then
+    // solve the coupled normal equation at the sliding friction limit.
+    static func reaction(closing: Float, slip: Float, nn: Float, nt: Float, tt: Float,
+                         friction: Float, restitution: Float) -> (normal: Float, friction: Float) {
         guard closing > 0 else { return (0,0) }
-        let nn = 1+arm*arm/inertia, nt = arm*tangentArm/inertia
-        let tt = 1+tangentArm*tangentArm/inertia
-        let tangent = (nn*slip-nt*closing)/(nn*tt-nt*nt)
-        let normal = (closing-nt*tangent)/nn
-        let mu: Float = 0.25
-        if abs(tangent) <= mu*normal { return (normal,tangent) }
-        let ratio = copysign(mu,tangent)
-        let impulse = closing/(nn+ratio*nt)
+        let target = closing*(1+restitution*clamp((closing-0.8)/2))
+        let tangent = (nn*slip-nt*target)/(nn*tt-nt*nt)
+        let normal = (target-nt*tangent)/nn
+        if abs(tangent) <= friction*normal { return (normal,tangent) }
+        let ratio = copysign(friction,tangent)
+        let impulse = target/(nn+ratio*nt)
         return (impulse,impulse*ratio)
+    }
+
+    static func wallReaction(closing: Float, slip: Float, arm: Float, tangentArm: Float,
+                             inertia: Float, friction: Float = 0.25, restitution: Float = 0) -> (normal: Float, friction: Float) {
+        reaction(closing:closing,slip:slip,nn:1+arm*arm/inertia,nt:arm*tangentArm/inertia,
+                 tt:1+tangentArm*tangentArm/inertia,friction:friction,restitution:restitution)
     }
 
     struct Patch {

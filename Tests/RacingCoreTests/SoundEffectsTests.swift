@@ -46,6 +46,36 @@ private final class SimulatedAudioRoute: AudioOutputRoute {
 }
 
 final class SoundEffectsTests: XCTestCase {
+    @MainActor func testCatalogueConfirmationReusesCourseAndNeverStartsStalePreview() {
+        let s = Session.mainMenu(storage:nil,features:.shipping)
+        let recorder = AudioRecorder()
+        s.audio = recorder
+        s.chooseMode(.trial)
+        let first = EventTrack.kart(.hindmarsh)
+        s.pickTrack(first)
+        let ready = Course(track:s.previewCircuit,.electric,versus:.formula)
+        s.acceptCatalogueCourse(ready)
+        recorder.cues = []
+        s.selectCatalogueCircuit(first)
+        XCTAssertEqual(recorder.cues,[.confirm])
+        XCTAssertEqual(s.menu.last,.vehicles)
+        XCTAssertTrue(s.course === ready)
+        XCTAssertFalse(s.awaitingCatalogueCourse)
+        s.menuBack()
+        let next = EventTrack.kart(.auscarts)
+        recorder.cues = []
+        s.selectCatalogueCircuit(next)
+        s.acceptCatalogueCourse(ready)
+        XCTAssertTrue(s.awaitingCatalogueCourse)
+        XCTAssertEqual(recorder.cues,[.confirm])
+        s.menuBack()
+        XCTAssertFalse(s.awaitingCatalogueCourse)
+        s.selectCatalogueCircuit(next)
+        s.startEvent()
+        XCTAssertEqual(EventTrack.model(s.track),next)
+        XCTAssertFalse(s.awaitingCatalogueCourse)
+    }
+
     func testLGStartFailureTriesOnePathPerAttemptAndFollowsTheCurrentOutput() throws {
         let failure = PlaybackFailure(device:"LG TV SSCR2",operation:"Start playback",status:1937010544)
         XCTAssertEqual(failure.status,kAudioHardwareNotRunningError)
@@ -234,6 +264,24 @@ final class SoundEffectsTests: XCTestCase {
         XCTAssertGreaterThan(colourDifference,1)
     }
 
+    func testAudioMixPersistsAndSeparatesMenusTimingAndKart() throws {
+        let suite = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName:suite))
+        defer { store.removePersistentDomain(forName:suite) }
+        let mix = RaceMix(kart:0,opponents:0.25,raceCues:1,menu:0)
+        mix.save(store)
+        XCTAssertEqual(RaceMix.load(store),mix)
+        RaceMix(menu:8).save(store)
+        XCTAssertEqual(RaceMix.load(store),RaceMix())
+        var mixer = EffectsMixer()
+        mixer.mix = mix
+        let driving = SoundState(vehicle:.electric,speed:8,throttle:1,level:1)
+        mixer.trigger(.confirm)
+        for _ in 0..<4096 { XCTAssertEqual(mixer.sample(driving,volume:1),.zero) }
+        mixer.trigger(.green)
+        XCTAssertTrue((0..<4096).contains { _ in mixer.sample(driving,volume:1) != .zero })
+    }
+
     func testRivalPassHasCorrectStereoPositionDistanceAndDoppler() {
         let lap = Lap(Circuit(.outdoor),.four)
         var driver = lap.pose(at:0), other = driver
@@ -314,7 +362,7 @@ final class SoundEffectsTests: XCTestCase {
             s.advanceDrive(1/60,Controls(steering:steer,gas:clamp(0.2+error),brake:clamp(-error-0.22)),digital:false)
             if s.menu.last == .finish { break }
         }
-        XCTAssertEqual(recorder.cues.filter { $0 == .sector }.count,6)
+        XCTAssertEqual(recorder.cues.filter { $0 == .sector || $0 == .splitGain }.count,6)
         XCTAssertEqual(recorder.cues.filter { $0 == .lap || $0 == .bestLap }.count,2)
         XCTAssertEqual(recorder.cues.last,.finish)
         XCTAssertEqual(recorder.state.level,0)

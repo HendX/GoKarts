@@ -8,7 +8,7 @@ enum RaceDifficulty: String, CaseIterable, Codable {
         switch self {
         case .club: 0.10...0.66
         case .sport: 0.18...0.82
-        case .pro: 0.32...0.95
+        case .pro: 0.68...1.0
         }
     }
 

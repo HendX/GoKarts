@@ -3,7 +3,7 @@ import RacingCore
 import simd
 
 enum SoundCue: Int, CaseIterable {
-    case browse, confirm, back, pause, shift, impact, countdown, green, sector, lap, bestLap, finish
+    case browse, confirm, back, pause, equip, shift, impact, countdown, green, sector, splitGain, lap, bestLap, finish
 }
 
 /// Each category has a voice so a kart hitting a barrier cannot silence a timing cue.
@@ -11,7 +11,7 @@ struct EffectVoice {
     private var age: Float = 1, duration: Float = 0, frequency: Float = 0, ratio: Float = 1
     private var gain: Float = 0, noiseMix: Float = 0, phase: Float = 0
     private var lastOutput: Float = 0, release: Float = 0
-    private var melody = false
+    private var melody = false, switchClick = false
     private var contact = ImpactVoice()
     private var random: UInt32 = 5739
     private var noise: Float = 0
@@ -19,22 +19,25 @@ struct EffectVoice {
     mutating func trigger(_ cue: SoundCue, strength: Float = 1) {
         let settings: (Float,Float,Float,Float,Float)
         switch cue {
-        case .browse:    settings = (0.038,570,0.88,0.046,0.02)
-        case .confirm:   settings = (0.11,550,1.50,0.075,0)
-        case .back:      settings = (0.12,540,0.67,0.070,0)
+        case .browse:    settings = (0.034,435,0.55,0.050,0.38)
+        case .confirm:   settings = (0.082,486,1.21,0.067,0.13)
+        case .back:      settings = (0.090,392,0.59,0.064,0.21)
+        case .equip:     settings = (0.18,455,1.52,0.085,0.12)
         case .pause:     settings = (0.14,330,0.80,0.070,0)
         case .shift:     settings = (0.065,123,0.48,0.11,0.45)
         case .impact:    contact.trigger(ImpactSound(strength:strength)); return
         case .countdown: settings = (0.15,510,1,0.12,0)
-        case .green:     settings = (0.39,900,1,0.14,0)
-        case .sector:    settings = (0.09,735,1.12,0.06,0)
-        case .lap:       settings = (0.25,590,1.25,0.09,0)
-        case .bestLap:   settings = (0.43,660,1.50,0.11,0)
-        case .finish:    settings = (0.56,523,2,0.12,0)
+        case .green:     settings = (0.29,858,1,0.12,0)
+        case .sector:    settings = (0.072,620,1.02,0.047,0.06)
+        case .splitGain: settings = (0.125,680,1.26,0.068,0.025)
+        case .lap:       settings = (0.15,585,1.08,0.07,0.04)
+        case .bestLap:   settings = (0.32,600,1.50,0.092,0)
+        case .finish:    settings = (0.48,392,1.50,0.11,0)
         }
         (duration,frequency,ratio,gain,noiseMix) = settings
         gain *= clamp(strength)
-        melody = cue == .finish || cue == .bestLap || cue == .lap || cue == .confirm || cue == .back
+        switchClick = cue == .browse || cue == .confirm || cue == .back || cue == .equip
+        melody = cue == .finish || cue == .bestLap || cue == .equip
         release = lastOutput
         age = 0; phase = 0
     }
@@ -43,10 +46,15 @@ struct EffectVoice {
         if contact.active { return contact.sample() }
         guard age < duration else { lastOutput = 0; return 0 }
         let t = age/duration
-        let pitch = melody ? (t < 0.34 ? 1 : t < 0.65 ? sqrt(ratio) : ratio) : lerp(1,ratio,t)
+        let pitch = melody ? (t < 0.27 ? 1 : ratio) : lerp(1,ratio,t)
         phase += (2*Float.pi/48000)*frequency*pitch
         if phase >= 2*Float.pi { phase -= 2*Float.pi }
         var wave = sin(phase)
+        if switchClick {
+            wave = 0.77*wave+0.23*sin(phase*3)*(1-t)
+        } else if melody {
+            wave = 0.84*wave+0.16*sin(phase*2)
+        }
         if noiseMix > 0 {
             random = random &* 1664525 &+ 1013904223
             noise += (0.08+0.6*(1-t))*(Float(random>>8)/8388608-1-noise)
@@ -55,9 +63,9 @@ struct EffectVoice {
         age += 1/48000
         // A new cue can replace one mid-wave. Taper its last sample over
         // the first few milliseconds instead of jumping straight to zero.
-        let attack = min(1,age/0.004)
+        let attack = min(1,age/(switchClick ? 0.0016 : 0.004))
         let envelope = attack*attack*(3-2*attack)
-        lastOutput = release*(1-envelope)+wave*gain*envelope*(1-t)*(1-t)
+        lastOutput = release*(1-envelope)+wave*gain*envelope*(1-t)*(melody ? 1 : 1-t)
         return lastOutput
     }
 }
@@ -129,7 +137,44 @@ struct WallTap {
     }
 }
 
+struct RaceMix: Codable, Equatable {
+    static let key = "apex.raceMix.v1"
+    var kart: Float = 1
+    var opponents: Float = 1
+    var raceCues: Float = 1
+    var menu: Float = 1
+
+    static func load(_ storage: UserDefaults?) -> Self {
+        guard let data = storage?.data(forKey:key),
+              let mix = try? JSONDecoder().decode(Self.self,from:data),
+              [mix.kart,mix.opponents,mix.raceCues,mix.menu].allSatisfy({ (0...1).contains($0) }) else { return Self() }
+        return mix
+    }
+    func save(_ storage: UserDefaults?) {
+        if let data = try? JSONEncoder().encode(self) { storage?.set(data,forKey:Self.key) }
+    }
+}
+
+/// Duct air, without a tonal loop. Smooth the spatial envelope at 48 kHz.
+struct AirReturn {
+    private var random: UInt32 = 8293
+    private var low: Float = 0, high: Float = 0
+    private var envelope = SIMD2<Float>.zero
+    mutating func sample(_ target: SIMD2<Float>) -> SIMD2<Float> {
+        if target == .zero && envelope == .zero { return .zero }
+        envelope += (target-envelope)*0.00064
+        if target == .zero && max(envelope.x,envelope.y)<0.0001 { envelope = .zero }
+        random = random &* 1664525 &+ 1013904223
+        let air = Float(Int32(bitPattern:random))/2147483648
+        high += (air-high)*0.055
+        low += (high-low)*0.012
+        return envelope*((high-low)*0.039)
+    }
+}
+
 struct EffectsMixer {
+    private var ducts = AirReturn()
+    var mix = RaceMix()
     private var collision = ImpactVoice()
     mutating func hit(_ sound: ImpactSound) { collision.trigger(sound) }
     private var motor = EngineVoice(), traffic = TrafficMixer()
@@ -145,17 +190,17 @@ struct EffectsMixer {
         switch cue {
         case .impact: hit(ImpactSound(strength:strength))
         case .shift: mechanical.trigger(cue,strength:strength)
-        case .browse,.confirm,.back,.pause: interface.trigger(cue)
+        case .browse,.confirm,.back,.pause,.equip: interface.trigger(cue)
         default: timing.trigger(cue)
         }
     }
 
     mutating func sample(_ state: SoundState, volume: Float) -> SIMD2<Float> {
         let engine = motor.sample(state)
-        let rivals = traffic.sample(state.traffic,vehicle:state.vehicle,level:state.level)
+        let rivals = traffic.sample(state.traffic,vehicle:state.vehicle,level:state.level)*mix.opponents
         let knock = collision.sample()
         let spread = knock*collision.pan*0.36
-        let physical = engine+mechanical.sample()+knock
+        let physical = (engine+mechanical.sample())*mix.kart+knock
         // A roof changes the propagation path, not the source tyre model.
         let coverage = state.reflections.enclosure ?? (state.indoor ? 1 : 0)
         reflectionGain += (coverage*state.reflections.gain-reflectionGain)*0.001
@@ -170,10 +215,11 @@ struct EffectsMixer {
         send += (coverage*0.155-send)*0.001
         let diffuse = tail.sample(coverage > 0 ? (reflected.x+reflected.y)*0.5 : 0,
                                   feedback:coverage > 0 ? state.reflections.feedback : .zero)
-        let centre = physical+interface.sample()+timing.sample()
+        let centre = physical+interface.sample()*mix.menu+timing.sample()*mix.raceCues
         master += 0.003*(volume-master)
-        return SIMD2(clamp(centre-spread+send*diffuse.x+reflectionGain.x*reflected.x+rivals.x,-0.93,0.93),
-                     clamp(centre+spread+send*diffuse.y+reflectionGain.y*reflected.y+rivals.y,-0.93,0.93))*master
+        let air = ducts.sample(state.ventilation*(state.level*mix.kart/(1+abs(state.speed)*0.23)))
+        return SIMD2(clamp(air.x+centre-spread+send*diffuse.x+reflectionGain.x*reflected.x+rivals.x,-0.93,0.93),
+                     clamp(air.y+centre+spread+send*diffuse.y+reflectionGain.y*reflected.y+rivals.y,-0.93,0.93))*master
     }
 }
 

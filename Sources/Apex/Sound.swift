@@ -13,6 +13,7 @@ struct SoundState {
     var rpm: Float = 0
     var wetness: Float = 0, verge: Float = 0, scraping: Float = 0
     var rainfall: Float = 0
+    var ventilation = SIMD2<Float>.zero
     var indoor = false
     var reflections = WallReflections()
     var traffic = TrafficSound()
@@ -141,6 +142,7 @@ final class GameSound: GameAudioOutput {
     var outputChanged: ((_ deviceName: String, _ error: String) -> Void)?
     private struct Mailbox {
         var state = SoundState()
+        var mix = RaceMix()
         var volume: Float = 0.8
         var pending: UInt32 = 0
         var impact: ImpactSound?
@@ -172,6 +174,7 @@ final class GameSound: GameAudioOutput {
                 return snapshot
             }) {
                 render.current = next
+                render.mixer.mix = next.mix
                 if let hit = next.impact { render.mixer.hit(hit) }
                 if next.pending != 0 {
                     for index in 0...SoundCue.finish.rawValue where next.pending & (1 << index) != 0 {
@@ -198,6 +201,7 @@ final class GameSound: GameAudioOutput {
             else { box.state = state }
         }
     }
+    func setMix(_ mix: RaceMix) { mailbox.withLock { $0.mix = mix } }
     func setVolume(_ volume: Float) { mailbox.withLock { $0.volume = clamp(volume) } }
     func hit(_ sound: ImpactSound) {
         mailbox.withLock { box in

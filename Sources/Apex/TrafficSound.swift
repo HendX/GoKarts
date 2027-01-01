@@ -39,7 +39,7 @@ struct RivalSound {
     }
 }
 
-/// Fixed-size control data in the audio mailbox. Grid numbers 1...3 and
+/// Fixed-size control data in the audio mailbox. Grid numbers 1...7 and
 /// local/network numbers 27...34 are mutually exclusive race modes.
 /// No ranking by distance, so a pass never steals another kart's phase.
 struct TrafficSound {

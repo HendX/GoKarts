@@ -39,9 +39,10 @@ public struct Drive {
     private var timingSector = 0
     public private(set) var contactSectors = Set<Int>()
     /// Starts on the first infringement of a lap and counts down in simulation time.
+    public static let noticeDuration: Float = 2
     public private(set) var invalidNoticeRemaining: Float = 0
     private mutating func invalidateSector() {
-        if contactSectors.isEmpty { invalidNoticeRemaining = 2 }
+        if contactSectors.isEmpty { invalidNoticeRemaining = Self.noticeDuration }
         contactSectors.insert(timingSector)
     }
     public private(set) var lastContactSectors = Set<Int>()
@@ -82,6 +83,8 @@ public struct Drive {
     public private(set) var impactStation: Float = 0
     public private(set) var impactSide: Float = 0
     public private(set) var impactCount = 0
+    public private(set) var wallStrike: WallStrike?
+    public private(set) var continuousWallSeconds: Float = 0
     public var tyreGrip: Float { min(frontTread.grip,rearTread.grip)/(formula?.setup.tyre ?? 1) }
     private var chassis = Chassis()
     // Select before the first physics tick. Competitive modes and their
@@ -185,6 +188,33 @@ public struct Drive {
         guard realisticDamage, lap.vehicle == .formula, normalSpeed > 3 else { return }
         damage = min(1,damage+powf((normalSpeed-3)/13,1.65))
         if retired { pose.speed = 0 }
+    }
+
+    /// Marshal a stranded rival onto the same or an earlier section. Preserve
+    /// timing, tyre history and driver settings. Never award a beam crossing.
+    public mutating func recoverStrandedKart(back metres: Float) -> Bool {
+        let track = lap.track
+        guard lap.vehicle != .formula, !retired, !inPitLane, pose.speed < 2,
+              metres >= 0, metres <= min(36,track.length/4) else { return false }
+        let station = wrap(pose.station-metres,track.length)
+        let road = track.section(station)
+        let h = track.deckRoute == nil ? 0 : track.height(at:road.point,station:station)
+        guard lap.edges.hit(from:road.point,to:road.point,before:road.forward,after:road.forward,
+                            radius:0.75,halfLength:1.12,elevation:h) == nil else { return false }
+        invalidateSector()
+        distanceRun -= metres
+        pose = Pose(point:road.point,forward:road.forward,speed:0,station:station,input:Controls())
+        travelDirection = road.forward
+        chassis = Chassis()
+        motion = Motion()
+        motion.chaseDirection = road.forward
+        contact = 0
+        scraping = 0
+        reverseReady = false
+        reverseTime = 0
+        inReverse = false
+        wrongWay = false
+        return true
     }
 
     public mutating func gridLane(_ metres: Float, station: Float = 0) {
@@ -558,16 +588,14 @@ public struct Drive {
         let alongRoad = abs(dot(pose.forward,section.forward)), acrossRoad = abs(dot(pose.forward,outward))
         // A rounded bumper projects progressively farther toward a wall as
         // the kart rotates. The N35 envelope uses its published dimensions.
-        let extent: Float
-        if vehicle == .electric {
-            extent = ElectricFootprint.lateralExtent(along:alongRoad,across:acrossRoad)
-        } else {
-            extent = width*alongRoad + (kart ? 0.77 : 2.17)*acrossRoad
-        }
+        let bumperLength: Float = vehicle == .electric ? ElectricFootprint.halfLength : kart ? 0.9 : 2.17
+        let span = vehicle == .electric ? ElectricFootprint.halfWidth : width
+        let radius: Float = kart ? ElectricFootprint.cornerRadius : 0
+        let extent = (span-radius)*alongRoad+(bumperLength-radius)*acrossRoad+radius
         var overlap = abs(offset)+extent-track.barrierOffset(at:s,side:side)
         if atServiceLane || !track.hasBarrier(index:Int(pose.station/track.step),side:side) { overlap = 0 }
         if let hit = lap.edges.hit(from:previousPoint,to:pose.point,before:previousHeading,after:pose.forward,
-                                   radius:vehicle == .electric ? ElectricFootprint.halfWidth : width,halfLength:kart ? (vehicle == .electric ? ElectricFootprint.halfLength : 0.9) : 2.17, elevation:wallElevation) {
+                                   radius:span,halfLength:bumperLength,elevation:wallElevation) {
             // Follow the actual face on tapered walls and on adjacent branches.
             overlap = hit.depth
             outward = -hit.inward
@@ -575,65 +603,58 @@ public struct Drive {
         scraping = 0
         if overlap > 0 {
             pose.point -= outward*overlap
-            let into = max(0,dot(travelDirection,outward))
             let wall = left(outward)
-            let tangent = wall*(dot(travelDirection,wall) >= 0 ? Float(1) : -1)
-            scraping = clamp(pose.speed*abs(dot(travelDirection,wall))/6)
+            let f = pose.forward, sideAxis = left(f)
+            let a = dot(outward,f), b = dot(outward,sideAxis)
+            // Support on the rounded bumper. Blend towards the face centre
+            // over the last few degrees so a flat impact has no spurious torque.
+            let x = (bumperLength-radius)*clamp(a*16,-1,1), y = (span-radius)*clamp(b*16,-1,1)
+            let arm = x*b-y*a, tangentArm = x*a+y*b+radius
+            let inertia = kart ? vehicle.yawInertiaPerMass : 0.24*vehicle.wheelbase*vehicle.wheelbase
+            let before = velocity, spin = yawRate
+            let closing = max(0,dot(before,outward)+spin*arm)
+            let slip = dot(before,wall)+spin*tangentArm
+            let material: BarrierResponse
+            if track.venue == .hindmarsh && track.worldCircuit == nil {
+                material = BarrierResponse.hindmarshBlock(section.point,side:track.isReversed ? -side : side) ? .plastic : .tyres
+            } else {
+                material = .modular
+            }
+            let profile = material.coefficients
+            let reaction = KartContacts.wallReaction(closing:closing,slip:slip,arm:arm,
+                tangentArm:tangentArm,inertia:inertia,friction:profile.friction,
+                restitution:contact > 0 ? 0 : profile.restitution)
+            let change = -reaction.normal*outward-reaction.friction*wall
+            let after = before+change
+            chassis.yaw -= (reaction.normal*arm+reaction.friction*tangentArm)/inertia
+            pose.speed = length(after)
+            if pose.speed > 0 { travelDirection = after/pose.speed }
+            continuousWallSeconds += dt
+            let mass = loadedMass
+            let loss = length_squared(before)-length_squared(after)+inertia*(spin*spin-yawRate*yawRate)
+            wallStrike = WallStrike(point:pose.point+x*f+y*sideAxis+radius*outward,inward:-outward,
+                impulse:change*mass,before:before,after:after,yawBefore:spin,yawAfter:yawRate,
+                penetration:overlap,lostJoules:0.5*mass*loss,material:material)
+            scraping = clamp(abs(slip)/6)
             let corrected = track.section(s)
             let correction = dot(pose.point-corrected.point,corrected.forward)
             let reach = horizontal+length(pose.point-previousPoint)+track.step
             pose.station = wrap(s+clamp(correction,-reach,reach),track.length)
-            if contact == 0 && v*into > 0.45 {
-                impactSpeed = v*into
+            if contact == 0 && closing > 0.45 {
+                impactSpeed = closing
                 impactWasKart = false
                 impactStation = pose.station
                 impactSide = side
                 impactPan = -dot(outward,left(pose.forward))
-                impactTangent = v*abs(dot(travelDirection,wall))
+                impactTangent = abs(slip)
                 impactCount += 1
                 applyDamage(impactSpeed)
             }
-            if fourContact && !inReverse {
-                // Support point of the rounded bumper. Resolve closing speed
-                // at that point, including rotation, with an inelastic impulse.
-                let f = pose.forward, n = left(f)
-                let a = dot(outward,f), b = dot(outward,n)
-                let radius: Float = vehicle == .electric ? 0.23 : 0.18
-                let reach: Float = vehicle == .electric ? ElectricFootprint.halfLength : 0.9
-                let x = (reach-radius)*clamp(a*16,-1,1), y = (width-radius)*clamp(b*16,-1,1)
-                let arm = x*b-y*a, tangentArm = x*a+y*b+radius
-                let inertia = vehicle.yawInertiaPerMass
-                let reaction = KartContacts.wallReaction(
-                    closing:dot(velocity,outward)+yawRate*arm,
-                    slip:dot(velocity,wall)+yawRate*tangentArm,
-                    arm:arm, tangentArm:tangentArm, inertia:inertia)
-                let after = velocity-reaction.normal*outward-reaction.friction*wall
-                chassis.yaw -= (reaction.normal*arm+reaction.friction*tangentArm)/inertia
-                pose.speed = length(after)
-                if pose.speed > 0 { travelDirection = after/pose.speed }
-            } else {
-                if into > 0 {
-                    // Cancel only normal velocity. Tangential speed survives a
-                    // glancing brush and drag is time-based during a long scrape.
-                    pose.speed *= abs(dot(travelDirection,wall))*exp(-(kart ? 0.65 : 1.25)*dt)
-                    travelDirection = tangent
-                }
-                // A held steering input into the wall cannot turn engine power into
-                // forward speed or wind yaw up again between successive contacts.
-                if dot(left(pose.forward),outward)*yawRate > 0 { chassis.yaw *= exp(-28*dt) }
-                let nose = dot(pose.forward,outward)
-                if nose > 0 && !inReverse {
-                    let correction = blend(10+min(8,v))
-                    let aligned = normalize(tangent-outward*0.02)
-                    let error = atan2(dot(left(pose.forward),aligned),dot(pose.forward,aligned))
-                    let maxRotation = (kart ? Float(1.8) : 1.2)*dt
-                    let rotation = clamp(error*correction,-maxRotation,maxRotation)
-                    pose.forward = unit(atan2(pose.forward.y,pose.forward.x)+rotation)
-                    if yawRate*dot(left(pose.forward),outward)>0 { chassis.yaw *= 1-correction }
-                }
-            }
             contact = 0.28
-            markWallContact(normalSpeed:v*into,speed:v,dt:dt)
+            markWallContact(normalSpeed:closing,speed:v,dt:dt)
+        } else {
+            continuousWallSeconds = 0
+            wallStrike = nil
         }
 
         let enteredPit = usingServiceRoad && pit?.contains(pose.point) == true
@@ -657,6 +678,7 @@ public struct Drive {
         let speedRatio = clamp(pose.speed/7)
         motion.lateral = lerp(motion.lateral,update.lateral,blend(10))
         motion.braking = lerp(motion.braking,clamp((v-pose.speed)/dt,-14,20),blend(12))
+        if kart { motion.followDriverLoads(dt,moving:speedRatio) }
         motion.lag = lerp(motion.lag,clamp(-yawRate*0.10+beta*0.42,-0.24,0.24),blend(9))
         motion.look = lerp(motion.look,clamp(yawRate*0.22+beta*0.52-steering*0.10*speedRatio,-0.58,0.58),blend(10))
         let wave = sin(2 * .pi * motion.wheelTravel/Circuit.rippleSpacing)

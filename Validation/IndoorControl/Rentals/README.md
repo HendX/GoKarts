@@ -1,0 +1,9 @@
+# Bibra Lake turn-in · Mac 107
+
+Bibra Lake, Joondalup, Malaga, Braybrook, Campbellfield and Moorabbin inherited the sealed-floor grip factor (0.83). The electric kart was reaching its front tyre limit early. The shared dry factor is now the established Hindmarsh and Elizabeth rental estimate (1.18). This is a gameplay assumption. There are no measured local friction coefficients. Keep the floor rendering, wear, grades, drive torque and speed limits. Start a separate rental2 record series on these six tracks and retain previous files.
+
+Run `bash Tools/Validation/run.sh IndoorSteering` after native release tests. Compare [prior](prior.csv) and [revised](revised.csv). The start-line probe uses the proving-ground contact model, 350 ms, four entry speeds, three absolute stick inputs and two throttle states. All 144 affected cases match the corresponding Hindmarsh yaw magnitudes to four decimal places with no contacts. At 13 m/s full stick and throttle, Bibra Lake rose from 0.6974 to 0.9072 rad/s. The separate 300 ms coasting trial at 11 m/s with the regular Drive initializer rose from 0.7240 to 0.9712 rad/s, matching Canberra and Hindmarsh. This does not predict equal corner speed on a ramp or differing radius.
+
+Seven electric Pro opponents completed two laps each on all six layouts at seed 17 in a host run with player contact disabled. DeckRouteTests checks driving through the timing gates. HandlingTests now coasts on the straight across the stripe on these short tracks. The former 3–10.2 m run extended into bends with zero steering.
+
+The purple on the supplied plans identifies an apron footprint. On screen use the inactive pit map colour and charcoal floor with pale markings. No change to geometry, admission or access. Check real Xbox response at the first return and the downhill hook at Bibra Lake.

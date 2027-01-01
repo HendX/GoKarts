@@ -53,11 +53,21 @@ public struct CarContact {
         let inverseInertia: Float = 3/(long*long+wide*wide)
         closing = max(0,-(dot(va-vb,normal)+yawA*leverA-yawB*leverB))
         let inverseA = 2*massB/(massA+massB), inverseB = 2*massA/(massA+massB)
-        let kick = closing*1.04/(2+(inverseA*leverA*leverA+inverseB*leverB*leverB)*inverseInertia)
-        angularImpulseA = leverA*kick*inverseInertia*inverseA
-        angularImpulseB = -leverB*kick*inverseInertia*inverseB
+        // Both cars use the same world-space patch. The tangential impulse
+        // acts at the middle of the penetration along the separating axis.
+        let reachA = long*abs(dot(normal,a.forward))+wide*abs(dot(normal,sideA))
+        let ta = depth*0.5-reachA, tb = ta+dot(delta,normal)
+        let slip = dot(va-vb,tangent)+yawA*ta-yawB*tb
+        let nn = 2+(inverseA*leverA*leverA+inverseB*leverB*leverB)*inverseInertia
+        let nt = (inverseA*leverA*ta+inverseB*leverB*tb)*inverseInertia
+        let tt = 2+(inverseA*ta*ta+inverseB*tb*tb)*inverseInertia
+        let kick = KartContacts.reaction(closing:closing,slip:-slip,nn:nn,nt:nt,tt:tt,
+                                         friction:0.16,restitution:0.04)
+        angularImpulseA = (leverA*kick.normal+ta*kick.friction)*inverseInertia*inverseA
+        angularImpulseB = -(leverB*kick.normal+tb*kick.friction)*inverseInertia*inverseB
         separation = normal*((depth+0.002)*0.5)
-        impulse = normal*(kick*inverseA)
-        impulseB = -normal*(kick*inverseB)
+        let change = normal*kick.normal+tangent*kick.friction
+        impulse = change*inverseA
+        impulseB = -change*inverseB
     }
 }

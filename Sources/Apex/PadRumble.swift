@@ -4,6 +4,9 @@ import RacingCore
 
 /// One instance per player. Use two independent outputs only when both grips are addressable.
 final class PadRumble {
+    private let history: DiagnosticHistory
+    init(history: DiagnosticHistory) { self.history = history }
+
     private var controller: GCController?
     private var motors: [GripMotor] = []
     private var sharedOnly = false
@@ -14,6 +17,29 @@ final class PadRumble {
             return [.leftHandle,.rightHandle]
         }
         return [supported.contains(.handles) ? .handles : .default]
+    }
+
+    // A road block may be scheduled to start *after* pause. Cancel removes
+    // pending starts as well as stopping current playback on this grip.
+    static func cancelPlayers(textures: inout [CHHapticPatternPlayer], taps: inout [Int:CHHapticPatternPlayer]) {
+        func silence(_ player: CHHapticPatternPlayer) {
+            // Cancellation is asynchronous. Silence active output even when
+            // cancel succeeds, and explicitly stop before clearing future starts.
+            player.isMuted = true
+            try? player.stop(atTime:CHHapticTimeImmediate)
+            try? player.cancel()
+        }
+        for player in textures { silence(player) }
+        for player in taps.values { silence(player) }
+        textures.removeAll()
+        taps.removeAll()
+    }
+
+    // Only reuse active driving grips. Never start an engine on a menu or
+    // schedule a delayed pulse that could outlive a pause.
+    func recordTap(_ strength: RumbleStrength) {
+        guard strength != .off else { return }
+        for motor in motors where motor.state == .ready { try? motor.playTap(0.25*strength.gain) }
     }
 
     private func closeMotors() {
@@ -32,7 +58,7 @@ final class PadRumble {
     func update(controller device: GCController?, drive: Drive?, strength: RumbleStrength, dt: Float, time: Double) {
         guard let device, let drive, strength != .off else { disconnect(); return }
         if controller !== device { disconnect(); controller = device }
-        guard let haptics = device.haptics else { return }
+        guard let haptics = device.haptics else { disconnect(); return }
         if drive.pose.speed <= 0.12 || dt <= 0 {
             for motor in motors { motor.rest() }
             return
@@ -46,7 +72,7 @@ final class PadRumble {
             retryAfter = time+0.5
             let routes = Self.localities(haptics.supportedLocalities,sharedOnly:sharedOnly)
             for route in routes {
-                guard let motor = GripMotor(haptics,locality:route) else {
+                guard let motor = GripMotor(haptics,locality:route,history:history) else {
                     if routes.count == 2 { sharedOnly = true }
                     closeMotors()
                     return
@@ -66,14 +92,16 @@ private final class GripMotor {
     enum State { case starting, ready, unavailable, interrupted }
     let locality: GCHapticsLocality
     private(set) var state = State.starting
+    private let history: DiagnosticHistory
     private let engine: CHHapticEngine
     private var texturePlayers: [CHHapticPatternPlayer] = []
     private var nextTexture = 0.0
     private var taps: [Int:CHHapticPatternPlayer] = [:]
     private var ridges = KerbPulseTrain()
 
-    init?(_ haptics: GCDeviceHaptics, locality: GCHapticsLocality) {
+    init?(_ haptics: GCDeviceHaptics, locality: GCHapticsLocality, history: DiagnosticHistory) {
         guard let engine = haptics.createEngine(withLocality:locality) else { return nil }
+        self.history = history
         self.engine = engine
         self.locality = locality
         engine.playsHapticsOnly = true
@@ -92,16 +120,35 @@ private final class GripMotor {
     }
 
     func rest() {
-        for player in texturePlayers { try? player.stop(atTime:CHHapticTimeImmediate) }
-        texturePlayers.removeAll()
+        PadRumble.cancelPlayers(textures:&texturePlayers,taps:&taps)
         nextTexture = 0
         ridges = KerbPulseTrain()
     }
 
     func close() {
-        rest()
+        let route = locality.rawValue
+        let draining = !texturePlayers.isEmpty || !taps.isEmpty
         state = .interrupted
-        engine.stop(completionHandler:nil)
+        engine.isMutedForHaptics = true
+        history.record("Rumble \(route) muted · \(texturePlayers.count) road, \(taps.count) tap players")
+        rest()
+
+        // Keep this muted engine alive past the last queued block so teardown
+        // cannot race its final silent controller update. A quick resume uses
+        // a different engine and cannot be stopped by this callback.
+        func shutdown(_ engine: CHHapticEngine, _ history: DiagnosticHistory) {
+            engine.stop { [engine] error in
+                history.record("Rumble \(route) stop · \(error?.localizedDescription ?? "complete")")
+                if error != nil { engine.stop(completionHandler:nil) }
+            }
+        }
+        if draining {
+            DispatchQueue.main.asyncAfter(deadline:.now()+RoadHapticBlock.duration+0.06) { [engine,history] in
+                shutdown(engine,history)
+            }
+        } else {
+            shutdown(engine,history)
+        }
     }
 
     func update(_ feel: GripRumble, speed: Float, travel: Float, strength: RumbleStrength, dt: Float, time: Double) {
@@ -133,7 +180,7 @@ private final class GripMotor {
         }
     }
 
-    private func playTap(_ strength: Float) throws {
+    fileprivate func playTap(_ strength: Float) throws {
         let level = max(1,Int((strength*16).rounded()))
         if taps[level] == nil {
             let ridge = CHHapticEvent(eventType:.hapticContinuous,parameters:[
