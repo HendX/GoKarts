@@ -1,9 +1,34 @@
 import XCTest
-import RacingCore
+@testable import RacingCore
 import simd
 @testable import Apex
 
 final class DriverRigTests: XCTestCase {
+    func testShouldersFollowHandsWithoutReleasingTheWheel() {
+        func held(_ rate: Int) -> Motion {
+            var motion = Motion()
+            motion.roadAngle = 0.23
+            for _ in 0..<(rate/2) { motion.followDriverLoads(1/Float(rate),moving:1) }
+            return motion
+        }
+        var motion = held(120)
+        XCTAssertEqual(motion.shoulderSteer ?? 0,held(60).shoulderSteer ?? 1,accuracy:0.0001)
+        XCTAssertLessThan(motion.gazeLead,-0.09)
+        motion.roadAngle = 0
+        motion.followDriverLoads(1/120,moving:1)
+        let rider = Driver(motion,.electric,.neutral)
+        XCTAssertGreaterThan(abs(rider.spine.columns.0.y),0.05)
+        let wheel = KartSteeringPose(angle:0)
+        for side: Float in [-1,1] {
+            let arm = rider.kartArm(side,wheel:wheel)
+            XCTAssertEqual(arm.grip,wheel.grip(side))
+            XCTAssertEqual(distance(arm.shoulder,arm.elbow),0.277,accuracy:0.001)
+        }
+        for _ in 0..<120 { motion.followDriverLoads(1/120,moving:0) }
+        XCTAssertEqual(motion.shoulderSteer ?? 1,0,accuracy:0.001)
+        XCTAssertEqual(motion.gazeLead,0,accuracy:0.001)
+    }
+
     func testDriverBracesThenReleasesWithoutMovingSeat() {
         var state = DriverAttention()
         func step(_ n: Int,_ load: Float) {

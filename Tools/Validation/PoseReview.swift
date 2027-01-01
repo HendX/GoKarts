@@ -1,5 +1,5 @@
 import AppKit
-import RacingCore
+@testable import RacingCore
 import simd
 @testable import Apex
 
@@ -12,19 +12,34 @@ import simd
         var log = "kart,step,side,elbow_deg,upper_out_mm,elbow_drop_mm,wrist_deflection_deg,shoulder_x,shoulder_y,shoulder_z,elbow_x,elbow_y,elbow_z,wrist_x,wrist_y,wrist_z,knee_x,knee_z,ankle_x,ankle_y,hip_angle,elbow_gap_mm,socket_shift_mm\n"
         let views: [(String,P)] = [("side",P(2.55,0.1,0.68)),("front",P(0,2.36,0.86)),
             ("quarter",P(1.66,1.93,1.33)),("above",P(0,0.06,3.36)),("eye",.zero),("chase",.zero)]
+        let reversal = CommandLine.arguments.contains("--reversal")
         for (name,kart,seat) in [("club",Vehicle.two,Float(0)),("rental",.rt8,0.06),("rear",.rt8,-0.06),("electric",.electric,0)] {
+            if reversal && kart != .electric { continue }
             let track = kart == .electric ? Circuit(.hindmarsh) : Circuit(world:.nuriootpa)
             let course = Course(track:track,kart,versus:kart,previewOnly:true)
             var pose = course.lap.pose(at:0)
             let fwd = ground(pose.forward), origin = ground(pose.point,track.height(at:pose.point,station:0))
             let local = simd_float3x3(columns:(cross(fwd,up),fwd,up))
+            var motion = Motion()
             for i in -12...12 {
-                var motion = Motion()
-                let t = Float(i)/12
+                let phase = Float(i)/12
                 // Releasing the brake and applying power through a steering reversal.
-                motion.roadAngle = t*0.46
-                motion.lateral = -t*7
-                motion.braking = t < 0 ? -8*t*t : -4*t*t
+                motion.roadAngle = phase*0.46
+                motion.lateral = -phase*7
+                motion.braking = phase < 0 ? -8*phase*phase : -4*phase*phase
+                if reversal {
+                    // Sample a steering reversal at 24 fps with 120 Hz driver updates.
+                    for tick in 0..<5 {
+                        let time = Float((i+12)*5+tick)/120
+                        let input = sin(2*Float.pi*time)*0.66
+                        motion.roadAngle = input*0.46
+                        motion.look = -input*0.35
+                        motion.lateral = -input*9
+                        motion.braking = max(0,6-time*18)
+                        motion.followDriverLoads(1/120,moving:1)
+                    }
+                }
+                let t = motion.roadAngle/0.46
                 pose.input = Controls(steering:t,gas:max(0,t),brake:max(0,-t))
                 let driver = Driver(motion,kart,.neutral,seatOffset:seat,steering:t)
                 let wheel = KartSteeringPose(angle:kart.handwheelAngle(input:t))
@@ -48,7 +63,8 @@ import simd
                     log += "\(name),\(i)," + values.map{ String(format:"%.5f",$0) }.joined(separator:",") + "\n"
                 }
                 for (view,spot) in views {
-                    if i%6 != 0 && (kart != .two || !["quarter","eye"].contains(view)) { continue }
+                    if reversal { if view != "quarter" && view != "eye" { continue } }
+                    else if i%6 != 0 && (kart != .two || !["quarter","eye"].contains(view)) { continue }
                     let scene = Scene(course:course,pose:pose,camera:view == "eye" ? .driver : .chase,
                                       guide:false,compare:false,motion:motion,seatOffset:seat)
                     let w = 960, h = 540

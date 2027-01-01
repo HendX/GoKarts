@@ -33,8 +33,13 @@ struct Driver {
         let reach = self.seatOffset*1.32
         let loadPitch = pitch*(kart ? 0.62 : 1) - (kart ? brakeSupport*0.034 : 0)
         let nod = simd_quatf(angle:reach-loadPitch,axis:across)
-        let gaze = attention?.yaw ?? motion.look
-        let turn = simd_quatf(angle:-sin(wheel)*0.195 + (attention?.shoulder ?? 0),axis:up)
+        // The hands track the rack exactly. Let the chest finish the previous
+        // push through a reversal, reducing the delay near maximum reach.
+        let settled = kart ? vehicle.handwheelAngle(input:motion.shoulderSteer ?? steering) : 0
+        let follow = 0.62*(1-clamp(abs(steering))*0.75)
+        let reachTurn = sin(wheel)+(sin(settled)-sin(wheel))*follow
+        let gaze = attention?.yaw ?? (kart ? clamp(motion.look+motion.gazeLead,-0.62,0.62) : motion.look)
+        let turn = simd_quatf(angle:-reachTurn*0.195 + (attention?.shoulder ?? motion.gazeLead*0.21),axis:up)
 
         let hips = P(0,-0.157+shift,vehicle == .formula ? 0.395 : 0.275)
         pivot = hips
@@ -62,7 +67,7 @@ struct Driver {
         }
         spine = chest
         let yaw = simd_quatf(angle:gaze,axis:up)
-        let bank = simd_quatf(angle:lean*0.26+(attention?.neckRoll ?? 0)-gaze*0.14 + (attention?.bank ?? 0),axis:P(0,1,0))
+        let bank = simd_quatf(angle:lean*0.26-(kart && attention == nil ? cornerSupport*0.048 : 0)+(attention?.neckRoll ?? 0)-gaze*0.14 + (attention?.bank ?? 0),axis:P(0,1,0))
         helmet = simd_float3x3(yaw*bank*simd_quatf(angle:-pitch*0.6 - (attention?.dive ?? 0) - (attention?.kick ?? 0),axis:P(1,0,0)))
         head = pivot + spine*(kart ? P(0,-0.014,0.451-motion.vibration*0.24) : up*0.415) + helmet*(up*(kart ? 0.151 : 0.191))
     }

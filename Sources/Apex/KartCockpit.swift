@@ -112,7 +112,11 @@ extension Driver {
         // shoulder forward while the elbow runs out of room over the thigh.
         let room = clamp((-reserve-0.012)/0.072)
         let retreat = 0.026*room*room*(3-2*room)
-        let clavicle = normalize(rest + P(0,min(0.052,slide)-retreat,0))*length(rest)
+        // A high grip lifts the collarbone slightly. Let the loaded shoulder
+        // take the push instead of raising both shoulders with each turn.
+        let elevation = clamp((grip.z-KartSteeringPose.hub.z-0.02)*0.074,-0.009,0.012)
+        let brace = 0.006*brakeSupport + 0.004*max(0,side*cornerSupport)
+        let clavicle = normalize(rest + P(0,min(0.052,slide)-retreat,elevation+brace))*length(rest)
         return clavicle-rest
     }
 

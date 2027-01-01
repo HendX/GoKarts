@@ -20,7 +20,16 @@ public struct Motion {
     public private(set) var cornerSupport: Float = 0
     public private(set) var brakeSupport: Float = 0
     public private(set) var supportedPitch: Float?
+    // One fast response for the eyes and a slower one for the rib cage.
+    // Leave static inspection poses unfiltered until the first physics tick.
+    public private(set) var shoulderSteer: Float?
+    public private(set) var gazeLead: Float = 0
     mutating func followDriverLoads(_ dt: Float, moving: Float) {
+        let input = clamp(roadAngle/0.46,-1,1)
+        let lastSteer = shoulderSteer ?? 0
+        shoulderSteer = lastSteer + (input-lastSteer)*(1-exp(-dt*9))
+        let target = -input*0.19*moving
+        gazeLead += (target-gazeLead)*(1-exp(-dt*17))
         let corner = clamp(lateral/9.81,-1,1)*moving
         let brake = clamp(braking/9.81,0,1)*moving
         cornerSupport += (corner-cornerSupport)*(1-exp(-dt*8))
