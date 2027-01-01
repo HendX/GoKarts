@@ -1,5 +1,13 @@
 # Programme log
 
+## Local 1.0 (175) · Pit merges, cockpit awareness and startup
+
+Shared qualifying now uses existing Port Elliot and Monarto A–D lanes both ways, plus Nuriootpa forward with separate departure and arrival. No geometry, venue accuracy or catalogue changes. Each release checks queue spacing and approaching traffic. Guidance blends into driver steering over four metres, respecting stick demand. A projected station wrap in the Port Elliot queue previously credited three rivals an extra lap. All seven now cross the beam and complete both laps.
+
+Grand Prix scripted sessions with seven rivals returned all eight drivers at Port Elliot, Nuriootpa and Monarto A. Player bests were 55.068, 41.351 and 79.662 s. A conservative raw-axis pilot exercised whole sessions. Separate moving merge checks used three stick positions at each venue. The largest observed steering command step after exit was 0.053 at 120 Hz. These are simulations.
+
+The Mac title action captured an inactive window phase. StageReview reproduced zero accepted fresh presses against 174 and one against 175, with no premature transition. The shared lap summary caps its plate cut. Nearby rivals guide shoulder checks, single colour and size coded chevrons show bearing, and fitted lamps illuminate the indoor floor behind the bumper. See the [screen tour](Validation/ScreenTour/README.md).
+
 ## Local 1.0 (174) · Hindmarsh qualifying, shoulder checks and title input
 
 QualifyingPits uses the existing Hindmarsh lane in both directions. SprintRace stages the field at 1.5 second intervals, assists exit steering under player throttle and brakes, excludes the out lap and freezes best times at the flag. Follow the entry prompt and drive into the lane within the greater of 60 seconds or 2.5 reference laps. A miss costs three places on the next grid, bounded by the back row. RaceMeeting keeps the penalty in checkpoints. No circuit edits.

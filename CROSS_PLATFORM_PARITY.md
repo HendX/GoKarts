@@ -1,4 +1,11 @@
-# Emu Karts parity register · local 1.0 (174)
+# Emu Karts parity register · local 1.0 (175)
+
+## Session and visibility review · 175
+
+* Qualifying, shared gameplay gap. SprintRace and QualifyingPits drive queue holds, merge checks and return cues in Apple and portable builds. Eleven additional directions passed isolated tests. Unsupported aprons, generated roads and Nuriootpa reverse retain grid starts. Mac portable adapter finished GP, Cup and Custom. In the timed Hindmarsh run one rival had returned at player finish. Classification retains the 25 s settlement cap.
+* Startup, high severity Mac regression. Callback now tracks activation. Synthetic A passed inactive launch, credit skip, early rejection, hold and fresh press. Hardware pending.
+* HUD and camera. SideTraffic computes bearing and colour for SwiftUI and the portable overlay. Mac smooths rear targeting, other camera adapters still need equivalent input and follow validation. Apple plate inset verified with host projections. Mobile touch clearance and TV legibility need device review.
+* Shared lighting. CPU shots show day and night Ice spill. Metal compiled and translated GLSL ran through the adapter. Portable lamp data and native display brightness remain unverified.
 
 ## Pit and input matrix · 174
 

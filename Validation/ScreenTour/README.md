@@ -1,8 +1,16 @@
-# Screen tour · 1.0 (174) with 158–173 comparisons
+# Screen tour · 1.0 (175) with 158–174 comparisons
+
+## Pit lanes and cockpit · 175
+
+Open [the viewer](index.html) to compare straight back with the nearby rival. Inspect a [right rear](shots/small-radarquarter.jpg) marker and [Ice after dark](shots/small-radarnight.jpg). Fixed poses isolate the views. Build 174 captures use the same positions. [Mac pause](shots/small-pause.jpg) and phone, tablet and TV host projections show S3 inside the reduced plate cut. Portable qualifying frames 263, 620 and 621 changed after the steering handoff affected traffic and lap timing. Compare the archived flag, in lap and approach before accepting further changes.
+
+After release tests run `bash Tools/Validation/run.sh PitReview .build/pits --sessions`, then `python3 Tools/Validation/compare_tour.py .build/pits --pits`. The 16 views use Mac software rendering. The hold and clear views stage a rival on opposite sides of the exit. Separate 120 Hz tests move a rival through the merge at 12 m/s. The return view uses a scripted approach. Outdoor venues are development scenarios outside the offline indoor build.
+
+StageReview --input now starts inactive, activates and calls the production pad handler with synthetic A presses. Compare held A through the pass against release and press at the title.
 
 ## Pit procedure and title gate · 174
 
-Open the default [return](shots/small-pitreturned.jpg) and [miss](shots/small-missed.jpg) comparison. Both are 1000 × 700 EventTable components on Mac with eight drivers and raw scripted controls. The player set 30.455 twice. Only the next grid changed. These captures isolate the table from the results shell.
+Open the [return](shots/small-pitreturned.jpg) and [miss](shots/small-missed.jpg) comparison. Both are 1000 × 700 EventTable components on Mac with eight drivers and raw scripted controls. The player set 30.455 twice. Only the next grid changed. These captures isolate the table from the results shell.
 
 The portable consumer journey follows Hindmarsh Custom qualifying for five minutes. Check [hold](shots/port-releasehold.jpg), release, final lap, in lap and approach in frames 622, 623, 263, 620 and 621 respectively with --portable-setup. The former grid hold and flag remain under Earlier sessions. This is the Mac adapter.
 
@@ -16,9 +24,9 @@ Use StageReview with --input after the output path. The small window and phone p
 
 Run `bash Tools/Validation/run.sh CornerReview .build/turns` after release tests. Compare the same high-load window and XYZ camera bases. Each driven sequence contains 48 software frames at 24 fps. Keep real controller and GPU checks separate.
 
-Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 115 pairs.
+Open [the offline viewer](index.html) in a browser. Pick a profile and use the arrows to step through its captures. Clear **Same screen** to compare any two pages. **Contact sheet** shows one profile at a time. Review shortcuts jump directly to 129 pairs.
 
-The [manifest](screens.js) indexes 453 images at 154 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
+The [manifest](screens.js) indexes 482 images at 179 stops. Unchanged routes retain earlier captures. The four build 162 circuit stops show [pit entry before](shots/mac-oldfork.jpg) and [after](shots/mac-fork.jpg) plus the approaches to [T6](shots/mac-six.jpg) and [T7](shots/mac-seven.jpg). Fixed 960 × 540 Mac software previews, no hardware or cross-device comparison. Generate the fixed-position PDF with `swift Tools/Validation/ScreenTour.swift /tmp/Emu-Karts-Tour.pdf`. The exporter checks for duplicate references, missing and unused JPEGs, failed decodes and page count. Keep the viewer with its relative paths intact.
 
 ## Visual consistency matrix and acceptance rules
 

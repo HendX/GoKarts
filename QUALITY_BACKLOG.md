@@ -1,5 +1,11 @@
 # Player experience priorities
 
+## Follow-up · 175
+
+1. Check cold-launch A, reconnect and pit exit at full lock with a physical controller. Compare against the synthetic inactive-window reproduction and the three-axis moving traffic fixture.
+2. Check stopped traffic beyond the junction, queued returners and the last AI crossing after the settlement cap. Pooraka lacks space on the existing departure for eight simultaneous bays. Keep generated routes disabled pending evidence.
+3. Review live proximity markers with touch controls, dense packs and stacked tracks. Check rear targeting on other input adapters and calibrated night brightness on hardware.
+
 ## Follow-up · 174
 
 1. Drive both Hindmarsh exits with a physical pad. All 16 scripted slot exits cleared without contact. The automated pilot using thumbstick shaping stalled on the circuit after steering handoff in both directions. Separate pilot tuning from manual control issues before changing handling.

@@ -9,6 +9,21 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ["Time Trial · S3 clearance", "small", "pre175pause", "small", "pause"],
+ ["Alongside · before and after", "small", "pre175radarside", "small", "radarside"],
+ ["Right rear · before and after", "small", "pre175radarquarter", "small", "radarquarter"],
+ ["Behind · before and after", "small", "pre175radarfollowing", "small", "radarfollowing"],
+ ["Indoor · Ice · before and after", "small", "pre175radarday", "small", "radarday"],
+ ["Night · Ice · before and after", "small", "pre175radarnight", "small", "radarnight"],
+ ["Look back · nearest rival", "small", "radarstraight", "small", "radartargeted"],
+ ["Bearings · alongside to behind", "small", "radarside", "small", "radarfollowing"],
+ ["Port Elliot · traffic clears", "small", "porthold", "small", "portmerge"],
+ ["Port Elliot · exit and entry", "small", "portmerge", "small", "portreturn"],
+ ["Nuriootpa · traffic clears", "small", "gridhold", "small", "gridmerge"],
+ ["Nuriootpa · exit and entry", "small", "gridmerge", "small", "gridreturn"],
+ ["Monarto A · traffic clears", "small", "monartohold", "small", "monartomerge"],
+ ["Monarto A · exit and entry", "small", "monartomerge", "small", "monartoreturn"],
+
  ['Qualifying · return or penalty','small','pitreturned','small','missed'],
  ['Pit release · before and after','port','pre174releasehold','port','releasehold'],
  ['Pit lane · hold and depart','port','releasehold','port','pitdeparture'],
@@ -183,6 +198,8 @@ const notes = {
 }
 notes.racepause = notes.pause
 notes.pause = 'Elizabeth South, two completed laps. Apple layout projections use the Mac drive trace. The portable capture has one Hindmarsh lap and session times only.'
+notes['Pit lanes'] = 'Mac software review. An opponent is staged upstream, then beyond the exit. Return shows the separate approach test. These outdoor circuits are development fixtures.'
+notes['Cockpit and chase'] = 'Hindmarsh software view. Fixed rival positions, isolated warnings and a chase comparison with Ice underglow.'
 notes.releasehold = 'Hindmarsh qualifying queue. Releases are staggered by 1.5 seconds.'
 notes.pitreturned = notes.missed = 'Mac EventTable at 1000 × 700. Same scripted lap, different return. Compare grid position against qualifying rank.'
 notes.pass = notes.settling = 'Early confirm ignored. Wait for the settled title.'
@@ -327,7 +344,7 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('small','pitreturned','small','missed')
+} else openPair('small','radarstraight','small','radartargeted')
 
 // Use the same manifest as the viewer and PDF. A missing image is never a pass.
 const header = document.createElement('tr')

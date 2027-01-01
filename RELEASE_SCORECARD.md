@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## Session evidence · 175
+
+88 additional slot exits and 11 scripted approaches cleared without impacts. Nine moving merges held and resumed. Three complete eight-driver two-lap simulations returned all drivers. Mac controller activation reproduced and corrected with synthetic input. The tour checks 16 new software fixtures. Hardware steering, live glare, frame pacing and subjective ratings remain open. No demonstrated ScadBox issue.
+
 ## Session evidence · 174
 
 Scripted return and timeout distinguished with identical best laps. Title callback and static camera samples checked. No hardware quality rating change. One intermediate concurrent run failed the settings focus test. The final suite passed including that case. Watch for timing sensitivity. No new ScadBox evidence.

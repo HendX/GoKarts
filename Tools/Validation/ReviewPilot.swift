@@ -7,11 +7,11 @@ enum ReviewPilot {
     // leaves a gap to the kart in front. No AI lane choice or recovery.
     static func command(_ d: Drive, _ race: SprintRace, traffic: Bool = true, pace: Float = 0.91) -> Controls {
         let lap = race.lap, t = lap.track, car = d.pose
-        let s = car.station, v = car.speed, sprint = lap.vehicle == .two
+        let s = car.station, v = car.speed, sprint = lap.vehicle == .two && race.pits == nil
         let look = clamp(0.32*v,2.6,sprint ? 7 : 5)
         let target = lap.pose(at:s+look)
         let box = t.gridBox(race.startingOrder.firstIndex(of:27) ?? 3)
-        let q: Float = d.laps > 0 ? 1 : clamp((d.distanceRun-box.station-2)/10)
+        let q: Float = d.laps > 0 || race.pits != nil ? 1 : clamp((d.distanceRun-box.station-2)/10)
         let line = t.section(s+look).across(box.lane)
         let diff = line+(target.point-line)*(q*q*(3-2*q))-car.point
         let travel = v > 0.1 ? d.velocity/v : car.forward

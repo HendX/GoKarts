@@ -38,6 +38,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     subset = parser.add_mutually_exclusive_group()
+    subset.add_argument("--pits", action="store_true", help="check PitReview merges, cockpit markers, rear view and light spill")
     subset.add_argument("--stages", action="store_true")
     subset.add_argument("--browser", action="store_true")
     subset.add_argument("--mac-setup", action="store_true", help="check MenuReview --setup-tour --shipping small hd")
@@ -50,7 +51,16 @@ def main():
     failures = []
     count = 0
     portable = args.portable_browser or args.portable_setup or args.portable_garage
-    if args.compact_garage:
+    if args.pits:
+        for group,key,_,_ in rows:
+            if group not in ("Pit lanes","Cockpit and chase"):
+                continue
+            file = args.directory / (key.removeprefix("radar")+".png")
+            issue = compare(tour / "shots" / f"small-{key}.jpg",file) if file.is_file() else "missing"
+            count += 1
+            if issue:
+                failures.append(f"{key}: {issue}")
+    elif args.compact_garage:
         for state in ("first","last","graphics","done","returned"):
             file = args.directory / f"{state}-568.png"
             issue = compare(tour / "shots" / f"phone-tiny{state}.jpg",file) if file.is_file() else "missing"
@@ -124,7 +134,7 @@ def main():
                     failures.append(f"{profile}: loading controls shifted")
                 if profile != "compact" and not change.getbbox():
                     failures.append(f"{profile}: missing circuit")
-    for key in sorted([] if args.repeat or portable or args.mac_setup or args.compact_garage else keys):
+    for key in sorted([] if args.pits or args.repeat or portable or args.mac_setup or args.compact_garage else keys):
         if args.stages and key.split("-", 1)[1] not in stages | {"pass", "settling"}:
             continue
         if args.browser:

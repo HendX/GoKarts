@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 174
+# Platform readiness · local playtest cycle 175
+
+## Validation delta · 175
+
+Mac release tests ran 565 cases with three skips and zero failures. iOS and tvOS device and simulator links passed. Phone, tablet and TV evidence is Mac-hosted layout projection only. Windows code ran through the Mac TrialAdapter and rendered 18 layouts. Native Windows, Steam, Android and console readiness unchanged. No new hardware, commercial or certification claims.
 
 ## Validation delta · 174
 

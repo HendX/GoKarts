@@ -1,8 +1,8 @@
 #!/bin/bash
 # Run in project root after swift test -c release, so @testable is available.
 set -eu
-case "$1" in BrowserReview|StageReview|BrandReview|PresentationReview|VenueReview|DecalReview|ControllerReview|IndoorRivals|IndoorSteering|LightReview|WallReview|GridReview|HeroReview|StudioReview|ImpactReview|RunoffReview|ConsumerReview|MobileReview|CanberraTiming|CanberraLap|RentalPlans|AdelaideReview|DistrictReview|StickReview|SteeringReview|AccessReview|Audio|PassBy|Starts|Traffic|RaceCost|Profile|Cadence|SteeringCadence|Transfer|Rentals|Contacts|Sprint|CornerExit|SprintAudit|ContactView|LoadTrace|IndoorGeometry|FramePacing|MenuReview|FleetReview|RigControl|Rim|PoseReview|SiteReview|MonartoReview|CircuitReview|CornerReview) ;; *) exit 2 ;; esac
+case "$1" in BrowserReview|PitReview|StageReview|BrandReview|PresentationReview|VenueReview|DecalReview|ControllerReview|IndoorRivals|IndoorSteering|LightReview|WallReview|GridReview|HeroReview|StudioReview|ImpactReview|RunoffReview|ConsumerReview|MobileReview|CanberraTiming|CanberraLap|RentalPlans|AdelaideReview|DistrictReview|StickReview|SteeringReview|AccessReview|Audio|PassBy|Starts|Traffic|RaceCost|Profile|Cadence|SteeringCadence|Transfer|Rentals|Contacts|Sprint|CornerExit|SprintAudit|ContactView|LoadTrace|IndoorGeometry|FramePacing|MenuReview|FleetReview|RigControl|Rim|PoseReview|SiteReview|MonartoReview|CircuitReview|CornerReview) ;; *) exit 2 ;; esac
 extra=()
-case "$1" in ControllerReview|VenueReview|IndoorRivals|PresentationReview|Traffic|RaceCost|MobileReview|MenuReview|FleetReview|CornerReview) extra=(Tools/Validation/ReviewPilot.swift) ;; esac
+case "$1" in PitReview|ControllerReview|VenueReview|IndoorRivals|PresentationReview|Traffic|RaceCost|MobileReview|MenuReview|FleetReview|CornerReview) extra=(Tools/Validation/ReviewPilot.swift) ;; esac
 swiftc -O -Xfrontend -disable-sandbox -Xcc -fmodule-map-file=.build/release/Optics.build/module.modulemap -lc++ -I .build/release/Modules -module-cache-path .build/cache -parse-as-library "Tools/Validation/$1.swift" ${extra[@]+"${extra[@]}"} @.build/release/Apex.product/Objects.LinkFileList -o ".build/check-$1"
 ".build/check-$1" "${@:2}"

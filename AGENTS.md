@@ -1,5 +1,7 @@
 # One game across platforms
 
+For pit and proximity changes run PitReview --sessions and compare_tour.py --pits per the tour guide. Check queue slots on both sides of station zero and wait for the real beam. Exercise inactive launch through StageReview --input for controller changes.
+
 For qualifying changes compare Hindmarsh Grand Prix and five-minute Custom with eight karts. Check both directions, out lap exclusion, return and timeout with identical best times, and checkpoint grid restoration. Run StageReview with --input for startup changes and CornerReview with --shoulders for rear checks.
 
 Before changing behaviour, content or presentation, identify its authoritative shared implementation. Fix common causes there. Reuse the game rules, assets, screen composition and interaction state across Apple, Windows and future authorised console targets. Adapt to active input, dimensions, accessibility and measured hardware capabilities. Keep native APIs in adapters. Preserve fidelity and performance.
