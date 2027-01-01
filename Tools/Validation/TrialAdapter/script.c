@@ -48,7 +48,7 @@ int emuPump(EmuWindow *o) {
     switch(tick){
     case 2:case 3:return 65;
     case 5:case 7:case 13:case 28:return 3;
-    case 9:case 11:return 33;
+    // Confirming a circuit now focuses Start directly.
     case 15:return 129;
     case 17:return 0;
     case 26:return 257;

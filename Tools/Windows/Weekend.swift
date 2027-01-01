@@ -9,7 +9,7 @@ final class Weekend {
         case garage = "Garage", kit, body, helmet, suit, equip, number, details = "Customise", discard = "Discard"
         case trial = "Time Trial", quick = "Quick Race", event = "Race Event", settings = "Settings"
         case preset = "Event", rules = "Event rules", qualifier, second, scoring, finale
-        case start = "Start", grid, length, format, ai, traffic = "Traffic"
+        case circuit = "Circuit", start = "Start", grid, length, format, ai, traffic = "Traffic"
         case controls, display, steering = "Steering", audio, kart = "Kart", opponents = "Opponents", cues = "Race cues", menu = "Menu"
         case camera = "Camera", volume = "Master", hud = "HUD", units = "Speed", back = "Back"
         case continueEvent = "Resume event"
@@ -171,9 +171,31 @@ final class Weekend {
         if let selected = browser.layout { select(selected) }
         refreshCheckpoint()
     }
+    // Keep one speculative course. Do not touch saves, race state or
+    // the GPU scene for every card crossed while holding a direction.
+    private var previewRoute: (id:String, course:Course)?
+    private var pendingRoute: String?
+    private var dwell: Float = 0
+    private var editingCircuit = false
+    var sceneID: String { previewRoute?.id ?? layout }
+    var sceneCourse: Course { previewRoute?.course ?? course }
+
+    private func updatePreview(_ seconds:Float) {
+        guard let id = browser.layout else { return }
+        if pendingRoute != id { pendingRoute = id; dwell = 0 }
+        guard id != sceneID else { return }
+        dwell += min(0.1,max(0,seconds))
+        guard dwell >= 0.16 else { return }
+        if id == layout { previewRoute = nil }
+        else if let track = Routes.circuit(id) { previewRoute = (id,Course(track)) }
+        previewSeconds = 0
+    }
+
     private func select(_ id:String) {
-        guard id != layout, let track = Routes.circuit(id) else { return }
-        course = Course(track)
+        guard id != layout else { return }
+        if let previewRoute, previewRoute.id == id { course = previewRoute.course }
+        else if let track = Routes.circuit(id) { course = Course(track) }
+        else { return }
         layout = id
         previewSeconds = 0
         run = SoloRun(course:course,racing:true,laps:3,difficulty:.club,storage:nil)
@@ -194,8 +216,12 @@ final class Weekend {
         switch browser.send(command) {
         case .exit:
             browser.restore(layout:layout)
-            home()
-        case .select(let id): select(id); show(.setup)
+            if editingCircuit { show(.setup) } else { home() }
+        case .select(let id):
+            select(id)
+            let landing = SetupFocus.landing(editing:editingCircuit)
+            show(.setup)
+            focus = items.firstIndex(of:landing == .launch ? .start : .circuit) ?? 0
         case .stay: break
         }
     }
@@ -285,8 +311,8 @@ final class Weekend {
         return run.field?.playerCooldown?.pose ?? run.drive.pose
     }
     func previewPose(_ offset:Float) -> Pose {
-        let length = course.lap.track.length
-        return course.lap.pose(at:(previewSeconds*8+length+offset).truncatingRemainder(dividingBy:length))
+        let length = sceneCourse.lap.track.length
+        return sceneCourse.lap.pose(at:(previewSeconds*8+length+offset).truncatingRemainder(dividingBy:length))
     }
     private let storage: UserDefaults?
     init(_ storage:UserDefaults? = nil) {
@@ -319,13 +345,14 @@ final class Weekend {
         case .venues: return []
         case .garage: return Self.garageItems
         case .setup:
-            if mode == .trial { return [.traffic,.start,.back] }
+            let picker: [Item] = browser.entries.isEmpty ? [] : [.circuit]
+            if mode == .trial { return picker + [.traffic,.start,.back] }
             var rows = RaceSetupField.allCases.map(Self.item)
             if mode == .event {
                 rows.append(.preset)
                 if preset == .custom { rows.append(.rules) }
             }
-            return rows + [.start,.back]
+            return picker + rows + [.start,.back]
         case .rules: return RaceMeeting.Rules.Field.allCases.map(Self.option) + [.back]
         case .settings: return Self.sections.map(\.item) + [.back]
         case .section(.controls): return [.steering,.back]
@@ -389,7 +416,16 @@ final class Weekend {
         default: return nil
         }
     }
-    func show(_ page: Page, _ index: Int = 0) { self.page = page; focus = index }
+    func show(_ page: Page, _ index: Int = 0) {
+        if page != .venues {
+            if previewRoute != nil { previewSeconds = 0 }
+            previewRoute = nil
+            pendingRoute = nil
+            editingCircuit = false
+        }
+        self.page = page
+        focus = index
+    }
     private func returnHome(to item:Item) {
         show(.home)
         focus = items.firstIndex(of:item) ?? 0
@@ -484,7 +520,7 @@ final class Weekend {
         }
         if action == .up || action == .down {
             kitStart = nil
-            focus = (focus + rows.count + (action == .down ? 1 : -1)) % rows.count
+            focus = SetupFocus.move(focus,by:action == .down ? 1 : -1,count:rows.count)
             mixer.trigger(.browse)
             return
         }
@@ -494,6 +530,10 @@ final class Weekend {
         let step = action == .left ? -1 : 1
         mixer.trigger(action == .confirm ? .confirm : .browse)
         switch item {
+        case .circuit:
+            editingCircuit = true
+            browser.restore(layout:layout)
+            show(.venues)
         case .trial,.quick,.event: mode = Mode.allCases[focus]; show(browser.entries.isEmpty ? .setup : .venues)
         case .continueEvent:
             guard let saved = checkpoint else { return }
@@ -589,7 +629,8 @@ final class Weekend {
     }
     func advance(_ seconds: Float,_ input: Controls,digital: Bool, thumbstick: Bool = false) {
         if page == .garage && !cockpit && items[focus] != .number { angle = (angle+min(seconds,0.1)*0.28).truncatingRemainder(dividingBy:2 * .pi) }
-        if preview { previewSeconds = (previewSeconds+min(0.1,seconds)).truncatingRemainder(dividingBy:course.lap.track.length/8) }
+        if page == .venues { updatePreview(seconds) }
+        if preview { previewSeconds = (previewSeconds+min(0.1,seconds)).truncatingRemainder(dividingBy:sceneCourse.lap.track.length/8) }
         if page == .results && pending {
             if let event = meeting {
                 if let scored = run.resolveMeeting(event) { classify(scored,after:event) }

@@ -273,10 +273,12 @@ final class Overlay {
             let detail = game.venue?.settings.first ?? ""
             text([game.venue?.states.first ?? "Australia",detail,"Electric"].filter { !$0.isEmpty }.joined(separator:"   /   ").uppercased(),765,185,18,orange)
             if let venue = game.venue, venue.layouts.count > 1 {
-                let variant = game.layout.components(separatedBy:" · ").last ?? game.layout
+                let variant = WorldCircuit(rawValue:game.layout)?.routeLabel ?? game.layout
                 text(variant,765,275,18,cyan)
             }
-            route(V(928,439),1.65)
+            // Preserve the orientation and sector colours from the picker.
+            if outlines[game.layout] != nil { outline(game.layout,928,443,292,cream) }
+            else { route(V(928,439),1.65) }
             if game.timeLimit {
                 box(704,615,469,46,0xe4111109,cut:11)
                 text(RaceFormat.timedHint,730,626,19,cream)
@@ -358,8 +360,11 @@ final class Overlay {
             text(pad ? "LB / RB   Rotate      Y   Camera" : "Q / E   Rotate      C   Camera",1180,101,18,cream,right:true)
         }
         let rows = game.items
+        // Keep the final action inside the safe frame even with Custom rules.
+        let setupStride = min(70,540/max(1,rows.count))
+        let setupTop = min(240,674-setupStride*rows.count)
         for (i,item) in rows.enumerated() {
-            let on = game.focus == i, y = results ? 392+i*72 : eventSetup ? 183+i*62 : 240+i*70
+            let on = game.focus == i, y = results ? 392+i*72 : game.page == .setup ? setupTop+i*setupStride : 240+i*70
             let x = results ? 768 : 72
             let ink = on ? green : cream
             if game.page == .garage {
@@ -371,6 +376,12 @@ final class Overlay {
                     text("<   "+value+"   >",x+431,top+11,18,ink,right:true)
                 }
                 if on { box(x,top+38,445,4,orange) }
+                continue
+            }
+            if item == .circuit {
+                box(x,y+4,489,52,on ? cream : 0xd811100a,cut:11)
+                text(game.title(item),x+24,y+17,20,ink)
+                text(game.venueName+"   >",x+460,y+18,19,ink,right:true)
                 continue
             }
             if (game.page == .setup || game.page == .rules) && setupRow(game,item,y,on) { continue }
@@ -393,6 +404,12 @@ final class Overlay {
             if let value = game.value(item) {
                 text("<  "+value+"  >",x+397,y+20,20,ink,right:true)
             } else if on { text(">>",x+382,y+17,24,ink) }
+        }
+        if game.page == .setup || game.page == .rules {
+            box(747,28,493,42,0xd9100d09,cut:10)
+            text(pad ? "D-pad   Move / adjust     A   Select     B   Back" :
+                 "Arrows   Move / adjust     Enter   Select     Esc   Back",1215,40,15,cream,right:true)
+            return
         }
         box(747,28,493,42,0xd9100d09,cut:10)
         text(pad ? "D-pad   Move      A   Select      B   Back      Y   Camera" :

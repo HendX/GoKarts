@@ -262,13 +262,13 @@ extension CoreSmoke {
         var installedTints = [String:String]()
         var world = Venue.hindmarsh.rawValue
         func prepare(_ game:Weekend) throws {
-            if world != game.layout {
-                let blob = try Data(contentsOf:root.appendingPathComponent(Routes.file(game.layout)),options:.mappedIfSafe)
+            if world != game.sceneID {
+                let blob = try Data(contentsOf:root.appendingPathComponent(Routes.file(game.sceneID)),options:.mappedIfSafe)
                 guard blob.withUnsafeBytes({ emuWorld($0.bindMemory(to:UInt8.self).baseAddress,$0.count) }) != 0 else {
-                    throw Failure("Could not load "+game.layout)
+                    throw Failure("Could not load "+game.sceneID)
                 }
-                world = game.layout
-                overlay.map = TrialFrame(game.course.lap.track,north:overlay.previews[game.layout]!.north)
+                world = game.sceneID
+                overlay.map = TrialFrame(game.sceneCourse.lap.track,north:overlay.previews[game.sceneID]!.north)
             }
             let colours = game.displayedTints
             if installed == game.displayedKit && colours == installedTints { return }
@@ -311,7 +311,7 @@ extension CoreSmoke {
             overlay.draw(game,pad:padHints)
             ekOverlay(overlay.pixels)
             func road(_ index:Int,_ p:Pose) {
-                let track = game.course.lap.track
+                let track = game.sceneCourse.lap.track
                 let slope = track.gradient(at:p.point,station:p.station)
                 ekRoad(Int32(index),track.height(at:p.point,station:p.station),slope.x,slope.y,game.angle,Int32(game.displayedNumber))
             }
@@ -417,7 +417,16 @@ extension CoreSmoke {
                     // Exercise the same direction and Back route as a player.
                     test.act(.up); test.act(.right)
                     precondition(test.browser.choosingLayout && test.browser.layout == venue.layouts[1])
+                    let saved = preferences.string(forKey:"garage.layout.v1")
+                    test.advance(0.08,Controls(),digital:false)
+                    precondition(test.sceneID == test.layout)
+                    test.advance(0.09,Controls(),digital:false)
+                    precondition(test.sceneID == venue.layouts[1] && test.sceneID != test.layout)
+                    precondition(preferences.string(forKey:"garage.layout.v1") == saved)
+                    let began = ProcessInfo.processInfo.systemUptime
                     try snap(test,608)
+                    report("Preview world upload and offscreen capture ms "+String((ProcessInfo.processInfo.systemUptime-began)*1000))
+                    precondition(world == venue.layouts[1])
                     test.act(.confirm)
                     precondition(test.page == .setup && test.layout == venue.layouts[1])
                     test.act(.back)
@@ -444,7 +453,8 @@ extension CoreSmoke {
                 test.act(.confirm)
                 precondition(test.layout == key && test.page == .setup)
                 if i == 14 { try snap(test,109) }
-                test.act(.up); test.act(.up); test.act(.confirm)
+                precondition(test.items[test.focus] == .start)
+                test.act(.confirm)
                 precondition(test.page == .driving && test.run.mapCars.count == 3)
                 try snap(test,110+i)
                 test.act(.back); test.act(.up); test.act(.confirm); test.act(.confirm)
@@ -458,6 +468,11 @@ extension CoreSmoke {
             report("Loaded and rendered all \(entries.flatMap(\.layouts).count) layouts with mixed garage parts")
             try prepare(game)
             try journeys(entries) { game,id in
+                // Journeys can now switch scenes before a race. Bind the same
+                // world as the interactive frame before submitting the camera.
+                do { try prepare(game) }
+                catch { preconditionFailure("Journey frame \(id) failed to load \(game.sceneID): \(error)") }
+                precondition(world == game.sceneID)
                 submit(game,false)
                 let d = game.run.drive, p = game.visiblePose
                 emuCapture(Int32(id),game.cameraMode,p.point.x,p.point.y,p.forward.x,p.forward.y,d.motion.roadAngle/0.46,d.elapsed,Float(abs(p.kmh)))
