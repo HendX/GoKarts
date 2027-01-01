@@ -1,7 +1,7 @@
 import RacingCore
 import Foundation
 
-enum DrivePanel { case options, track, bend, tools, car, display, lapTimes }
+enum DrivePanel { case options, track, bend, tools, car, lapTimes }
 
 extension Session {
     static func onGrid(storage: UserDefaults? = nil) -> Session {
@@ -33,6 +33,11 @@ extension Session {
         var view = lab?.scene ?? scene
         if lab == nil && driving {
             view.timingScreenData = TimingScreenData(drive,trial)
+            if let race = raceEvent, eventMode == .race, second == nil {
+                view.timingScreenData.update(race,position:race.position(playerDistance:playerDistance),
+                                             qualifying:meeting?.qualifying == true,driver:drive)
+            }
+            view.lapElapsed = drive.awaitingTimingLine ? 0 : drive.elapsed
             view.emission = WheelEmission(drive)
             sampleKarts(&view,local:drive,other:second?.drive)
         }

@@ -2,7 +2,7 @@
 # Local release rehearsal. No credentials, uploads or changes to store records.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-version=$(plutil -extract CFBundleShortVersionString raw Tools/Info.plist)
+version=$(python3 -B Tools/Validation/apple_version.py)
 python3 -B Tools/Validation/research.py --check
 python3 -B Tools/Validation/registry.py
 python3 -B -m unittest discover -s Tools/Validation -p test_research.py

@@ -160,8 +160,17 @@ final class PauseMenuTests: XCTestCase {
     }
 
     @MainActor func testControllerScrollsTheEntireCircuitCatalogueAndReturnsFromGarage() throws {
+        try checkCatalogue(.development,horizontal:false)
+        try checkCatalogue(GameFeatures(edition:.circuitPreview),horizontal:true)
+    }
+
+    @MainActor private func checkCatalogue(_ features: GameFeatures,horizontal: Bool) throws {
         _ = NSApplication.shared
-        let s = Session.mainMenu(storage:nil)
+        let s = Session.mainMenu(storage:nil,features:features)
+        let next = horizontal ? SIMD2(1,0) : SIMD2(0,1)
+        func offset(_ scroll: NSScrollView) -> CGFloat {
+            horizontal ? scroll.documentVisibleRect.minX : scroll.documentVisibleRect.minY
+        }
         s.chooseMode(.trial)
         let host = NSHostingView(rootView:Dashboard(session:s,preview:false).frame(width:1000,height:700))
         host.frame = CGRect(x:0,y:0,width:1000,height:700)
@@ -176,13 +185,38 @@ final class PauseMenuTests: XCTestCase {
         }
         layout()
         let scroll = try XCTUnwrap(scrollView(host))
+        if horizontal {
+            XCTAssertFalse(scroll.hasHorizontalScroller)
+            XCTAssertFalse(scroll.hasVerticalScroller)
+            let strip = scroll.convert(scroll.bounds,to:host)
+            XCTAssertEqual(strip.minX,host.bounds.minX,accuracy:1)
+            XCTAssertEqual(strip.maxX,host.bounds.maxX,accuracy:1)
+        }
         for site in s.trackSites.dropFirst() {
-            s.moveMenuFocus(SIMD2(0,1))
+            s.moveMenuFocus(next)
             layout()
             XCTAssertEqual(s.eventTrack.siteName,site.siteName)
+            if horizontal && site.isMoorePark {
+                let tile = s.nav.focus
+                s.moveMenuFocus(SIMD2(0,-1))
+                layout()
+                XCTAssertNotEqual(s.nav.focus,tile)
+                s.moveMenuFocus(SIMD2(1,0))
+                layout()
+                XCTAssertTrue(s.eventTrack.isMoorePark)
+                XCTAssertNotEqual(s.eventTrack,site)
+                s.moveMenuFocus(SIMD2(0,1))
+                layout()
+                XCTAssertEqual(s.nav.focus,tile)
+            }
+            if horizontal {
+                let rect = try XCTUnwrap(s.nav.focusedFrame)
+                XCTAssertGreaterThanOrEqual(rect.minX,0)
+                XCTAssertLessThanOrEqual(rect.maxX,host.bounds.width)
+            }
         }
-        XCTAssertGreaterThan(scroll.documentVisibleRect.minY,0)
-        let bottom = scroll.documentVisibleRect.minY
+        XCTAssertGreaterThan(offset(scroll),0)
+        let end = offset(scroll)
         XCTAssertLessThan(try XCTUnwrap(s.nav.focusedFrame).maxY,host.bounds.height)
         s.activateMenuItem()
         layout()
@@ -191,13 +225,18 @@ final class PauseMenuTests: XCTestCase {
         layout()
         XCTAssertEqual(s.eventTrack,s.trackSites.last)
         let returning = try XCTUnwrap(scrollView(host))
-        XCTAssertEqual(returning.documentVisibleRect.minY,bottom,accuracy:2)
+        XCTAssertEqual(offset(returning),end,accuracy:2)
         for site in s.trackSites.reversed().dropFirst() {
-            s.moveMenuFocus(SIMD2(0,-1))
+            s.moveMenuFocus(.zero &- next)
             layout()
             XCTAssertEqual(s.eventTrack.siteName,site.siteName)
+            if horizontal {
+                let rect = try XCTUnwrap(s.nav.focusedFrame)
+                XCTAssertGreaterThanOrEqual(rect.minX,0)
+                XCTAssertLessThanOrEqual(rect.maxX,host.bounds.width)
+            }
         }
-        XCTAssertLessThan(returning.documentVisibleRect.minY,4)
+        XCTAssertLessThan(offset(returning),4)
     }
 
     @MainActor func testControllerPreviewsAndExplicitlyStartsThroughTheHostedGarage() throws {
@@ -274,7 +313,7 @@ final class PauseMenuTests: XCTestCase {
         s.enterGarage()
         s.startEvent()
         s.pauseMenu()
-        XCTAssertEqual(s.eventMenuActions,[.resume,.settings,.exit])
+        XCTAssertEqual(s.eventMenuActions,[.resume,.settings,.restart,.exit])
         s.moveMenuFocus(SIMD2(0,1))
         s.activateMenuItem()
         for action in [EventMenuAction.assists,.ghosts] {
@@ -286,8 +325,31 @@ final class PauseMenuTests: XCTestCase {
         s.menuBack()
         XCTAssertEqual(s.selectedEventAction,.settings)
         s.moveMenuFocus(SIMD2(0,1))
+        XCTAssertEqual(s.selectedEventAction,.restart)
+        s.activateMenuItem()
+        XCTAssertTrue(s.menu.isEmpty)
+        s.pauseMenu()
+        XCTAssertEqual(s.selectedEventAction,.resume)
+        for _ in 0..<3 { s.moveMenuFocus(SIMD2(0,1)) }
         s.activateMenuItem()
         XCTAssertEqual(s.menu,[.home])
+    }
+
+    func testIntermissionRowsAreReversibleAndBounded() {
+        for (paused,next,expected): (Bool,Bool,[EventMenuAction]) in [
+            (true,false,[.resume,.settings,.restart,.exit]),
+            (false,true,[.nextRound,.restart,.settings,.exit]),
+            (false,false,[.restart,.settings,.exit])
+        ] {
+            let rows = EventMenuAction.mobileRows(paused:paused,hasNext:next)
+            XCTAssertEqual(rows,expected)
+            XCTAssertEqual(rows.first?.moving(-1,in:rows),rows.first)
+            XCTAssertEqual(rows.last?.moving(1,in:rows),rows.last)
+            for (a,b) in zip(rows,rows.dropFirst()) {
+                XCTAssertEqual(a.moving(1,in:rows),b)
+                XCTAssertEqual(b.moving(-1,in:rows),a)
+            }
+        }
     }
 
     func testHeldInputRestartsAndExitsUsingTheVisibleRows() {

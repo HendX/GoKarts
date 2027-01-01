@@ -1,61 +1,106 @@
 import SwiftUI
 import GameController
 import AVFAudio
+import MetalKit
+import os
 import RacingCore
 
 @main struct KartMobile: App {
     @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var club = ClubStore.shared
     @StateObject private var session = MobileSession()
+    @State private var showingTitle = true
 
     var body: some SwiftUI.Scene {
         WindowGroup {
             ZStack {
                 Color.base.ignoresSafeArea()
-                switch session.phase {
-                case .menu: GridMenu(session:session).background { CircuitLivery().ignoresSafeArea() }
-                case .loading:
+                if session.settingsOpen {
                     CircuitLivery().ignoresSafeArea()
-                    HStack(spacing:24) {
-                        VStack(alignment:.leading,spacing:15) {
-                            Image("Wordmark").resizable().scaledToFit().frame(height:60)
-                            Text(session.loadingTrack?.consumerTitle ?? "").font(.largeTitle.bold().italic())
-                            ProgressView("Preparing circuit").tint(Color.racingOrange)
-                            Button("Cancel") { session.exit() }.frame(minHeight:44)
-                        }.foregroundStyle(Color.racingCream)
-                        if let track = session.loadingTrack {
-                            RouteOutline(track:track).frame(maxWidth:330,maxHeight:210)
+                    RaceSettings(session:session)
+                } else {
+                    switch session.phase {
+                    case .menu:
+                        LaunchMenu(showingTitle:$showingTitle) {
+                            GridMenu(session:session)
                         }
-                    }.padding(30).modifier(PadMenu { if $0 == .back { session.exit() } })
-                case .failed:
-                    VStack {
-                        Text(session.message)
-                        Button("Return to grid") { session.exit() }
-                    }
-                default:
-                    DriveView(session:session).ignoresSafeArea()
-                    if let run = session.run {
-                        if session.phase == .driving {
-                            Instruments(session:session,run:run)
-                        } else {
-                            Color.black.opacity(0.58).ignoresSafeArea()
-                            CircuitLivery().ignoresSafeArea().allowsHitTesting(false)
-                            Intermission(session:session,run:run)
+                    case .loading:
+                        CircuitLivery().ignoresSafeArea()
+                        HStack(spacing:24) {
+                            VStack(alignment:.leading,spacing:15) {
+                                Image("Wordmark").resizable().scaledToFit().frame(height:60)
+                                Text(session.loadingTrack?.consumerTitle ?? "").font(.largeTitle.bold().italic())
+                                ProgressView("Preparing circuit").tint(Color.racingOrange)
+                                Button("Cancel") { session.exit() }.frame(minHeight:44)
+                            }.foregroundStyle(Color.racingCream)
+                            if let circuit = session.loadingCircuit {
+                                CircuitShowcase(circuit:circuit,still:reduceMotion).frame(maxWidth:330,maxHeight:210)
+                            } else {
+                                Color.clear.frame(maxWidth:330,maxHeight:210)
+                            }
+                        }.padding(30)
+                        #if os(tvOS)
+                        .onExitCommand { session.exit() }
+                        #else
+                        .modifier(PadMenu { if $0 == .back { session.exit() } })
+                        #endif
+                    case .failed:
+                        CircuitLivery().ignoresSafeArea()
+                        VStack(spacing:18) {
+                            Text("Session interrupted").font(.title.bold().italic())
+                            Text(session.message).multilineTextAlignment(.center)
+                            Button("Main Menu") { session.exit() }
+                                .frame(minHeight:44).tint(.racingOrange)
+                                #if !os(tvOS)
+                                .modifier(PadMenu { if $0 == .back || $0 == .accept { session.exit() } })
+                                #endif
+                        }.foregroundStyle(Color.racingCream).padding(24).frame(maxWidth:580)
+                    default:
+                        DriveView(session:session).ignoresSafeArea()
+                        if let run = session.run {
+                            if session.phase == .driving {
+                                Instruments(session:session,run:run,clock:session.hud)
+                                #if os(iOS)
+                                    .defersSystemGestures(on:.bottom)
+                                #endif
+                            } else {
+                                Color.black.opacity(0.58).ignoresSafeArea()
+                                CircuitLivery().ignoresSafeArea().allowsHitTesting(false)
+                                if session.classifying, let meeting = session.meeting {
+                                    VStack(spacing:16) {
+                                        Text(meeting.rounds[meeting.index].title.uppercased())
+                                            .font(.title.bold().italic()).foregroundStyle(Color.racingCream)
+                                        ProgressView("Finishing the field").tint(Color.racingOrange)
+                                    }
+                                    #if os(tvOS)
+                                    .focusable().focusEffectDisabled().onExitCommand { }
+                                    #endif
+                                } else {
+                                    Intermission(session:session,run:run)
+                                }
+                            }
                         }
                     }
                 }
             }
-            .tint(.acid).preferredColorScheme(.dark)
             #if os(tvOS)
-            .onExitCommand(perform:session.phase == .driving || session.phase == .loading ? {
-                if session.phase == .driving { session.pause() }
-                else if session.phase == .loading { session.exit() }
-            } : nil)
-            #else
+            .frame(maxWidth:.infinity,maxHeight:.infinity)
+            #endif
+            .tint(.acid).preferredColorScheme(.dark)
+            #if os(iOS)
             .statusBarHidden()
             .persistentSystemOverlays(.hidden)
             #endif
-            .task { await club.activate() }
+            .task {
+                #if DEBUG
+                print("[Launch] entitlement check started")
+                #endif
+                await club.activate()
+                #if DEBUG
+                print("[Launch] entitlement check finished")
+                #endif
+            }
             .onChange(of:club.equipped,initial:true) { _,value in session.identity = value }
             .onChange(of:phase,initial:true) { _,value in session.focus(value == .active) }
             .onReceive(NotificationCenter.default.publisher(for:AVAudioSession.interruptionNotification)) { notification in
@@ -67,7 +112,11 @@ import RacingCore
             .onReceive(NotificationCenter.default.publisher(for:ProcessInfo.thermalStateDidChangeNotification)) { _ in session.thermalChanged() }
             .onReceive(NotificationCenter.default.publisher(for:AVAudioSession.mediaServicesWereResetNotification)) { _ in session.resetAudio() }
             .onReceive(NotificationCenter.default.publisher(for:.GCControllerDidDisconnect)) { note in
+                #if os(tvOS)
+                if let device = note.object as? GCController, session.raceController === device { session.pause() }
+                #else
                 if (note.object as? GCController)?.extendedGamepad != nil { session.pause() }
+                #endif
                 session.objectWillChange.send()
             }
             .onReceive(NotificationCenter.default.publisher(for:.GCControllerDidConnect)) { _ in session.objectWillChange.send() }
@@ -75,423 +124,963 @@ import RacingCore
     }
 }
 
+struct MobileShowroom: View {
+    let identity: DriverLook
+    let frozen: Bool
+    var track: EventTrack = .kart(.hindmarsh)
+    var traffic: TrialTraffic? = nil
+    var night = false
+    @State private var assets: (Course,MetalRenderer)?
+    private static let preparation = DispatchQueue(label:"Apex.showroom",qos:.utility)
+
+    var body: some View {
+        ZStack {
+            if let (course,renderer) = assets {
+                HomeRace(scene:scene(course),preview:false,frozen:frozen,traffic:traffic,renderer:renderer)
+                LinearGradient(colors:[Color.base,Color.base.opacity(0.55),Color.base.opacity(0.06)],
+                               startPoint:.leading,endPoint:.trailing)
+            }
+        }.task {
+            guard assets == nil else { return }
+            // Pipeline creation and asset reads are synchronous. Keep them off
+            // the cooperative executor and serialize rapid menu re-entry.
+            let cancelled = OSAllocatedUnfairLock(initialState:false)
+            let result: (Course,MetalRenderer)? = await withTaskCancellationHandler {
+                await withCheckedContinuation { continuation in
+                    Self.preparation.async {
+                        #if DEBUG
+                        print("[Launch] showroom preparation started")
+                        defer { print("[Launch] showroom preparation finished") }
+                        #endif
+                        guard !cancelled.withLock({ $0 }), let gpu = MTLCreateSystemDefaultDevice(),
+                              let renderer = try? MetalRenderer(gpu), !cancelled.withLock({ $0 }) else {
+                            continuation.resume(returning:nil)
+                            return
+                        }
+                        let course = Course(track:track.circuit(reverse:false,terrain:nil),.electric,versus:.electric,previewOnly:true)
+                        continuation.resume(returning:(course,renderer))
+                    }
+                }
+            } onCancel: { cancelled.withLock { $0 = true } }
+            if !Task.isCancelled { assets = result }
+        }
+    }
+
+    private func scene(_ course: Course) -> Scene {
+        var result = Scene(course:course,pose:course.lap.pose(at:0),camera:.chase,guide:false,compare:false,motion:Motion())
+        result.nightLighting = night
+        result.hero = true
+        result.showroomVehicle = .electric
+        result.wear(identity)
+        return result
+    }
+}
+
+/// Same option artwork for touch and TV, with platform-specific focus owners.
+struct RaceOptionLabel: View {
+    let title, value: String
+    var icon: String? = nil
+    let height: CGFloat
+    let active: Bool
+    var padConfirm = false
+
+    var body: some View {
+        let size = min(32,height*0.38)
+        HStack(spacing:height*0.2) {
+            if let icon {
+                Image(systemName:icon).frame(width:height*0.46)
+                    .foregroundStyle(active ? Color.paddockGreen : .racingOrange)
+            }
+            Text(title).font(.raceHeading(size))
+            Spacer(minLength:2)
+            if !value.isEmpty { Text(value).font(.system(size:size*0.91,weight:.semibold)) }
+            Image(systemName:active ? (padConfirm ? "a.circle.fill" : "chevron.right.2") : "chevron.right")
+                .font(.system(size:size*0.85,weight:.heavy))
+        }.lineLimit(1).minimumScaleFactor(0.7)
+         .padding(.horizontal,height*0.42).frame(maxWidth:.infinity,minHeight:height)
+         .raceTile(focused:active,checks:height*1.5)
+    }
+}
+
 #if !os(tvOS)
 private struct GridMenu: View {
+    @State private var padActive = false
     @ObservedObject var session: MobileSession
     @AppStorage("mobile.course") private var name = EventTrack.kart(.hindmarsh).name
     @AppStorage("mobile.mode") private var saved = GameMode.trial.rawValue
     @AppStorage("mobile.timed") private var timed = false
     @AppStorage("mobile.laps") private var laps = 3
+    @AppStorage("mobile.eventGrid") private var eventGrid = QuickGrid.four
+    @AppStorage("mobile.grid") private var quickGrid = QuickGrid.four
+    @AppStorage("mobile.traffic") private var traffic = TrialTraffic.solo
     @AppStorage("mobile.difficulty") private var difficulty = RaceDifficulty.club
     @State private var studio = false
-    @State private var region = "All"
-    private static let library = EventTrack.all.filter {
-        GameFeatures.shipping.admitsOffline($0)
-    }
-    private var entries: [EventTrack] {
-        Self.library.filter { region == "All" || $0.australianState == region }
-    }
+    @State private var browser = OfflineCircuits.menu(.kart(.hindmarsh))
+    private static let library = OfflineCircuits.library
+    private var layouts: [EventTrack] { OfflineCircuits.layouts(for:track) }
     @AppStorage("mobile.preset") private var preset = RaceMeeting.Preset.cup
-    @AppStorage("mobile.qualifier") private var qualifier = RaceMeeting.Rules.Qualifier.two
-    @AppStorage("mobile.secondGrid") private var second = RaceMeeting.Rules.SecondGrid.pair
-    @AppStorage("mobile.finale") private var finale = RaceMeeting.Rules.Finale.standard
-    @AppStorage("mobile.scoring") private var scoring = RaceMeeting.Rules.Scoring.classic
-    private var rules: RaceMeeting.Rules { .init(qualifier:qualifier,second:second,finale:finale,scoring:scoring) }
+    private var editor = MeetingEditor()
+    private var rules: RaceMeeting.Rules { editor.rules }
 
-    private func ruleRow<T: CaseIterable & RawRepresentable & Hashable>(_ name: String,_ selection: Binding<T>) -> some View where T.RawValue == String {
-        HStack {
-            Text(name).font(.subheadline.bold())
-            Spacer()
-            ForEach(Array(T.allCases),id:\.self) { value in
-                let on = selection.wrappedValue == value
-                Button { selection.wrappedValue = value } label: {
-                    Text(value.rawValue).font(.subheadline.bold().italic()).frame(minWidth:66,minHeight:44)
-                        .foregroundStyle(on ? Color.paddockGreen : Color.racingCream)
-                        .background(on ? Color.racingCream : Color.paddockGreen,in:RacePlate())
-                }.buttonStyle(.plain).accessibilityLabel(name+", "+value.rawValue)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-    }
-    private func cycle<T: CaseIterable & Equatable>(_ value: Binding<T>) {
-        let options = Array(T.allCases)
-        if let index = options.firstIndex(of:value.wrappedValue) {
-            value.wrappedValue = options[(index+1)%options.count]
-        }
+    private enum Page { case home, setup, circuits, rules }
+    @State private var page = Page.home
+    @State private var focus = 0
+    @State private var editingCircuit = false
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    private var track: EventTrack {
+        Self.library.first { $0.name == name } ?? Self.library.first ?? .kart(.hindmarsh)
     }
     private var event: Bool { saved == "Race Event" }
     private var mode: GameMode { event || saved == GameMode.race.rawValue ? .race : .trial }
     private var title: String { event ? "Race Event" : mode == .race ? "Quick Race" : "Time Trial" }
+    private var modeIndex: Int { event ? 2 : mode == .race ? 1 : 0 }
+
+    private struct Item {
+        let label: String
+        let symbol: String
+        let value: String
+        let change: (Int) -> Void
+        let stepper: Bool
+        init(_ label: String,_ symbol: String,_ value: String = "", stepper: Bool = false, change: @escaping (Int) -> Void) {
+            self.stepper = stepper
+            self.label = label
+            self.symbol = symbol
+            self.value = value
+            self.change = change
+        }
+    }
+
+    private func cycle<T: CaseIterable & Equatable>(_ value: Binding<T>,_ delta: Int) {
+        let options = Array(T.allCases)
+        if let i = options.firstIndex(of:value.wrappedValue) {
+            value.wrappedValue = options[(i+delta+options.count)%options.count]
+        }
+    }
+
+    private func open(_ destination: Page, at index: Int = 0) {
+        page = destination
+        focus = index
+    }
+
+    private func selectMode(_ key: String) {
+        if key == GameMode.trial.rawValue { session.restoreTrialLights() }
+        saved = key
+        browse(editing:false)
+    }
+
+    private func browse(editing: Bool) {
+        editingCircuit = editing
+        browser = OfflineCircuits.menu(track)
+        open(.circuits)
+    }
+
+    private func choose(_ site: EventTrack) {
+        name = site.name
+        open(.setup,at:editingCircuit ? 0 : itemsForSetup.count)
+    }
+
+    private func start() {
+        session.start(track,mode:mode,laps:laps,difficulty:difficulty,event:event,
+                      preset:preset,rules:rules,timed:timed,eventGrid:eventGrid)
+    }
+
+    private var home: [Item] {
+        var list = [
+            Item("Time Trial","stopwatch") { _ in selectMode(GameMode.trial.rawValue) },
+            Item("Quick Race","flag.checkered") { _ in selectMode(GameMode.race.rawValue) },
+            Item("Race Event","trophy.fill") { _ in selectMode("Race Event") }
+        ]
+        if let save = session.checkpoint, let site = save.resumeTrack(features:.mobile),
+           let next = save.restore(for:site,features:.mobile) {
+            list.append(Item("Resume","play.fill",next.rounds[next.index].title) { _ in session.continueMeeting(site) })
+        }
+        list.append(Item("Garage","paintbrush.fill") { _ in studio = true })
+        list.append(Item("Settings","slider.horizontal.3") { _ in session.settingsOpen = true })
+        return list
+    }
+
+    private var itemsForSetup: [Item] {
+        var list = [Item("Circuit","map",track.venueTitle) { _ in
+            browse(editing:true)
+        }]
+        let options = layouts
+        if options.count > 1 {
+            list.append(Item("Layout","point.topleft.down.to.point.bottomright.curvepath",OfflineCircuits.layoutName(track)) { delta in
+                let index = options.firstIndex(of:track) ?? 0
+                name = options[(index+delta+options.count)%options.count].name
+            })
+        }
+        if event {
+            list.append(Item("Format","trophy",preset.rawValue) { cycle($preset,$0) })
+            if preset == .custom {
+                list.append(Item("Event rules","list.number") { _ in open(.rules) })
+            }
+        }
+        if mode == .race {
+            let format = RaceFormat.local(timed:timed,amount:laps)
+            for field in RaceSetupField.allCases {
+                switch field {
+                case .format:
+                    list.append(Item(field.rawValue,"flag.checkered",RaceFormat.modeLabel(timed)) { _ in
+                        let next = format.selecting(timed:!timed)
+                        timed = next.timed
+                        laps = next.amount
+                    })
+                case .length:
+                    list.append(Item(field.rawValue,"timer",format.label,stepper:true) { delta in
+                        laps = RaceFormat.local(timed:timed,amount:laps).adjusted(by:delta).amount
+                    })
+                case .skill:
+                    list.append(Item(field.rawValue,"gauge.with.dots.needle.67percent",difficulty.rawValue) { cycle($difficulty,$0) })
+                case .grid:
+                    let grid = event ? $eventGrid : $quickGrid
+                    list.append(Item(field.rawValue,"person.2.fill",grid.wrappedValue.label) { cycle(grid,$0) })
+                }
+            }
+        } else {
+            list.append(Item("Traffic","person.2.fill",traffic.label) { cycle($traffic,$0) })
+        }
+        list.append(Item("Lights",session.nightLighting ? "moon.stars.fill" : "sun.max.fill",
+                         session.nightLighting ? "Night" : "Standard") { _ in session.toggleLights(trial:mode == .trial) })
+        return list
+    }
+
+    private var items: [Item] {
+        switch page {
+        case .home: return home
+        case .setup: return itemsForSetup
+        case .rules:
+            return RaceMeeting.Rules.Field.allCases.map { field in
+                let row = rules.choices(field)
+                let icon: String
+                switch field {
+                case .qualifier: icon = "stopwatch"
+                case .second: icon = "arrow.up.arrow.down"
+                case .scoring: icon = "list.number"
+                case .finale: icon = "flag.checkered"
+                }
+                return Item(field.rawValue,icon,row.titles[row.selected]) { editor.adjust(field,by:$0) }
+            }
+        case .circuits: return []
+        }
+    }
+
+    private func back() {
+        switch page {
+        case .home: break
+        case .setup: browse(editing:false)
+        case .circuits:
+            if editingCircuit { open(.setup) }
+            else { open(.home,at:modeIndex) }
+        case .rules: open(.setup,at:layouts.count > 1 ? 3 : 2)
+        }
+    }
+
+    private func venueAction(_ action: VenueMenu.Action) {
+        switch browser.send(action) {
+        case .select(let key):
+            if let site = Self.library.first(where:{ $0.name == key }) { choose(site) }
+        case .exit: back()
+        case .stay: break
+        }
+    }
+
+    private func handle(_ key: PadMenu.Key) {
+        guard !studio, !session.settingsOpen else { return }
+        padActive = true
+        if page == .circuits {
+            switch key {
+            case .previousMode: venueAction(.move(-1,0))
+            case .mode: venueAction(.move(1,0))
+            case .previous: venueAction(.move(0,-1))
+            case .next: venueAction(.move(0,1))
+            case .shorter, .longer: venueAction(.cycle(.state,key == .shorter ? -1 : 1))
+            case .accept: venueAction(.confirm)
+            case .back: venueAction(.back)
+            default: break
+            }
+            return
+        }
+        if key == .back { back(); return }
+        let list = items
+        let last = page == .home ? list.count-1 : list.count
+        switch key {
+        case .previous: focus = max(0,focus-1)
+        case .next: focus = min(last,focus+1)
+        case .accept:
+            if list.indices.contains(focus) { list[focus].change(1) }
+            else if page == .setup { start() }
+            else { back() }
+        case .mode, .previousMode:
+            if page != .home && list.indices.contains(focus) && !list[focus].value.isEmpty {
+                list[focus].change(key == .mode ? 1 : -1)
+            }
+        case .studio: studio = true
+        case .scoring: session.settingsOpen = true
+        case .shorter, .longer:
+            if page == .setup && mode == .race { laps = RaceFormat.local(timed:timed,amount:laps).adjusted(by:key == .shorter ? -1 : 1).amount }
+        case .difficulty: if page == .setup && mode == .race { cycle($difficulty,1) }
+        case .resumeEvent:
+            if let site = session.checkpoint?.resumeTrack(features:.mobile) { session.continueMeeting(site) }
+        default: break
+        }
+    }
+
+    private func tile(_ item: Item, active: Bool, height: CGFloat, large: Bool) -> some View {
+        HStack(spacing:4) {
+            if item.stepper {
+                Button { item.change(-1) } label: {
+                    Image(systemName:"minus").frame(width:48,height:height).background(Color.black.opacity(0.65),in:RacePlate())
+                }.disabled(laps <= RaceFormat.lengths.lowerBound).accessibilityLabel("Shorter race")
+            }
+            Button { item.change(1) } label: {
+                if large {
+                    GridAction(name:item.label,icon:item.symbol,height:height,detail:item.value,
+                               selected:active,padConfirm:padActive && session.gamepad != nil)
+                } else {
+                    RaceOptionLabel(title:item.label,value:item.value,icon:item.symbol,height:height,
+                                    active:active,padConfirm:padActive && session.gamepad != nil)
+                }
+            }
+            if item.stepper {
+                Button { item.change(1) } label: {
+                    Image(systemName:"plus").frame(width:48,height:height).background(Color.black.opacity(0.65),in:RacePlate())
+                }.disabled(laps >= RaceFormat.lengths.upperBound).accessibilityLabel("Longer race")
+            }
+        }.buttonStyle(.plain)
+    }
+
+    private func header(_ tight: Bool) -> some View {
+        Button(action:back) {
+            HStack(spacing:12) {
+                Image(systemName:"chevron.left").foregroundStyle(Color.racingOrange)
+                Text(page == .circuits ? title+"   /   Circuits" : page == .rules ? "Event rules" : title)
+                    .font(.raceHeading(tight ? 20 : 30))
+                Spacer()
+            }.frame(minHeight:44).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityHint("Go back")
+    }
+
+    private func choices(_ size: CGSize, tight: Bool) -> some View {
+        let list = items
+        let gap: CGFloat = tight ? 6 : 12
+        let head: CGFloat = page == .home ? min(92,size.height*0.15) : tight ? 44 : 60
+        let height = max(44,min(page == .home ? 74 : 60,(size.height-head-6)/CGFloat(list.count)-gap))
+        return VStack(alignment:.leading,spacing:gap) {
+            if page == .home {
+                Image("Wordmark").resizable().scaledToFit().frame(height:head)
+                    .rotationEffect(.degrees(-6)).padding(.leading,10).accessibilityLabel("Emu Karts")
+            } else { header(tight).frame(height:head) }
+            ScrollViewReader { reader in
+                ScrollView(.vertical,showsIndicators:false) {
+                    VStack(spacing:gap) {
+                        ForEach(list.indices,id:\.self) { i in
+                            tile(list[i],active:padActive && session.gamepad != nil && focus == i,height:height,large:page == .home).id(i)
+                        }
+                    }.padding(.bottom,5)
+                }.scrollBounceBehavior(.basedOnSize)
+                 .onChange(of:focus,initial:true) { _,i in
+                     if list.indices.contains(i) { reader.scrollTo(i) }
+                 }
+            }.id(page)
+             .frame(maxHeight:page == .home ? CGFloat(list.count)*(height+gap)-gap+5 : .infinity)
+        }
+    }
+
+
+
+    private func showcase(_ site: EventTrack, tight: Bool) -> some View {
+        VStack(alignment:.leading,spacing:tight ? 6 : 14) {
+            Text((site.australianState ?? "Australia").uppercased()+"   /   "+site.environment.uppercased()+"   /   ELECTRIC")
+                .tracking(2).font(.system(size:tight ? 11 : 15,weight:.heavy)).foregroundStyle(Color.racingOrange)
+            HStack {
+                Text(site.consumerTitle).font(.raceHeading(tight ? 30 : 50))
+                    .lineLimit(1).minimumScaleFactor(0.55)
+                if event {
+                    Spacer(minLength:0)
+                    RouteOutline(track:site).id(site).frame(width:tight ? 52 : 96,height:tight ? 36 : 64)
+                }
+            }
+            if page == .rules || (page == .setup && event) {
+                let meeting = RaceMeeting.make(preset,rules:rules,opponents:eventGrid.opponents)
+                EventSchedule(meeting:meeting,format:timed ? .minutes(laps) : .laps(laps),size:tight ? 12 : 17)
+                Text(meeting.customRules?.summary ?? preset.rule)
+                    .font(.system(size:tight ? 12 : 16,weight:.semibold)).lineLimit(2).minimumScaleFactor(0.7)
+                if preset != .grandPrix {
+                    Text(meeting.pointsSummary).font(.system(size:tight ? 11 : 15,weight:.bold))
+                        .lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Color.ice)
+                }
+                Spacer(minLength:0)
+            } else {
+                RouteOutline(track:site).id(site).padding(tight ? 10 : 20)
+                    .frame(maxWidth:.infinity,maxHeight:.infinity)
+            }
+            let done = page == .rules
+            let button = Item(done ? "Done" : "Start "+title,done ? "checkmark" : "flag.checkered") { _ in
+                if done { back() } else { start() }
+            }
+            tile(button,active:padActive && session.gamepad != nil && focus == items.count,height:tight ? 46 : 62,large:true)
+        }
+    }
 
     var body: some View {
         GeometryReader { box in
-            let tight = box.size.height < 425
-            let current = entries.first { $0.name == name } ?? entries[0]
-            HStack(spacing:tight ? 14 : 30) {
-                VStack(spacing:6) {
-                    HStack {
-                        HStack(spacing:4) {
-                            Image("Wordmark").resizable().scaledToFit()
-                        }.frame(height:tight ? 32 : 52).accessibilityLabel("Emu Karts")
-                        Spacer()
-                        Menu {
-                            ForEach(["All"]+Set(Self.library.compactMap(\.australianState)).sorted(),id:\.self) { state in
-                                Button(state) {
-                                    region = state
-                                    if !entries.contains(where:{ $0.name == name }), let first = entries.first { name = first.name }
-                                }
-                            }
-                        } label: {
-                            Label(region,systemImage:"mappin.and.ellipse").frame(minHeight:44)
-                        }
-                    }
-                    ScrollViewReader { reader in
-                        GeometryReader { viewport in
-                            let stride: CGFloat = tight ? 87 : 105
-                            let height = CircuitViewport.height(viewport.size.height,stride:stride,count:entries.count)
-                            ScrollView {
-                                VStack(spacing:5) {
-                                    ForEach(entries,id:\.self) { site in
-                                        let selected = current == site
-                                        Button { name = site.name } label: {
-                                            CircuitTile(site:site,kart:.electric,focused:selected,compact:true)
-                                                .frame(height:tight ? 82 : 100)
-                                        }.id(site).buttonStyle(.plain)
-                                    }
-                                }
-                            }.frame(height:height)
-                            .onAppear { reader.scrollTo(current,anchor:.center) }
-                            .onChange(of:current) { _,choice in reader.scrollTo(choice,anchor:.center) }
-                            .modifier(PadMenu { key in
-                                guard !studio, let i = entries.firstIndex(of:current) else { return }
-                                switch key {
-                                case .raceLength: if mode == .race { timed.toggle() }
-                                case .qualifying: if event && preset == .custom { cycle($qualifier) }
-                                case .secondGrid: if event && preset == .custom { cycle($second) }
-                                case .scoring: if event && preset == .custom { cycle($scoring) }
-                                case .finalPoints: if event && preset == .custom { cycle($finale) }
-                                case .preset:
-                                    if event {
-                                        let options = RaceMeeting.Preset.allCases
-                                        preset = options[((options.firstIndex(of:preset) ?? 0)+1)%options.count]
-                                    }
-                                case .resumeEvent:
-                                    if event { session.continueMeeting(current) }
-                                case .studio: studio = true
-                                case .colourLeft, .colourRight: break
-                                case .previous: name = entries[(i+entries.count-1)%entries.count].name
-                                case .next: name = entries[(i+1)%entries.count].name
-                                case .mode: saved = event ? GameMode.trial.rawValue : mode == .race ? "Race Event" : GameMode.race.rawValue
-                                case .accept: session.start(current,mode:mode,laps:laps,difficulty:difficulty,event:event,preset:preset,rules:rules,timed:timed)
-                                case .back: region = "All"
-                                case .shorter: laps = max(1,laps-1)
-                                case .longer: laps = min(12,laps+1)
-                                case .difficulty:
-                                    let levels = RaceDifficulty.allCases
-                                    difficulty = levels[((levels.firstIndex(of:difficulty) ?? 0)+1)%levels.count]
-                                }
-                            })
-                        }
-                    }
-                }.frame(width:box.size.width*0.4)
-                VStack(alignment:.leading,spacing:10) {
-                    HStack(spacing:4) {
-                        ForEach([GameMode.trial.rawValue,GameMode.race.rawValue,"Race Event"],id:\.self) { key in
-                            let on = key == saved
-                            Button { saved = key } label: {
-                                Text(key == GameMode.race.rawValue ? "Quick Race" : key)
-                                    .font(.headline.italic()).lineLimit(1).minimumScaleFactor(0.7)
-                                    .frame(maxWidth:.infinity,minHeight:44)
-                                    .foregroundStyle(on ? Color.paddockGreen : Color.racingCream)
-                                    .background(on ? Color.racingCream : Color.black.opacity(0.62),in:RacePlate())
-                            }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
-                        }
-                    }
-                    ScrollView {
-                        VStack(alignment:.leading,spacing:tight ? 5 : 12) {
-                            Text(current.consumerTitle).font(tight ? .headline : .title.bold())
-                            if event {
-                                HStack {
-                                    ForEach(RaceMeeting.Preset.allCases,id:\.self) { option in
-                                        Button { preset = option } label: {
-                                            Text(option.rawValue).bold().italic().frame(maxWidth:.infinity,minHeight:44)
-                                                .foregroundStyle(option == preset ? Color.paddockGreen : Color.racingCream)
-                                                .background(option == preset ? Color.racingCream : Color.paddockGreen,in:RacePlate())
-                                        }.buttonStyle(.plain)
-                                    }
-                                }
-                                if preset == .custom {
-                                    ruleRow("Qualifying",$qualifier)
-                                    ruleRow("Heat 2",$second)
-                                    ruleRow("Points",$scoring)
-                                    ruleRow("Final",$finale)
-                                    Text(RaceMeeting.make(.custom,rules:rules).pointsSummary).font(.caption.bold()).foregroundStyle(Color.ice)
-                                    Text(rules.summary).font(.caption.bold())
-                                    if GCController.current?.extendedGamepad != nil {
-                                        Text("RS  ↑ Qualify    ← Grid    ↓ Final    → Laps / time    View  Points").font(.caption.bold())
-                                    }
-                                } else { Text(preset.rule).font(.caption.bold()) }
-                            }
-                            RouteOutline(track:current).id(current).frame(height:tight ? 76 : min(280,box.size.height*0.32))
-                            Label("Electric",systemImage:"bolt.fill").font(.headline)
-                            Button { session.nightLighting.toggle() } label: {
-                                HStack {
-                                    Text("Lighting")
-                                    Spacer()
-                                    Label(session.nightLighting ? "Night" : "Standard",systemImage:session.nightLighting ? "moon.stars.fill" : "sun.max.fill")
-                                }.font(.headline.italic()).padding(.horizontal,18).frame(minHeight:44)
-                                    .foregroundStyle(Color.racingCream).background(Color.paddockGreen,in:RacePlate())
-                            }.buttonStyle(.plain)
-                            if mode == .race {
-                                HStack {
-                                    Button { timed.toggle() } label: {
-                                        Text(timed ? "Timed" : "Laps").bold().italic()
-                                            .frame(width:88,height:44).foregroundStyle(Color.paddockGreen)
-                                            .background(Color.racingCream,in:RacePlate())
-                                    }.buttonStyle(.plain).accessibilityHint("Switch between laps and minutes")
-                                    Stepper((timed ? RaceFormat.minutes(laps) : .laps(laps)).label,value:$laps,in:1...12)
-                                }
-                                if timed { Text("Finish the lap when time expires.").font(.caption.bold()) }
-                                ruleRow("AI skill",$difficulty)
-                            }
-                        }.frame(maxWidth:.infinity,alignment:.leading)
-                    }
-                    HStack {
-                        Button { studio = true } label: {
-                            Image(systemName:"person.crop.circle").font(.title2).frame(width:44,height:44)
-                        }.accessibilityLabel("Driver studio")
-                        if event, let save = session.checkpoint, let next = save.restore(for:current) {
-                            Button { session.continueMeeting(current) } label: {
-                                Text("Resume "+save.preset.rawValue+" · "+next.rounds[next.index].title)
-                                    .bold().frame(minHeight:44)
-                            }.foregroundStyle(Color.racingCream)
-                        }
-                        Button { session.start(current,mode:mode,laps:laps,difficulty:difficulty,event:event,preset:preset,rules:rules,timed:timed) } label: {
-                            Label("Start "+title,systemImage:"flag.checkered")
-                                .font(.headline.italic()).lineLimit(1).minimumScaleFactor(0.7)
-                                .frame(maxWidth:.infinity,minHeight:48)
-                                .foregroundStyle(Color.paddockGreen).background(Color.racingCream,in:RacePlate())
-                                .background(RacePlate().fill(Color.racingOrange).offset(y:3))
-                        }.buttonStyle(.plain)
-                    }
+            let tight = box.size.height < 490
+            let inset: CGFloat = tight ? 10 : 30
+            let height = min(710,box.size.height-2*inset)
+            Group {
+                if page == .circuits { VenueScreen(menu:browser,mode:title,inset:inset,safe:box.safeAreaInsets,send:venueAction) }
+                else {
+                    HStack(spacing:box.size.width*0.055) {
+                        choices(CGSize(width:box.size.width,height:height),tight:tight)
+                            .frame(width:box.size.width*0.44)
+                        if page == .home { Spacer(minLength:0) }
+                        else { showcase(track,tight:tight) }
+                    }.padding(.horizontal,inset)
                 }
-            }
-            .padding(tight ? 10 : 24)
-        }.frame(maxWidth:1200,maxHeight:880)
-        .fullScreenCover(isPresented:$studio) { DriverStudio(store:ClubStore.shared) }
-        .onAppear { laps = min(12,max(1,laps)) }
+            }.frame(height:height)
+             .frame(maxWidth:.infinity,maxHeight:.infinity)
+             .animation(still ? nil : RaceMotion.focus,value:focus)
+        }.frame(maxWidth:page == .circuits ? .infinity : 1240,maxHeight:880)
+        .foregroundStyle(Color.racingCream)
+        .frame(maxWidth:.infinity,maxHeight:.infinity)
+        .background {
+            ZStack {
+                if page == .home {
+                    MobileShowroom(identity:session.identity,frozen:still || studio)
+                } else if page == .setup && mode == .trial {
+                    MobileShowroom(identity:session.identity,frozen:still,track:track,traffic:traffic,night:session.nightLighting).id(track)
+                }
+                CircuitLivery(lowStripes:page == .circuits)
+            }.ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+        }
+        .simultaneousGesture(DragGesture(minimumDistance:0).onChanged { _ in padActive = false })
+        .modifier(PadMenu(horizontalNavigation:true,action:handle))
+        .fullScreenCover(isPresented:$studio) { DriverStudio(store:ClubStore.shared,site:track) }
+        .onAppear { laps = RaceFormat.local(timed:timed,amount:laps).amount; if page == .home { focus = modeIndex } }
     }
 }
 
 #endif
+extension MobileSession {
+    var intermissionRows: [EventMenuAction] {
+        EventMenuAction.mobileRows(paused:phase == .paused,hasNext:result?.complete == false)
+    }
+
+    func chooseIntermission(_ action: EventMenuAction, run: SoloRun) {
+        guard intermissionRows.contains(action) else { return }
+        switch action {
+        case .settings: settingsOpen = true
+        case .resume: resume()
+        case .nextRound: nextRace()
+        case .restart: reset(run.course)
+        case .exit: exit()
+        default: break
+        }
+    }
+}
+
+struct MeetingEditor: DynamicProperty {
+    @AppStorage("mobile.qualifier") private var qualifier = RaceMeeting.Rules.Qualifier.two
+    @AppStorage("mobile.secondGrid") private var second = RaceMeeting.Rules.SecondGrid.pair
+    @AppStorage("mobile.finale") private var finale = RaceMeeting.Rules.Finale.standard
+    @AppStorage("mobile.scoring") private var scoring = RaceMeeting.Rules.Scoring.classic
+    var rules: RaceMeeting.Rules { .init(qualifier:qualifier,second:second,finale:finale,scoring:scoring) }
+
+    func adjust(_ field: RaceMeeting.Rules.Field, by step: Int) {
+        let change = rules.choices(field).step(step)
+        switch field {
+        case .qualifier: qualifier = change.qualifier
+        case .second: second = change.second
+        case .scoring: scoring = change.scoring
+        case .finale: finale = change.finale
+        }
+    }
+}
+
 struct RouteOutline: View {
     let track: EventTrack
-    @State private var plan: CircuitMapPlan?
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var circuit: Circuit?
     var body: some View {
-        Canvas { ctx,size in
-            guard let plan else { return }
-            let route = plan.outline.applying(plan.transform(size))
-            ctx.stroke(route,with:.color(.white.opacity(0.14)),lineWidth:9)
-            ctx.stroke(route,with:.linearGradient(Gradient(colors:[.mint,.racingCream,.racingOrange]),
-                startPoint:.zero,endPoint:CGPoint(x:size.width,y:size.height)),lineWidth:4)
+        Group {
+            if let circuit { CircuitShowcase(circuit:circuit,still:still) }
+            else { Color.clear }
         }
-        .task { plan = CircuitMapPlan(track.circuit(reverse:false,terrain:nil)) }
+        .task(id:track) {
+            let site = track
+            let value = await Task.detached { site.circuit(reverse:false,terrain:nil) }.value
+            if !Task.isCancelled { circuit = value }
+        }
+        .accessibilityLabel(track.directionName(reverse:false))
     }
 }
 
 #if !os(tvOS)
 private struct Intermission: View {
-    @State private var showingSettings = false
-    @State private var pauseIndex = 0
-    @AppStorage(ImpactLevel.key) private var impacts = ImpactLevel.normal
-    @AppStorage(SpeedDisplay.key) private var units = SpeedDisplay.metric
     @ObservedObject var session: MobileSession
     let run: SoloRun
-    var body: some View {
+    private var rows: [EventMenuAction] {
+        session.intermissionRows
+    }
+    private var selected: EventMenuAction {
+        if let saved = session.intermissionSelection, rows.contains(saved) { return saved }
+        return rows[0]
+    }
+    private func perform(_ action: EventMenuAction) {
+        session.intermissionSelection = action
+        session.chooseIntermission(action,run:run)
+    }
+    private var summary: some View {
         ScrollView {
-            VStack(spacing:14) {
+            VStack(spacing:8) {
+                Color.clear.frame(height:1).id("top")
                 Text(session.identity.badge).font(.headline)
-                if let time = run.field?.playerFinish {
+                if let colour = run.timing.reward {
+                    Label(colour.rawValue.capitalized+" paint unlocked",systemImage:"lock.open.fill")
+                        .foregroundStyle(Color.acid)
+                }
+                if let order = session.quickResult {
+                    QuickRaceSummary(order:order,size:14)
+                } else if let time = run.field?.playerFinish {
                     Text(session.meeting?.qualifying == true ? "Q  "+(run.drive.best.map(clockText) ?? "No time") : "P\(run.position ?? 1)  ·  "+clockText(time)).font(.largeTitle.bold().monospacedDigit())
                 } else {
                     Text(run.drive.outsideVenue ? "OFF COURSE" : "PAUSED").font(.title.bold())
                     if run.drive.outsideVenue {
                         Text("Resume to drive back. This lap cannot set a best time.")
                     }
-                    Button("Resume") { session.resume() }.buttonStyle(.borderedProminent).tint(pauseIndex == 0 ? Color.racingCream : .gray).foregroundStyle(.black)
                 }
                 if let meeting = session.meeting, session.phase == .finished {
                     Text(meeting.rounds[meeting.index].title).font(.headline)
-                    if let result = session.result {
-                        if let winner = result.winner {
-                            Label("Event winner  ·  "+(run.field?.entrants.first { $0.number == winner }?.name ?? "You"),systemImage:"trophy.fill")
-                                .font(.title2.bold().italic()).padding(.horizontal,18).padding(.vertical,6)
-                                .foregroundStyle(Color.paddockGreen).background(Color.racingCream,in:RacePlate())
-                        } else {
-                            Text(meeting.qualifying ? "Starting grid" : result.complete ? "No classified finishers" : "Event standings").bold()
+                    if let report = session.result?.report {
+                        EventTable(report:report,size:16) { id in
+                            run.field?.entrants.first { $0.number == id }?.name ?? "You"
                         }
-                        ForEach(meeting.qualifying ? result.grid : result.standings,id:\.self) { id in
-                            HStack {
-                                Text(run.field?.entrants.first(where:{ $0.number == id })?.name ?? "You")
-                                Spacer()
-                                Text(meeting.qualifying ? result.qualifyingTimes[id].map(clockText) ?? "No time" : String(result.scores[id] ?? 0)+" pts")
-                                if let slot = result.grid.firstIndex(of:id) { Text("Next P"+String(slot+1)) }
-                            }.monospacedDigit().padding(.horizontal,16).frame(minHeight:36)
-                                .foregroundStyle(id == 27 ? Color.paddockGreen : Color.racingCream)
-                                .background(id == 27 ? Color.racingCream : Color.paddockGreen,in:RacePlate())
-                        }
-                        if !result.complete {
-                            Button { session.nextRace() } label: {
-                                Text("Start "+result.rounds[result.index].title.lowercased()).bold().italic()
-                                    .frame(maxWidth:.infinity,minHeight:48)
-                                    .foregroundStyle(Color.paddockGreen).background(Color.racingCream,in:RacePlate())
-                            }.buttonStyle(.plain)
-                        }
-                    } else { ProgressView("Finishing the field") }
+                    }
                 }
-                if let best = run.timing.sessionBests.fastest.first { Text("Best lap  "+clockText(best.time)) }
-                DisclosureGroup("Settings",isExpanded:$showingSettings) {
-                Toggle("Driving line",isOn:Binding(get:{run.guide},set:{run.guide = $0; session.objectWillChange.send()}))
-                Toggle("Sound",isOn:Binding(get:{!session.muted},set:{
-                    session.muted = !$0
-                    UserDefaults.standard.set(!$0,forKey:"muted")
-                }))
-                if !session.muted {
-                    Text("Impact sound").font(.caption.bold())
-                    Picker("Impact sound",selection:$impacts) {
-                        ForEach(ImpactLevel.allCases,id:\.self) { Text($0.rawValue) }
-                    }.pickerStyle(.segmented)
-                }
-                Picker("Speed",selection:$units) {
-                    ForEach(SpeedDisplay.allCases,id:\.self) { Text($0.rawValue) }
-                }.pickerStyle(.segmented)
-                Toggle("Reduce cockpit movement",isOn:$session.steadyView)
-                Button("Camera · "+run.camera.rawValue) { session.camera() }
-                Picker("Steering",selection:$session.response) {
-                    ForEach(TouchSteering.allCases,id:\.self) { Text($0.rawValue) }
-                }.pickerStyle(.segmented)
-                Toggle("Steer with right hand",isOn:$session.mirrored)
-                Picker("Graphics",selection:$session.graphics) {
-                    ForEach(MobileGraphics.allCases,id:\.self) { Text($0.rawValue) }
-                }.pickerStyle(.segmented)
-                if session.profile != session.graphics {
-                    Text("Battery mode active to reduce heat or memory use.").font(.footnote)
-                }
-                }.tint(pauseIndex == 1 ? Color.racingOrange : .racingCream)
-                if session.phase == .finished { Button("Restart") { session.reset(run.course) } }
-                Button("Main Menu") { session.exit() }.tint(pauseIndex == 2 ? Color.racingOrange : .racingCream)
-            }.buttonStyle(.bordered).controlSize(.large).padding()
-        }.frame(maxWidth:410,maxHeight:350)
-        .modifier(PadMenu { key in
-            switch key {
-            case .previous, .next:
-                if session.phase == .paused {
-                    showingSettings = false
-                    pauseIndex = min(2,max(0,pauseIndex + (key == .next ? 1 : -1)))
-                }
-            case .accept:
-                if session.phase == .paused {
-                    if pauseIndex == 2 { session.exit() }
-                    else if pauseIndex == 1 { showingSettings.toggle() }
-                    else { session.resume() }
-                }
-                else if session.meeting == nil { session.reset(run.course) }
-                else if session.result?.complete == true { session.exit() }
-                else { session.nextRace() }
-            case .back:
-                if showingSettings { showingSettings = false }
-                else if session.phase == .paused { session.resume() }
-                else { session.exit() }
-            case .difficulty:
-                if session.phase == .finished { session.reset(run.course) }
-                else { showingSettings.toggle() }
-            case .mode: run.guide.toggle(); session.objectWillChange.send()
-            default: break
+                if run.field == nil {
+                    LapHighlights(records:run.timing.records,last:run.drive.lastTime,valid:run.drive.lastWasClean)
+                } else if let best = run.timing.sessionBests.fastest.first { Text("Best lap  "+clockText(best.time)) }
+                Color.clear.frame(height:1).id("bottom")
+            }.padding(8)
+        }.frame(maxWidth:440,maxHeight:460)
+    }
+    private var buttons: some View {
+        VStack(spacing:8) {
+            ForEach(rows,id:\.self) { row in
+                let focused = session.gamepad != nil && row == selected
+                Button { perform(row) } label: {
+                    GridAction(name:row.title(in:session.meeting),icon:row.icon,height:48,
+                               selected:focused,padConfirm:session.gamepad != nil)
+                }.buttonStyle(.plain).accessibilityAddTraits(focused ? .isSelected : [])
             }
-        })
+        }.frame(maxWidth:280)
+    }
+    var body: some View {
+        ScrollViewReader { scroll in
+            ViewThatFits(in:.horizontal) {
+                HStack(spacing:18) { buttons.frame(minWidth:210); summary.frame(minWidth:run.field == nil ? 346 : 276) }
+                VStack { summary; buttons }
+            }.padding(12)
+            .modifier(PadMenu { key in
+                guard !session.settingsOpen else { return }
+                switch key {
+                case .previous, .next:
+                    session.intermissionSelection = selected.moving(key == .next ? 1 : -1,in:rows)
+                case .accept: perform(selected)
+                case .back: perform(session.phase == .paused ? .resume : .exit)
+                case .difficulty: perform(session.phase == .finished ? .restart : .settings)
+                case .qualifying: scroll.scrollTo("top",anchor:.top)
+                case .finalPoints: scroll.scrollTo("bottom",anchor:.bottom)
+                default: break
+                }
+            })
+        }
     }
 }
 
 private struct Instruments: View {
     @ObservedObject var session: MobileSession
     let run: SoloRun
-    @GestureState private var steeringActive = false
-    private func progress(_ field: SprintRace) -> String {
-        switch RaceProgress(format:field.format,elapsed:field.time,completed:run.drive.laps,finished:field.playerFinish != nil,retired:run.drive.retired) {
-        case .laps(let n,let count): return "\(n)/\(count)"
-        case .timed(let seconds,_): return String(format:"%d:%02d",seconds/60,seconds%60)
-        case .finishThisLap: return "FINAL LAP"
-        case .finished: return "FINISH"
-        case .retired: return "DNF"
+    @ObservedObject var clock: MobileSession.HUDClock
+    private func traceInput(_ name: String, _ time: TimeInterval) {
+        #if DEBUG
+        session.traceTouch(name,timestamp:time)
+        #endif
+    }
+    // UIKit keeps a drag with the surface where it began, even when the
+    // thumb crosses the centre line or leaves a pedal.
+    private var touchZones: some View {
+        GeometryReader { bounds in
+            let half = bounds.size.width/2
+            HStack(alignment:.bottom,spacing:0) {
+                if session.mirrored { pedalZones.frame(width:half,height:bounds.size.height*0.58) }
+                DrivingTouch(control:.steering(session.response),firstMove:{ traceInput("STEER",$0) },
+                             held:{ session.touchSteeringHeld = $0 }) {
+                    session.steering = $0
+                }
+                .frame(width:half,height:bounds.size.height)
+                .accessibilityLabel("Steering")
+                .accessibilityHint("Drag horizontally from anywhere on this half. Lift to centre.")
+                if !session.mirrored { pedalZones.frame(width:half,height:bounds.size.height*0.58) }
+            }
+        }.ignoresSafeArea()
+    }
+
+    private var pedalZones: some View {
+        HStack(spacing:0) {
+            if session.mirrored { accelerator }
+            DrivingTouch(control:.brake,began:{ traceInput("BRAKE",$0) }) { session.brake = $0 }
+                .frame(maxWidth:.infinity,maxHeight:.infinity)
+                .accessibilityLabel("Brake")
+                .accessibilityHint("Slide down to ease off.")
+            if !session.mirrored { accelerator }
         }
     }
-    @ViewBuilder private var pedals: some View {
-        Pedal(text:"BRAKE",tint:.stop,amount:session.brake) { session.brake = $0 }
-        Pedal(text:"GAS",tint:.acid,amount:session.gas) { session.gas = $0 }
+
+    private var accelerator: some View {
+        DrivingTouch(control:.gas,began:{ traceInput("GAS",$0) }) { session.gas = $0 }
+            .frame(maxWidth:.infinity,maxHeight:.infinity)
+            .accessibilityLabel("Accelerator")
+            .accessibilityHint("Slide down to ease off. Slide up to accelerate.")
     }
+
     var body: some View {
         GeometryReader { box in
-            let width = min(240,box.size.width*0.32)
-            let height = min(135,max(78,box.size.height*0.23))
-            VStack {
-                HStack(spacing:12) {
+            let w = box.size.width, h = box.size.height
+            let size = min(154,h*0.30,w*0.19)
+            let compact = h < 480 || w < 850
+            let scale = min(compact ? 0.84 : 1.15,w/810)
+            let drive = run.drive
+            let mirrored = session.mirrored
+            ZStack(alignment:.topLeading) {
+                SoloHeader(clock:clock,run:run,roundTitle:compact ? "" : session.meeting.map { $0.rounds[$0.index].title } ?? "")
+                    .scaledRaceHUD(scale).padding(10).allowsHitTesting(false)
+                DrivingMap(course:run.course,pose:drive.pose,inPitLane:drive.inPitLane,cars:run.mapCars)
+                    .frame(width:126*scale,height:84*scale)
+                    .padding(.top,10+90*scale).padding(.trailing,12)
+                    .frame(maxWidth:.infinity,alignment:.trailing)
+                    .accessibilityLabel("Circuit map").allowsHitTesting(false)
+                DrivingInstruments(pose:drive.pose,vehicle:drive.lap.vehicle,formula:drive.formula,
+                                   showBattery:false,compact:compact,reverse:drive.inReverse,circuit:run.course.lap.track)
+                    .scaledRaceHUD(scale).padding(.leading,10).padding(.bottom,size+12)
+                    .frame(maxHeight:.infinity,alignment:.bottom).allowsHitTesting(false)
+                ZStack {
+                    TouchWheel(rim:session.identity.rim ?? .sport)
+                        .frame(width:size,height:size)
+                        .rotationEffect(.radians(Double(drive.lap.vehicle.handwheelAngle(input:session.steering))))
+                        .position(x:mirrored ? w*0.84 : w*0.16,y:h-size*0.52-6)
+                    PedalFace(gas:false,amount:session.brake)
+                        .frame(width:size*0.66,height:size*0.69)
+                        .position(x:mirrored ? w*0.34 : w*0.66,y:h-size*0.395-12)
+                    PedalFace(gas:true,amount:session.gas)
+                        .frame(width:size*0.60,height:size*0.89)
+                        .position(x:mirrored ? w*0.13 : w*0.87,y:h-size*0.495-12)
+                }.allowsHitTesting(false).accessibilityHidden(true)
+                HStack(spacing:4) {
                     Button { session.pause() } label: { Image(systemName:"pause.fill").frame(width:44,height:44) }
-                    if let field = run.field {
-                        Text((session.meeting?.qualifying == true ? "Q" : "P\(run.position ?? 1)")+"  ·  "+progress(field))
-                    } else if let best = run.timing.records.fastest.first {
-                        Text("PB "+clockText(best.time)).font(.caption.bold())
-                    }
-                    Spacer()
-                    Text(clockText(run.drive.elapsed))
-                    SpeedReadout(speed:run.drive.pose.speed,size:box.size.height < 425 ? 26 : 36)
+                        .accessibilityLabel("Pause")
                     Button { session.camera() } label: { Image(systemName:"camera.rotate").frame(width:44,height:44) }
-                }.font(.system(size:box.size.height < 425 ? 15 : 20,weight:.heavy).width(.condensed).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal,6).background(.black.opacity(0.7),in:Capsule())
-                if let n = run.lights {
-                    StartLights(lit:n,handover:run.field == nil,diameter:box.size.height < 425 ? 24 : 34)
-                } else if run.drive.wrongWay || run.drive.invalidNoticeRemaining > 0 || run.drive.awaitingTimingLine {
-                    Text(run.drive.wrongWay ? "Wrong way" : run.drive.awaitingTimingLine ? "Cross the timing line" : "Lap invalid")
-                        .bold().padding(6).background(.black.opacity(0.7),in:Capsule())
-                }
-                Spacer()
-                HStack {
-                    if session.mirrored { pedals; Spacer() }
-                    ZStack {
-                        Capsule().fill(.black.opacity(0.55))
-                        HStack { Image(systemName:"chevron.left"); Spacer(); Image(systemName:"chevron.right") }.padding()
-                        Circle().fill(Color.acid).frame(width:40,height:40)
-                            .offset(x:CGFloat(session.steering)*(width-48)/2)
-                    }.frame(width:width,height:height).contentShape(Rectangle())
-                    .gesture(DragGesture(minimumDistance:0).updating($steeringActive) { _,active,_ in active = true }.onChanged { value in
-                        session.steering = session.response.value(translation:Float(value.translation.width),width:Float(width))
-                    }.onEnded { _ in session.steering = 0 })
-                    .onChange(of:steeringActive) { _,active in if !active { session.steering = 0 } }
-                    .accessibilityLabel("Steering")
-                    if !session.mirrored { Spacer(); pedals }
-                }.frame(height:height)
-            }.padding(10)
+                        .accessibilityLabel("Change camera")
+                }.font(.system(size:16,weight:.bold)).buttonStyle(.plain)
+                 .background(Color.glass,in:RacePlate()).padding(.top,10+82*scale).padding(.leading,10)
+            }.font(.system(size:16)).foregroundStyle(.white)
         }
+        .background { touchZones }
     }
 }
 
-private struct Pedal: View {
-    let text: String
-    let tint: Color
-    let amount: Float
-    let change: (Float) -> Void
-    @GestureState private var pressed = false
+private struct TouchWheel: View {
+    let rim: KartRim
     var body: some View {
-        GeometryReader { area in
-            ZStack(alignment:.bottom) {
-                Color.black.opacity(0.6)
-                tint.frame(height:area.size.height*CGFloat(amount))
-                Text(text).font(.subheadline.bold()).foregroundStyle(amount > 0.5 ? .black : tint)
-                    .frame(maxWidth:.infinity,maxHeight:.infinity)
-            }.clipShape(RoundedRectangle(cornerRadius:18)).contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance:0).updating($pressed) { _,active,_ in active = true }.onChanged { value in
-                change(Float(max(0,min(1,1-value.translation.height/area.size.height))))
-            }.onEnded { _ in change(0) })
-            .onChange(of:pressed) { _,active in if !active { change(0) } }
-        }.frame(width:90).accessibilityLabel(text)
+        Canvas { ctx, size in
+            let radius = size.width*0.425
+            ctx.translateBy(x:size.width/2,y:size.height/2)
+            ctx.scaleBy(x:radius,y:radius)
+            func point(_ i: Int) -> CGPoint {
+                let v = rim.outline(i,segments:64)
+                return CGPoint(x:CGFloat(v.x)/0.162,y:-CGFloat(v.z)/0.162)
+            }
+            var grip = Path()
+            grip.move(to:point(0))
+            for i in 0..<64 {
+                if rim.openTop(i,segments:64) { grip.move(to:point(i+1)) }
+                else { grip.addLine(to:point(i+1)) }
+            }
+            var spokes = Path()
+            for i in [1,31,48] {
+                spokes.move(to:.zero)
+                spokes.addLine(to:point(i))
+            }
+            let rubber = Color(white:0.065)
+            func stroke(_ path: Path,_ width: CGFloat,_ color: Color) {
+                ctx.stroke(path,with:.color(color),style:StrokeStyle(lineWidth:width,lineCap:.round,lineJoin:.round))
+            }
+            stroke(spokes,0.25,rubber)
+            stroke(spokes,0.13,Color(white:0.43))
+            stroke(grip,0.28,.white.opacity(0.68))
+            stroke(grip,0.24,rubber)
+            stroke(grip,0.12,Color(white:0.18))
+            for i in rim == .yoke ? [7,24] : [15] {
+                var band = Path()
+                band.move(to:point(i))
+                band.addLine(to:point(i+(rim == .yoke ? 1 : 2)))
+                ctx.stroke(band,with:.color(.racingOrange),lineWidth:0.24)
+            }
+            let hub = Path(ellipseIn:CGRect(x:-0.34,y:-0.34,width:0.68,height:0.68))
+            ctx.fill(hub,with:.color(rubber))
+            stroke(hub,0.035,.racingCream)
+            ctx.draw(Image("Wordmark"),in:CGRect(x:-0.265,y:-0.14,width:0.53,height:0.28))
+        }.shadow(color:.black.opacity(0.6),radius:3,y:2)
     }
 }
+
+private struct PedalFace: View {
+    let gas: Bool
+    let amount: Float
+    var body: some View {
+        let tint: Color = gas ? .acid : .stop
+        GeometryReader { box in
+            let w = box.size.width
+            let plate = RoundedRectangle(cornerRadius:w*0.19,style:.continuous)
+            ZStack {
+                plate.fill(.linearGradient(colors:[Color(white:0.29),Color(white:0.08),.black],
+                                           startPoint:.topLeading,endPoint:.bottomTrailing))
+                Rectangle().fill(tint.opacity(0.55)).scaleEffect(y:CGFloat(amount),anchor:.bottom).clipShape(plate)
+                plate.strokeBorder(amount > 0 ? tint : .white.opacity(0.58),lineWidth:amount > 0 ? 2.5 : 1.2)
+                VStack(spacing:w*0.065) {
+                    Capsule().fill(tint).frame(width:w*0.54,height:w*0.07)
+                    Spacer(minLength:0)
+                    ForEach(0..<(gas ? 5 : 3),id:\.self) { _ in
+                        Capsule().fill(.black.opacity(0.75)).frame(width:w*0.63,height:w*0.065)
+                            .shadow(color:.white.opacity(0.42),radius:0,y:1)
+                    }
+                    Spacer(minLength:0)
+                    Text(gas ? "GAS" : "BRAKE")
+                        .font(.system(size:min(17,w*0.21),weight:.black).width(.condensed).italic())
+                        .foregroundStyle(.white)
+                }.padding(.vertical,w*0.12)
+            }
+        }.rotationEffect(.degrees(7)).shadow(color:.black.opacity(0.52),radius:3,y:2)
+    }
+}
+
+private struct DrivingTouch: UIViewRepresentable {
+    let control: DrivingFinger.Control
+    var began: ((TimeInterval) -> Void)? = nil
+    var firstMove: ((TimeInterval) -> Void)? = nil
+    var held: ((Bool) -> Void)? = nil
+    let input: (Float) -> Void
+    final class Surface: UIView {
+        var config: DrivingTouch?
+        private var finger: DrivingFinger?
+        private var moved = false
+        private func sample(_ touch: UITouch) {
+            let point = touch.location(in:self)
+            finger?.sample(x:Float(point.x),y:Float(point.y),width:Float(bounds.width),height:Float(bounds.height))
+            if let finger { config?.input(finger.value) }
+        }
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard let touch = touches.first, let config else { return }
+            moved = false
+            finger = DrivingFinger(config.control)
+            config.held?(true)
+            config.began?(touch.timestamp)
+            sample(touch)
+        }
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard let touch = touches.first, finger != nil else { return }
+            sample(touch)
+            if !moved, finger?.value != 0 {
+                moved = true
+                config?.firstMove?(touch.timestamp)
+            }
+        }
+        private func release() {
+            guard var active = finger else { return }
+            finger = nil
+            active.release()
+            config?.held?(false)
+            config?.input(active.value)
+        }
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { release() }
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { release() }
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window == nil { release() }
+        }
+    }
+    func makeUIView(context: Context) -> Surface { Surface() }
+    func updateUIView(_ view: Surface, context: Context) { view.config = self }
+}
 #endif
+
+/// Shared categories with touch and native TV focus presentations.
+private struct RaceSettings: View {
+    @ObservedObject var session: MobileSession
+    @AppStorage(SpeedDisplay.key) private var units = SpeedDisplay.metric
+    @State private var section: Section?
+    @State private var index = 0
+    @FocusState private var focused: String?
+    private typealias Section = SettingsCategory
+    @State private var padActive = false
+    private struct Item {
+        let title: String
+        let value: String
+        let action: () -> Void
+        private let previous, next: (() -> Void)?
+        func adjust(_ direction: Int) {
+            guard !value.isEmpty else { return }
+            if direction < 0 { (previous ?? action)() } else { (next ?? action)() }
+        }
+        init(_ title: String,_ value: String = "",previous: (() -> Void)? = nil,next: (() -> Void)? = nil,action: @escaping () -> Void) {
+            self.title = title
+            self.value = value
+            self.action = action
+            self.previous = previous
+            self.next = next
+        }
+    }
+
+    private func back() {
+        if let section {
+            index = Section.allCases.firstIndex(of:section) ?? 0
+            self.section = nil
+            focused = section.rawValue
+        } else { session.settingsOpen = false }
+    }
+    private func cycle<T: CaseIterable & Equatable>(_ binding: Binding<T>,_ step: Int = 1) {
+        let values = Array(T.allCases)
+        if let i = values.firstIndex(of:binding.wrappedValue) { binding.wrappedValue = values[(i+values.count+step)%values.count] }
+    }
+    private func choice<T: CaseIterable & Equatable>(_ title: String,_ label: String,_ binding: Binding<T>) -> Item {
+        Item(title,label,previous:{ cycle(binding,-1) }) { cycle(binding) }
+    }
+    private func channel(_ title: String,_ level: Binding<Float>) -> Item {
+        return Item(title,level.wrappedValue == 0 ? "Off" : "\(Int(level.wrappedValue*100))%",
+                    previous:{ level.wrappedValue = max(0,level.wrappedValue-0.25) },
+                    next:{ level.wrappedValue = min(1,level.wrappedValue+0.25) }) {
+            level.wrappedValue = level.wrappedValue >= 1 ? 0 : min(1,level.wrappedValue+0.25)
+        }
+    }
+    private var items: [Item] {
+        switch section {
+        case nil:
+            return Section.allCases.map { target in
+                Item(target.rawValue) { section = target; index = 0; focused = self.items.first?.title }
+            }
+        case .controls:
+            var rows = [choice("Gamepad steering",session.gamepadResponse.rawValue,$session.gamepadResponse)]
+            #if os(tvOS)
+            if session.hasTiltRemote {
+                rows.append(Item("Remote steering",session.tiltEnabled ? "Tilt" : "Touch") { session.tiltEnabled.toggle() })
+            }
+            rows.insert(Item("Prefer",session.preferRemote ? "Siri Remote" : "Gamepad") { session.preferRemote.toggle() },at:0)
+            #else
+            rows.append(choice("Touch steering",session.response.rawValue,$session.response))
+            rows.append(Item("Steering hand",session.mirrored ? "Right" : "Left") { session.mirrored.toggle() })
+            #endif
+            return rows
+        case .audio:
+            return [
+                Item("Game audio",session.muted ? "Muted" : "On") { session.muted.toggle() },
+                channel("Your kart",$session.mix.kart),
+                channel("Opponents",$session.mix.opponents),
+                channel("Race cues",$session.mix.raceCues),
+                Item("Reset mix") {
+                    session.mix = RaceMix()
+                    UserDefaults.standard.removeObject(forKey:ImpactLevel.key)
+                }
+            ]
+        case .assists:
+            return [
+                Item("Racing line",session.guide ? "On" : "Off") { session.guide.toggle() },
+                choice("Auto lean",session.autoLean.label,$session.autoLean)
+            ]
+        case .display:
+            return [
+                choice("Graphics",session.graphics == .economy ? "Economy" : session.graphics.rawValue,$session.graphics),
+                Item("Camera",session.preferredCamera.rawValue) { session.camera() },
+                Item("Cockpit motion",session.steadyView ? "Reduced" : "Standard") { session.steadyView.toggle() },
+                choice("Speed units",units.rawValue,$units)
+            ]
+        }
+    }
+
+    @ViewBuilder private func rowLabel(_ row: Item, height: CGFloat, active: Bool) -> some View {
+        if section == nil, let category = SettingsCategory(rawValue:row.title) {
+            GridAction(name:row.title,icon:category.icon,height:height,selected:active,
+                       padConfirm:active && session.gamepad != nil)
+        } else {
+            RaceOptionLabel(title:row.title,value:row.value,height:height,active:active,
+                            padConfirm:active && session.gamepad != nil)
+        }
+    }
+
+    var body: some View {
+        let rows = items
+        GeometryReader { box in
+            let large = box.size.width >= 1550 && box.size.height >= 800
+            let height: CGFloat = large ? 78 : box.size.height < 460 ? 48 : 60
+            VStack(alignment:.leading,spacing:10) {
+                HStack {
+                    Text(section?.rawValue ?? "Settings").font(.raceHeading(large ? 54 : height*0.65))
+                    Spacer()
+                    #if !os(tvOS)
+                    Button(action:back) { Label("Back",systemImage:"chevron.left").frame(minHeight:44) }
+                    #endif
+                }
+                ScrollViewReader { reader in
+                    ScrollView {
+                        VStack(spacing:7) {
+                            ForEach(rows.indices,id:\.self) { i in
+                                let row = rows[i]
+                                #if os(tvOS)
+                                Button(action:row.action) {
+                                    rowLabel(row,height:height,active:focused == row.title)
+                                }.buttonStyle(.plain).focusEffectDisabled().focused($focused,equals:row.title)
+                                .onMoveCommand { direction in
+                                    if direction == .left { row.adjust(-1) }
+                                    if direction == .right { row.adjust(1) }
+                                }
+                                #else
+                                Button(action:row.action) {
+                                    rowLabel(row,height:height,active:padActive && session.gamepad != nil && index == i)
+                                }.buttonStyle(.plain).id(i)
+                                #endif
+                            }
+                        }
+                    }.scrollBounceBehavior(.basedOnSize)
+                     .onChange(of:index,initial:true) { _,i in reader.scrollTo(i,anchor:.center) }
+                }.id(section)
+                 .frame(maxHeight:CGFloat(rows.count)*(height+7))
+                #if os(tvOS)
+                TVAction(title:"Back",action:back)
+                #endif
+                if section == .display && session.profile != session.graphics {
+                    Text("Economy mode active to reduce heat or memory use.").font(.callout)
+                }
+            }.frame(maxWidth:large ? 760 : 520)
+             .frame(maxWidth:.infinity,maxHeight:.infinity)
+        }
+        #if os(tvOS)
+        .onExitCommand(perform:back)
+        #else
+        .simultaneousGesture(DragGesture(minimumDistance:0).onChanged { _ in padActive = false })
+        .modifier(PadMenu(horizontalNavigation:true) { key in
+            padActive = true
+            switch key {
+            case .previous: index = max(0,index-1)
+            case .next: index = min(rows.count-1,index+1)
+            case .previousMode, .mode:
+                if rows.indices.contains(index) { rows[index].adjust(key == .mode ? 1 : -1) }
+            case .accept: if rows.indices.contains(index) { rows[index].action() }
+            case .back: back()
+            default: break
+            }
+        })
+        #endif
+        .padding(20).foregroundStyle(Color.racingCream)
+    }
+}

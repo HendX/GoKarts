@@ -80,7 +80,7 @@ struct DriveScreen: View {
                         Rectangle().fill(tint.opacity(i == 0 ? 0.5 : 1)).frame(width:7,height:23)
                     }
                 }.transformEffect(.init(a:1,b:0,c:-0.4,d:1,tx:5,ty:0))
-                Text("EMU KARTS").font(.system(size:25,weight:.black).italic()).tracking(-1)
+                Text("EMU KARTS").font(.raceHeading(25)).tracking(-1)
                 Spacer()
                 Button { s.openPanel(.options) } label: {
                     Label("Options",systemImage:"slider.horizontal.3").font(.headline)
@@ -106,7 +106,7 @@ struct DriveScreen: View {
             VStack(alignment:.leading,spacing:8) {
                 Text((s.inProgress ? "Paused    /    " : "")+subtitle)
                     .textCase(.uppercase).tracking(1.55).font(.system(size:12,weight:.heavy)).foregroundStyle(tint)
-                Text(title).font(.system(size:53,weight:.heavy,design:.rounded).italic()).tracking(-1.5).lineLimit(1).minimumScaleFactor(0.68)
+                Text(title).font(.raceHeading(53)).tracking(-1.5).lineLimit(1).minimumScaleFactor(0.68)
             }
             if watching {
                 Text("Watching a demo. Press R to drive it yourself.").font(.headline)
@@ -157,7 +157,7 @@ struct DriveScreen: View {
         return VStack(alignment:.leading,spacing:17) {
             Text(title.uppercased()+"    /    "+(watching ? "DEMO" : good ? "CLEAN RUN" : "TRY AGAIN"))
                 .tracking(1.4).font(.headline).foregroundStyle(tint)
-            Text(time.map(clockText) ?? "Run ended").font(.system(size:54,weight:.heavy,design:.rounded).monospacedDigit())
+            Text(time.map(clockText) ?? "Run ended").font(.raceTiming(54))
             Text(tip).font(.system(size:17,weight:.medium)).lineSpacing(4).frame(maxWidth:440,alignment:.leading).fixedSize(horizontal:false,vertical:true)
             HStack(spacing:18) {
                 if let lab, lab.countdown > 0 {
@@ -187,7 +187,7 @@ struct DriveKeys: View {
     }
     func key(_ input: String,_ label: String) -> some View {
         HStack(spacing:8) {
-            Text(input).font(.system(size:13,weight:.bold,design:.rounded)).padding(.horizontal,9).frame(height:28)
+            Text(input).font(.raceHeading(13)).padding(.horizontal,9).frame(height:28)
                 .background(Color.white.opacity(0.15),in:RoundedRectangle(cornerRadius:6))
                 .overlay(RoundedRectangle(cornerRadius:6).strokeBorder(Color.white.opacity(0.28)))
             Text(label)
@@ -219,13 +219,16 @@ private struct RacingOverlay: View {
     private var practiceHeader: some View {
         ZStack(alignment:.top) {
             HStack(alignment:.top,spacing:12) {
-                if lab == nil && s.drill == nil { LapComparison(drive:s.drive,trial:s.trial) }
+                if lab == nil && s.drill == nil { LapComparison(trial:s.trial) }
                 Spacer(minLength:4)
                 timing
             }
             VStack(spacing:4) {
                 if lab == nil, let lights = s.runInLights {
                     StartLights(lit:lights,handover:true)
+                } else if lab == nil, !s.drive.inPitLane, !s.drive.wrongWay,
+                          s.trialField?.entrants.contains(where: { $0.obstructs(s.drive.pose,on:s.track) }) == true {
+                    LocalCaution()
                 } else if lab == nil && s.drill == nil && s.drive.invalidNoticeRemaining > 0 {
                     InvalidationBanner(remaining:s.drive.invalidNoticeRemaining)
                 } else if lab == nil && s.drill == nil { LastLapReadout(drive:s.drive,trial:s.trial) }
@@ -281,7 +284,7 @@ private struct RacingOverlay: View {
             VStack(alignment:.trailing) {
                 if lab?.slow == true { Text("½ speed").foregroundStyle(Color.ice) }
                 Text(clockText(lab?.run.time ?? s.drill?.time ?? s.drive.elapsed))
-                    .font(.system(size:20,weight:.bold,design:.rounded).monospacedDigit())
+                    .font(.raceTiming(20))
             }.modifier(Plate())
         }
     }
@@ -297,20 +300,5 @@ struct PedalCue: View {
         let title = action == .coast ? "Coast" : action.rawValue+" \(percent)%"
         Text(title).font(.headline.bold().monospacedDigit()).foregroundStyle(tint)
             .accessibilityLabel("Suggested pedal, \(title)")
-    }
-}
-
-struct PitLimitBadge: View {
-    let zone: PitSpeedZone
-    private var name: String {
-        switch zone {
-        case .lane: return "Pit lane"
-        case .access: return "Pit access"
-        case .grid: return "Grid area"
-        }
-    }
-    var body: some View {
-        Label("\(name) · \(SpeedDisplay.current.label(Float(zone.limitKmh)/3.6))",systemImage:"speedometer")
-            .font(.headline.monospacedDigit()).foregroundStyle(Color.ice)
     }
 }

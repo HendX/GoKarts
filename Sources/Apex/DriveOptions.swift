@@ -7,7 +7,6 @@ struct DriveOptions: View {
     var previewGroup: SetupGroup? = nil
     var previewTest = false
     private var lab: FormulaLab? { s.lab }
-    @AppStorage(RenderQuality.preference) private var quality = RenderQuality.balanced.rawValue
     @State private var page: DrivePanel?
     private var current: DrivePanel { page ?? panel }
     var body: some View {
@@ -27,7 +26,6 @@ struct DriveOptions: View {
                 case .bend: bends
                 case .tools: tools
                 case .lapTimes: lapTimes
-                case .display: display
                 case .car:
                     if let lab = lab ?? s.retainedLab {
                         LabSetup(lab:lab,keyboard:s.source == .keyboard,fullLap:s.lab == nil,group:previewGroup,compare:previewTest) {
@@ -49,7 +47,6 @@ struct DriveOptions: View {
         case .bend: "Pick a corner"
         case .tools: "Practice tools"
         case .lapTimes: "Lap times"
-        case .display: "Driving preferences"
         case .car: "Car & battery"
         }
     }
@@ -66,9 +63,8 @@ struct DriveOptions: View {
     }
     var options: some View {
         Group {
-            row("gamecontroller","Controls",s.source.rawValue) { s.panel = nil; s.settings = true }
+            row("slider.horizontal.3","Settings") { s.panel = nil; s.menu.append(.settings) }
             if s.features.practice && (lab != nil || s.track.grandPrix == nil) { row("flag.checkered","Practice tools") { page = .tools } }
-            row("video","Driving preferences") { page = .display }
             if s.formulaSelected, let lab = lab ?? s.retainedLab {
                 row("wrench.and.screwdriver","Car & battery","Setup "+lab.slot) { page = .car }
                 if s.lab == nil { row("stopwatch","Lap times") { page = .lapTimes } }
@@ -175,7 +171,10 @@ struct DriveOptions: View {
     }
     @ViewBuilder var tools: some View {
         if let lab {
-            Text("Choose what to work on. You always drive.").foregroundStyle(Color.muted)
+            toggle("Half speed",lab.slow) { lab.slow.toggle(); lab.reset() }
+            toggle("Repeat automatically",lab.continuous) { lab.continuous.toggle() }
+            toggle("Show last clean run",lab.ghost) { lab.ghost.toggle() }
+            toggle("Spoken feedback",lab.voice) { lab.voice.toggle() }
             ChoiceMenu {
                 ForEach(FormulaTask.allCases,id:\.self) { task in
                     Button(task.title) { lab.configure { $0.task = task } }
@@ -219,80 +218,7 @@ struct DriveOptions: View {
             }.padding(.horizontal,14).frame(height:35).background(Color.dim,in:RoundedRectangle(cornerRadius:8))
         }
     }
-    var display: some View {
-        Group {
-            toggle("Racing line and pedal cues",lab?.guided ?? s.guide) {
-                if let lab { lab.guided.toggle() } else { s.guide.toggle() }
-            }
-            toggle("Sound effects",s.soundEnabled) { s.toggleSound() }
-            ChoiceMenu {
-                ForEach(RenderQuality.allCases,id:\.self) { level in
-                    Button(level.rawValue) { quality = level.rawValue }
-                }
-            } label: { choice("Graphics quality",quality) }
-            ChoiceMenu {
-                ForEach(lab != nil ? [Camera.driver,.chase] : s.drivingCameras,id:\.self) { cam in
-                    Button(cam.rawValue) { if let lab { lab.camera = cam } else { s.chooseCamera(cam) } }
-                }
-            } label: { choice("Camera",(lab?.camera ?? s.camera).rawValue) }
-            ChoiceMenu {
-                ForEach(DriverLens.allCases,id:\.self) { lens in
-                    Button(lens.label) { s.driverLens = lens }
-                }
-            } label: { choice("Driver field of view",s.driverLens.label) }
-            HStack(spacing:6) {
-                Text("HUD size")
-                Spacer()
-                ForEach(RaceHUDSize.allCases,id:\.self) { size in
-                    Button { s.hudSize = size } label: {
-                        MenuOption(label:size.rawValue,selected:s.hudSize == size)
-                    }.accessibilityAddTraits(s.hudSize == size ? .isSelected : [])
-                }
-            }
-            HStack(spacing:6) {
-                Text("HUD height")
-                Spacer()
-                ForEach(RaceHUDHeight.allCases,id:\.self) { height in
-                    Button { s.hudHeight = height } label: {
-                        MenuOption(label:height.rawValue,selected:s.hudHeight == height)
-                    }.accessibilityAddTraits(s.hudHeight == height ? .isSelected : [])
-                }
-            }
-            if lab == nil {
-                toggle("Minimap",s.showMinimap) { s.showMinimap.toggle() }
-                toggle("Reduce cockpit movement",s.steadyView) { s.steadyView.toggle() }
-            }
-            if let lab {
-                toggle("Half speed",lab.slow) { lab.slow.toggle(); lab.reset() }
-                toggle("Repeat automatically",lab.continuous) { lab.continuous.toggle() }
-                toggle("Show last clean run",lab.ghost) { lab.ghost.toggle() }
-                toggle("Spoken feedback",lab.voice) { lab.voice.toggle() }
-            } else {
-                if s.drill == nil && s.raceEvent == nil {
-                    ChoiceMenu {
-                        ForEach(Pace.allCases,id:\.self) { pace in
-                            Button(pace.rawValue) { s.selectGhost(pace) }.disabled(!s.trial.available(pace))
-                        }
-                    } label: { choice("Ghost",s.trial.pace.rawValue) }
-                }
-                if s.vehicle == .rt8 {
-                    Picker("Seat position",selection:Binding(get:{ s.seatOffset },set:{ s.seatOffset = $0 })) {
-                        Text("Back").tag(Float(-0.06))
-                        Text("Centre").tag(Float(0))
-                        Text("Forward").tag(Float(0.06))
-                    }.pickerStyle(.segmented)
-                }
-                if s.vehicle != .formula {
-                    ChoiceMenu {
-                        ForEach([10,25,50,75,100],id:\.self) { amount in
-                            Button("\(amount)%") { s.leanAmount = amount; s.posture = .neutral }
-                        }
-                    } label: { choice("Lean with Q / E","\(s.leanAmount)%") }
-                }
-            }
-            Text("Space pauses. R retries. C changes camera. L toggles the line.").foregroundStyle(Color.muted).font(.callout)
-        }
-    }
+
 }
 
 struct KartLayoutChoices: View {

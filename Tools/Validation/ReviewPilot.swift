@@ -5,7 +5,7 @@ import RacingCore
 enum ReviewPilot {
     // Independent driver in the actual player slot. Follows the guide and
     // leaves a gap to the kart in front. No AI lane choice or recovery.
-    static func command(_ d: Drive, _ race: SprintRace, traffic: Bool = true) -> Controls {
+    static func command(_ d: Drive, _ race: SprintRace, traffic: Bool = true, pace: Float = 0.91) -> Controls {
         let lap = race.lap, t = lap.track, car = d.pose
         let s = car.station, v = car.speed, sprint = lap.vehicle == .two
         let look = clamp(0.32*v,2.6,sprint ? 7 : 5)
@@ -18,7 +18,7 @@ enum ReviewPilot {
         let angle = atan(2*lap.vehicle.wheelbase*dot(diff,left(travel))/max(1,length_squared(diff)))
         let front = atan2(v*sin(d.sideslip)+0.59*d.yawRate,max(2,v*cos(d.sideslip)))
         let steer = -clamp(angle,front-0.055,front+0.055)/0.46
-        var speed = lap.pose(at:s+v*(sprint ? 0.28 : 0.10)).speed*(sprint ? 0.88 : 0.91)
+        var speed = lap.pose(at:s+v*(sprint ? 0.28 : 0.10)).speed*(sprint ? 0.88 : pace)
         for other in race.entrants where traffic && other.finish == nil {
             let gap = t.delta(s,other.pose.station)
             guard gap > 0 && gap < max(8,2*v) else { continue }

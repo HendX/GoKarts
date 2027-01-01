@@ -12,12 +12,31 @@ if [[ ${1:-} == test ]]; then
     exit
 fi
 xcrun -sdk macosx metal -fmodules-cache-path="$CLANG_MODULE_CACHE_PATH" -mmacosx-version-min=14.0 Sources/Apex/Scene.metal -o .build/Scene.metallib
-runSwift build -c release
+runSwift build -c release --arch arm64
 app="dist/Emu Karts.app"
+if [[ ${1:-} == playtest ]]; then
+    mkdir -p dist
+    target="$app"
+    stage=$(mktemp -d .build/mac-test.XXXXXXXX)
+    app="$stage/Emu Karts.app"
+fi
 resources="$app/Contents/Resources"
 mkdir -p "$app/Contents/MacOS" "$resources"
 cp .build/release/Apex "$app/Contents/MacOS/"
+version=$(python3 -B Tools/Validation/apple_version.py)
+base=$(python3 -B Tools/Validation/apple_version.py --build KartMac)
 cp Tools/Info.plist "$app/Contents/"
+plutil -replace CFBundleShortVersionString -string "$version" "$app/Contents/Info.plist"
+plutil -replace CFBundleVersion -string "$base" "$app/Contents/Info.plist"
+plutil -replace CFBundleIdentifier -string local.apex.kartlab "$app/Contents/Info.plist"
+if [[ ${1:-} == playtest ]]; then
+    # Increment local tests without changing distribution metadata.
+    plist="$app/Contents/Info.plist"
+    previous=$(plutil -extract CFBundleVersion raw "$target/Contents/Info.plist" 2>/dev/null || echo 0)
+    number=$(( (previous > base ? previous : base) + 1 ))
+    plutil -replace CFBundleVersion -string "$number" "$plist"
+    plutil -insert EmuInternalCircuitReview -bool YES "$plist"
+fi
 rm -f "$resources/OnlinePeer.js"
 cp Sources/Apex/Lighting.h Sources/Apex/Scene.metal Sources/Apex/Surfaces.rgba Sources/Apex/HireKart.mesh "$resources/"
 cp -R Sources/Apex/Brand "$resources/"
@@ -31,6 +50,18 @@ cp .build/Scene.metallib "$resources/Scene.metallib"
 swift -module-cache-path "$CLANG_MODULE_CACHE_PATH" Tools/Icon.swift "$resources/Apex.icns"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
+if [[ ${1:-} == playtest ]]; then
+    # Only replace the last working test after all build and signing checks.
+    if [[ -e "$target" ]]; then mv "$target" "$stage/previous"; fi
+    if ! mv "$app" "$target"; then
+        if [[ -d "$stage/previous" ]]; then mv "$stage/previous" "$target"; fi
+        exit 1
+    fi
+    rm -rf "$stage/previous"
+    rmdir "$stage"
+    app="$target"
+    echo "Version $version ($number)"
+fi
 echo "Built $app"
 if [[ ${1:-} == preview ]]; then
     .build/release/Apex --preview

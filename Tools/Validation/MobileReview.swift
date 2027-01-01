@@ -24,49 +24,77 @@ import RacingCore
         let gp = CommandLine.arguments.contains("--gp")
         let timed = CommandLine.arguments.contains("--timed")
         let custom = CommandLine.arguments.contains("--custom")
-        let event = custom || gp || CommandLine.arguments.contains("--meeting")
-        print((event ? "round,player_grid,points," : "")+"layout,entrants,trial_kmh,static_mesh_MiB,"+(gp || custom ? "session_s" : "one_lap_s")+",end_station_m,end_kmh,impacts")
+        let sprint = CommandLine.arguments.contains("--sprint")
+        let event = sprint || custom || gp || CommandLine.arguments.contains("--meeting")
+        let trialOnly = CommandLine.arguments.contains("--trial")
+        let centre = CommandLine.arguments.contains("--centre")
+        precondition(!centre || trialOnly)
+        if trialOnly {
+            precondition(!event && !traffic)
+            print("layout,laps,impacts,clean_best_s,restored")
+        } else {
+            print((event ? "round,player_grid,points," : "")+"layout,entrants,trial_kmh,static_mesh_MiB,"+(gp || custom || timed ? "session_s" : "one_lap_s")+",end_station_m,end_kmh,impacts")
+        }
+        let features = GameFeatures(edition:CommandLine.arguments.contains("--indoor-preview") ? .circuitPreview : .consumer)
         var failed = false
-        for track in EventTrack.all where GameFeatures.shipping.admitsOffline(track) {
+        for track in EventTrack.all where features.admitsOffline(track) {
             autoreleasepool {
+                let suite = UUID().uuidString
+                let storage = UserDefaults(suiteName:suite)!
+                defer { storage.removePersistentDomain(forName:suite) }
                 let site: CircuitTerrainStore.Site = track.isMonarto ? .monarto : track == .world(.nuriootpa) ? .nuriootpa : .bend
                 let circuit = track.circuit(reverse:false,terrain:track.hasTerrain ? CircuitTerrainStore.bundledGrid(site) : nil)
                 let course = Course(track:circuit,.electric,versus:.electric)
-                var meeting = RaceMeeting.make(custom ? .custom : gp ? .grandPrix : .cup,rules:.init(qualifier:.three,second:.pair,finale:.double))
+                var meeting = RaceMeeting.make(custom ? .custom : gp ? .grandPrix : sprint ? .sprint : .cup,rules:.init(qualifier:.three,second:.pair,finale:.double))
                 for _ in 0..<(event ? meeting.rounds.count : 1) {
-                    let race = SoloRun(course:course,racing:true,laps:meeting.qualifying ? meeting.qualifyingLaps : 1,difficulty:.club,storage:nil,grid:event ? meeting.grid : nil,timed:timed && !meeting.qualifying)
-                    let trial = SoloRun(course:course,racing:false,laps:1,difficulty:.club,storage:nil)
+                    let gridRun = SoloRun(course:course,racing:true,laps:meeting.qualifying ? meeting.qualifyingLaps : 1,difficulty:.club,storage:nil,grid:event ? meeting.grid : nil,timed:timed && !meeting.qualifying)
+                    let trial = SoloRun(course:course,racing:false,laps:1,difficulty:.club,storage:trialOnly ? storage : nil)
                     for _ in 0..<240 {
-                        trial.advance(1/60,input:Controls(gas:0.5))
-                        race.advance(1/60,input:Controls(gas:0.5))
+                        if !trialOnly { trial.advance(1/60,input:Controls(gas:0.5)) }
+                        gridRun.advance(1/60,input:Controls(gas:0.5))
                     }
-                    precondition(trial.approach == nil && trial.drive.pose.speed.isFinite)
-                    precondition(race.scene.racers.count == 3 && race.drive.pose.speed > 0)
+                    if !trialOnly { precondition(trial.approach == nil && trial.drive.pose.speed.isFinite) }
+                    precondition(gridRun.scene.racers.count == 3 && gridRun.drive.pose.speed > 0)
+                    let race = trialOnly ? trial : gridRun
                     let meshes = [course.landscape,course.roof,course.line,course.secondLine,course.alternative]+course.floorAssets+course.hallAssets
                     let bytes = meshes.reduce(0){ $0+$1.vertices.count*MemoryLayout<Vertex>.stride }
                     // Conservative test driver, using normal stick processing and race contacts.
                     let lap = course.lap
                     let trace = CommandLine.arguments.contains("--trace")
-                    for tick in 0..<Int(60*max(150,lap.duration*Float(max(3,meeting.qualifyingLaps*2)))) {
+                    for tick in 0..<Int(60*max(trialOnly ? 300 : 150,lap.duration*Float(max(3,meeting.qualifyingLaps*2)))) {
                         if trace && tick.isMultiple(of:120) {
                             let d = race.drive
                             let row = "\(track.name),\(meeting.index),\(tick/60),\(d.laps),\(d.pose.station),\(d.distanceRun),\(d.pose.kmh),\(d.impactCount),\(d.inPitLane)\n"
                             FileHandle.standardError.write(Data(row.utf8))
                         }
-                        if race.field?.playerFinish != nil { break }
+                        if race.field?.playerFinish != nil || (trialOnly && race.drive.laps >= 2) { break }
                         if traffic, let field = race.field {
                             let input = ReviewPilot.command(race.drive,field)
                             race.advance(1/60,input:Controls(steering:axis(input.steering),gas:input.gas,brake:input.brake))
                             continue
                         }
                         let p = race.drive.pose, v = p.speed
-                        let aim = lap.pose(at:p.station+clamp(v*0.38,3,8))
-                        let delta = aim.point-p.point
+                        // Compare the pace line with a conservative centreline lap
+                        // to distinguish pilot wall contact from a timing failure.
+                        let station = p.station + (centre ? clamp(v*0.31,2,6) : clamp(v*0.38,3,8))
+                        let aim = lap.pose(at:station)
+                        let delta = (centre ? lap.track.section(station).point : aim.point)-p.point
                         let steer = -atan(2*lap.vehicle.wheelbase*dot(delta,left(p.forward))/max(1,length_squared(delta)))/0.46
                         let e = scale*aim.speed-v
                         race.advance(1/60,input:Controls(steering:axis(clamp(steer,-1,1)),gas:clamp(0.25+e),brake:clamp(-e)))
                     }
+                    if trialOnly {
+                        let pb = race.timing.records.fastest.first
+                        let reload = SoloRun(course:course,racing:false,laps:1,difficulty:.club,storage:UserDefaults(suiteName:suite))
+                        let restored = pb != nil && reload.timing.records.fastest.first?.time == pb?.time &&
+                            reload.timing.best?.duration == pb?.time
+                        let seconds = pb.map { String(format:"%.3f",$0.time) } ?? ""
+                        print("\(track.name),\(race.drive.laps),\(race.drive.impactCount),\(seconds),\(restored)")
+                        if !restored || race.drive.laps < 2 { failed = true }
+                        return
+                    }
                     let finish = race.field?.playerFinish.map { String(format:"%.2f",$0) } ?? "no finish"
+                    if race.field?.playerFinish == nil { failed = true }
                     var prefix = ""
                     if event {
                         let slot = meeting.grid.firstIndex(of:27)!
@@ -79,14 +107,17 @@ import RacingCore
                         var score: RaceMeeting?
                         for _ in 0..<130 where score == nil { score = race.resolveMeeting(meeting) }
                         guard let result = score else { fatalError("Unclassified round at "+track.name) }
+                        _ = try! MobileMeetingSave.classify(result,after:meeting,track:track,difficulty:.club,
+                                                             laps:1,night:true,timed:timed,storage:storage,features:features)
+                        let saved = MobileMeetingSave.load(from:UserDefaults(suiteName:suite)!)
                         if !result.complete {
-                            let save = MobileMeetingSave(result,track:track,difficulty:.club,laps:1,night:true,timed:timed)!
-                            let data = try! PropertyListEncoder().encode(save)
-                            let decoded = try! PropertyListDecoder().decode(MobileMeetingSave.self,from:data)
-                            precondition(decoded.timed == timed)
-                            meeting = decoded.restore(for:track)!
+                            precondition(saved?.resumeTrack(features:features) == track && saved?.timed == timed)
+                            meeting = saved!.restore(for:track,features:features)!
                             precondition(meeting == result)
-                        } else { meeting = result }
+                        } else {
+                            precondition(saved == nil)
+                            meeting = result
+                        }
                         prefix = "\(meeting.index),\(slot+1),\(meeting.scores[27]!),"
                     }
                     print(prefix+"\(track.name),\(race.scene.racers.count),\(trial.drive.pose.kmh),\(bytes/1048576),\(finish),\(Int(race.drive.pose.station)),\(race.drive.pose.kmh),\(race.drive.impactCount)")

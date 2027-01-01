@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
    LastUpgradeVersion = "1430"
-   version = "1.7">
+   version = "1.3">
    <BuildAction
       parallelizeBuildables = "YES"
-      buildImplicitDependencies = "YES"
-      runPostActionsOnFailure = "NO">
+      buildImplicitDependencies = "YES">
       <BuildActionEntries>
          <BuildActionEntry
             buildForTesting = "YES"
@@ -15,10 +14,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "1D7A3BC803DAE2B5B9C49ECA"
-               BuildableName = "Apex Kart Lab.app"
-               BlueprintName = "KartTV"
-               ReferencedContainer = "container:KartTV.xcodeproj">
+               BlueprintIdentifier = "FE9EFC3D9A0F0BF4B64738A6"
+               BuildableName = "Emu Karts.app"
+               BlueprintName = "KartMac"
+               ReferencedContainer = "container:KartMobile.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -27,21 +26,18 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES"
-      onlyGenerateCoverageForSpecifiedTargets = "NO">
+      shouldUseLaunchSchemeArgsEnv = "YES">
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "1D7A3BC803DAE2B5B9C49ECA"
-            BuildableName = "Apex Kart Lab.app"
-            BlueprintName = "KartTV"
-            ReferencedContainer = "container:KartTV.xcodeproj">
+            BlueprintIdentifier = "FE9EFC3D9A0F0BF4B64738A6"
+            BuildableName = "Emu Karts.app"
+            BlueprintName = "KartMac"
+            ReferencedContainer = "container:KartMobile.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
       </Testables>
-      <CommandLineArguments>
-      </CommandLineArguments>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
@@ -52,19 +48,22 @@
       ignoresPersistentStateOnLaunch = "NO"
       debugDocumentVersioning = "YES"
       debugServiceExtension = "internal"
+      enableGPUFrameCaptureMode = "3"
+      enableGPUValidationMode = "1"
       allowLocationSimulation = "YES">
       <BuildableProductRunnable
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "1D7A3BC803DAE2B5B9C49ECA"
-            BuildableName = "Apex Kart Lab.app"
-            BlueprintName = "KartTV"
-            ReferencedContainer = "container:KartTV.xcodeproj">
+            BlueprintIdentifier = "FE9EFC3D9A0F0BF4B64738A6"
+            BuildableName = "Emu Karts.app"
+            BlueprintName = "KartMac"
+            ReferencedContainer = "container:KartMobile.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
-      <CommandLineArguments>
-      </CommandLineArguments>
+      <MetalAPIValidationSettings
+         isEnabled = "No">
+      </MetalAPIValidationSettings>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"
@@ -76,14 +75,12 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "1D7A3BC803DAE2B5B9C49ECA"
-            BuildableName = "Apex Kart Lab.app"
-            BlueprintName = "KartTV"
-            ReferencedContainer = "container:KartTV.xcodeproj">
+            BlueprintIdentifier = "FE9EFC3D9A0F0BF4B64738A6"
+            BuildableName = "Emu Karts.app"
+            BlueprintName = "KartMac"
+            ReferencedContainer = "container:KartMobile.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
-      <CommandLineArguments>
-      </CommandLineArguments>
    </ProfileAction>
    <AnalyzeAction
       buildConfiguration = "Debug">

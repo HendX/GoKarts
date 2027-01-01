@@ -1,5 +1,5 @@
 // Build tvOS layered icons and shelf compositions from the shared game artwork.
-// Run via Mobile/generate.sh before opening the generated Xcode project.
+// Run via Mobile/generate.sh before building KartTV.
 import AppKit
 
 let root = URL(fileURLWithPath:".build/TVAssets.xcassets")

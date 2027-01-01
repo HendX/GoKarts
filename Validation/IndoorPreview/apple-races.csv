@@ -1,0 +1,313 @@
+format,duration,round,grid,points,layout,seconds,impacts
+race,laps,,,,P1 Hindmarsh,38.19,3
+race,laps,,,,Auscarts Port Melbourne,53.83,8
+race,laps,,,,Drift City · Onboard study,25.28,1
+race,laps,,,,OZ EKARTS · Holden Hill · Indoor,40.06,6
+race,laps,,,,Power Kart Raceway · Canberra,46.60,4
+race,laps,,,,Kingston · Indoor Sprint,36.59,3
+race,laps,,,,Oxley · May 2026 · Custom clockwise,40.79,3
+race,laps,,,,Bibra Lake,36.19,0
+race,laps,,,,Joondalup,37.40,1
+race,laps,,,,Malaga,35.77,0
+race,laps,,,,Braybrook,34.84,2
+race,laps,,,,Campbellfield,34.46,1
+race,laps,,,,Moorabbin,33.92,1
+race,timed,,,,P1 Hindmarsh,74.22,5
+race,timed,,,,Auscarts Port Melbourne,104.79,18
+race,timed,,,,Drift City · Onboard study,68.61,1
+race,timed,,,,OZ EKARTS · Holden Hill · Indoor,75.72,9
+race,timed,,,,Power Kart Raceway · Canberra,90.91,5
+race,timed,,,,Kingston · Indoor Sprint,70.79,5
+race,timed,,,,Oxley · May 2026 · Custom clockwise,79.18,5
+race,timed,,,,Bibra Lake,70.21,0
+race,timed,,,,Joondalup,72.20,1
+race,timed,,,,Malaga,69.30,0
+race,timed,,,,Braybrook,67.16,2
+race,timed,,,,Campbellfield,66.62,1
+race,timed,,,,Moorabbin,65.60,1
+sprint,laps,1,4,5,P1 Hindmarsh,38.19,3
+sprint,laps,2,2,10,P1 Hindmarsh,37.75,2
+sprint,laps,1,4,7,Auscarts Port Melbourne,53.83,8
+sprint,laps,2,3,14,Auscarts Port Melbourne,53.23,12
+sprint,laps,1,4,3,Drift City · Onboard study,25.28,1
+sprint,laps,2,1,10,Drift City · Onboard study,23.27,0
+sprint,laps,1,4,5,OZ EKARTS · Holden Hill · Indoor,40.06,6
+sprint,laps,2,2,12,OZ EKARTS · Holden Hill · Indoor,37.47,3
+sprint,laps,1,4,10,Power Kart Raceway · Canberra,46.60,4
+sprint,laps,2,4,17,Power Kart Raceway · Canberra,46.56,3
+sprint,laps,1,4,7,Kingston · Indoor Sprint,36.59,3
+sprint,laps,2,3,12,Kingston · Indoor Sprint,36.69,3
+sprint,laps,1,4,7,Oxley · May 2026 · Custom clockwise,40.79,3
+sprint,laps,2,3,14,Oxley · May 2026 · Custom clockwise,40.68,3
+sprint,laps,1,4,5,Bibra Lake,36.19,0
+sprint,laps,2,2,12,Bibra Lake,35.55,0
+sprint,laps,1,4,7,Joondalup,37.40,1
+sprint,laps,2,3,14,Joondalup,37.00,0
+sprint,laps,1,4,5,Malaga,35.77,0
+sprint,laps,2,2,12,Malaga,35.24,1
+sprint,laps,1,4,7,Braybrook,34.84,2
+sprint,laps,2,3,14,Braybrook,34.41,2
+sprint,laps,1,4,5,Campbellfield,34.46,1
+sprint,laps,2,2,15,Campbellfield,33.76,0
+sprint,laps,1,4,5,Moorabbin,33.92,1
+sprint,laps,2,2,12,Moorabbin,33.20,0
+sprint,timed,1,4,5,P1 Hindmarsh,74.22,5
+sprint,timed,2,2,10,P1 Hindmarsh,73.78,4
+sprint,timed,1,4,7,Auscarts Port Melbourne,104.79,18
+sprint,timed,2,3,14,Auscarts Port Melbourne,104.19,22
+sprint,timed,1,4,3,Drift City · Onboard study,68.61,1
+sprint,timed,2,1,6,Drift City · Onboard study,66.60,0
+sprint,timed,1,4,5,OZ EKARTS · Holden Hill · Indoor,75.72,9
+sprint,timed,2,2,12,OZ EKARTS · Holden Hill · Indoor,73.15,6
+sprint,timed,1,4,10,Power Kart Raceway · Canberra,90.91,5
+sprint,timed,2,4,17,Power Kart Raceway · Canberra,91.24,4
+sprint,timed,1,4,7,Kingston · Indoor Sprint,70.79,5
+sprint,timed,2,3,12,Kingston · Indoor Sprint,70.89,5
+sprint,timed,1,4,7,Oxley · May 2026 · Custom clockwise,79.18,5
+sprint,timed,2,3,14,Oxley · May 2026 · Custom clockwise,79.07,5
+sprint,timed,1,4,5,Bibra Lake,70.21,0
+sprint,timed,2,2,12,Bibra Lake,69.57,0
+sprint,timed,1,4,7,Joondalup,72.20,1
+sprint,timed,2,3,14,Joondalup,71.80,0
+sprint,timed,1,4,5,Malaga,69.30,0
+sprint,timed,2,2,12,Malaga,68.77,1
+sprint,timed,1,4,7,Braybrook,67.16,2
+sprint,timed,2,3,14,Braybrook,66.76,2
+sprint,timed,1,4,5,Campbellfield,66.62,1
+sprint,timed,2,2,15,Campbellfield,65.92,0
+sprint,timed,1,4,5,Moorabbin,65.60,1
+sprint,timed,2,2,12,Moorabbin,64.89,0
+gp,laps,1,4,0,P1 Hindmarsh,74.22,5
+gp,laps,2,4,5,P1 Hindmarsh,38.24,4
+gp,laps,1,4,0,Auscarts Port Melbourne,104.79,18
+gp,laps,2,4,7,Auscarts Port Melbourne,53.83,8
+gp,laps,1,4,0,Drift City · Onboard study,46.94,1
+gp,laps,2,4,5,Drift City · Onboard study,24.09,2
+gp,laps,1,4,0,OZ EKARTS · Holden Hill · Indoor,75.72,9
+gp,laps,2,4,3,OZ EKARTS · Holden Hill · Indoor,39.10,6
+gp,laps,1,4,0,Power Kart Raceway · Canberra,90.91,5
+gp,laps,2,4,10,Power Kart Raceway · Canberra,46.60,4
+gp,laps,1,4,0,Kingston · Indoor Sprint,70.79,5
+gp,laps,2,4,7,Kingston · Indoor Sprint,36.93,5
+gp,laps,1,4,0,Oxley · May 2026 · Custom clockwise,79.18,5
+gp,laps,2,4,7,Oxley · May 2026 · Custom clockwise,40.79,3
+gp,laps,1,4,0,Bibra Lake,70.21,0
+gp,laps,2,2,7,Bibra Lake,35.53,1
+gp,laps,1,4,0,Joondalup,72.20,1
+gp,laps,2,2,7,Joondalup,36.41,0
+gp,laps,1,4,0,Malaga,69.30,0
+gp,laps,2,3,7,Malaga,35.77,1
+gp,laps,1,4,0,Braybrook,67.16,2
+gp,laps,2,2,7,Braybrook,33.79,0
+gp,laps,1,4,0,Campbellfield,66.62,1
+gp,laps,2,4,5,Campbellfield,34.71,1
+gp,laps,1,4,0,Moorabbin,65.60,1
+gp,laps,2,4,5,Moorabbin,33.92,0
+gp,timed,1,4,0,P1 Hindmarsh,74.22,5
+gp,timed,2,4,5,P1 Hindmarsh,74.27,6
+gp,timed,1,4,0,Auscarts Port Melbourne,104.79,18
+gp,timed,2,4,7,Auscarts Port Melbourne,104.79,18
+gp,timed,1,4,0,Drift City · Onboard study,46.94,1
+gp,timed,2,4,3,Drift City · Onboard study,67.42,2
+gp,timed,1,4,0,OZ EKARTS · Holden Hill · Indoor,75.72,9
+gp,timed,2,4,3,OZ EKARTS · Holden Hill · Indoor,74.78,9
+gp,timed,1,4,0,Power Kart Raceway · Canberra,90.91,5
+gp,timed,2,4,10,Power Kart Raceway · Canberra,90.91,5
+gp,timed,1,4,0,Kingston · Indoor Sprint,70.79,5
+gp,timed,2,4,7,Kingston · Indoor Sprint,71.14,7
+gp,timed,1,4,0,Oxley · May 2026 · Custom clockwise,79.18,5
+gp,timed,2,4,7,Oxley · May 2026 · Custom clockwise,79.18,5
+gp,timed,1,4,0,Bibra Lake,70.21,0
+gp,timed,2,2,7,Bibra Lake,69.55,1
+gp,timed,1,4,0,Joondalup,72.20,1
+gp,timed,2,2,7,Joondalup,71.21,0
+gp,timed,1,4,0,Malaga,69.30,0
+gp,timed,2,3,7,Malaga,69.30,1
+gp,timed,1,4,0,Braybrook,67.16,2
+gp,timed,2,2,7,Braybrook,66.11,0
+gp,timed,1,4,0,Campbellfield,66.62,1
+gp,timed,2,4,5,Campbellfield,66.87,2
+gp,timed,1,4,0,Moorabbin,65.60,1
+gp,timed,2,4,5,Moorabbin,65.61,0
+meeting,laps,1,4,5,P1 Hindmarsh,38.19,3
+meeting,laps,2,2,10,P1 Hindmarsh,37.75,2
+meeting,laps,3,4,17,P1 Hindmarsh,38.16,3
+meeting,laps,1,4,7,Auscarts Port Melbourne,53.83,8
+meeting,laps,2,3,14,Auscarts Port Melbourne,53.23,12
+meeting,laps,3,1,21,Auscarts Port Melbourne,52.78,8
+meeting,laps,1,4,3,Drift City · Onboard study,25.28,1
+meeting,laps,2,1,10,Drift City · Onboard study,23.27,0
+meeting,laps,3,3,15,Drift City · Onboard study,23.81,2
+meeting,laps,1,4,5,OZ EKARTS · Holden Hill · Indoor,40.06,6
+meeting,laps,2,2,12,OZ EKARTS · Holden Hill · Indoor,37.47,3
+meeting,laps,3,3,17,OZ EKARTS · Holden Hill · Indoor,37.83,3
+meeting,laps,1,4,10,Power Kart Raceway · Canberra,46.60,4
+meeting,laps,2,4,17,Power Kart Raceway · Canberra,46.56,3
+meeting,laps,3,1,24,Power Kart Raceway · Canberra,45.96,1
+meeting,laps,1,4,7,Kingston · Indoor Sprint,36.59,3
+meeting,laps,2,3,12,Kingston · Indoor Sprint,36.69,3
+meeting,laps,3,3,17,Kingston · Indoor Sprint,36.58,3
+meeting,laps,1,4,7,Oxley · May 2026 · Custom clockwise,40.79,3
+meeting,laps,2,3,14,Oxley · May 2026 · Custom clockwise,40.68,3
+meeting,laps,3,3,21,Oxley · May 2026 · Custom clockwise,41.54,3
+meeting,laps,1,4,5,Bibra Lake,36.19,0
+meeting,laps,2,2,12,Bibra Lake,35.55,0
+meeting,laps,3,3,19,Bibra Lake,36.27,1
+meeting,laps,1,4,7,Joondalup,37.40,1
+meeting,laps,2,3,14,Joondalup,37.00,0
+meeting,laps,3,1,24,Joondalup,36.43,0
+meeting,laps,1,4,5,Malaga,35.77,0
+meeting,laps,2,2,12,Malaga,35.24,1
+meeting,laps,3,3,19,Malaga,35.76,1
+meeting,laps,1,4,7,Braybrook,34.84,2
+meeting,laps,2,3,14,Braybrook,34.41,2
+meeting,laps,3,1,24,Braybrook,33.73,1
+meeting,laps,1,4,5,Campbellfield,34.46,1
+meeting,laps,2,2,15,Campbellfield,33.76,0
+meeting,laps,3,1,22,Campbellfield,33.61,0
+meeting,laps,1,4,5,Moorabbin,33.92,1
+meeting,laps,2,2,12,Moorabbin,33.20,0
+meeting,laps,3,3,19,Moorabbin,33.95,2
+meeting,timed,1,4,5,P1 Hindmarsh,74.22,5
+meeting,timed,2,2,10,P1 Hindmarsh,73.78,4
+meeting,timed,3,4,17,P1 Hindmarsh,74.19,5
+meeting,timed,1,4,7,Auscarts Port Melbourne,104.79,18
+meeting,timed,2,3,14,Auscarts Port Melbourne,104.19,22
+meeting,timed,3,1,21,Auscarts Port Melbourne,103.60,15
+meeting,timed,1,4,3,Drift City · Onboard study,68.61,1
+meeting,timed,2,1,6,Drift City · Onboard study,66.60,0
+meeting,timed,3,4,9,Drift City · Onboard study,67.31,1
+meeting,timed,1,4,5,OZ EKARTS · Holden Hill · Indoor,75.72,9
+meeting,timed,2,2,12,OZ EKARTS · Holden Hill · Indoor,73.15,6
+meeting,timed,3,3,17,OZ EKARTS · Holden Hill · Indoor,73.51,6
+meeting,timed,1,4,10,Power Kart Raceway · Canberra,90.91,5
+meeting,timed,2,4,17,Power Kart Raceway · Canberra,91.24,4
+meeting,timed,3,1,27,Power Kart Raceway · Canberra,90.25,3
+meeting,timed,1,4,7,Kingston · Indoor Sprint,70.79,5
+meeting,timed,2,3,12,Kingston · Indoor Sprint,70.89,5
+meeting,timed,3,3,17,Kingston · Indoor Sprint,70.77,5
+meeting,timed,1,4,7,Oxley · May 2026 · Custom clockwise,79.18,5
+meeting,timed,2,3,14,Oxley · May 2026 · Custom clockwise,79.07,5
+meeting,timed,3,3,21,Oxley · May 2026 · Custom clockwise,79.93,5
+meeting,timed,1,4,5,Bibra Lake,70.21,0
+meeting,timed,2,2,12,Bibra Lake,69.57,0
+meeting,timed,3,3,19,Bibra Lake,70.29,1
+meeting,timed,1,4,7,Joondalup,72.20,1
+meeting,timed,2,3,14,Joondalup,71.80,0
+meeting,timed,3,1,24,Joondalup,71.23,0
+meeting,timed,1,4,5,Malaga,69.30,0
+meeting,timed,2,2,12,Malaga,68.77,1
+meeting,timed,3,3,19,Malaga,69.29,1
+meeting,timed,1,4,7,Braybrook,67.16,2
+meeting,timed,2,3,14,Braybrook,66.76,2
+meeting,timed,3,2,21,Braybrook,66.11,0
+meeting,timed,1,4,5,Campbellfield,66.62,1
+meeting,timed,2,2,15,Campbellfield,65.92,0
+meeting,timed,3,2,25,Campbellfield,65.91,0
+meeting,timed,1,4,5,Moorabbin,65.60,1
+meeting,timed,2,2,12,Moorabbin,64.89,0
+meeting,timed,3,3,19,Moorabbin,65.64,2
+custom,laps,1,4,0,P1 Hindmarsh,110.24,7
+custom,laps,2,4,5,P1 Hindmarsh,38.24,4
+custom,laps,3,3,12,P1 Hindmarsh,38.40,6
+custom,laps,4,3,26,P1 Hindmarsh,38.40,6
+custom,laps,1,4,0,Auscarts Port Melbourne,155.76,27
+custom,laps,2,4,7,Auscarts Port Melbourne,53.83,8
+custom,laps,3,1,14,Auscarts Port Melbourne,52.78,10
+custom,laps,4,2,34,Auscarts Port Melbourne,52.87,8
+custom,laps,1,4,0,Drift City · Onboard study,68.61,1
+custom,laps,2,4,5,Drift City · Onboard study,24.09,2
+custom,laps,3,3,10,Drift City · Onboard study,23.81,2
+custom,laps,4,3,20,Drift City · Onboard study,23.80,0
+custom,laps,1,4,0,OZ EKARTS · Holden Hill · Indoor,111.39,12
+custom,laps,2,4,3,OZ EKARTS · Holden Hill · Indoor,39.10,6
+custom,laps,3,4,8,OZ EKARTS · Holden Hill · Indoor,40.06,6
+custom,laps,4,3,18,OZ EKARTS · Holden Hill · Indoor,38.51,5
+custom,laps,1,4,0,Power Kart Raceway · Canberra,135.22,6
+custom,laps,2,4,7,Power Kart Raceway · Canberra,46.56,3
+custom,laps,3,1,14,Power Kart Raceway · Canberra,45.96,1
+custom,laps,4,2,28,Power Kart Raceway · Canberra,46.04,2
+custom,laps,1,4,0,Kingston · Indoor Sprint,104.99,7
+custom,laps,2,4,7,Kingston · Indoor Sprint,36.93,5
+custom,laps,3,1,14,Kingston · Indoor Sprint,36.08,2
+custom,laps,4,2,24,Kingston · Indoor Sprint,36.32,3
+custom,laps,1,4,0,Oxley · May 2026 · Custom clockwise,117.58,7
+custom,laps,2,4,7,Oxley · May 2026 · Custom clockwise,40.79,3
+custom,laps,3,1,14,Oxley · May 2026 · Custom clockwise,40.30,3
+custom,laps,4,2,28,Oxley · May 2026 · Custom clockwise,40.32,4
+custom,laps,1,4,0,Bibra Lake,104.22,0
+custom,laps,2,2,7,Bibra Lake,35.53,1
+custom,laps,3,1,17,Bibra Lake,35.52,0
+custom,laps,4,1,37,Bibra Lake,35.52,0
+custom,laps,1,4,0,Joondalup,107.00,1
+custom,laps,2,4,7,Joondalup,37.40,1
+custom,laps,3,1,17,Joondalup,36.43,0
+custom,laps,4,1,37,Joondalup,36.43,0
+custom,laps,1,4,0,Malaga,102.83,0
+custom,laps,2,3,7,Malaga,35.77,1
+custom,laps,3,1,17,Malaga,35.16,0
+custom,laps,4,1,37,Malaga,35.16,0
+custom,laps,1,4,0,Braybrook,99.48,2
+custom,laps,2,3,7,Braybrook,34.36,1
+custom,laps,3,1,17,Braybrook,33.75,0
+custom,laps,4,1,37,Braybrook,33.75,0
+custom,laps,1,4,0,Campbellfield,98.77,1
+custom,laps,2,4,5,Campbellfield,34.71,1
+custom,laps,3,3,10,Campbellfield,34.35,1
+custom,laps,4,3,20,Campbellfield,34.26,1
+custom,laps,1,4,0,Moorabbin,97.29,1
+custom,laps,2,4,5,Moorabbin,33.92,0
+custom,laps,3,3,12,Moorabbin,33.97,1
+custom,laps,4,3,26,Moorabbin,33.97,1
+custom,timed,1,4,0,P1 Hindmarsh,110.24,7
+custom,timed,2,4,5,P1 Hindmarsh,74.27,6
+custom,timed,3,3,12,P1 Hindmarsh,74.42,8
+custom,timed,4,3,26,P1 Hindmarsh,74.42,8
+custom,timed,1,4,0,Auscarts Port Melbourne,155.76,27
+custom,timed,2,4,7,Auscarts Port Melbourne,104.79,18
+custom,timed,3,1,14,Auscarts Port Melbourne,103.75,19
+custom,timed,4,2,34,Auscarts Port Melbourne,103.69,15
+custom,timed,1,4,0,Drift City · Onboard study,68.61,1
+custom,timed,2,4,3,Drift City · Onboard study,67.42,2
+custom,timed,3,4,6,Drift City · Onboard study,68.61,1
+custom,timed,4,4,12,Drift City · Onboard study,67.18,2
+custom,timed,1,4,0,OZ EKARTS · Holden Hill · Indoor,111.39,12
+custom,timed,2,4,3,OZ EKARTS · Holden Hill · Indoor,74.78,9
+custom,timed,3,4,8,OZ EKARTS · Holden Hill · Indoor,75.72,9
+custom,timed,4,3,18,OZ EKARTS · Holden Hill · Indoor,74.18,8
+custom,timed,1,4,0,Power Kart Raceway · Canberra,135.22,6
+custom,timed,2,4,7,Power Kart Raceway · Canberra,90.86,4
+custom,timed,3,1,14,Power Kart Raceway · Canberra,90.26,2
+custom,timed,4,2,28,Power Kart Raceway · Canberra,90.35,3
+custom,timed,1,4,0,Kingston · Indoor Sprint,104.99,7
+custom,timed,2,4,7,Kingston · Indoor Sprint,71.14,7
+custom,timed,3,1,14,Kingston · Indoor Sprint,70.28,4
+custom,timed,4,2,24,Kingston · Indoor Sprint,70.52,5
+custom,timed,1,4,0,Oxley · May 2026 · Custom clockwise,117.58,7
+custom,timed,2,4,7,Oxley · May 2026 · Custom clockwise,79.18,5
+custom,timed,3,1,14,Oxley · May 2026 · Custom clockwise,78.70,5
+custom,timed,4,2,28,Oxley · May 2026 · Custom clockwise,78.72,6
+custom,timed,1,4,0,Bibra Lake,104.22,0
+custom,timed,2,2,7,Bibra Lake,69.55,1
+custom,timed,3,1,17,Bibra Lake,69.53,0
+custom,timed,4,1,37,Bibra Lake,69.53,0
+custom,timed,1,4,0,Joondalup,107.00,1
+custom,timed,2,4,7,Joondalup,72.20,1
+custom,timed,3,1,17,Joondalup,71.23,0
+custom,timed,4,1,37,Joondalup,71.23,0
+custom,timed,1,4,0,Malaga,102.83,0
+custom,timed,2,3,7,Malaga,69.30,1
+custom,timed,3,1,17,Malaga,68.69,0
+custom,timed,4,1,37,Malaga,68.69,0
+custom,timed,1,4,0,Braybrook,99.48,2
+custom,timed,2,3,7,Braybrook,66.68,1
+custom,timed,3,1,17,Braybrook,66.06,0
+custom,timed,4,1,37,Braybrook,66.06,0
+custom,timed,1,4,0,Campbellfield,98.77,1
+custom,timed,2,4,5,Campbellfield,66.87,2
+custom,timed,3,3,10,Campbellfield,66.51,1
+custom,timed,4,3,20,Campbellfield,66.42,1
+custom,timed,1,4,0,Moorabbin,97.29,1
+custom,timed,2,4,5,Moorabbin,65.61,0
+custom,timed,3,3,12,Moorabbin,65.66,1
+custom,timed,4,3,26,Moorabbin,65.66,1

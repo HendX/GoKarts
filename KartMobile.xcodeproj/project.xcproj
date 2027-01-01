@@ -1,0 +1,1599 @@
+{
+  "default-configuration": "Release",
+  "configurations": [
+    "Debug",
+    "Release",
+  ],
+  "localizations": {
+    "development": "en",
+    "supported": [
+      "Base",
+    ],
+  },
+  "files": [
+    {
+      "kind": "group",
+      "name": "Apple",
+      "children": [
+        {
+          "kind": "group",
+          "name": "iOS and tvOS",
+          "children": [
+            {
+              "path": "Mobile/Audio.swift",
+              "target-membership": [
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Mobile/DriveView.swift",
+              "target-membership": [
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Mobile/KartMobile.swift",
+              "target-membership": [
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Mobile/PadMenu.swift",
+              "target-membership": [
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/StartScreen.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Mobile/TVConsole.swift",
+              "target-membership": [
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "name": "Mac",
+          "children": [
+            {
+              "kind": "group",
+              "name": "Input and audio",
+              "children": [
+                { "path": "Sources/Apex/AudioOutput.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/ControllerInput.swift", "target-membership": [ "KartMac/compile-sources", "KartMobile/compile-sources", "KartTV/compile-sources" ] },
+                { "path": "Sources/Apex/DefaultAudioOutput.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/PadNavigation.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/PadRumble.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/USB.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/WheelAxisProfile.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/WheelFeedback.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/WheelMenuInput.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/WheelPID.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/Xbox.swift", "target-membership": [ "KartMac/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "name": "Menus and racing",
+              "children": [
+                { "path": "Sources/Apex/App.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/CatalogueScroll.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/CornerChart.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/CornerLossReview.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/DriveNavigation.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/DriveOptions.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/DriveScreen.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/FeedbackTiming.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/FrameClock.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/GameMenu.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/MenuLayout.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/RaceClassification.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/RaceDebrief.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/RigSetup.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/RobinsonRecordsView.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/Session.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/Settings.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/SideWarnings.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/TrackBackdrop.swift", "target-membership": [ "KartMac/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "name": "Multiplayer",
+              "children": [
+                { "path": "Sources/Apex/LocalRace.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/OnlineConnection.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/OnlineLobby.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/OnlineRace.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/OnlineSnapshot.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/SecondPlayerWindow.swift", "target-membership": [ "KartMac/compile-sources" ] },
+              ],
+            }, {
+              "kind": "group",
+              "name": "Training and development",
+              "children": [
+                { "path": "Sources/Apex/Analysis.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/Classroom.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/Diagnostics.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/Drills.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/DrillViews.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/FormulaControls.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/FormulaLab.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/FormulaReview.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/FormulaScreen.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/GraphicsReview.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/GuidedRun.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/KartAssetReview.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/KartPerformance.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/LabSetup.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/LeanLesson.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/Lesson.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/LineComparison.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/LineLesson.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/P1Accuracy.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/P1Benchmark.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/Preview.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/PreviewShadow.swift", "target-membership": [ "KartMac/compile-sources" ] },
+                { "path": "Sources/Apex/TrainingPlan.swift", "target-membership": [ "KartMac/compile-sources" ] },
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "name": "Shared",
+          "children": [
+            {
+              "path": "Mobile/Bundle.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            },
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Build configuration",
+      "children": [
+        { "path": "Tools/Icon.swift" },
+        { "path": "Tools/Info.plist" },
+        { "path": "Mobile/Info.plist" },
+        { "path": "Mobile/shared.txt" },
+        { "path": "Tools/TVAssets.swift" },
+        { "path": "Mobile/TVInfo.plist" },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Game",
+      "children": [
+        {
+          "kind": "group",
+          "name": "Interface",
+          "children": [
+            {
+              "path": "Sources/Apex/Dashboard.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/DrivingInstruments.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/LapComparison.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/NationalBrowser.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/RaceDisplay.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/RaceHeader.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/TrialHUD.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "name": "Racing",
+          "children": [
+            {
+              "path": "Sources/Apex/EventTiming.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/GameFlow.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/LeanPractice.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/LeanTiming.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/RivalRecovery.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/RivalTraffic.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/SoloRun.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/StartingSignal.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/TimeTrial.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/VehicleMesh.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "name": "Sound and feedback",
+          "children": [
+            {
+              "path": "Sources/Apex/AcousticScreen.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/DrivingRumble.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/Sound.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/TrafficSound.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            },
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Rendering",
+      "children": [
+        {
+          "kind": "group",
+          "name": "Engine",
+          "children": [
+            {
+              "path": "Sources/Apex/Effects.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/Geometry.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/IndexedMesh.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            },
+            { "path": "Sources/Apex/Lighting.h" },
+            {
+              "path": "Sources/Apex/MetalRenderer.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/Renderer.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/RenderVisibility.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/RoadReflection.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/Scene.metal",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/SkyProbe.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/SurfaceAtlas.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "name": "Karts and drivers",
+          "children": [
+            {
+              "path": "Sources/Apex/Bodywork.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/Driver.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/DriverCollection.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/FormulaBodywork.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/FormulaTrack.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/HireKartAsset.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/KartCockpit.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/KartHardware.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/KartSite.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/RivalDriver.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/SprintExhaust.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/TyreHighlights.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "name": "Optics",
+          "children": [
+            { "path": "Sources/Optics/include/module.modulemap" },
+            {
+              "path": "Sources/Optics/Optics.cpp",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            },
+            { "path": "Sources/Optics/include/Optics.h" },
+          ],
+        }, {
+          "kind": "group",
+          "name": "Outdoor",
+          "children": [
+            {
+              "path": "Sources/Apex/AdelaideRentals.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/ClubGrounds.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/District.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/Foothills.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/MallalaGrounds.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/MonartoControl.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/NorthernGrounds.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/ParkBoundary.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/ParkTrees.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/PortElliotScenery.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/PortElliotSurrounds.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/RaceScenery.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/RobinsonParkScenery.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/WorldScenery.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "name": "Venues",
+          "children": [
+            {
+              "path": "Sources/Apex/ChargingBay.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/CircuitAdmission.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/CircuitEvidence.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/CircuitFinish.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/CircuitMesh.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/CircuitTerrain.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/DeckMesh.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/HallAcoustics.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/HallBays.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/HallDetails.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/HallInstances.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/HallLighting.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/HallServices.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/Hindmarsh.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/HindmarshFleet.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/IndoorClub.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/IndoorTyres.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/IndoorVenue.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/OutdoorLighting.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/PaddockMeshes.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/PitBarrier.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/TrackDetails.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/TrackFitout.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/TrackParticles.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/TrackTimingScreen.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/Vegetation.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/VenueLandmarks.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            },
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Resources",
+      "children": [
+        {
+          "kind": "group",
+          "name": "Apple",
+          "children": [
+            {
+              "path": "Tools/Adelaide-Track-Notice.txt",
+              "target-membership": [
+                "KartMac/resources",
+                "KartMobile/resources",
+                "KartTV/resources",
+              ],
+            }, {
+              "path": "Mobile/Assets.xcassets",
+              "target-membership": [
+                "KartMobile/resources",
+                "KartTV/resources",
+              ],
+            }, {
+              "path": "Tools/Port-Elliot-Site-Notice.txt",
+              "target-membership": [
+                "KartMac/resources",
+                "KartMobile/resources",
+                "KartTV/resources",
+              ],
+            }, {
+              "path": "Mobile/PrivacyInfo.xcprivacy",
+              "target-membership": [
+                "KartMobile/resources",
+                "KartTV/resources",
+              ],
+            },
+            { "path": "Tools/PrivacyInfo.xcprivacy", "target-membership": [ "KartMac/resources" ] },
+            { "path": ".build/TVAssets.xcassets", "target-membership": [ "KartTV/resources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "name": "Game",
+          "children": [
+            {
+              "path": "Sources/Apex/Brand",
+              "type": "folder",
+              "target-membership": [
+                "KartMac/resources",
+                "KartMobile/resources",
+                "KartTV/resources",
+              ],
+            }, {
+              "path": "Sources/Apex/HireKart.mesh",
+              "target-membership": [
+                "KartMac/resources",
+                "KartMobile/resources",
+                "KartTV/resources",
+              ],
+            }, {
+              "path": "map.osm",
+              "target-membership": [
+                "KartMobile/resources",
+                "KartTV/resources",
+              ],
+            }, {
+              "path": "Sources/Apex/Paddock",
+              "type": "folder",
+              "target-membership": [
+                "KartMac/resources",
+                "KartMobile/resources",
+                "KartTV/resources",
+              ],
+            }, {
+              "path": "Sources/Apex/Surfaces.rgba",
+              "target-membership": [
+                "KartMac/resources",
+                "KartMobile/resources",
+                "KartTV/resources",
+              ],
+            }, {
+              "path": "Sources/Apex/Terrain",
+              "type": "folder",
+              "target-membership": [
+                "KartMac/resources",
+                "KartMobile/resources",
+                "KartTV/resources",
+              ],
+            },
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Simulation",
+      "children": [
+        {
+          "kind": "group",
+          "name": "Circuits",
+          "children": [
+            {
+              "path": "Sources/RacingCore/Auscarts.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/Circuit.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/CircuitPitLane.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/DeckRoute.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/HindmarshPitLane.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/IndoorCircuits.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/KartLayout.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/MappedKerbs.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/Pooraka.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/PortableVectors.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/PortElliot.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/PortElliotSurvey.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/PortElliotSurveyData.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/RobinsonPark.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/TerrainGrid.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/TrackConditions.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/TrackEdges.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/VenueTerrain.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/WorldCircuit.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "name": "Driving and races",
+          "children": [
+            {
+              "path": "Sources/RacingCore/Axis.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/CarContact.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/CarSetup.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/Chassis.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/ColumnFeedback.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/ConsoleLaps.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/ContactTelemetry.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/ContentGrant.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/CornerRun.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/CornerStudy.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/DriftStudy.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/Drive.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/Formula.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/FormulaRun.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/Ghost.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/GrandPrix.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/KartContacts.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/KartSetup.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/Lap.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/Motion.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/PedalGuide.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/PowerKart.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/ProvingGround.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/VenueMenu.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/StartingGrid.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/SteeringFeedback.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/StickResponse.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/TrialRunIn.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/Vehicle.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/RacingCore/WheelResponse.swift",
+              "target-membership": [
+                "RacingCore/compile-sources",
+                "RacingCoreMac/compile-sources",
+                "RacingCoreTV/compile-sources",
+              ],
+            },
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Products",
+      "children": [
+        { "path": "<PRODUCTS>/libRacingCore.a", "id": "946E7C81B499602EB138951D", "type": "archive.ar", "index": false, "target-membership": [ "KartMobile/frameworks" ] },
+        { "path": "<PRODUCTS>/libRacingCoreTV.a", "id": "F263D1AC2EAEA65AFE674B67", "type": "archive.ar", "index": false, "target-membership": [ "KartTV/frameworks" ] },
+        { "path": "<PRODUCTS>/libRacingCoreMac.a", "id": "162AFA5DF25952C5AD10ED39", "type": "archive.ar", "index": false, "target-membership": [ "KartMac/frameworks" ] },
+        { "path": "<PRODUCTS>/Emu Karts.app", "id": "4E1F88809381B6C0DB611D06", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Emu Karts.app", "id": "1825E9E2497ABE717806090A", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Emu Karts.app", "id": "0105C56C0240AAD00DADCA93", "type": "wrapper.application", "index": false },
+      ],
+    },
+  ],
+  "targets": [
+    {
+      "name": "KartMac",
+      "id": "FE9EFC3D9A0F0BF4B64738A6",
+      "product": "id:4E1F88809381B6C0DB611D06",
+      "product-type": "application",
+      "dependencies": [
+        "RacingCoreMac",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "resources",
+        "frameworks",
+        {
+          "kind": "script",
+          "name": "Prepare Mac icon and map",
+          "input-paths": [
+            "$(SRCROOT)/Tools/Icon.swift",
+            "$(SRCROOT)/Mobile/Assets.xcassets/AppIcon.appiconset/Icon.png",
+            "$(SRCROOT)/map.osm",
+          ],
+          "output-paths": [
+            "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Apex.icns",
+            "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Port-Elliot.osm",
+          ],
+          "shell": "/bin/sh",
+          "script": [
+            "set -eu",
+            "cd \"$SRCROOT\"",
+            "xcrun --sdk macosx swift -module-cache-path \"$DERIVED_FILE_DIR/IconModuleCache\" \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_0\"",
+            "cp \"$SCRIPT_INPUT_FILE_2\" \"$SCRIPT_OUTPUT_FILE_1\"",
+            "",
+          ],
+        },
+      ],
+      "build-settings": {
+        "ARCHS": "arm64",
+        "CODE_SIGN_STYLE": "Automatic",
+        "COMBINE_HIDPI_IMAGES": "YES",
+        "CURRENT_PROJECT_VERSION": "131",
+        "DEVELOPMENT_TEAM": "66BCGJJXLX",
+        "ENABLE_APP_SANDBOX": "YES",
+        "ENABLE_HARDENED_RUNTIME": "YES",
+        "EXECUTABLE_NAME": "Apex",
+        "HEADER_SEARCH_PATHS": "$(SRCROOT)/Sources/Optics/include",
+        "INFOPLIST_FILE": "Tools/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Emu Karts",
+        "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.racing-games",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/../Frameworks",
+        ],
+        "OTHER_LDFLAGS": [
+          "$(inherited)",
+          "-ObjC",
+        ],
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.emukarts.app",
+        "PRODUCT_MODULE_NAME": "Apex",
+        "PRODUCT_NAME": "Emu Karts",
+        "SDKROOT": "macosx",
+        "SWIFT_INCLUDE_PATHS": "$(SRCROOT)/Sources/Optics/include",
+      },
+    }, {
+      "name": "KartMobile",
+      "id": "F8C969171D06B4E7EE3BCD97",
+      "product": "id:1825E9E2497ABE717806090A",
+      "product-type": "application",
+      "dependencies": [
+        "RacingCore",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "resources",
+        "frameworks",
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+        "CODE_SIGN_IDENTITY": "iPhone Developer",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "106",
+        "DEVELOPMENT_TEAM": "66BCGJJXLX",
+        "HEADER_SEARCH_PATHS": "$(SRCROOT)/Sources/Optics/include",
+        "INFOPLIST_FILE": "Mobile/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Emu Karts",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+        ],
+        "OTHER_LDFLAGS": [
+          "$(inherited)",
+          "-ObjC",
+        ],
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.emukarts.app",
+        "PRODUCT_NAME": "Emu Karts",
+        "SDKROOT": "iphoneos",
+        "SWIFT_INCLUDE_PATHS": "$(SRCROOT)/Sources/Optics/include",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    }, {
+      "name": "KartTV",
+      "id": "CF925FD7277CB532692C308C",
+      "product": "id:0105C56C0240AAD00DADCA93",
+      "product-type": "application",
+      "dependencies": [
+        "RacingCoreTV",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "resources",
+        "frameworks",
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "Console",
+        "ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME": "LaunchImage",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "106",
+        "DEVELOPMENT_TEAM": "66BCGJJXLX",
+        "HEADER_SEARCH_PATHS": "$(SRCROOT)/Sources/Optics/include",
+        "INFOPLIST_FILE": "Mobile/TVInfo.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Emu Karts",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+        ],
+        "OTHER_LDFLAGS": [
+          "$(inherited)",
+          "-ObjC",
+        ],
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.emukarts.app",
+        "PRODUCT_NAME": "Emu Karts",
+        "SDKROOT": "appletvos",
+        "SWIFT_INCLUDE_PATHS": "$(SRCROOT)/Sources/Optics/include",
+        "TARGETED_DEVICE_FAMILY": "3",
+      },
+    }, {
+      "name": "RacingCore",
+      "id": "F9CC8B242E723FDCC8A91CD1",
+      "product": "id:946E7C81B499602EB138951D",
+      "product-type": "library.static",
+      "build-phases": [
+        "compile-sources",
+        {
+          "kind": "script",
+          "name": "Copy Swift Objective-C Interface Header",
+          "input-paths": [
+            "$(DERIVED_SOURCES_DIR)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+          ],
+          "output-paths": [
+            "$(BUILT_PRODUCTS_DIR)/include/$(PRODUCT_MODULE_NAME)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+          ],
+          "shell": "/bin/sh",
+          "script": "ditto \"${SCRIPT_INPUT_FILE_0}\" \"${SCRIPT_OUTPUT_FILE_0}\"\n",
+        },
+      ],
+      "build-settings": {
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+        ],
+        "PRODUCT_MODULE_NAME": "RacingCore",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "iphoneos",
+        "SKIP_INSTALL": "YES",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    }, {
+      "name": "RacingCoreMac",
+      "id": "2EE821191CFF9B6FE0A517B4",
+      "product": "id:162AFA5DF25952C5AD10ED39",
+      "product-type": "library.static",
+      "build-phases": [
+        "compile-sources",
+        {
+          "kind": "script",
+          "name": "Copy Swift Objective-C Interface Header",
+          "input-paths": [
+            "$(DERIVED_SOURCES_DIR)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+          ],
+          "output-paths": [
+            "$(BUILT_PRODUCTS_DIR)/include/$(PRODUCT_MODULE_NAME)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+          ],
+          "shell": "/bin/sh",
+          "script": "ditto \"${SCRIPT_INPUT_FILE_0}\" \"${SCRIPT_OUTPUT_FILE_0}\"\n",
+        },
+      ],
+      "build-settings": {
+        "ARCHS": "arm64",
+        "COMBINE_HIDPI_IMAGES": "YES",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/../Frameworks",
+        ],
+        "PRODUCT_MODULE_NAME": "RacingCore",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "macosx",
+        "SKIP_INSTALL": "YES",
+      },
+    }, {
+      "name": "RacingCoreTV",
+      "id": "38D0A9C4399018A5B5AE6CA9",
+      "product": "id:F263D1AC2EAEA65AFE674B67",
+      "product-type": "library.static",
+      "build-phases": [
+        "compile-sources",
+        {
+          "kind": "script",
+          "name": "Copy Swift Objective-C Interface Header",
+          "input-paths": [
+            "$(DERIVED_SOURCES_DIR)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+          ],
+          "output-paths": [
+            "$(BUILT_PRODUCTS_DIR)/include/$(PRODUCT_MODULE_NAME)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+          ],
+          "shell": "/bin/sh",
+          "script": "ditto \"${SCRIPT_INPUT_FILE_0}\" \"${SCRIPT_OUTPUT_FILE_0}\"\n",
+        },
+      ],
+      "build-settings": {
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+        ],
+        "PRODUCT_MODULE_NAME": "RacingCore",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "appletvos",
+        "SKIP_INSTALL": "YES",
+        "TARGETED_DEVICE_FAMILY": "3",
+      },
+    },
+  ],
+  "build-settings": {
+    "ALWAYS_SEARCH_USER_PATHS": "NO",
+    "CLANG_ANALYZER_NONNULL": "YES",
+    "CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION": "YES_AGGRESSIVE",
+    "CLANG_CXX_LANGUAGE_STANDARD": "c++17",
+    "CLANG_CXX_LIBRARY": "libc++",
+    "CLANG_ENABLE_MODULES": "YES",
+    "CLANG_ENABLE_OBJC_ARC": "YES",
+    "CLANG_ENABLE_OBJC_WEAK": "YES",
+    "CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING": "YES",
+    "CLANG_WARN_BOOL_CONVERSION": "YES",
+    "CLANG_WARN_COMMA": "YES",
+    "CLANG_WARN_CONSTANT_CONVERSION": "YES",
+    "CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS": "YES",
+    "CLANG_WARN_DIRECT_OBJC_ISA_USAGE": "YES_ERROR",
+    "CLANG_WARN_DOCUMENTATION_COMMENTS": "YES",
+    "CLANG_WARN_EMPTY_BODY": "YES",
+    "CLANG_WARN_ENUM_CONVERSION": "YES",
+    "CLANG_WARN_INFINITE_RECURSION": "YES",
+    "CLANG_WARN_INT_CONVERSION": "YES",
+    "CLANG_WARN_NON_LITERAL_NULL_CONVERSION": "YES",
+    "CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF": "YES",
+    "CLANG_WARN_OBJC_LITERAL_CONVERSION": "YES",
+    "CLANG_WARN_OBJC_ROOT_CLASS": "YES_ERROR",
+    "CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER": "YES",
+    "CLANG_WARN_RANGE_LOOP_ANALYSIS": "YES",
+    "CLANG_WARN_STRICT_PROTOTYPES": "YES",
+    "CLANG_WARN_SUSPICIOUS_MOVE": "YES",
+    "CLANG_WARN_UNGUARDED_AVAILABILITY": "YES_AGGRESSIVE",
+    "CLANG_WARN_UNREACHABLE_CODE": "YES",
+    "CLANG_WARN__DUPLICATE_METHOD_MATCH": "YES",
+    "COPY_PHASE_STRIP": "NO",
+    "DEBUG_INFORMATION_FORMAT[config=Debug]": "dwarf",
+    "DEBUG_INFORMATION_FORMAT[config=Release]": "dwarf-with-dsym",
+    "ENABLE_NS_ASSERTIONS[config=Release]": "NO",
+    "ENABLE_STRICT_OBJC_MSGSEND": "YES",
+    "ENABLE_TESTABILITY[config=Debug]": "YES",
+    "GCC_C_LANGUAGE_STANDARD": "gnu11",
+    "GCC_DYNAMIC_NO_PIC[config=Debug]": "NO",
+    "GCC_NO_COMMON_BLOCKS": "YES",
+    "GCC_OPTIMIZATION_LEVEL[config=Debug]": "0",
+    "GCC_OPTIMIZATION_LEVEL[sdk=appletvos*][config=Debug]": "2",
+    "GCC_OPTIMIZATION_LEVEL[sdk=iphoneos*][config=Debug]": "2",
+    "GCC_OPTIMIZATION_LEVEL[sdk=macosx*][config=Debug]": "2",
+    "GCC_PREPROCESSOR_DEFINITIONS[config=Debug]": [
+      "$(inherited)",
+      "DEBUG=1",
+    ],
+    "GCC_WARN_64_TO_32_BIT_CONVERSION": "YES",
+    "GCC_WARN_ABOUT_RETURN_TYPE": "YES_ERROR",
+    "GCC_WARN_UNDECLARED_SELECTOR": "YES",
+    "GCC_WARN_UNINITIALIZED_AUTOS": "YES_AGGRESSIVE",
+    "GCC_WARN_UNUSED_FUNCTION": "YES",
+    "GCC_WARN_UNUSED_VARIABLE": "YES",
+    "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+    "MACOSX_DEPLOYMENT_TARGET": "14.0",
+    "MARKETING_VERSION": "1.0",
+    "MTL_ENABLE_DEBUG_INFO[config=Debug]": "INCLUDE_SOURCE",
+    "MTL_ENABLE_DEBUG_INFO[config=Release]": "NO",
+    "MTL_FAST_MATH": "YES",
+    "ONLY_ACTIVE_ARCH[config=Debug]": "YES",
+    "OTHER_SWIFT_FLAGS": "$(inherited) -package-name Apex",
+    "SUPPORTS_MACCATALYST": "NO",
+    "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG",
+    "SWIFT_COMPILATION_MODE": "wholemodule",
+    "SWIFT_EMIT_LOC_STRINGS": "NO",
+    "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
+    "SWIFT_OPTIMIZATION_LEVEL[config=Release]": "-O",
+    "SWIFT_OPTIMIZATION_LEVEL[sdk=appletvos*][config=Debug]": "-O",
+    "SWIFT_OPTIMIZATION_LEVEL[sdk=iphoneos*][config=Debug]": "-O",
+    "SWIFT_OPTIMIZATION_LEVEL[sdk=macosx*][config=Debug]": "-O",
+    "SWIFT_VERSION": "5.0",
+    "TVOS_DEPLOYMENT_TARGET": "17.0",
+  },
+}

@@ -77,7 +77,19 @@ extension Scene {
         }
         let near: Float = 0.035
         let pedals = pedalColours
-        let kart = vehicle(), meshes = staticMeshes.map { $0.expandedHall(P(f.eye.x,f.eye.y,f.eye.z)) }+[kart]
+        let kart = vehicle(), meshes = staticMeshes.map { source -> Mesh in
+            let mesh = source.expandedHall(eye,seconds:lighting.tint.w)
+            guard f.above.w == 0, mesh.vertices.contains(where:{ $0.normal.w == -3 }) else { return mesh }
+            let bent = Mesh()
+            bent.vertices = mesh.vertices
+            for i in bent.vertices.indices where bent.vertices[i].normal.w == -3 {
+                let v = bent.vertices[i], p = v.position
+                let moved = movingLeaf(P(p.x,p.y,p.z),v.normal.z,f.eye,lighting.tint.w)
+                bent.vertices[i].position = Q(moved,p.w)
+            }
+            bent.hallCaster = castsShadow(source,kart:kart)
+            return bent
+        }+[kart]
         let casters = meshes.filter { castsShadow($0,kart:kart) }
         let farMap = f.ahead.w == 0 ? PreviewShadow(f,casters:casters) : nil
         let nearMap = f.ahead.w == 0 ? PreviewShadow(f,casters:casters,range:10) : nil
@@ -89,8 +101,8 @@ extension Scene {
                 color = Q(P(Float(c>>16),Float((c>>8)&255),Float(c&255))/255,color.w)
             }
             let bits = vertex.position.w.bitPattern
-            let uv = V(Float(Float16(bitPattern:UInt16(truncatingIfNeeded:bits))),
-                       Float(Float16(bitPattern:UInt16(bits>>16))))
+            let uv = V(unpackHalf(UInt16(truncatingIfNeeded:bits)),
+                       unpackHalf(UInt16(bits>>16)))
             return Sample(point:position,color:color,normal:vertex.normal,uv:uv)
         }
         for mesh in meshes {

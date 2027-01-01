@@ -1,11 +1,89 @@
 import XCTest
+import RacingCore
 @testable import Apex
 
 final class ShippingTests: XCTestCase {
-    @MainActor func testPowerPlayPreviewRoutes() {
-        let s = Session.mainMenu(storage:nil,features:GameFeatures(edition:.circuitPreview))
+    func testPortableCatalogueAndNavigation() throws {
+        let path = URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Validation/Portable/venues.json")
+        let entries = try JSONDecoder().decode([VenueEntry].self,from:Data(contentsOf:path))
+        XCTAssertEqual(entries,OfflineCircuits.catalogue)
+        XCTAssertEqual(Set(entries.map(\.key)).count,entries.count)
+        XCTAssertEqual(Set(entries.flatMap(\.layouts)).count,18)
+        var menu = VenueMenu(entries,layout:"unknown")
+        XCTAssertEqual(menu.filters,[.state,.setting])
+        for row in entries {
+            menu.send(.preview(row.key))
+            for layout in row.layouts {
+                menu.send(.layout(layout))
+                XCTAssertEqual(menu.send(.confirm),.select(layout))
+            }
+        }
+        let multi = try XCTUnwrap(entries.first { $0.layouts.count > 1 })
+        menu.send(.preview(multi.key))
+        menu.send(.layout(multi.layouts[0]))
+        menu.send(.move(0,-1))
+        menu.send(.move(1,0))
+        XCTAssertEqual(menu.layout,multi.layouts[1])
+        menu.send(.move(0,-1))
+        XCTAssertEqual(menu.filter,.state)
+        XCTAssertEqual(menu.send(.back),.stay)
+        XCTAssertEqual(menu.send(.back),.exit)
+        for filter in menu.filters {
+            for _ in 0...menu.options(filter).count {
+                menu.send(.cycle(filter,1))
+                XCTAssertTrue(menu.visible.contains { $0.key == menu.preview })
+            }
+            XCTAssertNil(menu.choices[filter])
+        }
+        XCTAssertNil(VenueMenu([],layout:"").layout)
+    }
+
+    func testMalformedMeetingCheckpointRejected() {
+        XCTAssertNil(RaceMeeting.resume(.custom,rules:nil,opponents:3,results:[[0]],times:[:]))
+        XCTAssertNil(RaceMeeting.resume(.custom,rules:.init(),opponents:3,results:[[0]],times:[0:.nan]))
+        XCTAssertNil(RaceMeeting.resume(.custom,rules:.init(),opponents:4,results:[[0]],times:[:]))
+    }
+
+    @MainActor func testOfflineLibraryMatchesMacAndRestoresOnEveryPlatform() throws {
+        let id = "local.apex.kartlab.indoorpreview"
+        let preview = GameFeatures.mobileEdition(identifier:id,review:true)
+        let extra = GameFeatures.offlineAdditions
+        XCTAssertEqual(OfflineCircuits.library.count,18)
+        XCTAssertEqual(OfflineCircuits.sites.count,16)
+        for features in [GameFeatures.shipping, preview, GameFeatures.mobile] {
+            let session = Session.mainMenu(storage:nil,features:features)
+            session.chooseMode(.trial)
+            XCTAssertEqual(session.trackSites,OfflineCircuits.sites)
+            XCTAssertEqual(EventTrack.all.filter { features.admitsOffline($0) },OfflineCircuits.library)
+        }
+        XCTAssertEqual(extra.count,12)
+        let before = RaceMeeting.make(.grandPrix)
+        var scored = before
+        XCTAssertTrue(scored.recordQualifying(round:0,best:[27:23,2:20]))
+        let suite = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName:suite))
+        defer { store.removePersistentDomain(forName:suite) }
+        for track in extra {
+            XCTAssertTrue(track.isVictorianPlan || track.isMoorePark || track == .world(.oxley) || track.isPowerPlay)
+            XCTAssertFalse(preview.admitsOffline(track,reverse:true))
+            let save = try XCTUnwrap(MobileMeetingSave.classify(scored,after:before,track:track,
+                difficulty:.club,laps:3,night:true,timed:false,storage:store,features:preview))
+            XCTAssertEqual(save.resumeTrack(features:preview),track)
+            XCTAssertEqual(save.restore(for:track,features:preview),scored)
+            XCTAssertEqual(save.resumeTrack(),track)
+            for (identifier,flag) in [(id,false),("local.apex.kartlab",true),("",true)] {
+                let normal = GameFeatures.mobileEdition(identifier:identifier,review:flag)
+                XCTAssertTrue(normal.admitsOffline(track))
+                XCTAssertEqual(save.restore(for:track,features:normal),scored)
+            }
+        }
+    }
+
+    @MainActor func testPowerPlayOfflineRoutes() {
+        let s = Session.mainMenu(storage:nil,features:.shipping)
         for track in [EventTrack.deck(.bibraLake),.deck(.joondalup),.deck(.malaga),.deck(.braybrook),.deck(.campbellfield),.deck(.moorabbin)] {
-            XCTAssertFalse(GameFeatures.shipping.admitsOffline(track))
+            XCTAssertTrue(GameFeatures.shipping.admitsOffline(track))
             XCTAssertNil(EventTrack.onlineChoice(track.name,reverse:false))
             XCTAssertFalse(s.features.admitsOffline(track,reverse:true))
             XCTAssertEqual(track.australianState,track.isPerth ? "WA" : "VIC")
@@ -23,11 +101,11 @@ final class ShippingTests: XCTestCase {
         }
     }
 
-    @MainActor func testOxleyIsAnOfflinePreviewOnly() {
+    @MainActor func testOxleyIsOfflineOnly() {
         let route = EventTrack.world(.oxley)
-        XCTAssertFalse(GameFeatures.shipping.admitsOffline(route))
+        XCTAssertTrue(GameFeatures.shipping.admitsOffline(route))
         XCTAssertNil(EventTrack.onlineChoice(route.name,reverse:false))
-        let s = Session.mainMenu(storage:nil,features:GameFeatures(edition:.circuitPreview))
+        let s = Session.mainMenu(storage:nil,features:.shipping)
         XCTAssertFalse(s.features.admitsOffline(route,reverse:true))
         for mode in [GameMode.race,.trial] {
             s.chooseMode(mode)
@@ -58,7 +136,7 @@ final class ShippingTests: XCTestCase {
     @MainActor func testIndoorGarageAndHeldButtons() {
         let s = Session.mainMenu(storage:nil,features:.shipping)
         s.chooseMeeting()
-        XCTAssertEqual(s.trackSites.count,6)
+        XCTAssertEqual(s.trackSites.count,16)
         for site in s.trackSites {
             XCTAssertEqual(site.environment,"Indoor")
             s.pickTrack(site)
@@ -111,7 +189,7 @@ final class ShippingTests: XCTestCase {
 extension ShippingTests {
     func testNightColoursFollowVenueAndSessionClock() {
         var palettes = Set<SIMD4<Float>>()
-        for site in EventTrack.all where GameFeatures.shipping.admitsOffline(site) {
+        for site in OfflineCircuits.sites {
             let track = site.circuit(reverse:false,terrain:nil)
             let course = Course(track:track,.electric,versus:.electric,previewOnly:true)
             var scene = Scene(course:course,pose:course.lap.pose(at:0),camera:.chase,guide:false,compare:false,motion:Motion())
@@ -131,7 +209,7 @@ extension ShippingTests {
             scene.weatherTime = 19
             XCTAssertEqual(scene.frame(1.6).railLeft.x,night.railLeft.x,accuracy:0.00001)
         }
-        XCTAssertEqual(palettes.count,6)
+        XCTAssertEqual(palettes.count,16)
     }
 
     func testPortableRaceCountdownAndFrameRates() {
@@ -152,6 +230,88 @@ extension ShippingTests {
         XCTAssertEqual(slow.drive.pose.point,fast.drive.pose.point)
         XCTAssertEqual(slow.field?.greenTicks,240)
         XCTAssertEqual(fast.field?.greenTicks,240)
+    }
+
+    func testRemoteTiltAndClickpadFallback() {
+        for hz in [30,60] {
+            let dt = 1/Float(hz)
+            var steering = RemoteSteering()
+            var pedals = RemoteDriveInput()
+            func tilt(_ x: Float) -> Float {
+                steering.axis(gravity:SIMD3(x,0,-sqrt(1-x*x)),touch:-1,click:-1,dt:dt)
+            }
+            XCTAssertEqual(tilt(0),0)
+            for _ in 0..<hz/3 { _ = tilt(0.25) }
+            let axis = tilt(0.25)
+            XCTAssertEqual(axis,0.5,accuracy:0.001)
+            let coast = pedals.sample(axis:axis,coast:true,brake:false,lights:nil,stopped:false,dt:dt)
+            XCTAssertEqual(coast.gas,0)
+            XCTAssertEqual(coast.steering,axis)
+            let stop = pedals.sample(axis:axis,coast:true,brake:true,lights:nil,stopped:false,dt:dt)
+            XCTAssertEqual(stop.brake,1)
+            XCTAssertEqual(stop.gas,0)
+            for _ in 0..<hz/3 { _ = tilt(-0.6) }
+            XCTAssertEqual(tilt(-0.6),-1,accuracy:0.001)
+            for _ in 0..<hz/3 { _ = tilt(0) }
+            XCTAssertEqual(tilt(0),0,accuracy:0.001)
+            XCTAssertEqual(steering.axis(gravity:.zero,touch:0.6,click:0,dt:dt),0.6)
+            XCTAssertEqual(steering.axis(gravity:nil,touch:-0.25,click:0,dt:dt),-0.25)
+            for _ in 0..<hz/10 { _ = steering.axis(gravity:nil,touch:1,click:1,dt:dt) }
+            XCTAssertEqual(steering.axis(gravity:nil,touch:1,click:1,dt:0),0.35,accuracy:0.001)
+            XCTAssertEqual(steering.axis(gravity:nil,touch:0,click:0,dt:dt),0)
+        }
+    }
+
+    func testSiriRemoteStartBrakingAndReverse() {
+        let course = Course(track:Circuit(world:.powerKart),.electric,versus:.electric)
+        for hz in [30,60] {
+            let dt = 1/Float(hz)
+            var remote = RemoteDriveInput()
+            let game = SoloRun(course:course,racing:true,laps:3,difficulty:.club,storage:nil)
+            game.drive.directPedals = true
+            game.drive.virtualSteering = true
+            game.drive.stickResponse = .circuit
+            func step(axis: Float = 0, coast: Bool = false, brake: Bool = false) {
+                let input = remote.sample(axis:axis,coast:coast,brake:brake,lights:game.lights,
+                                          stopped:game.drive.pose.speed <= 0.01,dt:dt)
+                game.advance(dt,input:input)
+            }
+            for _ in 0..<(3*hz) { step() }
+            XCTAssertNil(game.field?.launchMessage)
+            XCTAssertEqual(game.drive.pose.speed,0)
+            for _ in 0..<(hz/3) { step() }
+            XCTAssertEqual(game.drive.pose.input.gas,1)
+            XCTAssertGreaterThan(game.drive.pose.speed,0)
+            step(axis:-0.8,coast:true)
+            XCTAssertLessThan(game.drive.pose.input.steering,0)
+            XCTAssertEqual(game.drive.pose.input.gas,0)
+            for _ in 0..<hz { step(brake:true) }
+            XCTAssertEqual(game.drive.pose.speed,0)
+            XCTAssertFalse(game.drive.inReverse)
+            step()
+            XCTAssertEqual(game.drive.pose.input.gas,0)
+            step(brake:true)
+            XCTAssertTrue(game.drive.inReverse)
+        }
+    }
+
+    func testTouchInputOnFirstGreenFrame() {
+        let course = Course(track:Circuit(world:.powerKart),.electric,versus:.electric)
+        for hz in [30,60] {
+            let game = SoloRun(course:course,racing:true,laps:3,difficulty:.club,storage:nil)
+            let dt: Float = 1/Float(hz)
+            for _ in 0..<(hz*3) { game.advance(dt,input:Controls()) }
+            game.drive.directPedals = true
+            game.drive.virtualSteering = true
+            game.drive.stickResponse = TouchSteering.standard.response
+            let axis = TouchSteering.standard.value(translation:36,width:240)
+            game.advance(dt,input:Controls(steering:axis,gas:1))
+            XCTAssertEqual(game.drive.pose.input.gas,1)
+            XCTAssertGreaterThan(game.drive.pose.input.steering,0)
+            XCTAssertGreaterThan(game.drive.pose.speed,0)
+            game.advance(dt,input:Controls())
+            XCTAssertEqual(game.drive.pose.input.gas,0)
+        }
     }
 
     func testPortableTrialRollingStart() {
@@ -186,7 +346,7 @@ extension ShippingTests {
     @MainActor func testPublicLibraryMatchesTopologyGateAndRejectsSavedBypasses() async throws {
         struct Registry: Decodable {
             struct Site: Decodable {
-                struct Route: Decodable { let game: String?; let topology_supported: Bool }
+                struct Route: Decodable { let game: String?; let topology_supported: Bool; let playable: Bool }
                 let routes: [Route]
             }
             let sites: [Site]
@@ -201,12 +361,23 @@ extension ShippingTests {
         let session = Session.mainMenu(storage:nil,features:.shipping)
         session.circuitLab = true
         let study = EventTrack.deck(.driftCity)
-        XCTAssertEqual(Set(EventTrack.all.filter { session.permitsTrack($0) }.map(\.name)),GameFeatures.candidates.union([study.name]))
+        XCTAssertEqual(Set(EventTrack.all.filter { session.permitsTrack($0) }.map(\.name)),GameFeatures.candidates.union(GameFeatures.offlineAdditions.map(\.name)).union([study.name]))
         XCTAssertFalse(GameFeatures.shipping.admits(study))
         XCTAssertFalse(GameFeatures.shipping.admitsOffline(study,reverse:true))
         XCTAssertNil(EventTrack.onlineChoice(study.name,reverse:false))
         XCTAssertFalse(GameFeatures(edition:.venue).admitsOffline(study))
-        XCTAssertTrue(GameFeatures.candidates.isSubset(of:eligible))
+        // These two provisional loops have mapped paths but no verified
+        // running direction. Never count them as direction-supported.
+        let custom: Set<EventTrack> = [.world(.oxley), .world(.bayswater)]
+        let playable = Set(evidence.sites.flatMap(\.routes).filter(\.playable).compactMap(\.game))
+        for track in custom {
+            XCTAssertTrue(playable.contains(track.name))
+            XCTAssertTrue(track.directionName(reverse:false).hasPrefix("Custom "))
+            XCTAssertFalse(track.allowsReverse)
+            XCTAssertNil(EventTrack.onlineChoice(track.name,reverse:false))
+        }
+        let supported = GameFeatures.offlineAdditions.subtracting(custom)
+        XCTAssertTrue(GameFeatures.candidates.union(supported.map(\.name)).isSubset(of:eligible))
         XCTAssertEqual(GameFeatures.candidates.count,5)
         XCTAssertFalse(EventTrack.all.contains { GameFeatures.shipping.admits($0,reverse:true) })
         for (name,reverse) in [("Monarto · B Track",false),("P1 Hindmarsh",true),("Auscarts Port Melbourne",true),("Pro Karts Pooraka",false),("Drift City · Onboard study",false)] {
@@ -221,6 +392,152 @@ extension ShippingTests {
         }
     }
 
+    func testTVSceneResolutionAndRecovery() {
+        let output = MobileGraphics.standard.outputWidth(television:true)
+        XCTAssertEqual(output,1920)
+        XCTAssertEqual(MobileGraphics.standard.outputWidth(television:false),1600)
+        var scale = MobileSceneScale(.standard,television:true)
+        func checkWidth(_ width: Float) {
+            XCTAssertEqual(Float(output)*scale.value,width,accuracy:0.01)
+        }
+        checkWidth(1440)
+        for width: Float in [1600,1760,1920,1920] {
+            for _ in 0..<180 { scale.record(seconds:0.008) }
+            checkWidth(width)
+        }
+        for width: Float in [1760,1600,1440,1280,1088,1088] {
+            for _ in 0..<30 { scale.record(seconds:0.020) }
+            checkWidth(width)
+        }
+        for _ in 0..<180 { scale.record(seconds:0.008) }
+        checkWidth(1280)
+        var detail = MobileSceneScale(.detail,television:true)
+        XCTAssertEqual(detail.value,1)
+        for _ in 0..<30 { detail.record(seconds:0.020) }
+        XCTAssertEqual(detail.value,0.88)
+        let constrained = MobileGraphics.standard.effective(constrained:true)
+        XCTAssertEqual(constrained.outputWidth(television:true),1152)
+        XCTAssertEqual(constrained.fps,30)
+    }
+
+    func testMobileGPUHeadroomAndSpikes() {
+        var scale = MobileSceneScale(.standard)
+        for _ in 0..<179 { scale.record(seconds:0.007) }
+        XCTAssertEqual(scale.value,0.90)
+        scale.record(seconds:0.007)
+        XCTAssertEqual(scale.value,1)
+        for i in 0..<30 { scale.record(seconds:i == 0 ? 0.030 : 0.007) }
+        XCTAssertEqual(scale.value,1)
+        for i in 0..<30 { scale.record(seconds:i % 10 == 0 ? 0.018 : 0.011) }
+        XCTAssertEqual(scale.value,1)
+        for _ in 0..<30 { scale.record(seconds:0.01448) }
+        XCTAssertEqual(scale.value,0.90)
+        for _ in 0..<60 { scale.record(seconds:0.01448) }
+        XCTAssertEqual(scale.value,0.79)
+        var detail = MobileSceneScale(.detail)
+        for _ in 0..<360 { detail.record(seconds:0.007) }
+        XCTAssertEqual(detail.value,1)
+    }
+
+    func testMobileSceneBudget() {
+        var scale = MobileSceneScale(.standard)
+        XCTAssertEqual(scale.value * Float(scale.profile.maxWidth),1440,accuracy:1)
+        scale.record(seconds:1)
+        for _ in 0..<29 { scale.record(seconds:0.007) }
+        XCTAssertEqual(scale.value,0.9)
+        for _ in 0..<60 { scale.record(seconds:0.020) }
+        XCTAssertEqual(scale.value,0.74)
+        for _ in 0..<30 { scale.record(seconds:0.020) }
+        XCTAssertEqual(scale.value,0.68)
+        for _ in 0..<180 { scale.record(seconds:0.01096) }
+        XCTAssertEqual(scale.value,0.74)
+        for _ in 0..<60 { scale.record(seconds:0.020,renderedScale:0.68) }
+        XCTAssertEqual(scale.value,0.74)
+        for _ in 0..<180 { scale.record(seconds:0.01258) }
+        XCTAssertEqual(scale.value,0.74)
+        for _ in 0..<180 { scale.record(seconds:0.007) }
+        XCTAssertEqual(scale.value,0.79)
+        var low = MobileSceneScale(.economy)
+        for _ in 0..<200 { low.record(seconds:0.004) }
+        XCTAssertEqual(low.value,MobileGraphics.economy.quality.scale)
+    }
+
+    func testMobileCircuitBrowserRetainsEverySelectableLayout() {
+        let library = OfflineCircuits.library
+        XCTAssertFalse(library.isEmpty)
+        let venues = Set(library.map(\.siteName))
+        for track in library {
+            let choices = OfflineCircuits.choices(keeping:track)
+            XCTAssertEqual(choices.count,venues.count)
+            XCTAssertEqual(Set(choices.map(\.siteName)),venues)
+            XCTAssertTrue(choices.contains(track))
+            XCTAssertEqual(OfflineCircuits.layouts(for:track),library.filter { $0.siteName == track.siteName })
+        }
+    }
+
+    func testSteeringReanchorsAndPedalsWorkAtTheEdges() {
+        for width: Float in [320,422,512,683] {
+            var wheel = DrivingFinger(.steering(.standard))
+            for x in [width-2, 1, width/2] {
+                wheel.sample(x:x,y:8,width:width,height:360)
+                XCTAssertEqual(wheel.value,0)
+                let delta: Float = x > width/2 ? -36 : 36
+                wheel.sample(x:x+delta,y:300,width:width,height:360)
+                XCTAssertEqual(wheel.value,delta/70.4,accuracy:0.001)
+                for control in [DrivingFinger.Control.gas,.brake] {
+                    var pedal = DrivingFinger(control)
+                    pedal.sample(x:width/2-1,y:199,width:width/2,height:200)
+                    XCTAssertEqual(pedal.value,1)
+                    wheel.release()
+                    XCTAssertEqual(wheel.value,0)
+                    XCTAssertEqual(pedal.value,1)
+                    pedal.sample(x:-10,y:245,width:width/2,height:200)
+                    XCTAssertEqual(pedal.value,0.5,accuracy:0.001)
+                    pedal.release()
+                    XCTAssertEqual(pedal.value,0)
+                }
+            }
+        }
+    }
+
+    func testUnwindAndFeedThrottle() {
+        for response in TouchSteering.allCases {
+            for direction: Float in [-1,1] {
+                var wheel = DrivingFinger(.steering(response))
+                var gas = DrivingFinger(.gas)
+                wheel.sample(x:100,y:40,width:200,height:100)
+                wheel.sample(x:100+direction*140,y:50,width:200,height:100)
+                XCTAssertEqual(wheel.value,direction)
+                gas.sample(x:30,y:35.6,width:90,height:100)
+                XCTAssertEqual(gas.value,1)
+                gas.sample(x:30,y:90,width:90,height:100)
+                XCTAssertEqual(gas.value,0.32,accuracy:0.001)
+                for step in 1...8 {
+                    let old = abs(wheel.value), power = gas.value
+                    wheel.sample(x:100+direction*(140-response.travel(200)*Float(step)/8),y:55,width:200,height:100)
+                    gas.sample(x:50,y:90-7*Float(step),width:90,height:100)
+                    XCTAssertLessThan(abs(wheel.value),old)
+                    XCTAssertGreaterThan(gas.value,power)
+                }
+                XCTAssertEqual(wheel.value,0,accuracy:0.0001)
+                XCTAssertEqual(gas.value,1)
+                gas.sample(x:50,y:-50,width:90,height:100)
+                gas.sample(x:50,y:-42,width:90,height:100)
+                XCTAssertEqual(gas.value,0.9,accuracy:0.001)
+                wheel.release()
+                gas.release()
+                XCTAssertEqual(gas.value,0)
+                wheel.sample(x:20,y:70,width:200,height:100)
+                XCTAssertEqual(wheel.value,0)
+                gas.sample(x:30,y:50,width:90,height:100)
+                XCTAssertEqual(gas.value,1)
+                var brake = DrivingFinger(.brake)
+                brake.sample(x:30,y:99,width:90,height:100)
+                XCTAssertEqual(brake.value,1)
+            }
+        }
+    }
+
     func testTouchTravelAndPressureFallback() {
         for profile in TouchSteering.allCases {
             for w: Float in [150,210,240] {
@@ -232,6 +549,10 @@ extension ShippingTests {
             }
         }
         XCTAssertLessThan(TouchSteering.precision.value(translation:20,width:200),TouchSteering.standard.value(translation:20,width:200))
+        let normal = TouchSteering.standard
+        let command = normal.response.demand(normal.value(translation:36,width:240))
+        XCTAssertGreaterThan(command,0.4)
+        XCTAssertEqual(normal.value(translation:70,width:240),1)
         for choice in MobileGraphics.allCases {
             XCTAssertEqual(choice.effective(constrained:true),.economy)
             XCTAssertEqual(choice.effective(constrained:false),choice)

@@ -2,12 +2,7 @@ import SwiftUI
 import GameController
 import RacingCore
 
-struct PadState {
-    var left = false, right = false, confirm = false, back = false, menu = false, view = false
-    var lt = false, rt = false
-    var upshift = false, downshift = false
-    var x: Float = 0, y: Float = 0
-    init() {}
+extension PadState {
     init(_ pad: GCExtendedGamepad, stickNavigation: Bool = true) {
         left = pad.leftShoulder.isPressed; right = pad.rightShoulder.isPressed
         lt = pad.leftTrigger.value > 0.55; rt = pad.rightTrigger.value > 0.55
@@ -21,9 +16,12 @@ struct PadState {
 
 struct PadTarget: Equatable {
     let id: UUID, rect: CGRect, preferred: Bool
+    var row: String?
+    var panel: Int?
+    var current = false
     var homeShot: HomeShot?
     var listIndex: Int?
-    enum Catalogue: Equatable { case filter(selected: Bool), facet(NationalFacet), route }
+    enum Catalogue: Equatable { case filter(selected: Bool), facet(NationalFacet), route, strip }
     var catalogue: Catalogue?
     var primary = false
     var chosenVehicle = false
@@ -32,7 +30,7 @@ struct PadTarget: Equatable {
     var adjust: ((Int) -> Void)? = nil
     var adjustmentName: String? = nil
     var adjustmentRange: ClosedRange<Float>? = nil
-    static func == (a: Self,b: Self) -> Bool { a.id == b.id && a.homeShot == b.homeShot && a.catalogue == b.catalogue && a.listIndex == b.listIndex && a.rect == b.rect && a.preferred == b.preferred && a.primary == b.primary && a.chosenVehicle == b.chosenVehicle && a.adjustmentName == b.adjustmentName && a.adjustmentRange == b.adjustmentRange }
+    static func == (a: Self,b: Self) -> Bool { a.id == b.id && a.row == b.row && a.panel == b.panel && a.current == b.current && a.homeShot == b.homeShot && a.catalogue == b.catalogue && a.listIndex == b.listIndex && a.rect == b.rect && a.preferred == b.preferred && a.primary == b.primary && a.chosenVehicle == b.chosenVehicle && a.adjustmentName == b.adjustmentName && a.adjustmentRange == b.adjustmentRange }
 }
 struct Targets: PreferenceKey {
     static let defaultValue: [PadTarget] = []
@@ -57,26 +55,60 @@ struct Targets: PreferenceKey {
     // leaving the track catalogue to restore its persistent site ID.
     @ObservationIgnored private var returnFocus: [GamePage:Int] = [:]
     @ObservationIgnored private var restoredIndex: Int?
+    // A quick direction after Back can arrive before the new page has
+    // published its buttons. Only retain one direction, never a confirmation.
+    @ObservationIgnored private var awaitingButtons = false
+    @ObservationIgnored private var pendingStep: (direction: SIMD2<Int>, expiry: Double)?
     func changePage(from old: [GamePage], to pages: [GamePage]) {
+        // A newly mounted setup button under a stationary pointer isn't a browse action.
+        if old.last == .tracks && pages.last == .vehicles { mouseAtNavigation = NSEvent.mouseLocation }
         if let page = old.last, [.home,.settings,.vehicles,.assists].contains(page),
            pages.count > old.count, let i = targets.firstIndex(where:{ $0.id == focus }) {
             returnFocus[page] = i
         }
-        targets = []
-        focus = nil
+        replaceButtons(acceptDirection:pages.last.map { $0 != .pause && $0 != .finish } ?? false)
         restoredIndex = pages.count < old.count ? pages.last.flatMap { returnFocus.removeValue(forKey:$0) } : nil
         if pages.isEmpty { returnFocus.removeAll() }
     }
+    // Controls replaces the focused surface without pushing a GamePage.
+    func replaceButtons(acceptDirection: Bool) {
+        pendingStep = nil
+        awaitingButtons = acceptDirection
+        rowMemory.removeAll()
+        lastPanelTarget.removeAll()
+        targets = []
+        focus = nil
+        restoredIndex = nil
+    }
     @ObservationIgnored private var targets: [PadTarget] = []
-    @ObservationIgnored private var direction = SIMD2<Int>.zero
-    @ObservationIgnored private var nextRepeat = 0.0
-    func install(_ items: [PadTarget]) {
+    @ObservationIgnored private var rowMemory: [String:UUID] = [:]
+    @ObservationIgnored private var lastPanelTarget: [Int:UUID] = [:]
+    @ObservationIgnored private var padDirection = PadDirection()
+    @ObservationIgnored var returningMode: HomeShot?
+    func install(_ items: [PadTarget], now: Double = ProcessInfo.processInfo.systemUptime) {
+        let old = targets.first { $0.id == focus }
         targets = items
+        // At a limit the plus or minus button disappears from the live graph.
+        // Keep the player on the same setting instead of jumping to Start.
+        if let old, let row = old.row, !items.contains(where:{ $0.id == old.id }),
+           let sibling = items.first(where:{ $0.row == row && $0.panel == old.panel }) {
+            focus = sibling.id
+        }
         if let i = restoredIndex, !items.isEmpty {
             restoredIndex = nil
             if items.indices.contains(i) { focus = items[i].id }
         }
         if !items.contains(where:{ $0.id == focus }) { focus = (items.first(where:\.preferred) ?? items.first)?.id }
+        if let returningMode, let target = items.first(where:{ $0.homeShot == returningMode }) {
+            self.returningMode = nil
+            focus = target.id
+        }
+        if awaitingButtons && !items.isEmpty {
+            awaitingButtons = false
+            let input = pendingStep
+            pendingStep = nil
+            if let input, input.expiry >= now { step(input.direction) }
+        }
     }
     @ObservationIgnored private var mouseAtNavigation: CGPoint?
     func hover(at id: UUID) {
@@ -103,25 +135,20 @@ struct Targets: PreferenceKey {
             feedback?(.confirm)
         } else { t.press() }
     }
-    private func dominantDirection(x: Float,y: Float) -> SIMD2<Int> {
-        guard max(abs(x),abs(y)) > 0.55 else { return .zero }
-        return abs(x) > abs(y) ? SIMD2(x > 0 ? 1 : -1,0) : SIMD2(0,y > 0 ? -1 : 1)
-    }
     func waitForNewDirection(_ pad: PadState) {
-        direction = dominantDirection(x:pad.x,y:pad.y)
-        nextRepeat = .infinity
+        padDirection.waitForNewDirection(pad)
     }
     func movement(x: Float,y: Float,time: Double) -> SIMD2<Int>? {
-        let d = dominantDirection(x:x,y:y)
-        guard d != .zero else { direction = .zero; return nil }
-        guard d != direction || time >= nextRepeat else { return nil }
+        guard let step = padDirection.movement(x:x,y:y,time:time) else { return nil }
         showPadHints = true
-        nextRepeat = time+(d == direction ? 0.14 : 0.36)
-        direction = d
-        return d
+        return step
     }
     @ObservationIgnored private(set) var stepping = false
-    func step(_ d: SIMD2<Int>) {
+    func step(_ d: SIMD2<Int>, now: Double = ProcessInfo.processInfo.systemUptime) {
+        if awaitingButtons && targets.isEmpty {
+            pendingStep = (d,now+0.15)
+            return
+        }
         guard let base = targets.first(where:{ $0.id == focus }) else { return }
         if editing == base.id, d.x != 0, let adjust = base.adjust {
             adjust(d.x)
@@ -135,6 +162,70 @@ struct Targets: PreferenceKey {
         // Native scroll rows can be well outside the onscreen frame.
         // Move between groups by identity, including when the list is
         // filtered down to fewer rows than fit in the window.
+        if let panel = base.panel, let row = base.row {
+            // Preference order follows the menu declaration even when option
+            // widths change. Remember the last column independently per row.
+            let group = targets.filter { $0.panel == panel }
+            guard let i = group.firstIndex(where:{ $0.id == base.id }) else { return }
+            rowMemory[row] = base.id
+            lastPanelTarget[panel] = base.id
+            if d.x != 0 {
+                let j = i+d.x
+                if group.indices.contains(j), group[j].row == row {
+                    point(at:group[j].id)
+                } else {
+                    let adjacent = targets.filter { $0.panel == panel+d.x }
+                    if let next = adjacent.first(where:{ $0.id == lastPanelTarget[panel+d.x] })
+                        ?? adjacent.first(where:{ $0.current }) ?? adjacent.first {
+                        point(at:next.id)
+                    }
+                }
+            } else if d.y != 0 {
+                var j = i+d.y
+                while group.indices.contains(j) && group[j].row == row { j += d.y }
+                guard group.indices.contains(j), let key = group[j].row else { return }
+                let options = group.filter { $0.row == key }
+                point(at:(options.first { $0.id == rowMemory[key] } ?? options.first { $0.current } ?? group[j]).id)
+            }
+            return
+        }
+        if base.homeShot != nil {
+            let stack = targets.filter { $0.homeShot != nil }
+            if d.y != 0, let i = stack.firstIndex(where:{ $0.id == base.id }), stack.indices.contains(i+d.y) {
+                point(at:stack[i+d.y].id)
+            }
+            return
+        }
+        if base.catalogue == .strip, let index = base.listIndex {
+            if d.x != 0 {
+                if let next = targets.first(where:{ $0.listIndex == index+d.x }) { point(at:next.id) }
+            } else if d.y < 0, let above = targets.first(where:{ $0.catalogue == .route }) ?? targets.first(where:{ $0.catalogue == .facet(.state) }) {
+                point(at:above.id)
+            }
+            return
+        }
+        if targets.contains(where:{ $0.catalogue == .strip }) {
+            if base.catalogue == .route && d.y < 0, let first = targets.first(where:{ $0.catalogue == .facet(.state) }) {
+                point(at:first.id)
+                return
+            }
+            if case .facet = base.catalogue {
+                let facets = targets.filter { if case .facet = $0.catalogue { return true }; return false }.sorted { $0.rect.minX < $1.rect.minX }
+                if d.x != 0, let i = facets.firstIndex(where:{ $0.id == base.id }), facets.indices.contains(i+d.x) {
+                    point(at:facets[i+d.x].id)
+                    return
+                }
+                if d.y > 0, let route = targets.first(where:{ $0.catalogue == .route }) {
+                    point(at:route.id)
+                    return
+                }
+                if d.y <= 0 { return }
+            }
+        }
+        if d.y > 0, let tile = targets.first(where:{ $0.catalogue == .strip && $0.preferred }) {
+            point(at:tile.id)
+            return
+        }
         if base.listIndex != nil {
             if d.x < 0, let filter = targets.first(where:{ $0.catalogue == .filter(selected:true) }) {
                 point(at:filter.id)
@@ -271,6 +362,24 @@ extension View {
         } else { self }
     }
     func onMenuHighlight(_ action: @escaping () -> Void) -> some View { environment(\.highlightAction,action) }
+    func padRow(_ name: String) -> some View {
+        transformPreference(Targets.self) { items in
+            for i in items.indices { items[i].row = name }
+        }
+    }
+    func padCurrent(_ selected: Bool) -> some View {
+        transformPreference(Targets.self) { items in
+            for i in items.indices { items[i].current = selected }
+        }
+    }
+    func padPanel(_ panel: Int = 0) -> some View {
+        transformPreference(Targets.self) { items in
+            for i in items.indices {
+                items[i].panel = panel
+                if items[i].row == nil { items[i].row = items[i].id.uuidString }
+            }
+        }
+    }
     func garageSelection(_ selected: Bool) -> some View { environment(\.chosenVehicle,selected) }
     func catalogueTarget(_ role: PadTarget.Catalogue?) -> some View {
         transformPreference(Targets.self) { items in
@@ -293,7 +402,7 @@ extension Session {
 
     func moveMenuFocus(_ d: SIMD2<Int>) {
         guard choosingEventAction else { nav.step(d); return }
-        if menu.last == .finish && d.y == 0 && d.x != 0 { changeReviewLap(d.x); return }
+        if menu.last == .finish && meeting == nil && d.y == 0 && d.x != 0 { changeReviewLap(d.x); return }
         let actions = eventMenuActions
         guard d.y != 0, let index = actions.firstIndex(of:selectedEventAction) else { return }
         selectedEventAction = actions[min(actions.count-1,max(0,index+d.y))]
@@ -308,15 +417,33 @@ extension Session {
         let prev = previousPad
         previousPad = pad
         if !pad.back { ignoreBackUntilRelease = false }
+        if let introAdvance {
+            if (pad.confirm || pad.menu) && !(prev.confirm || prev.menu) {
+                nav.showPadHints = true
+                nav.waitForNewDirection(pad)
+                introAdvance()
+            }
+            return
+        }
         if let studioCommand {
+            if pad.confirm || pad.back || pad.left || pad.right || pad.upshift || pad.downshift || pad.menu || pad.lt || pad.rt {
+                nav.showPadHints = true
+            }
             if pad.back && !prev.back { studioCommand(.cancel) }
-            else if pad.confirm && !prev.confirm { studioCommand(.equip) }
+            else if pad.menu && !prev.menu { studioCommand(wheelConfirm ? .cancel : .finish) }
+            else if pad.confirm && !prev.confirm { studioCommand(.accept) }
             else if pad.downshift && !prev.downshift { studioCommand(.rotate) }
             else if pad.upshift && !prev.upshift { studioCommand(.unlocks) }
-            else if pad.left && !prev.left { studioCommand(.number(-1)) }
-            else if pad.right && !prev.right { studioCommand(.number(1)) }
-            else if abs(pad.y) > 0.55 && abs(prev.y) <= 0.55 { studioCommand(.part(pad.y > 0 ? -1 : 1)) }
-            else if abs(pad.x) > 0.55 && abs(prev.x) <= 0.55 { studioCommand(.colour(pad.x > 0 ? 1 : -1)) }
+            else if pad.left && !prev.left { studioCommand(.group(-1)) }
+            else if pad.right && !prev.right { studioCommand(.group(1)) }
+            else if !wheelConfirm && pad.lt != pad.rt && (pad.lt && !prev.lt || pad.rt && !prev.rt) {
+                studioCommand(.cycle(pad.lt ? -1 : 1))
+            }
+            else if let d = nav.movement(x:pad.x,y:pad.y,time:time) {
+                studioCommand(.move(d.x,d.y))
+                return
+            } else { return }
+            nav.waitForNewDirection(pad)
             return
         }
         if !menu.isEmpty || panel != nil || settings {
@@ -329,12 +456,12 @@ extension Session {
                 if shoulder != 0 || trigger != 0 {
                     switch menu.last {
                     case .home, .tracks:
-                        nav.step(SIMD2(0,shoulder != 0 ? shoulder : trigger))
+                        let step = shoulder != 0 ? shoulder : trigger
+                        nav.step(menu.last == .tracks && features.electricOnly ? SIMD2(step,0) : SIMD2(0,step))
                         return
                     case .vehicles where features.electricOnly && eventMode == .race:
                         if shoulder != 0 {
-                            let value = min(99,max(1,raceFormat.amount+shoulder))
-                            raceFormat = raceFormat.timed ? .minutes(value) : .laps(value)
+                            raceFormat = raceFormat.adjusted(by:shoulder)
                         } else {
                             let levels = RaceDifficulty.allCases
                             let index = levels.firstIndex(of:raceDifficulty) ?? 0
@@ -357,8 +484,13 @@ extension Session {
             } else if pad.confirm && !prev.confirm {
                 // A wheel navigating the menu must never select a gamepad
                 // or implicitly arm a different driving profile.
-                if menu.last == .home && source == .keyboard && !wheelConfirm && !settings && panel == nil {
-                    chooseInput(.gamepad)
+                if (menu.last == .home || menu.last == .vehicles || menu.last == .tracks) && !wheelConfirm && !settings && panel == nil {
+                    if source == .keyboard { chooseInput(.gamepad) }
+                    else if menu.last == .home && source != .gamepad && firstPad != nil {
+                        // Let the connected pad drive this session without
+                        // replacing a saved wheel profile on the next launch.
+                        chooseInput(.gamepad,persist:false)
+                    }
                 }
                 nav.showPadHints = true
                 activateMenuItem()

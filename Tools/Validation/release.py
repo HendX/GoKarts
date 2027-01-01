@@ -20,8 +20,8 @@ def command(*args):
 def plist(path):
     return plistlib.loads(path.read_bytes())
 
-mac = plist(root/'Tools/Info.plist')
-version = mac['CFBundleShortVersionString']
+from apple_version import read_project, versions
+version, builds = versions(read_project())
 prefix = 'Emu Karts '+version
 with TemporaryDirectory() as tmp:
     for platform, suffix in [('MACOS',''), ('IOS',' - Unsigned device'), ('IOSSIMULATOR',' - Simulator')]:
@@ -33,8 +33,8 @@ with TemporaryDirectory() as tmp:
         base = app/'Contents' if desktop else app
         resources = base/'Resources' if desktop else base
         info = plist(base/'Info.plist')
-        for key in ('CFBundleVersion','CFBundleShortVersionString'):
-            check(info[key] == mac[key],key)
+        check(info['CFBundleShortVersionString'] == version, 'Marketing version on ' + platform)
+        check(info['CFBundleVersion'] == builds['KartMac' if desktop else 'KartMobile'], 'Build on ' + platform)
         check(not any(k in info for k in ['CFBundleURLTypes','NSLocalNetworkUsageDescription','NSBonjourServices']),platform)
         if not desktop:
             check(set(info['UIDeviceFamily']) == {1,2} and info['MinimumOSVersion']=='17.0',platform)
@@ -57,7 +57,18 @@ study = 'Drift City · Onboard study'
 models = json.loads((root/'Validation/Circuits/assessments.json').read_text())['models']
 check(models[study]['availability']=='offline study' and study not in allowed, 'Study classification changed')
 library = {r['layout'] for r in rows}
-check(study in library and library-{study} <= allowed and len(library)==len(rows), 'Missing evidence or duplicate')
+# Two simulation directions are explicitly playable offline. Require the
+# mapped loop evidence without treating either direction as observed.
+custom = {'Oxley · May 2026 · Custom clockwise', 'Bayswater · Custom anticlockwise'}
+for name in custom:
+    model = models[name]
+    observed = model['assessment']['components']['topology']['observed']
+    required = {'sequence', 'connections', 'closure'}
+    if name.startswith('Bayswater'):
+        required.add('branches')
+    check(model['availability'] == 'normal' and required <= observed.keys(), name)
+check(custom | {study} <= library and library - custom - {study} <= allowed and len(library)==len(rows),
+      'Missing evidence or duplicate')
 check(sorted(flow.splitlines()) == sorted(r['layout']+' '+mode+(' offline only OK' if r['layout']==study else ' OK') for r in rows for mode in ('Race','Time Trial')), 'Session coverage mismatch')
 for row in rows:
     check(row['entrants']=='3' and float(row['one_lap_s'])>0, row)

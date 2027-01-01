@@ -74,10 +74,13 @@ struct Apex: App {
     @State private var session = Session.mainMenu(storage:.standard,features:
         Bundle.main.object(forInfoDictionaryKey:"EmuInternalCircuitReview") as? Bool == true
             ? GameFeatures(edition:.circuitPreview) : .shipping)
+    @State private var showingIntro = true
     @State private var secondWindow = SecondPlayerWindow()
     var body: some SwiftUI.Scene {
         Window("Emu Karts",id:"main") {
-            Dashboard(session:session)
+            LaunchMenu(session:session,showingTitle:$showingIntro) {
+                Dashboard(session:session)
+            }
                 .frame(minWidth:1000,minHeight:700)
                 .preferredColorScheme(.dark)
                 .background(FrameClock(session:session))
@@ -105,6 +108,7 @@ struct Apex: App {
                 }
                 .onReceive(NotificationCenter.default.publisher(for:NSApplication.willTerminateNotification)) { _ in
                     playActivity.setActive(false)
+                    session.stopPadRumble()
                     session.usb.feedback.suspend("app quitting")
                 }
                 .onChange(of:session.second != nil) { _,active in
@@ -365,7 +369,7 @@ struct Apex: App {
         case 48: s.openLab(); s.lab?.start(.reference)
         case 49: s.back(); s.openPanel(.car)
         case 50: s.openPanel(.tools)
-        case 51: s.openPanel(.display)
+        case 51: s.panel = nil; s.menu = [.settings,.display]
         case 54:
             if let lab = s.lab {
                 var alt = lab.setup

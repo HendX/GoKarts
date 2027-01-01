@@ -4,6 +4,13 @@ import RacingCore
 @testable import Apex
 
 final class CatalogueReturnTests: XCTestCase {
+    func testLayoutNamesOnlyDistinguishMultipleRoutes() {
+        XCTAssertEqual(EventTrack.world(.bayswater).consumerTitle,"Bayswater")
+        XCTAssertEqual(EventTrack.world(.oxley).consumerTitle,"Oxley")
+        XCTAssertEqual(EventTrack.world(.mooreInfield).venueTitle,"Moore Park")
+        XCTAssertNotEqual(EventTrack.world(.mooreInfield).consumerTitle,EventTrack.world(.moorePark).consumerTitle)
+    }
+
     func testOverflowExposesPartOfNextTile() {
         XCTAssertEqual(CircuitViewport.height(540,stride:120,count:5),537.6,accuracy:0.01)
         XCTAssertEqual(CircuitViewport.height(480,stride:120,count:5),417.6,accuracy:0.01)
@@ -29,8 +36,8 @@ final class CatalogueReturnTests: XCTestCase {
         let s = Session.mainMenu(storage:nil)
         s.chooseMode(.race)
         s.filterCircuits(.australia)
-        XCTAssertEqual(s.catalogueSummary,"18 venues / 23 layouts")
-        XCTAssertEqual(s.nationalOptions(.state),["SA","VIC","ACT","QLD","TAS","WA"])
+        XCTAssertEqual(s.catalogueSummary,"21 venues / 28 layouts")
+        XCTAssertEqual(s.nationalOptions(.state),["SA","VIC","ACT","NSW","QLD","TAS","WA"])
         s.cycleNational(.state)
         s.cycleNational(.use)
         s.cycleNational(.setting)
@@ -42,11 +49,11 @@ final class CatalogueReturnTests: XCTestCase {
         s.cycleNational(.state)
         s.cycleNational(.state)
         s.cycleNational(.power)
-        XCTAssertEqual(s.trackSites,[.deck(.braybrook),.deck(.campbellfield),.deck(.moorabbin)])
-        XCTAssertEqual(s.catalogueSummary,"3 venues / 3 layouts")
+        XCTAssertEqual(s.trackSites,[.deck(.braybrook),.deck(.campbellfield),.deck(.moorabbin),.world(.thomastown)])
+        XCTAssertEqual(s.catalogueSummary,"4 venues / 4 layouts")
         s.cycleNational(.power)
-        XCTAssertEqual(s.trackSites,[.kart(.auscarts)])
-        XCTAssertEqual(s.catalogueSummary,"1 venue / 1 layout")
+        XCTAssertEqual(s.trackSites,[.kart(.auscarts),.world(.bayswater)])
+        XCTAssertEqual(s.catalogueSummary,"2 venues / 2 layouts")
         s.pickTrack(.world(.pooraka))
         XCTAssertTrue(s.national.choices.isEmpty)
         s.cycleNational(.setting)
@@ -100,8 +107,8 @@ final class CatalogueReturnTests: XCTestCase {
         XCTAssertEqual(s.trackSites,[.kart(.hindmarsh),.kart(.auscarts),.layout(.bendGP),
                                      .layout(.monartoA),.world(.nuriootpa),.world(.portElliot),
                                      .world(.pooraka),.world(.kartmania),.deck(.driftCity),
-                                     .world(.ozEkarts),.world(.bolivar),.world(.xkarts),.world(.mallala),.world(.powerKart),.world(.kingston),.world(.oxley),.deck(.bibraLake),.deck(.joondalup),.deck(.malaga),.deck(.braybrook),.deck(.campbellfield),.deck(.moorabbin)])
-        XCTAssertEqual(s.trackSites.map(\.routeCount).reduce(0,+),29)
+                                     .world(.ozEkarts),.world(.bolivar),.world(.xkarts),.world(.mallala),.world(.powerKart),.world(.kingston),.world(.oxley),.deck(.bibraLake),.deck(.joondalup),.deck(.malaga),.deck(.braybrook),.deck(.campbellfield),.deck(.moorabbin),.world(.moorePark),.world(.thomastown),.world(.bayswater)])
+        XCTAssertEqual(s.trackSites.map(\.routeCount).reduce(0,+),34)
         s.pickTrack(.layout(.monartoD))
         s.reverseGrid = true
         s.browseSite(.layout(.bendGP))

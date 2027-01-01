@@ -19,6 +19,11 @@ case "$sdk" in
         icon=(--app-icon Console --target-device tv);;
     *) exit 2;;
 esac
+case ${2:-} in
+    "") ;;
+    --indoor-preview) label="Indoor Preview - $label";;
+    *) echo "Unknown staging option" >&2; exit 2;;
+esac
 d="$PWD/.build/mobile-$sdk"
 stage=$(mktemp -d "$d/stage.XXXXXXXX")
 app="$stage/Emu Karts.app"
@@ -29,16 +34,26 @@ cp Sources/Apex/Brand/Murals.png "$app/"
 cp Mobile/PrivacyInfo.xcprivacy "$app/"
 cp Tools/Adelaide-Track-Notice.txt Tools/Port-Elliot-Site-Notice.txt map.osm "$app/"
 xcrun actool "${assets[@]}" --compile "$app" --platform "$sdk" --minimum-deployment-target 17.0 "${icon[@]}" --output-partial-info-plist "$stage/assets.plist" >"$stage/actool.log"
-version=$(python3 - "$app" "$stage/assets.plist" "$platform" "$plist" <<'PY'
+version=$(python3 -B - "$app" "$stage/assets.plist" "$platform" "$plist" "${2:-}" <<'PY'
 import sys,plistlib,pathlib
+sys.path.insert(0, 'Tools/Validation')
+from apple_version import read_project, versions
+version, builds = versions(read_project())
+tv = sys.argv[3].startswith('AppleTV')
 app=pathlib.Path(sys.argv[1])
 with open(sys.argv[4],'rb') as f: info=plistlib.load(f)
 with open(sys.argv[2],'rb') as f: info.update(plistlib.load(f))
-info.update(CFBundleIdentifier='local.apex.kartlab',CFBundleName='Emu Karts',CFBundleExecutable='Apex',
-            CFBundleSupportedPlatforms=[sys.argv[3]],MinimumOSVersion='17.0',UIDeviceFamily=[3] if sys.argv[3].startswith('AppleTV') else [1,2],
+info.update(CFBundleShortVersionString=version, CFBundleVersion=builds['KartTV' if tv else 'KartMobile'],
+            CFBundleIdentifier='local.apex.kartlab',CFBundleName='Emu Karts',CFBundleExecutable='Apex',
+            CFBundleSupportedPlatforms=[sys.argv[3]],MinimumOSVersion='17.0',UIDeviceFamily=[3] if tv else [1,2],
             CFBundleInfoDictionaryVersion='6.0',CFBundleDevelopmentRegion='en')
+if sys.argv[5]=='--indoor-preview':
+    info.update(CFBundleIdentifier='local.apex.kartlab.indoorpreview',CFBundleDisplayName='Emu Karts Indoor Preview',
+                CFBundleName='Indoor Preview',EmuInternalCircuitReview=True)
+else:
+    assert 'EmuInternalCircuitReview' not in info
 (app/'Info.plist').write_bytes(plistlib.dumps(info))
-for item in ['Assets.car','Apex','default.metallib','Surfaces.rgba','HireKart.mesh','Terrain/PortHeight.json','Paddock/BarrierTyre.mesh']:
+for item in ['Assets.car','Apex','default.metallib','Surfaces.rgba','Murals.png','HireKart.mesh','Terrain/PortHeight.json','Paddock/BarrierTyre.mesh']:
     assert (app/item).stat().st_size>0,item
 print(info['CFBundleShortVersionString'])
 PY

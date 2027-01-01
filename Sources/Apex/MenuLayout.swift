@@ -3,7 +3,7 @@ import SwiftUI
 /// Work in macOS points, independent of Metal drawable scale. Preserve a wide
 /// scene beyond the reading area on ultrawides, and reserve space for TV edges.
 struct MenuLayout {
-    let scale, width, height: CGFloat
+    let scale, width, height, viewportWidth: CGFloat
     var compact: Bool { width < 1160 || height < 735 }
     var inset: CGFloat { compact ? 30 : 52 }
     init(_ size: CGSize) {
@@ -11,7 +11,8 @@ struct MenuLayout {
         let zoom = max(1,min(size.width/1320,size.height/782))
         let scale = min(factor,zoom)
         self.scale = scale
-        width = min(1570,size.width/scale)
+        viewportWidth = size.width/scale
+        width = min(1570,viewportWidth)
         height = min(930,size.height/scale)
     }
 }
@@ -64,7 +65,7 @@ struct MenuEntrance: ViewModifier {
     func body(content: Content) -> some View {
         content.opacity(!enabled || appeared ? 1 : 0.58)
             .onAppear {
-                if enabled { withAnimation(.easeOut(duration:0.12)) { appeared = true } }
+                if enabled { withAnimation(RaceMotion.reveal) { appeared = true } }
             }
     }
 }

@@ -2,6 +2,16 @@ import SwiftUI
 import simd
 import RacingCore
 
+extension Font {
+    static func raceHeading(_ size: CGFloat) -> Font {
+        .system(size:size,weight:.black).italic()
+    }
+
+    static func raceTiming(_ size: CGFloat, weight: Weight = .heavy) -> Font {
+        .system(size:size,weight:weight).italic().monospacedDigit()
+    }
+}
+
 extension Color {
     static let paddockGreen = Color(red:0.012,green:0.19,blue:0.132)
     static let racingCream = Color(red:1,green:0.946,blue:0.846)
@@ -17,7 +27,6 @@ extension Color {
     static let stop = Color(red:1,green:0.31,blue:0.26)
 }
 
-#if os(macOS)
 struct Caption: View {
     let title: String
     init(_ title: String) { self.title = title }
@@ -35,6 +44,7 @@ struct Plate: ViewModifier {
     }
 }
 
+#if os(macOS)
 struct ToolButton: View {
     let icon: String
     let tip: String
@@ -135,11 +145,11 @@ struct Dashboard: View {
         .accessibilityHidden(session.settings)
         .overlay {
             if session.settings {
-                Color.black.opacity(0.78)
+                Color.base.ignoresSafeArea()
+                CircuitLivery().ignoresSafeArea()
                 ConsoleLayer { _ in
                     Settings(s:session)
-                        .background(Color.panel,in:RoundedRectangle(cornerRadius:8))
-                        .overlay(alignment:.top) { Rectangle().fill(Color.acid).frame(height:3) }
+                        .background(Color.black.opacity(0.56))
                         .foregroundStyle(Color.white).tint(Color.acid)
                         .font(.system(size:13,weight:.medium))
                 }
@@ -171,7 +181,7 @@ struct Header: View {
                     }
                 }.transformEffect(.init(a:1,b:0,c:-0.4,d:1,tx:5,ty:0))
                 ViewThatFits(in:.horizontal) {
-                    Text("EMU KARTS").font(.system(size:25,weight:.black).italic()).tracking(-1).fixedSize()
+                    Text("EMU KARTS").font(.raceHeading(25)).tracking(-1).fixedSize()
                     Color.clear.frame(width:0,height:1)
                 }
             }.padding(.trailing,4)
@@ -259,7 +269,7 @@ struct HUD: View {
                     Circle().fill(s.playing ? Color.acid : Color.orange).frame(width:7,height:7)
                     Caption(s.driving ? "Lap \(s.drive.laps+1)" : (s.playing ? "Watching demo" : "Demo paused"))
                 }
-                Text(clockText(s.driving ? s.drive.elapsed : s.clock)).font(.system(size:23,weight:.semibold,design:.rounded)).monospacedDigit()
+                Text(clockText(s.driving ? s.drive.elapsed : s.clock)).font(.raceTiming(23)).monospacedDigit()
                 if s.camera != .map { TrackMap(s:s).frame(width:140,height:79).padding(.vertical,3) }
                 if s.driving && !s.trial.race {
                     Text(!s.drive.contactSectors.isEmpty ? "Invalid lap · no record" : s.drill == nil ? "Clean lap" : "No contact")
@@ -310,7 +320,7 @@ struct HUD: View {
         HStack(alignment:.bottom) {
             HStack(spacing:15) {
                 VStack(alignment:.trailing,spacing:-2) {
-                    Text("\(SpeedDisplay.current.reading(s.pose.speed))").lineLimit(1).fixedSize().font(.system(size:43,weight:.heavy,design:.rounded).italic()).monospacedDigit()
+                    Text("\(SpeedDisplay.current.reading(s.pose.speed))").lineLimit(1).fixedSize().font(.raceHeading(43)).monospacedDigit()
                     Caption(SpeedDisplay.current.rawValue).fixedSize()
                 }.frame(minWidth:62)
                 Rectangle().fill(Color.dim).frame(width:1,height:46)
@@ -373,6 +383,85 @@ struct Meter: View {
 
 #endif
 /// The silhouette and bounds stay fixed while the markers move in world coordinates.
+struct DeckPreview: View {
+    let track: Circuit
+    let still: Bool
+    var legend = true
+    @State private var start = Date()
+    var body: some View {
+        let samples = (0..<256).map { i -> SIMD3<Float> in
+            let station = track.length*Float(i)/256
+            let point = track.section(station).point
+            return SIMD3(point,track.height(at:point,station:station))
+        }
+        let center = samples.reduce(.zero,+)/Float(samples.count)
+        let radius = samples.map { distance(V($0.x,$0.y),V(center.x,center.y)) }.max() ?? 1
+        TimelineView(.animation(minimumInterval:1/24,paused:still)) { tick in
+            let angle: Float = still ? 0.48 : 0.48+Float(tick.date.timeIntervalSince(start))*0.16
+            Canvas { ctx,size in
+                let fixedScale = Float(min(size.width*0.45,size.height*0.52))/max(radius,1)
+                let right = SIMD3<Float>(cos(angle),sin(angle),0)
+                let up = SIMD3<Float>(-sin(angle),cos(angle),0)
+                // Orthographic cutaway. Exaggerate vertical separation for readability.
+                func plane(_ p: SIMD3<Float>) -> V {
+                    V(dot(p-center,right),-dot(p-center,up)*0.58-(p.z-center.z)*2.6)
+                }
+                let road = samples.map(plane)
+                let width = max(legend ? 6 : 2.6,min(size.width,size.height)*0.027)
+                // A compact landscape slot has little vertical room. Fit the
+                // projected racing surface at each angle.
+                var scale = fixedScale
+                var offset = V.zero
+                if !legend {
+                    let extent = road
+                    let low = extent.reduce(extent[0],simd_min)
+                    let high = extent.reduce(extent[0],simd_max)
+                    offset = (low+high)*0.5
+                    let inset = max(10,width*2.4)
+                    scale = max(0,min(Float(size.width-inset)/max(1,high.x-low.x),
+                                      Float(size.height-inset)/max(1,high.y-low.y)))
+                }
+                func project(_ p: V) -> CGPoint {
+                    let xy = (p-offset)*scale
+                    return CGPoint(x:size.width/2+CGFloat(xy.x),y:size.height/2+CGFloat(xy.y))
+                }
+                let points = road.map(project)
+                // Stroke continuous decks bottom-up so internal joins have no shadow seams.
+                for upper in [false,true] {
+                    var path = Path()
+                    var open = false
+                    for i in samples.indices {
+                        guard (samples[i].z > center.z) == upper else { open = false; continue }
+                        if !open { path.move(to:points[i]); open = true }
+                        path.addLine(to:points[(i+1)%points.count])
+                    }
+                    ctx.stroke(path.applying(.init(translationX:0,y:width*0.45)),with:.color(.paddockGreen),
+                               style:.init(lineWidth:width*1.2,lineCap:.round,lineJoin:.round))
+                    ctx.stroke(path,with:.color(upper ? .racingOrange : .racingCream),
+                               style:.init(lineWidth:width,lineCap:.round,lineJoin:.round))
+                }
+                let p = points[0]
+                let marker = CGRect(x:p.x-width*0.65,y:p.y-width*0.65,width:width*1.3,height:width*1.3)
+                ctx.fill(Path(ellipseIn:marker),with:.color(.cyan))
+                ctx.stroke(Path(ellipseIn:marker),with:.color(.paddockGreen),lineWidth:1.5)
+            }.shadow(color:.black,radius:3)
+        }.overlay(alignment:.bottomTrailing) {
+            if legend {
+                Self.legendView
+            }
+        }
+    }
+
+    static var legendView: some View {
+        HStack {
+            Label("Lower",systemImage:"minus").foregroundStyle(Color.racingCream)
+            Label("Upper",systemImage:"minus").foregroundStyle(Color.racingOrange)
+            Label("Start",systemImage:"circle.fill").foregroundStyle(.cyan)
+        }.font(.headline.italic()).padding(12).background(.black.opacity(0.68),in:RacePlate())
+    }
+}
+
+
 struct CircuitMapPlan {
     let north, center, span: V
     let outline: Path
@@ -428,8 +517,8 @@ struct CircuitMapPlan {
     func project(_ p: V) -> CGPoint {
         CGPoint(x:CGFloat(dot(p,-left(north))),y:CGFloat(-dot(p,north)))
     }
-    func transform(_ size: CGSize) -> CGAffineTransform {
-        let k = min((size.width-21)/CGFloat(span.x),(size.height-21)/CGFloat(span.y))
+    func transform(_ size: CGSize,margin: CGFloat = 21) -> CGAffineTransform {
+        let k = min((size.width-margin)/CGFloat(span.x),(size.height-margin)/CGFloat(span.y))
         return CGAffineTransform(a:k,b:0,c:0,d:k,tx:size.width/2-CGFloat(center.x)*k,ty:size.height/2-CGFloat(center.y)*k)
     }
 }
@@ -476,38 +565,67 @@ struct CircuitTile: View {
     let kart: Vehicle
     let focused: Bool
     var compact = false
-    private static let maps = Dictionary(uniqueKeysWithValues:EventTrack.all
-        .filter { GameFeatures(edition:.circuitPreview).admitsOffline($0) }
-        .map { ($0,CircuitMapPlan($0.circuit(reverse:false,terrain:nil))) })
+    var large = false
+    private static let maps = Dictionary(uniqueKeysWithValues:OfflineCircuits.library
+        .map { site in
+            let track = site.circuit(reverse:false,terrain:nil)
+            return (site,(CircuitMapPlan(track),CGFloat(track.width(at:0))))
+        })
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private func badge(_ text: String,_ icon: String,_ tint: Color) -> some View {
         Label(text,systemImage:icon)
-            .font(.system(size:compact ? 11 : 13,weight:.bold))
+            .font(.system(size:large ? 20 : compact ? 11 : 12,weight:.bold))
             .foregroundStyle(focused ? Color.paddockGreen : tint).padding(.trailing,4)
     }
     var body: some View {
         let indoor = site.environment == "Indoor"
         let electric = kart == .electric
         let shape = RacePlate()
-        HStack(spacing:compact ? 5 : 14) {
-            Canvas { context,size in
-                guard let plan = Self.maps[site] else { return }
-                context.stroke(plan.outline.applying(plan.transform(size)),with:.color(focused ? .paddockGreen : .racingCream),
-                               style:StrokeStyle(lineWidth:compact ? 2.4 : 3.5,lineJoin:.round))
-            }.frame(width:compact ? 66 : 108,height:compact ? 62 : 86)
+        let layout = compact ? AnyLayout(HStackLayout(spacing:5)) : AnyLayout(VStackLayout(spacing:6))
+        layout {
+            // Reserve a column for the large state code, clear of the slanted
+            // edge and the track outline, even for wide circuits.
+            let preview = large ? AnyLayout(HStackLayout(spacing:14)) : AnyLayout(ZStackLayout(alignment:.topLeading))
+            preview {
+                if !compact, let state = site.australianState {
+                    if large {
+                        Text(state).tracking(1).font(.system(size:21,weight:.heavy))
+                            .frame(width:76).padding(.vertical,5)
+                            .background((focused ? Color.paddockGreen : .racingCream).opacity(0.12),in:RacePlate())
+                    } else {
+                        Text(state).tracking(1).font(.caption.bold()).opacity(0.8).padding(.leading,4)
+                    }
+                }
+                Canvas { context,size in
+                    guard let (plan,lane) = Self.maps[site] else { return }
+                    // Use the long side of the tile for tall layouts. Keep the ink
+                    // narrower than a scaled lane so adjacent straights stay distinct.
+                    let sideways = plan.span.y > plan.span.x * 1.15 && !compact
+                    let box = sideways ? CGSize(width:size.height,height:size.width) : size
+                    if sideways {
+                        context.translateBy(x:size.width,y:0)
+                        context.rotate(by:.degrees(90))
+                    }
+                    let transform = plan.transform(box,margin:6)
+                    let ink = min(compact ? 2.4 : 3.5,max(1.3,lane * transform.a * 0.46))
+                    context.stroke(plan.outline.applying(transform),with:.color(focused ? .paddockGreen : .racingCream),
+                                   style:StrokeStyle(lineWidth:ink,lineJoin:.round))
+                }.frame(width:large ? 144 : compact ? 66 : 85,height:large ? 100 : compact ? 62 : 59)
+                    .frame(maxWidth:compact || large ? nil : .infinity)
+            }
                 .accessibilityHidden(true)
-            VStack(alignment:.leading,spacing:compact ? 4 : 8) {
-                if let region = site.australianState {
+            VStack(alignment:compact ? .leading : .center,spacing:4) {
+                if compact, let region = site.australianState {
                     Text(region).tracking(2).font(.caption.bold()).opacity(0.78)
                 }
-                Text(site == .world(.oxley) ? "Oxley" : site.consumerTitle).font(.system(size:compact ? 16 : 23,weight:.black).italic())
+                Text(site.venueTitle).font(.raceHeading(large ? 30 : compact ? 16 : 19))
                 HStack(spacing:6) {
                     badge(site.environment,indoor ? "building.2.fill" : "sun.max.fill",indoor ? .cyan : .yellow)
                     badge(electric ? "Electric" : "Petrol",electric ? "bolt.fill" : "fuelpump.fill",electric ? .mint : .orange)
                 }
             }.lineLimit(1).minimumScaleFactor(0.78)
-        }.padding(.horizontal,compact ? 14 : 24).frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.leading)
+        }.padding(.horizontal,compact ? 14 : 21).frame(maxWidth:.infinity,maxHeight:.infinity,alignment:compact ? .leading : .center)
             .foregroundStyle(focused ? Color.paddockGreen : .racingCream)
             .background {
                 ZStack(alignment:.trailing) {
@@ -515,14 +633,9 @@ struct CircuitTile: View {
                     Chequer().frame(width:compact ? 30 : 72)
                         .foregroundStyle(focused ? Color.paddockGreen : .racingCream)
                         .opacity(focused ? 0.16 : 0.045)
-                    if focused && !compact {
-                        Image(systemName:"chevron.right.2").font(.title2.bold())
-                            .foregroundStyle(Color.paddockGreen).padding(.trailing,30)
-                    }
                 }.clipShape(shape)
                 .background(shape.fill(focused ? Color.racingOrange : .clear).offset(y:4))
             }.contentShape(shape)
-            .padding(.trailing,focused || compact ? 0 : 20)
             .animation(reduceMotion ? nil : .easeOut(duration:0.14),value:focused)
     }
 }
@@ -532,12 +645,33 @@ struct TrackMap: View {
     let s: Session
     var playerTwo = false
     var body: some View {
-        let track = s.track, pose = playerTwo ? s.second?.visiblePose ?? s.pose : s.pose
-        let corner = track.corner(at:pose.station), plan = s.course.mapPlan
+        let pose = playerTwo ? s.second?.visiblePose ?? s.pose : s.pose
+        let active = playerTwo ? s.second?.drive.inPitLane == true : s.drive.inPitLane
+        let cars = playerTwo ? [s.humanEntry(s.drive,number:27,pose:s.pose)] : s.racingField
+        let ghost = s.driving && s.raceEvent == nil && s.drill == nil ? s.trial.ghost(s.drive.elapsed) : nil
+        let paint = rgb(OnlineRace.paints[s.online.seat])
+        let onlineTint = Color(red:Double(paint.x),green:Double(paint.y),blue:Double(paint.z))
+        return DrivingMap(course:s.course,pose:pose,inPitLane:active,cars:cars,ghostPoint:ghost?.point,
+                          playerTint:s.eventMode == .online ? onlineTint : playerTwo ? .ice : .acid)
+    }
+}
+#endif
+
+struct DrivingMap: View {
+    let course: Course
+    let pose: Pose
+    let inPitLane: Bool
+    let cars: [RaceEntry]
+    var ghostPoint: V?
+    var playerTint: Color = .acid
+
+    var body: some View {
+        let track = course.lap.track
+        let corner = track.corner(at:pose.station), plan = course.mapPlan
         Canvas { ctx,size in
             let transform = plan.transform(size)
             func xy(_ p: V) -> CGPoint { plan.project(p).applying(transform) }
-            if let lane = s.course.lap.pitLane {
+            if let lane = course.lap.pitLane {
                 var pit = Path()
                 if track.venue == .hindmarsh { pit.addLines(Hindmarsh.pitMap.map(xy)) }
                 else {
@@ -546,9 +680,8 @@ struct TrackMap: View {
                         for section in branch.dropFirst() { pit.addLine(to:xy(section.point)) }
                     }
                 }
-                let active = playerTwo ? s.second?.drive.inPitLane == true : s.drive.inPitLane
                 ctx.stroke(pit,with:.color(.black.opacity(0.75)),lineWidth:4)
-                ctx.stroke(pit,with:.color(active ? .ice : .muted),lineWidth:2)
+                ctx.stroke(pit,with:.color(inPitLane ? .ice : .muted),lineWidth:2)
             }
             var bend = Path()
             for i in Int(corner.start/track.step)...min(track.count-1,Int(corner.end/track.step)) {
@@ -584,27 +717,24 @@ struct TrackMap: View {
                     pen.fill(Path(CGRect(x:-1,y:-4,width:2,height:8)),with:.color(.white))
                 }
             }
-            let cars = playerTwo ? [s.humanEntry(s.drive,number:27,pose:s.pose)] : s.racingField
-            let ghost = s.driving && s.raceEvent == nil && s.drill == nil ? s.trial.ghost(s.drive.elapsed) : nil
             func drawDot(at point: V, radius: CGFloat, tint: Color, outline: CGFloat) {
                 let p = xy(point)
                 let dot = Path(ellipseIn:CGRect(x:p.x-radius,y:p.y-radius,width:2*radius,height:2*radius))
                 ctx.fill(dot,with:.color(tint))
                 ctx.stroke(dot,with:.color(.base),lineWidth:outline)
             }
-            if let ghost { drawDot(at:ghost.point,radius:5,tint:.ice,outline:1.5) }
+            if let ghostPoint { drawDot(at:ghostPoint,radius:5,tint:.ice,outline:1.5) }
             for car in cars {
                 let paint = rgb(car.paint)
                 let color = Color(red:Double(paint.x),green:Double(paint.y),blue:Double(paint.z))
                 drawDot(at:car.pose.point,radius:5,tint:color,outline:1.5)
             }
-            let paint = rgb(OnlineRace.paints[s.online.seat])
-            let onlineTint = Color(red:Double(paint.x),green:Double(paint.y),blue:Double(paint.z))
-            drawDot(at:pose.point,radius:6,tint:s.eventMode == .online ? onlineTint : playerTwo ? .ice : .acid,outline:2)
+            drawDot(at:pose.point,radius:6,tint:playerTint,outline:2)
         }
     }
 }
 
+#if os(macOS)
 // Native menu content uses AppKit. Keep a SwiftUI label so that controls
 // also have the right size and typography in an offscreen replay.
 private struct KartVenueChoices: View {
@@ -690,6 +820,7 @@ struct ChoiceRow: PrimitiveButtonStyle {
 
 /// Put the painted team livery behind the live venue and the course graphic.
 struct CircuitLivery: View {
+    var lowStripes = false
     private var mascot: Image {
 #if os(macOS)
         Image(nsImage:GridMark.emu)
@@ -716,18 +847,287 @@ struct CircuitLivery: View {
                     .foregroundStyle(Color.racingCream.opacity(0.12))
                     .mask(LinearGradient(colors:[.black,.clear],startPoint:.leading,endPoint:.trailing))
                     .rotationEffect(.degrees(-6)).position(x:w*0.48,y:h*0.94)
-                Canvas { ctx,size in
-                    for (i,tint) in [Color.racingOrange,.racingCream,.mint].enumerated() {
-                        let offset = CGFloat(i)*size.height*0.014
-                        var p = Path()
-                        p.move(to:CGPoint(x:0,y:size.height*1.04+offset))
-                        p.addCurve(to:CGPoint(x:size.width,y:size.height*0.94+offset),
-                            control1:CGPoint(x:size.width*0.42,y:size.height*0.72+offset),
-                            control2:CGPoint(x:size.width*0.64,y:size.height*1.12+offset))
-                        ctx.stroke(p,with:.color(tint),lineWidth:size.height*(i == 0 ? 0.018 : 0.008))
-                    }
-                }
+                LiveryRibbon(lowStripes:lowStripes)
+                    .frame(width:w,height:h*0.16)
+                    .position(x:w/2,y:h*0.92)
             }.frame(width:w,height:h).clipped()
         }.allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
+/// Only redraw the lower edge. All three colours follow one moving curve.
+private struct LiveryRibbon: View {
+    let lowStripes: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var phase
+
+    var body: some View {
+        let still = reduceMotion || phase != .active
+        TimelineView(.animation(minimumInterval:1.0/30,paused:still)) { tick in
+            // A shared phase keeps the ribbon continuous through menu changes.
+            let seconds = tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy:24)
+            Self.stripes(phase:still ? nil : seconds * .pi / 12,low:lowStripes)
+        }
+    }
+
+    static func stripes(phase: Double?, low: Bool) -> some View {
+        Canvas { ctx,size in
+            let h = size.height/0.16
+            var path = Path()
+            // Continue the curve past the clip edge so the angled stroke
+            // ends stay offscreen throughout the wave.
+            for i in 0...66 {
+                let t = Double(i)/64, u = 1-t
+                // Sample the original cubic, relative to the bottom strip.
+                let x = 3*u*u*t*0.42 + 3*u*t*t*0.64 + t*t*t
+                var y = 0.20*u*u*u - 0.36*u*u*t + 0.84*u*t*t + 0.10*t*t*t
+                if let phase {
+                    let wave = sin(2 * .pi * x - 2*phase)
+                    let ripple = sin(4 * .pi * x - 3*phase)
+                    y += (low ? 0.55 : 1) * (0.019*wave + 0.006*ripple)
+                }
+                let point = CGPoint(x:size.width*x,y:h*(y + (low ? 0.069 : 0)))
+                if i == 0 { path.move(to:point) } else { path.addLine(to:point) }
+            }
+            for (i,tint) in [Color.racingOrange,.racingCream,.mint].enumerated() {
+                let style = StrokeStyle(lineWidth:h*(i == 0 ? 0.018 : 0.008),lineJoin:.round)
+                ctx.stroke(path,with:.color(tint),style:style)
+                ctx.translateBy(x:0,y:h*0.014)
+            }
+        }
+    }
+}
+
+struct CircuitShowcase: View {
+    let circuit: Circuit
+    let still: Bool
+    var body: some View {
+        if circuit.deckRoute != nil {
+            DeckPreview(track:circuit,still:still,legend:false).padding(14)
+        } else if circuit.venue.isIndoor && !still {
+            SpinningCircuit(track:circuit)
+        } else {
+            CircuitDiagram(track:circuit).shadow(color:.black,radius:3)
+        }
+    }
+}
+
+struct SpinningCircuit: View {
+    let track: Circuit
+    @State private var start = Date()
+    var body: some View {
+        TimelineView(.animation(minimumInterval:1.0/24)) { tick in
+            CircuitDiagram(track:track,angle:Float(tick.date.timeIntervalSince(start))*0.16)
+                .shadow(color:.black,radius:3)
+        }
+    }
+}
+
+struct CircuitDiagram: View {
+    let track: Circuit
+    var angle: Float? = nil
+    private static let plans: [Venue:[[V]]] = [
+        .monarto: KartLayout.monartoA.siteRoads,
+        .theBend: KartLayout.bendGP.siteRoads
+    ]
+    private static let historicOutline: [V] = {
+        let historic = Circuit(grandPrix:.adelaide)
+        return historic.road.compactMap { historic.adelaideDiagramPoint($0.point) }
+    }()
+    var body: some View {
+        Canvas { ctx,size in
+            guard size.width > 0, size.height > 0 else { return }
+            // Scale the route markers, text and line weight together while
+            // preserving detail on a large display.
+            let inkScale = max(1,sqrt(min(size.width/235,size.height/150)))
+            ctx.scaleBy(x:inkScale,y:inkScale)
+            let w = Float(size.width/inkScale), h = Float(size.height/inkScale)
+            let up = track.siteFrame?.mapUp ?? V(0,1), right = -left(up)
+            let compare = track.grandPrix == .adelaideMoto
+            let points = track.road.map { section in
+                if compare, let p = track.adelaideDiagramPoint(section.point) { return p }
+                return V(dot(section.point,right),-dot(section.point,up))
+            }
+            let outline = compare ? Self.historicOutline : []
+            // Hold the whole facility in frame while browsing its layouts.
+            // Each variant is calibrated about its own timing stripe.
+            let roads: [[V]]
+            if let layout = track.kartLayout, let site = track.siteFrame {
+                roads = Self.plans[layout.venue,default:[]].map { route in
+                    route.map { pixel in
+                        let p = site.point(pixel)
+                        return V(dot(p,right),-dot(p,up))
+                    }
+                }
+            } else { roads = [] }
+            let bounds = roads.isEmpty ? points + outline : roads.flatMap { $0 }
+            let low = bounds.reduce(points[0],simd_min), high = bounds.reduce(points[0],simd_max)
+            let scale = min((w-min(55,w*0.14))/max(1,high.x-low.x),(h-min(48,h*0.29))/max(1,high.y-low.y))
+            let center = (low+high)/2
+            let axis = V(cos(angle ?? 0),sin(angle ?? 0))
+            let radius = angle == nil ? 1 : sqrt(bounds.reduce(Float(1)) { max($0,length_squared($1-center)) })
+            let spinScale = min(w-min(54,w*0.24),(h-min(50,h*0.28))/0.74)/(2*radius)
+            func project(_ point: V) -> CGPoint {
+                let offset = point-center
+                let p: V
+                if angle != nil {
+                    p = V(dot(offset,axis),dot(offset,left(axis))*0.74)*spinScale+V(w,h)/2
+                } else {
+                    p = offset*scale+V(w,h)/2
+                }
+                return CGPoint(x:CGFloat(p.x),y:CGFloat(p.y))
+            }
+            func xy(_ i: Int) -> CGPoint { project(points[i%points.count]) }
+            if !roads.isEmpty {
+                var base = Path()
+                for road in roads where !road.isEmpty {
+                    base.move(to:project(road[0]))
+                    for p in road.dropFirst() { base.addLine(to:project(p)) }
+                }
+                ctx.stroke(base,with:.color(.black.opacity(0.60)),style:StrokeStyle(lineWidth:6,lineJoin:.round))
+                ctx.stroke(base,with:.color(Color(white:0.54)),style:StrokeStyle(lineWidth:2.7,lineJoin:.round))
+                var course = Path()
+                course.move(to:xy(0))
+                for i in points.indices { course.addLine(to:xy(i)) }
+                course.closeSubpath()
+                ctx.stroke(course,with:.color(.black.opacity(0.82)),style:StrokeStyle(lineWidth:7,lineJoin:.round))
+            }
+            if let first = outline.first {
+                var historic = Path()
+                historic.move(to:project(first))
+                for i in stride(from:2,to:outline.count,by:2) { historic.addLine(to:project(outline[i])) }
+                historic.closeSubpath()
+                let style = StrokeStyle(lineWidth:2,lineCap:.round,dash:[4,4])
+                ctx.stroke(historic,with:.color(.gray),style:style)
+                var key = Path()
+                key.move(to:CGPoint(x:14,y:15)); key.addLine(to:CGPoint(x:34,y:15))
+                ctx.stroke(key,with:.color(.gray),style:style)
+                ctx.draw(Text("1985–95 F1").font(.caption2.bold()).foregroundColor(Color.muted),at:CGPoint(x:40,y:15),anchor:.leading)
+            }
+            let colours = track.venue.isIndoor ? [Color.mint,.racingOrange,.racingCream] : CircuitMapPlan.sectorColours
+            for sector in 0..<3 {
+                let a = points.count*sector/3, b = points.count*(sector+1)/3
+                var line = Path(); line.move(to:xy(a))
+                for i in stride(from:a+1,through:b,by:2) { line.addLine(to:xy(i)) }
+                line.addLine(to:xy(b))
+                if angle != nil {
+                    ctx.stroke(line.applying(.init(translationX:0,y:3)),with:.color(.paddockGreen),
+                               style:StrokeStyle(lineWidth:7,lineCap:.round,lineJoin:.round))
+                }
+                ctx.stroke(line,with:.color(colours[sector]),style:StrokeStyle(lineWidth:track.venue.isIndoor ? 6 : 4,lineCap:.round,lineJoin:.round))
+            }
+            for s in track.overpasses {
+                let k = track.index(Int((s/track.step).rounded()))
+                let path = CircuitMapPlan.bridge(xy(k),xy(track.index(k-2)),xy(track.index(k+2)),half:8)
+                ctx.stroke(path,with:.color(.panel),lineWidth:10)
+                ctx.stroke(path,with:.color(colours[min(2,Int(s/track.length*3))]),lineWidth:4)
+            }
+            let arrowIndex = points.count/15
+            let tip = xy(arrowIndex+2), tail = xy(arrowIndex-2)
+            let dx = tip.x-tail.x, dy = tip.y-tail.y, length = max(0.01,hypot(dx,dy))
+            let u = CGPoint(x:dx/length,y:dy/length)
+            var arrow = Path()
+            arrow.move(to:CGPoint(x:tip.x+u.x*4,y:tip.y+u.y*4))
+            for side: CGFloat in [-1,1] {
+                arrow.addLine(to:CGPoint(x:tip.x-u.x*6-u.y*side*5,y:tip.y-u.y*6+u.x*side*5))
+            }
+            arrow.closeSubpath(); ctx.fill(arrow,with:.color(.white))
+            let p = xy(0)
+            ctx.fill(Path(ellipseIn:CGRect(x:p.x-4,y:p.y-4,width:8,height:8)),with:.color(.white))
+            // Paint labels last. On rotating plans the cream sector can
+            // pass under any upright label, so give each its own dark key.
+            func mark(_ name:String,_ anchor:CGPoint,_ offset:CGFloat) {
+                let pos = CGPoint(x:anchor.x,y:anchor.y+offset)
+                if angle != nil {
+                    let width: CGFloat = name == "START" ? 44 : 21
+                    let box = CGRect(x:pos.x-width/2,y:pos.y-7,width:width,height:14)
+                    ctx.fill(Path(roundedRect:box,cornerRadius:4),with:.color(.black.opacity(0.87)))
+                }
+                ctx.draw(Text(name).font(.system(size:11,weight:.bold)).foregroundColor(.white),at:pos)
+            }
+            for i in 0..<3 {
+                mark("S"+String(i+1),xy(points.count*(2*i+1)/6),angle == nil ? -11 : 0)
+            }
+            mark("START",p,13)
+        }.accessibilityLabel(EventTrack.publicLabel(track.name)+", three sectors"+(track.kartLayout == nil ? "" : ", other routes in grey"))
+    }
+}
+
+
+/// Focus shows where confirm will act. The marker stays on the current
+/// value even as the player navigates away from it.
+extension View {
+    func raceTile(focused: Bool, selected: Bool = false, checks: CGFloat = 0) -> some View {
+        foregroundStyle(focused ? Color.paddockGreen : .racingCream)
+            .background {
+                ZStack(alignment:.trailing) {
+                    focused ? Color.racingCream : selected ? Color.paddockGreen : Color.black.opacity(0.65)
+                    if checks > 0 {
+                        Chequer().frame(width:checks)
+                            .foregroundStyle(focused ? Color.paddockGreen : .racingCream)
+                            .opacity(focused ? 0.14 : 0.05)
+                    }
+                }.clipShape(RacePlate())
+                 .background(RacePlate().fill(focused ? Color.racingOrange : .clear).offset(y:4))
+            }
+            .overlay(alignment:.bottom) {
+                if selected { Color.racingOrange.frame(height:3).padding(.horizontal,6) }
+            }
+            .contentShape(RacePlate())
+    }
+}
+
+struct SettingChoice: View {
+    let text: String
+    let selected: Bool
+    var compact = false
+    #if os(macOS)
+    @Environment(\.racingFocus) private var focused
+    #else
+    @Environment(\.isFocused) private var focused
+    #endif
+    var body: some View {
+        HStack(spacing:3) {
+            if selected {
+                Image(systemName:"checkmark").font(.system(size:compact ? 10 : 12,weight:.black))
+                    .accessibilityHidden(true)
+            }
+            Text(text).font(.system(size:compact ? 15 : 17,weight:.bold).italic())
+                .lineLimit(1).minimumScaleFactor(0.72)
+        }.padding(.horizontal,7)
+            .frame(maxWidth:.infinity,minHeight:compact ? 37 : 43)
+            .raceTile(focused:focused,selected:selected)
+    }
+}
+
+struct GridAction: View {
+    let name: String
+    let icon: String
+    let height: CGFloat
+    var detail = ""
+    var selected = false
+    var padConfirm = false
+    #if os(macOS)
+    @Environment(\.racingFocus) private var focused
+    #else
+    @Environment(\.isFocused) private var focused
+    #endif
+    @Environment(\.accessibilityReduceMotion) private var still
+    var body: some View {
+        let on = focused || selected
+        let small = height < 56
+        HStack(spacing:small ? 7 : 14) {
+            Image(systemName:icon).frame(width:small ? 20 : 26).foregroundStyle(on ? Color.paddockGreen : .racingOrange)
+            VStack(alignment:.leading,spacing:3) {
+                Text(name).font(.raceHeading(height >= 90 ? 36 : height >= 65 ? 24 : 18))
+                if !detail.isEmpty { Text(detail).font(.system(size:height >= 90 ? 22 : 13,weight:.medium)).opacity(0.85) }
+            }.lineLimit(1).minimumScaleFactor(0.75)
+            Spacer(minLength:0)
+            Image(systemName:padConfirm ? "a.circle.fill" : "chevron.right.2").bold().opacity(on ? 1 : 0)
+                .accessibilityHidden(true)
+                .offset(x:on || still ? 0 : -9)
+                .animation(still ? nil : RaceMotion.focus,value:on)
+        }.padding(.horizontal,small ? 16 : 28).frame(height:height)
+            .raceTile(focused:on,checks:75).padding(.trailing,on ? 0 : small ? 6 : 16)
     }
 }

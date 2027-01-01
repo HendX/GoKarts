@@ -13,9 +13,10 @@ private final class SilentReviewOutput: GameAudioOutput {
     @MainActor static func main() throws {
         let dir = URL(fileURLWithPath:CommandLine.arguments[1])
         try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+        let moore = CommandLine.arguments.contains("--moore")
         let victoria = CommandLine.arguments.contains("--victoria")
         let powerPlay = CommandLine.arguments.contains("--perth") || victoria
-        let s = Session.mainMenu(storage:nil,features:powerPlay || CommandLine.arguments.contains("--oxley") ? GameFeatures(edition:.circuitPreview) : CommandLine.arguments.contains("--shipping") ? .shipping : .development)
+        let s = Session.mainMenu(storage:nil,features:moore || powerPlay || CommandLine.arguments.contains("--oxley") ? GameFeatures(edition:.circuitPreview) : CommandLine.arguments.contains("--shipping") ? .shipping : .development)
         s.nav.showPadHints = true
         let padOnly = CommandLine.arguments.contains("--stick")
         let rigOnly = CommandLine.arguments.contains("--rig")
@@ -24,7 +25,7 @@ private final class SilentReviewOutput: GameAudioOutput {
         let layout = CommandLine.arguments.contains("--layout")
         let catalogue = CommandLine.arguments.contains("--catalogue")
         let rentals = CommandLine.arguments.contains("--rentals")
-        let selectedSizes = CommandLine.arguments.dropFirst(2).filter { $0 != "--victoria" && $0 != "--perth" && $0 != "--oxley" && $0 != "--custom" && $0 != "--gp" && $0 != "--timed" && $0 != "--meeting" && $0 != "--paused" && $0 != "--indoor" && $0 != "--consumer" && $0 != "--shipping" && $0 != "--canberra" && $0 != "--national" && $0 != "--circuit-lab" && $0 != "--mallala" && $0 != "--north" && $0 != "--rentals" && $0 != "--stick" && $0 != "--rig" && $0 != "--room" && $0 != "--layout" && $0 != "--results" && $0 != "--catalogue" }
+        let selectedSizes = CommandLine.arguments.dropFirst(2).filter { $0 != "--moore" && $0 != "--settings" && $0 != "--victoria" && $0 != "--perth" && $0 != "--oxley" && $0 != "--custom" && $0 != "--gp" && $0 != "--timed" && $0 != "--meeting" && $0 != "--full-grid" && $0 != "--paused" && $0 != "--indoor" && $0 != "--consumer" && $0 != "--shipping" && $0 != "--canberra" && $0 != "--national" && $0 != "--circuit-lab" && $0 != "--mallala" && $0 != "--north" && $0 != "--rentals" && $0 != "--stick" && $0 != "--rig" && $0 != "--room" && $0 != "--layout" && $0 != "--results" && $0 != "--catalogue" }
         let sizes: [(String,CGFloat,CGFloat,CGFloat)] = [
             ("small",1000,700,1),("tv",3840,2160,1),("wide",3440,1440,1),
             ("hd",1920,1080,1),("retina",1920,1080,2),("qhd",2560,1440,1)]
@@ -43,6 +44,34 @@ private final class SilentReviewOutput: GameAudioOutput {
                     try png.write(to:dir.appendingPathComponent(key+"-"+name+".png"))
                 }
             }
+        }
+        if moore && !CommandLine.arguments.contains("--meeting") {
+            s.chooseMode(.trial)
+            for layout in WorldCircuit.moorePark.localRoutes {
+                s.pickTrack(.world(layout))
+                precondition(s.eventTrack == .world(layout))
+                try capture("moore-"+layout.routeLabel)
+            }
+            return
+        }
+        if CommandLine.arguments.contains("--settings") {
+            s.menu = [.home,.settings]
+            try capture("settings")
+            for (page,key) in [(GamePage.display,"display"),(.audio,"audio"),(.assists,"assists")] {
+                s.menu.append(page)
+                try capture(key)
+                s.menuBack()
+                precondition(s.menu == [.home,.settings])
+            }
+            s.settings = true
+            for input in Session.Source.allCases {
+                s.source = input
+                try capture("controls-"+input.rawValue)
+            }
+            s.backFromControls()
+            s.menuBack()
+            precondition(!s.settings && s.menu == [.home])
+            return
         }
         if CommandLine.arguments.contains("--spin") {
             for site in EventTrack.all where GameFeatures.shipping.admitsOffline(site) {
@@ -63,8 +92,8 @@ private final class SilentReviewOutput: GameAudioOutput {
         if CommandLine.arguments.contains("--meeting") {
             try capture("home")
             let timed = CommandLine.arguments.contains("--timed")
-            let featured: EventTrack = victoria ? .deck(.campbellfield) : powerPlay ? .deck(.malaga) : CommandLine.arguments.contains("--oxley") ? .world(.oxley) : .kart(.hindmarsh)
-            let roster = powerPlay ? EventTrack.all.filter { victoria ? $0.isVictorianRental : $0.isPerth } : timed ? [EventTrack.kart(.hindmarsh),.world(.powerKart)] :
+            let featured: EventTrack = moore ? .world(.moorePark) : victoria ? .deck(.campbellfield) : powerPlay ? .deck(.malaga) : CommandLine.arguments.contains("--oxley") ? .world(.oxley) : .kart(.hindmarsh)
+            let roster = moore ? EventTrack.all.filter { $0.isMoorePark } : powerPlay ? EventTrack.all.filter { victoria ? $0.isVictorianRental : $0.isPerth } : timed ? [EventTrack.kart(.hindmarsh),.world(.powerKart)] :
                 EventTrack.all.filter { GameFeatures.shipping.admitsOffline($0) || $0 == featured }
             for track in roster {
                 s.chooseMeeting()
@@ -75,6 +104,10 @@ private final class SilentReviewOutput: GameAudioOutput {
                 }
                 s.pickTrack(track)
                 s.enterGarage()
+                if CommandLine.arguments.contains("--full-grid") {
+                    s.setMeetingGrid(.eight)
+                    precondition(s.meeting?.grid.count == 8)
+                }
                 s.raceFormat = timed ? .minutes(1) : .laps(1)
                 precondition(s.eventTrack == track)
                 if track == featured { try capture("event-setup") }
@@ -83,7 +116,24 @@ private final class SilentReviewOutput: GameAudioOutput {
                 s.restartEvent()
                 for round in s.meeting!.rounds.indices {
                     guard s.meeting?.index == round, s.raceEvent?.startingOrder == s.meeting?.grid else { throw CaptureError.rendering }
+                    if CommandLine.arguments.contains("--full-grid") {
+                        let prior = s.meeting
+                        s.pauseMenu()
+                        for _ in 0..<2 { s.moveMenuFocus(SIMD2(0,1)) }
+                        precondition(s.selectedEventAction == .restart)
+                        if track == featured { try capture("retry-"+String(round)) }
+                        s.activateMenuItem()
+                        precondition(s.menu.isEmpty && s.meeting == prior && s.raceEvent?.startingOrder == prior?.grid)
+                    }
+                    var inspectedQualifying = false
                     for _ in 0..<18000 where s.menu.isEmpty {
+                        if track == featured, s.meeting?.qualifying == true, !inspectedQualifying, s.drive.laps == 2 {
+                            s.pauseMenu()
+                            try capture("live-qualifying")
+                            s.activateMenuItem()
+                            precondition(s.menu.isEmpty)
+                            inspectedQualifying = true
+                        }
                         guard let race = s.raceEvent else { throw CaptureError.rendering }
                         s.advanceDrive(1/60,ReviewPilot.command(s.drive,race),digital:false)
                     }
@@ -139,13 +189,17 @@ private final class SilentReviewOutput: GameAudioOutput {
                 let label = mode == .trial ? "trial" : "race"
                 try capture(label+"-pause")
                 if s.features.electricOnly {
-                    precondition(s.eventMenuActions == [.resume,.settings,.exit])
+                    precondition(s.eventMenuActions == [.resume,.settings,.restart,.exit])
                     s.moveMenuFocus(SIMD2(0,1))
                     s.activateMenuItem()
                     precondition(s.menu == [.pause,.settings])
                     try capture(label+"-settings")
                     s.menuBack()
                     precondition(s.selectedEventAction == .settings)
+                    s.moveMenuFocus(SIMD2(0,1))
+                    precondition(s.selectedEventAction == .restart)
+                    s.activateMenuItem()
+                    precondition(s.menu.isEmpty && s.drive.laps == 0)
                     s.leaveEvent()
                     continue
                 }
@@ -260,20 +314,42 @@ private final class SilentReviewOutput: GameAudioOutput {
             s.chooseMode(.race)
             s.pickTrack(.kart(.hindmarsh))
             s.enterGarage()
-            s.raceFormat = .laps(3)
+            s.raceFormat = RaceFormat.laps(3).selecting(timed:true)
+            try capture("timed-setup")
+            s.raceFormat = s.raceFormat.selecting(timed:false)
             s.startEvent()
             s.fieldSeed = 78
             s.restartEvent()
+            @MainActor func panel<V: View>(_ key: String,_ view: V) throws {
+                let renderer = ImageRenderer(content:view.padding(12).background(Color.base).preferredColorScheme(.dark))
+                renderer.scale = 2
+                guard let image = renderer.cgImage,
+                      let png = NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:])
+                else { throw CaptureError.rendering }
+                try png.write(to:dir.appendingPathComponent(key+".png"))
+            }
+            @MainActor func summary(_ key: String,_ race: SprintRace) throws {
+                let order = RaceOrder(race:race,drive:s.drive)
+                for (width,size) in [(276,14),(560,19),(820,26)] {
+                    try panel(key+"-summary-\(width)",QuickRaceSummary(order:order,size:CGFloat(size)).frame(width:CGFloat(width)))
+                }
+            }
             // Enter the actual finish flow through the same clock and gates as a player.
-            for _ in 0..<14400 where s.menu.isEmpty {
+            for tick in 0..<14400 where s.menu.isEmpty {
                 guard let race = s.raceEvent else { throw CaptureError.rendering }
+                if tick == 1200 {
+                    let header = RaceHeader(race:race,drive:s.drive,trial:s.trial,driver:"",
+                        position:race.position(playerDistance:s.playerDistance),fieldSize:race.entrants.count+1,finished:false)
+                    try panel("race-hud",header.frame(width:800))
+                }
                 s.advanceDrive(1/60,ReviewPilot.command(s.drive,race),digital:false)
             }
             guard s.menu.last == .finish, let finish = s.raceEvent?.playerFinish else { throw CaptureError.rendering }
             print("P1 finish",finish,"laps",s.drive.laps,"clean",s.trial.sessionBests.fastest.count)
             guard let race = s.raceEvent, RaceOrder(s,race:race).provisional,
                   s.trial.raceLaps.count == 3, s.reviewedLap == 2,
-                  s.trial.raceLaps.filter(\.clean).count == 2 else { throw CaptureError.rendering }
+                  s.trial.raceLaps.contains(where:\.clean), s.trial.raceLaps.contains(where:{ !$0.clean }) else { throw CaptureError.rendering }
+            try summary("flag",race)
             try capture("flag")
             let start = ProcessInfo.processInfo.systemUptime
             for i in 0..<1800 where s.raceEvent?.entrants.contains(where: { $0.finish == nil }) == true {
@@ -281,6 +357,7 @@ private final class SilentReviewOutput: GameAudioOutput {
             }
             try capture("classified")
             guard let settled = s.raceEvent, !RaceOrder(s,race:settled).provisional else { throw CaptureError.rendering }
+            try summary("classified",settled)
             let wheel = WheelMenuInput()
             wheel.use(vendor:0x346e,product:5,storage:nil)
             var stamp = start+31

@@ -27,8 +27,10 @@ struct Settings: View {
                 Text("Higher response builds steering lock faster. Release the keys to unwind the steering.")
                 section("02","Braking")
                 Text("Tap for light braking. Hold for full pressure on a straight. Pressure eases as you steer and builds again as you straighten.")
-                section("03","Demo")
-                Text("Use ← or → to move one metre. Select a corner and use repeat to study it at reduced speed.")
+                if s.features.practice {
+                    section("03","Demo")
+                    Text("Use ← or → to move one metre. Select a corner and use repeat to study it at reduced speed.")
+                }
             }
         }.frame(width:430)
         VStack(alignment:.leading,spacing:10) {
@@ -49,19 +51,6 @@ struct Settings: View {
                     .foregroundStyle(Color.muted)
             }
         }.frame(maxWidth:.infinity)
-    }
-
-    @ViewBuilder private var soundControls: some View {
-            HStack {
-                Button { s.toggleSound() } label: {
-                    MenuOption(label:"Sound effects",selected:s.soundEnabled)
-                }
-                if s.soundEnabled {
-                    Text(s.soundError.isEmpty ? s.soundOutput : s.soundError).frame(maxWidth:158).lineLimit(1).foregroundStyle(s.soundError.isEmpty ? Color.muted : .orange).help(s.soundError.isEmpty ? s.soundOutput : s.soundError)
-                    Button("Test sound") { s.testSoundOutput() }
-                }
-            }
-
     }
 
     private func section(_ n: String, _ label: String) -> some View {
@@ -93,11 +82,11 @@ struct Settings: View {
             HStack(spacing:17) {
                 GridMark()
                 Rectangle().fill(Color.dim).frame(width:1,height:28)
-                Text(tuning ? "Steering response" : "Driving controls").font(.system(size:25,weight:.bold))
+                Text(tuning ? "Steering response" : "Controls").font(.raceHeading(32)).foregroundStyle(Color.racingCream)
                 Spacer()
-                CopyDiagnosticsButton(session:s)
+                if s.features.researchAccess { CopyDiagnosticsButton(session:s) }
                 Button { s.backFromControls() } label: {
-                    Label(tuning ? "Controls" : "Done",systemImage:tuning ? "chevron.left" : "checkmark")
+                    Label(tuning ? "Controls" : "Back",systemImage:"chevron.left")
                         .font(.system(size:14,weight:.bold)).padding(.horizontal,13)
                         .frame(height:35).background(Color.dim)
                 }.padPreferred(!tuning)
@@ -128,7 +117,6 @@ struct Settings: View {
                     Text(back+"   Return")
                 }
                 Spacer()
-                if !tuning { soundControls }
             }.font(.system(size:14,weight:.semibold)).frame(height:31)
         }
         .font(.system(size:14,weight:.medium))

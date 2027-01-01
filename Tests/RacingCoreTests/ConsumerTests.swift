@@ -3,11 +3,55 @@ import XCTest
 import RacingCore
 
 final class ConsumerTests: XCTestCase {
+    func testKitPreviewCancelEditAndPersistence() throws {
+        let old = try JSONDecoder().decode(DriverLook.self,from:Data(#"{"name":"Jess","number":43,"body":"blue","helmet":"red","stripe":"white","suit":"graphite"}"#.utf8))
+        XCTAssertNil(old.shell)
+        for kit in TeamKit.allCases {
+            var flow = StudioFlow(draft:old,part:18)
+            flow.preview(TeamKit.allCases.firstIndex(of:kit)!)
+            let look = flow.draft
+            XCTAssertEqual(look.teamKit,kit)
+            XCTAssertEqual(look.number,43)
+            XCTAssertEqual(look.name,"Jess")
+            XCTAssertEqual(look.validated(count:0,owned:false),look)
+            XCTAssertEqual(try JSONDecoder().decode(DriverLook.self,from:JSONEncoder().encode(look)),look)
+            flow.draft.gloves = .white
+            XCTAssertNil(flow.draft.teamKit)
+            flow.undo()
+            XCTAssertEqual(flow.draft,old)
+        }
+    }
+
+    func testStudioRestoresPartAndValidatesWrapRegions() throws {
+        var flow = StudioFlow(draft:DriverLook())
+        flow.send(.part(1),count:0,owned:false)
+        flow.send(.group(1),count:0,owned:false)
+        XCTAssertEqual(flow.part,4)
+        flow.send(.group(-1),count:0,owned:false)
+        XCTAssertEqual(flow.part,1)
+        let look = DriverLook(secondary:.gold,pin:.mint,finish:.matte,board:.black)
+        XCTAssertEqual(look.validated(count:0,owned:false),DriverLook(finish:.matte,board:.black))
+        XCTAssertEqual(look.validated(count:2,owned:true),look)
+        XCTAssertEqual(try JSONDecoder().decode(DriverLook.self,from:JSONEncoder().encode(look)),look)
+        let cache = KartShellCache()
+        for fleet in [false,true] {
+            func shell(_ l: DriverLook) -> Mesh {
+                cache.body(.electric,paint:l.body.paint,braking:false,number:27,fleet:fleet,wrap:l.vinyl)
+            }
+            let a = shell(look), b = shell(DriverLook(finish:.gloss))
+            XCTAssertFalse(a === b)
+            XCTAssertEqual(a.vertices.map { $0.position },b.vertices.map { $0.position })
+            XCTAssertNotEqual(a.vertices.map { $0.normal.w },b.vertices.map { $0.normal.w })
+            XCTAssertNotEqual(a.vertices.map { $0.color },b.vertices.map { $0.color })
+        }
+    }
+
     func testCustomLiverySurvivesSaveAndSeparatesShells() throws {
-        let look = DriverLook(body:.red,wrap:.sunset,decal:.surf,glow:.ice)
+        let look = DriverLook(body:.red,wrap:.sunset,decal:.surf,glow:.ice,rim:.flat)
         let decoded = try JSONDecoder().decode(DriverLook.self,from:JSONEncoder().encode(look))
         XCTAssertEqual(decoded.validated(count:0,owned:false),look)
         let legacy = DriverLook()
+        XCTAssertNil(try JSONDecoder().decode(DriverLook.self,from:JSONEncoder().encode(legacy)).rim)
         XCTAssertNil(try JSONDecoder().decode(DriverLook.self,from:JSONEncoder().encode(legacy)).glow)
         let course = Course(track:Circuit(.hindmarsh),.electric,versus:.electric,previewOnly:true)
         let cache = course.kartShells
@@ -19,11 +63,34 @@ final class ConsumerTests: XCTestCase {
         }
     }
 
+    func testPresentationUsesPreviousDisplayedRecordOnly() {
+        XCTAssertNil(TimeTrial.gainMS(15.001,over:nil,clean:true))
+        XCTAssertNil(TimeTrial.gainMS(15.0011,over:15.0013,clean:true))
+        XCTAssertNil(TimeTrial.gainMS(14,over:15,clean:false))
+        XCTAssertNil(TimeTrial.gainMS(15.001,over:15,clean:true))
+        XCTAssertEqual(TimeTrial.gainMS(14.9994,over:15.0017,clean:true),3)
+    }
+
+    func testAdvertisedPaintMatchesAwardsAndLegacyCredit() throws {
+        let suite = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName:suite))
+        defer { store.removePersistentDomain(forName:suite) }
+        XCTAssertEqual(Mastery.milestones,[.orange,.mint,.orchid])
+        for (index,name) in GameFeatures.candidates.sorted().enumerated() {
+            XCTAssertEqual(Mastery.record(name,store:store),Mastery.milestones.first { $0.target == index+1 })
+        }
+        let all = GameFeatures.candidates
+        let progress = Mastery.progress(all.union(GameFeatures.legacyRoutes.prefix(1)))
+        XCTAssertEqual(progress,Mastery.progress(all)+"   +1 legacy")
+    }
+
     func testCollectionGatesAndRefund() throws {
         let suite = UUID().uuidString
         let store = try XCTUnwrap(UserDefaults(suiteName:suite))
         defer { store.removePersistentDomain(forName:suite) }
-        for name in ["Unknown","P1 Hindmarsh","P1 Hindmarsh"] { Mastery.record(name,store:store) }
+        XCTAssertNil(Mastery.record("Unknown",store:store))
+        XCTAssertEqual(Mastery.record("P1 Hindmarsh",store:store),.orange)
+        XCTAssertNil(Mastery.record("P1 Hindmarsh",store:store))
         XCTAssertEqual(Mastery.routes(store),["P1 Hindmarsh"])
         let look = DriverLook(name:"Alice",number:12,body:.orange,helmet:.gold,stripe:.lagoon,suit:.mint)
         store.set(try JSONEncoder().encode(look),forKey:DriverLook.key)
@@ -48,10 +115,10 @@ final class ConsumerTests: XCTestCase {
         session.studioCommand = { events.append(String(describing:$0)) }
         var input = PadState()
         input.x = -1
-        for i in 0...4 { session.handlePad(input,time:Double(i),dt:0.016) }
+        for i in 0...4 { session.handlePad(input,time:Double(i)*0.016,dt:0.016) }
         input.back = true
         session.handlePad(input,time:6,dt:0.016)
-        XCTAssertEqual(events,["colour(-1)","cancel"])
+        XCTAssertEqual(events,["move(-1, 0)","cancel"])
         XCTAssertEqual(session.menu.last,.home)
     }
 

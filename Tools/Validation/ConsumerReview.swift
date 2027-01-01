@@ -18,7 +18,7 @@ import RacingCore
         defer { routes.removeObject(forKey:Mastery.key) }
         let library = EventTrack.all.filter { GameFeatures.shipping.admits($0) }
         precondition(Set(library.map(\.name)) == GameFeatures.candidates)
-        for route in library + [.deck(.driftCity)] {
+        for route in OfflineCircuits.library {
             Mastery.record(route.name,store:routes)
             for mode in [GameMode.trial,.race] {
                 autoreleasepool {
