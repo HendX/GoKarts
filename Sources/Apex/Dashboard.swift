@@ -524,8 +524,9 @@ struct CircuitMapPlan {
 }
 
 struct RacePlate: Shape {
+    var maximumCut: CGFloat = .infinity
     func path(in rect: CGRect) -> Path {
-        let cut = min(rect.height*0.24,rect.width*0.1)
+        let cut = min(maximumCut,rect.height*0.24,rect.width*0.1)
         var p = Path()
         p.addLines([CGPoint(x:rect.minX+cut,y:rect.minY),CGPoint(x:rect.maxX,y:rect.minY),
                     CGPoint(x:rect.maxX-cut,y:rect.maxY),CGPoint(x:rect.minX,y:rect.maxY)])

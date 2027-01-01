@@ -3,6 +3,19 @@ import SwiftUI
 import RacingCore
 @testable import Apex
 
+@MainActor private final class LaunchPhase: ObservableObject {
+    @Published var value: ScenePhase = .inactive
+}
+
+private struct TitleHost: View {
+    @ObservedObject var phase: LaunchPhase
+    let session: Session
+    let begin: () -> Void
+    var body: some View {
+        StartScreen(session:session,begin:begin).frame(width:900,height:600).environment(\.scenePhase,phase.value)
+    }
+}
+
 @main struct StageReview {
     // Exercise the actual Mac action installed by the shared title, including
     // repeated activation during the pass. Pixel captures alone cannot prove gating.
@@ -10,22 +23,36 @@ import RacingCore
         _ = NSApplication.shared
         let session = Session.mainMenu(storage:nil,features:.shipping)
         var entered = 0
-        let host = NSHostingView(rootView: StartScreen(session:session,begin:{ entered += 1 }).frame(width:900,height:600).environment(\.scenePhase,.active))
+        let phase = LaunchPhase()
+        let host = NSHostingView(rootView:TitleHost(phase:phase,session:session,begin:{ entered += 1 }))
+        func press(_ down: Bool) {
+            var pad = PadState()
+            pad.confirm = down
+            session.handlePad(pad,time:ProcessInfo.processInfo.systemUptime,dt:1/60)
+        }
         let win = NSWindow(contentRect:NSRect(x:-5000,y:-5000,width:900,height:600),styleMask:.borderless,backing:.buffered,defer:false)
         win.contentView = host
         win.orderBack(nil)
         func pump(_ seconds: Double) { RunLoop.main.run(until:Date().addingTimeInterval(seconds)) }
         pump(0.35)
         precondition(session.introAdvance != nil)
-        session.introAdvance?()
+        press(true)
+        press(false)
+        phase.value = .active
+        pump(0.2)
+        press(true)
         for _ in 0..<12 {
             pump(0.22)
-            session.introAdvance?()
+            press(false)
+            press(true)
         }
         print("Early",entered)
         precondition(entered==0)
         pump(1.1)
-        session.introAdvance?()
+        press(true)
+        precondition(entered==0)
+        press(false)
+        press(true)
         print("Ready",entered)
         precondition(entered==1)
         win.orderOut(nil)

@@ -243,7 +243,9 @@ struct StartScreen: View {
         .accessibilityLabel(finished ? "Emu Karts. \(FinishTitle.prompt)" : revealed ? "Emu Karts" : "The Half Bakery presents. Skip introduction")
         #if os(macOS)
         .focusable(false)
-        .onAppear { session.introAdvance = advance }
+        // Window creation often precedes activation. Refresh the captured
+        // scene phase so the controller and the visible button agree.
+        .onChange(of:phase,initial:true) { _,_ in session.introAdvance = advance }
         .onDisappear {
             session.introAdvance = nil
             session.audio?.update(SoundState())

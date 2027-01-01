@@ -168,8 +168,10 @@ struct LapHighlights: View {
                         }
                     }
                 }
-            }.monospacedDigit().padding(19).frame(maxWidth:460,alignment:.leading)
-                .background(Color.glass,in:RacePlate())
+            }.monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
+                .padding(.horizontal,26).padding(.vertical,19).frame(maxWidth:460,alignment:.leading)
+                // A taller personal-best table must not shear through S3 or the first label.
+                .background(Color.glass,in:RacePlate(maximumCut:18))
         }
     }
 }
