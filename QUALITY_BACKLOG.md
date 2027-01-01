@@ -1,5 +1,17 @@
 # Player experience priorities
 
+## UI consistency register · 166
+
+|Severity / class|Screen, configuration and evidence|Cause → expected behaviour|Status and follow-up|
+|---|---|---|---|
+|High · visual inconsistency|[Title](Validation/ScreenTour/shots/phone-beforetitle.jpg), touch 844×390 and other Apple profiles|Fixed Start wording excluded touch and mouse → neutral Continue and matching spoken prompt|Shared FinishTitle fixed in host views. Check live input switching.|
+|High · responsive layout|[Loading TV](Validation/ScreenTour/shots/tele-beforeloading.jpg), 1080p and phone|Fixed 330×210 map and plain controls → scale content and keep Cancel stationary|SessionStageLayout passed repeat checks. Verify device safe areas and progress motion.|
+|High · navigation defect|[Interruption](Validation/ScreenTour/shots/tele-beforefailure.jpg), TV remote and touch controller|Separate recovery button omitted TV Back → one Main Menu action via Back or activation|Shared action wired. Native remote, held-button and disconnection tests open.|
+|Medium · visual inconsistency|[Pending results](Validation/ScreenTour/shots/phone-classifying.jpg), phone, tablet and TV|Isolated spinner hid venue context → retain track, round and map until classification|Host projections reviewed. Check actual wait and transition on hardware.|
+|High · usability|[Garage](Validation/ScreenTour/shots/port-kart.jpg), portable 960×540|Adapter exposes fewer equipment selections → align categories and locked previews with GarageField|Open. Verify ownership and cancel behaviour with non-default outfit.|
+|Medium · intentional adaptation|[HUD](Validation/ScreenTour/shots/phone-racehud.jpg), touch|Pedals occupy the bottom corners → lift map only for active touch|Retain. Check handoff to controller.|
+|High · navigation|[Setup](Validation/ScreenTour/shots/tele-timed.jpg), TV 1080p and compact phone|Native scroll and explicit mobile selection use different focus owners → keep Start reachable after editing the last option|Open on hardware. Check timed length limits and Back.|
+
 ## 165 · menus
 
 1. Test TV focus from Start through length limits, layout and custom rules. Verify small-phone scrolling and sticky Start with large text and controller handoff.

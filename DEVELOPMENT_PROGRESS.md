@@ -1,5 +1,9 @@
 # Programme log
 
+## Local 1.0 (166) · title and session transitions
+
+Replaced controller-only wording with Continue. Shared session presentation across loading, interruption and pending results. Kept map space stable and added TV Back on failure. The [tour](Validation/ScreenTour/README.md) now includes a coverage matrix and read-only comparison tools. Ten host sizes, six states and two runs. Only the eleven expected prior references triggered visual review. No venue, simulation, audio or commercial changes.
+
 ## Local 1.0 (165) · race setup
 
 Shared the Apple venue heading and the mobile/TV briefing for Time Trial, Quick Race, Race Event and custom rules. Standardised launch wording with the portable renderer. Split cramped TV controls, gave compact setup more footer clearance and exposed the timed finish rule. [Screen tour](Validation/ScreenTour/README.md) preserves previous Quick Race shots. The portable fixture used to skip venue selection. Enabling it exposed a missing confirm in the eight-kart test, now corrected. No gameplay or circuit changes.

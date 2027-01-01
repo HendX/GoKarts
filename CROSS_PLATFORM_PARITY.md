@@ -1,6 +1,10 @@
-# Emu Karts parity register · local 1.0 (165)
+# Emu Karts parity register · local 1.0 (166)
 
 ## Latest review
+
+166 · Apple shares the title prompt. Phone, tablet and TV use SessionStageView for loading, failure and pending classification. The smallest layout intentionally hides the preview. Mac and portable do not present these same transient routes. Their missing cells remain open. Timelines, native focus and device safe areas require live checks. See [screen matrix](Validation/ScreenTour/index.html) and [defect register](QUALITY_BACKLOG.md).
+
+## Build 165
 
 165 · SetupVenueHeading supplies the Apple venue identity. SetupBriefing composes the map, event order and finish rule for phone, tablet and TV. RaceSetupField supplies launch copy to Apple and portable setup. Native TV focus and touch scrolling are input adaptations. Mac retains a kart scene. Portable uses the catalogue for state and environment, preserving alternate layout text separately. Circuit changes, independent tuning and lighting access still differ. See [matched views](Validation/ScreenTour/README.md).
 

@@ -2,6 +2,10 @@
 
 **Hold distribution.** This assessment grades readiness of the available experience. Unacceptable means a blocking failure or missing deliverable. Functional but unfinished means a working path with important gaps. Good means convincing evidence in the tested context. Release quality requires the device, reliability and presentation gates to pass. Excellent additionally requires outstanding player feedback. No area has earned either of the last two grades yet.
 
+## 166 · transitions
+
+Host layout coverage advanced. The previous fixed TV loading controls now scale with the viewport. Two 60-frame sets matched, and the [tour](Validation/ScreenTour/README.md) adds before/after views. No new performance, certification, ScadBox or circuit accuracy claims. Release hold unchanged.
+
 ## 165 · menus
 
 The [setup comparison](Validation/ScreenTour/README.md) shows the full Race label on TV and the timed rule in six profiles. The previous phone map was uncaptured. Hardware scrolling, remote focus and sustained performance remain unverified. Release status unchanged. No ScadBox issue arose.
