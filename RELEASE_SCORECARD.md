@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## Session evidence · 177
+
+39 full-field merge checks across 13 directions cleared with zero player impacts. Synthetic train spacing 6 m at 12 m/s, three stick positions per direction. All seven AI returned in seven complete scripted qualifying runs. Peak opacity step in the controlled rear sweep fell from 1 to 0.05345 at 120 samples/s. These are scenario results, not hardware or frame pacing measurements.
+
 ## Session evidence · 176
 
 All seven rivals returned in four timed Hindmarsh trials (both directions with and without a player miss) and two-lap tests at Port Elliot, Nuriootpa and Monarto A. Fixed-camera warnings, merge holds and clearance passed on host. Controlled sessions do not establish universal recovery, live controller feel or sustained performance. Release gates unchanged.

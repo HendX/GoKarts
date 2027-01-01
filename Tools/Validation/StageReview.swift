@@ -96,14 +96,21 @@ private struct TitleHost: View {
                 try capture("pass",FinishTitle(time:1.35))
                 try capture("settling",FinishTitle(time:2.68))
             }
-            if ["phone","tablet","tele"].contains(name) {
+            if ["compact","phone","tablet","tele","uhd"].contains(name) {
                 var field = SprintRace(Lap(circuit,.electric),opponents:7,qualifying:true)
-                for i in 0..<4 { field.entrants[i].returned = true }
+                // Match the forward Hindmarsh review podium, retaining one
+                // no-time entry to check the last row on compact displays.
+                let times: [Float?] = [33.671,33.785,nil,34.710,33.419,31.883,32.556]
+                for i in field.entrants.indices {
+                    field.entrants[i].returning = true
+                    field.entrants[i].flaggedBest = times[i]
+                    field.entrants[i].returned = i < 3
+                }
                 try capture("pitcount",ZStack {
                     Color.base
                     CircuitLivery()
                     SessionStageView(stage:.classifying("Qualifying"),track:track,circuit:circuit,
-                                     exit:{},preview:true,returnProgress:field.returnProgress)
+                                     exit:{},preview:true,grid:field.provisionalGrid(.make(.grandPrix,opponents:7),best:30.455))
                 })
             }
             for (key,stage) in stages {

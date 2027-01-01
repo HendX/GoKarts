@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 176
+# Platform readiness · local playtest cycle 177
+
+## Validation delta · 177
+
+Signed offline Mac build and main menu label 1.0 (177) verified. Before the compact width refinement the release suite passed 565 tests with three skipped. All 60 targeted release tests passed after refinement. Final SDK links passed for iOS and tvOS device and simulator after restarting checks interrupted by concurrent edits. StageReview is Mac-hosted. TrialAdapter rendered the Windows provisional grid and completed GP, Cup and Custom including restart and checkpoint checks. No native Windows, store, hardware controller, Android, console, GPU performance or certification evidence added.
 
 ## Validation delta · 176
 

@@ -11,21 +11,27 @@ import simd
     // throttle. A held button must neither creep into traffic nor select reverse.
     static func exerciseMerge(_ lap: Lap) {
         for axis: Float in [-0.3,0,0.3] {
-            var race = SprintRace(lap,grid:[27,1],qualifying:true)
+            var race = SprintRace(lap,grid:[27,1,2,3,4,5,6,7],qualifying:true)
             let pits = race.pits!
             var d = Drive(lap)
             race.preparePlayer(&d)
             d.thumbstickSteering = true
             var held = false, resumed = false
             var largestStep: Float = 0
-            for tick in 0..<1200 {
-                let offset = -22+Float(tick)*0.1
-                let section = lap.track.section(pits.exit+offset)
-                race.entrants[0].dynamics = nil
-                race.entrants[0].pose.point = section.point
-                race.entrants[0].pose.forward = section.forward
-                race.entrants[0].pose.station = wrap(pits.exit+offset,lap.track.length)
-                race.entrants[0].pose.speed = 12
+            for tick in 0..<1800 {
+                // Seven through karts in a close train. Stay in the lane
+                // until the rear of the pack has cleared the mouth.
+                let front = -22+Float(tick)*0.1
+                for index in race.entrants.indices {
+                    let at = pits.exit+front-Float(index)*6
+                    let section = lap.track.section(at)
+                    race.entrants[index].dynamics = nil
+                    race.entrants[index].pose.point = section.point
+                    race.entrants[index].pose.forward = section.forward
+                    race.entrants[index].pose.station = wrap(at,lap.track.length)
+                    race.entrants[index].pose.speed = 12
+                }
+                let offset = front-Float(race.entrants.count-1)*6
                 race.time = Float(tick)/120
                 let previous = d.pose.input.steering
                 race.advancePlayer(&d,Controls(steering:axis,gas:1),dt:1/120,digital:false)
@@ -78,7 +84,12 @@ import simd
             score = run.resolveMeeting(meeting)
             if score != nil { break }
         }
-        precondition(score != nil)
+        // A provisional view must neither advance the original event
+        // nor lose a penalty when the last kart parks.
+        let preview = run.field!.provisionalGrid(meeting,best:run.drive.best)
+        precondition(score != nil && meeting.qualifying && meeting.report == nil)
+        precondition(preview?.report == score?.report)
+        precondition((preview?.report.pitDrop ?? 0) == (miss ? 3 : 0))
         print("Return progress",prior as Any,run.field!.returnProgress as Any)
         let field = run.field!
         print("Session",course.lap.track.length,field.playerFinish as Any,field.missedReturn,
@@ -101,6 +112,14 @@ import simd
         let hall = Course(track:Circuit(.hindmarsh),.electric,versus:.electric,previewOnly:true)
         if CommandLine.arguments.contains("--sessions") {
             let reverse = Course(track:Circuit(.hindmarsh).reversed(),.electric,versus:.electric,previewOnly:true)
+            exerciseMerge(hall.lap)
+            exerciseMerge(reverse.lap)
+            exerciseMerge(Lap(Circuit(world:.portElliot).reversed(),WorldCircuit.portElliot.kart))
+            for layout in Venue.monarto.kartLayouts {
+                let track = Circuit(kartLayout:layout)
+                if layout != .monartoA { exerciseMerge(Lap(track,.two)) }
+                exerciseMerge(Lap(track.reversed(),.two))
+            }
             try session(hall,timed:true,capture:output.appendingPathComponent("pitcount.png"))
             try session(reverse,timed:true)
             for course in [hall,reverse] { try session(course,timed:true,miss:true) }
@@ -129,7 +148,30 @@ import simd
         if CommandLine.arguments.contains("--pack") {
             // Two alongside and three behind. A sixth queues directly
             // behind the central kart and must not obscure its warning.
-            for (key,offsets) in [("pack",[V(0,1.65),V(0,-1.65),V(-3,1.65),V(-3,-1.65),V(-3,0),V(-5.8,0)]),
+            // Sweep a second follower across the centreline, using the
+            // same projection as the live HUD at 120 samples per second.
+            var sweep = [(String,[V])]()
+            var previous: Float = 0
+            var peak: Float = 0
+            for tick in 0...240 {
+                let x = Float(tick-120)*0.015
+                let offsets = [V(0,1.65),V(0,-1.65),V(-2.6,0),V(-5.5,x)]
+                var traffic = SideTraffic()
+                for offset in offsets {
+                    var other = car
+                    other.point += car.forward*offset.x+left(car.forward)*offset.y
+                    traffic.consider(other,velocity:.zero,from:car,travelling:.zero,vehicle:.electric,track:hall.lap.track)
+                }
+                let signals = traffic.signals(half:V(470,314))
+                let opacity = signals.first { $0.along < -5 }?.opacity ?? 0
+                if tick > 0 { peak = max(peak,abs(previous-opacity)) }
+                previous = opacity
+                if tick == 120 { precondition(signals.count == 3) }
+                if CommandLine.arguments.contains("--sweep") ? tick % 4 == 0 : [0,50,120,190,240].contains(tick) { sweep.append(("move"+String(tick),offsets)) }
+            }
+            print("Peak secondary marker opacity step",peak)
+            precondition(peak > 0 && peak < 0.06)
+            for (key,offsets) in sweep + [("pack",[V(0,1.65),V(0,-1.65),V(-3,1.65),V(-3,-1.65),V(-3,0),V(-5.8,0)]),
                                   ("train",[V(-2.5,0),V(-5.3,0.1)])] {
                 scene.racers = offsets.enumerated().map { i,offset in
                     var pose = car

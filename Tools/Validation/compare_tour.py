@@ -101,7 +101,7 @@ def main():
             states = sorted(stages)
             if profile in ("small","phone"):
                 states.extend(["pass", "settling"])
-            if profile in ("phone","tablet","tele"):
+            if profile in ("compact","phone","tablet","tele","uhd"):
                 states.append("pitcount")
             if args.browser:
                 states = ["tracks", "layout"]
@@ -139,13 +139,13 @@ def main():
     for key in sorted([] if args.pits or args.repeat or portable or args.mac_setup or args.compact_garage else keys):
         if args.stages and key in ("port-pitcount", "small-pitcount"):
             continue
-        if args.stages and key.split("-", 1)[1] not in stages | {"pass", "settling", "pitcount"}:
+        if args.stages and key.split("-", 1)[1] not in stages | {"pass", "settling", "pitcount", "tinygrid"}:
             continue
         if args.browser:
             profile, state = key.split("-", 1)
             if profile == "port" or state not in ("tracks", "layout", "filterfocus", "filtered", "returned"):
                 continue
-        file = args.directory / (key + ".png")
+        file = args.directory / ("compact-pitcount.png" if args.stages and key == "phone-tinygrid" else key + ".png")
         if not file.is_file():
             file = file.with_suffix(".jpg")
         problem = compare(tour / "shots" / (key + ".jpg"), file) if file.is_file() else "missing"

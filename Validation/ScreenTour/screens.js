@@ -57,6 +57,11 @@ const screens = [
 ["Cockpit and chase", "radarfollowing", "Behind", ["small"]],
 ["Pack traffic", "radarpack", "Six nearby karts", ["small"]],
 ["Pack traffic", "radartrain", "Nose to tail", ["small"]],
+["Pack traffic", "radarmove0", "Rear right", ["small"]],
+["Pack traffic", "radarmove50", "Closing bearings", ["small"]],
+["Pack traffic", "radarmove120", "In line", ["small"]],
+["Pack traffic", "radarmove190", "Separating", ["small"]],
+["Pack traffic", "radarmove240", "Rear left", ["small"]],
 ["Cockpit and chase", "radarstraight", "Straight back", ["small"]],
 ["Cockpit and chase", "radartargeted", "Rival in view", ["small"]],
 ["Cockpit and chase", "radarday", "Indoor · Ice", ["small"]],
@@ -98,6 +103,7 @@ const screens = [
 ["Race Event", "resume", "Resume from home", ["port"]],
 ["Race Event", "classifying", "Heat 2 · pending", ["phone", "tablet", "tele"]],
 ["Race Event", "pitcount", "Qualifying · rivals returning", ["small", "phone", "tablet", "tele", "port"]],
+["Race Event", "tinygrid", "568 × 320 · provisional grid", ["phone"]],
 ["Race Event", "heat", "First heat", ["mac", "small", "phone", "tablet", "tele", "port"]],
 ["Race Event", "points", "Points after heat", ["port"]],
 ["Race Event", "second", "Second heat", ["mac", "small", "phone", "tablet", "tele", "port"]],
@@ -185,5 +191,10 @@ const screens = [
 ["Earlier sessions", "pre176train", "175 · Nose to tail", ["small"]],
 ["Earlier sessions", "pre176inlap", "175 · Return to pits", ["port"]],
 ["Earlier sessions", "pre176pitapproach", "175 · Pit entry approach", ["port"]],
-["Earlier sessions", "pre176qualflag", "175 · Qualifying · finish lap", ["port"]]
+["Earlier sessions", "pre176qualflag", "175 · Qualifying · finish lap", ["port"]],
+["Earlier sessions", "pre177radarday", "176 · Indoor · Ice", ["small"]],
+["Earlier sessions", "pre177radarnight", "176 · Night · Ice", ["small"]],
+["Earlier sessions", "pre177pitcount", "176 · Qualifying · rivals returning", ["small", "phone", "tablet", "tele", "port"]],
+["Earlier sessions", "beforetinygrid", "568 × 320 · before table fit", ["phone"]],
+["Earlier sessions", "pre177move", "176 · Closing bearings", ["small"]]
 ]

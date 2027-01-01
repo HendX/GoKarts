@@ -1,5 +1,11 @@
 # Programme log
 
+## Local 1.0 (177) · Moving pack, merge clearance and qualifying
+
+[Tour](Validation/ScreenTour/README.md) compares underglow, a rear crossing and provisional classification. SideTraffic fades lower-priority markers at the spacing and range boundaries. QualifyingPits projects the queue velocity along the departing kart and retains a conservative approach speed for angled through traffic. SprintRace previews the same grid calculation used at settlement, including a missed pit return. All seven scripted qualifying sessions checked the final snapshot against the recorded report. Three presets completed on the portable adapter.
+
+The supplied chase image prompted a narrower, less intense rear pool in Lighting.h. Checked Ice in day and night software views. No venue, catalogue, sales or ScadBox changes.
+
 ## Local 1.0 (176) · Full qualifying returns
 
 Build 175 classified with rivals still driving. In a five-minute Hindmarsh run only one was back after 25 simulated seconds and the last arrived after 39.9. Shared fixed-step settlement now allows a flying lap plus the in lap. This is a safety ceiling based on lane grace. No false returns are recorded on timeout. The new merge timing changed the run, so elapsed times are not a speed comparison. Forward went from three to seven returned after player finish, reverse from one to seven. A missed return dropped the scripted player from first to fourth in both directions.

@@ -9,6 +9,14 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ["Underglow · night","small","pre177radarnight","small","radarnight"],
+ ["Underglow · indoor","small","pre177radarday","small","radarday"],
+ ["Traffic · closing bearings","small","pre177move","small","radarmove50"],
+ ["Traffic · rear crossing","small","radarmove0","small","radarmove240"],
+ ["Grid · compact fit","phone","beforetinygrid","phone","tinygrid"],
+ ["Grid · phone","phone","pre177pitcount","phone","pitcount"],
+ ["Grid · TV","tele","pre177pitcount","tele","pitcount"],
+ ["Grid · portable","port","pre177pitcount","port","pitcount"],
  ["Pack · before and after","small","pre176pack","small","radarpack"],
  ["Same bearing · nearest only","small","pre176train","small","radartrain"],
  ["Qualifying · counting returns","small","pitcount","port","pitcount"],
@@ -204,8 +212,8 @@ notes.racepause = notes.pause
 notes.pause = 'Elizabeth South, two completed laps. Apple layout projections use the Mac drive trace. The portable capture has one Hindmarsh lap and session times only.'
 notes['Pit lanes'] = 'Mac software review. An opponent is staged upstream, then beyond the exit. Return shows the separate approach test. These outdoor circuits are development fixtures.'
 notes['Cockpit and chase'] = 'Hindmarsh software view. Fixed rival positions, isolated warnings and a chase comparison with Ice underglow.'
-notes.pitcount = 'Live count in scripted Mac and portable sessions. Phone, tablet and TV show a staged four of seven. The grid is provisional until classification.'
-notes['Pack traffic'] = 'Fixed cockpit poses. Six rivals occupy five bearings. In line, the nearer warning takes priority.'
+notes.pitcount = 'Live count in scripted Mac and portable sessions. Phone, tablet and TV stage three returns and a no-time entry. The grid is provisional until classification.'
+notes['Pack traffic'] = 'Fixed cockpit. Follow the fourth kart across the rear. The distant marker fades as the bearings converge.'
 notes.releasehold = 'Hindmarsh qualifying queue. Releases are staggered by 1.5 seconds.'
 notes.pitreturned = notes.missed = 'Mac EventTable at 1000 × 700. Same scripted lap, different return. Compare grid position against qualifying rank.'
 notes.pass = notes.settling = 'Early confirm ignored. Wait for the settled title.'
@@ -350,7 +358,7 @@ if (Object.hasOwn(profiles,a) && (Object.hasOwn(profiles,b) || b === 'none') && 
   grid = mode === 'grid'
   $('sync').checked = mode === 'match'
   draw()
-} else openPair('small','pre176pack','small','radarpack')
+} else openPair('small','pre177radarnight','small','radarnight')
 
 // Use the same manifest as the viewer and PDF. A missing image is never a pass.
 const header = document.createElement('tr')

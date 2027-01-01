@@ -1,4 +1,10 @@
-# Emu Karts parity register · local 1.0 (176)
+# Emu Karts parity register · local 1.0 (177)
+
+## Provisional classification and pack review · 177
+
+* High shared results defect. Mac previews previously omitted pit penalties. Phone, TV and portable showed only a wait state. The shared ProvisionalGrid uses a meeting copy. Apple reuses EventTable. Portable draws the same rows through its text atlas. In pitcount the player starts P1. The scripted misses showed a three-place drop. The phone table now has a fit check independent of the map threshold (tinygrid). Mac retains auto-start, retry and exit actions during settlement. Action parity remains open. Race heats still use their own pending presentation.
+* High cockpit visibility defect. Secondary arrows used to pop at 48 scaled points. Apple and portable now consume the same smooth opacity over the next 24 points. A 241-sample sweep preserved the nearer marker at coincidence. Hardware pack motion remains unverified.
+* Medium lighting correction. Fixed chase software captures show less rear spill and a tighter side falloff. Metal and CPU share Lighting.h. No equivalent native Windows lighting result established.
 
 ## Qualifying and pack traffic · 176
 

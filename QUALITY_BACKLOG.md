@@ -1,5 +1,9 @@
 # Player experience priorities
 
+## Follow-up · 177
+
+Check the revised glow on a physical display with the lime kit in the supplied bend. Stress two simultaneous overtakes and a stop-start queue on actual controls. Align pending heat results and cancellation of queued starts across adapters. Keep the 568 × 320 comparison and test long localised names.
+
 ## Follow-up · 176
 
 Stress repeated merges at full grid size on the remaining mapped directions. Capture moving pack crossings near the HUD spacing threshold on handheld hardware. Align provisional grid actions across the three results shells. Recheck intermittent Settings focus restoration under simultaneous build load.
