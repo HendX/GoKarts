@@ -78,10 +78,10 @@ extension Mesh {
             }
             // Replaceable side battery lid and a separate black belt below.
             let pod = [Ring(P(side*0.509,-0.36,0.193),0.147,0.096,0.43),
-                       Ring(P(side*0.526,-0.29,0.211),0.168,0.125,0.39),
-                       Ring(P(side*0.521,0.10,0.201),0.17,0.122,0.43),
-                       Ring(P(side*0.523,0.27,0.194),0.159,0.1,0.5),
-                       Ring(P(side*0.54,0.336,0.166),0.143,0.062,0.7)]
+                       Ring(P(side*0.541,-0.29,0.211),0.149,0.125,0.39),
+                       Ring(P(side*0.566,0.10,0.201),0.126,0.122,0.43),
+                       Ring(P(side*0.579,0.27,0.194),0.106,0.1,0.5),
+                       Ring(P(side*0.593,0.336,0.166),0.088,0.062,0.7)]
             let podStart = vertices.count
             shell(pod,across*side,up,bodyColour,wrap.finish?.shine ?? 0.42,24,pattern:{ j,i in
                 if i < 1 || i > 7 { return polymer }
@@ -125,32 +125,7 @@ extension Mesh {
         printVinyl(from:fairingStart,wrap:wrap,paint:trim,excluding:[polymer,polymer*0.82])
         noseBoard(number,wrap:wrap)
 
-        // The reverse of the padded head restraint carries the race number.
-        let pad = [Ring(P(0,-0.505,0.752),0.079,0.022),
-                   Ring(P(0,-0.505,0.79),0.144,0.038),
-                   Ring(P(0,-0.505,0.86),0.163,0.049),
-                   Ring(P(0,-0.505,0.99),0.161,0.048),
-                   Ring(P(0,-0.505,1.053),0.128,0.035),
-                   Ring(P(0,-0.505,1.08),0.062,0.019)]
-        shell(pad,across,along,rubber,0.18,16)
-        let hoop = [P(-0.222,-0.438,0.318),P(-0.179,-0.498,0.995),P(-0.164,-0.503,1.052),
-                    P(-0.123,-0.509,1.089),P(-0.068,-0.51,1.104),P(0.068,-0.51,1.104),
-                    P(0.123,-0.509,1.089),P(0.164,-0.503,1.052),P(0.179,-0.498,0.995),
-                    P(0.222,-0.438,0.318)]
-        shell(hoop.map { Ring($0,0.014,0.014) },along,up,alloy,0.62,12,followPath:true)
-        // The webbing is tensioned against a cross tube behind the
-        // bucket. Terminate both ends at visible mechanical fixings.
-        tube(P(-0.202,-0.471,0.654),P(0.202,-0.471,0.654),0.013,steel,12,material:12)
-        mould(P(0,-0.604,0.414),P(0.142,0.068,0.048),carbon,0.42)
-        for side: Float in [-1,1] {
-            let strap = [P(0.028*side,-0.624,0.423),P(0.166*side,-0.487,0.655),
-                         P(0.166*side,-0.477,0.67),P(0.166*side,-0.46,0.667),P(0.152*side,-0.444,0.63)]
-            shell(strap.map { Ring($0,0.025,0.004,0.32) },across,along,trim,0.12,8,garment:.cloth,followPath:true)
-            tube(P(0.037*side,-0.635,0.421),P(0.037*side,-0.643,0.421),0.013,alloy,6,material:12)
-        }
-        mould(P(0,-0.553,0.898),P(0.309,0.026,0.246),polymer,0.34)
-        mould(P(0,-0.568,0.898),P(0.273,0.012,0.196),wrap.board?.base ?? rgb(0xf3d151),0.33)
-        plateNumber(number,P(0,-0.576,0.89),0.136,wrap.board?.digits ?? ink)
+        fleetBackrest(trim,number:number,wrap:wrap)
 
         // The rear service cover bridges both arches. Recess the central
         // brake lamp in a separate dark plinth above the impact belt.
@@ -171,6 +146,57 @@ extension Mesh {
         mould(P(0,-0.813,0.336),P(0.294,0.016,0.031),braking ? rgb(0xff3c1e) : rgb(0x661619),0.55,0.72)
         if braking {
             for i in lens..<vertices.count { vertices[i].color.w = 24 }
+        }
+    }
+
+    // The P1 side view shows a separate, upright pad supported from below.
+    // Keep the oval outline continuous around the printed number. The hoop
+    // and freestanding rectangular plate belong to a different seat style.
+    func fleetBackrest(_ trim: P,number: Int,wrap: KartVinyl) {
+        let cushion = [
+            Ring(P(0,-0.453,0.907),0.087,0.123,0.86),
+            Ring(P(0,-0.460,0.907),0.112,0.150,0.86),
+            Ring(P(0,-0.474,0.907),0.124,0.163,0.86),
+            Ring(P(0,-0.498,0.907),0.129,0.167,0.86),
+            Ring(P(0,-0.508,0.907),0.129,0.167,0.86),
+            Ring(P(0,-0.525,0.907),0.123,0.161,0.86),
+            Ring(P(0,-0.534,0.907),0.111,0.146,0.86)]
+        shell(cushion,across,up,rubber,0.19,32,pattern:{ j,_ in j == 3 ? graphite : rubber })
+        let badge = [Ring(P(0,-0.533,0.907),0.106,0.139,0.86),
+                     Ring(P(0,-0.536,0.907),0.103,0.136,0.86)]
+        let backing = wrap.board?.base ?? rgb(0xf3d151)
+        shell(badge,across,up,backing,0.32,32)
+        plateNumber(number,P(0,-0.537,0.9),0.102,wrap.board?.digits ?? ink)
+
+        // The shoulder wings sweep forward around the torso. Loft the
+        // rolled lip into the last section rather than adding a flat slab.
+        let back = [Ring(P(0,-0.322,0.37),0.207,0.043,0.5),
+                    Ring(P(0,-0.358,0.455),0.224,0.041,0.53),
+                    Ring(P(0,-0.393,0.549),0.225,0.034,0.55),
+                    Ring(P(0,-0.415,0.619),0.209,0.031,0.58),
+                    Ring(P(0,-0.422,0.649),0.190,0.033,0.61),
+                    Ring(P(0,-0.424,0.666),0.166,0.028,0.63),
+                    Ring(P(0,-0.423,0.673),0.141,0.016,0.68)]
+        let cup: [Float] = [0.132,0.108,0.086,0.054,0.036,0.021,0.011]
+        shell(back,across,along,carbon,0.28,32,skin:{ j,d in
+            along*(cup[j]*abs(d.x)) - up*(0.014*d.x*d.x)
+        },pattern:{ j,i in j == 4 ? graphite : (i < 16 ? rubber : carbon) })
+
+        for side: Float in [-1,1] {
+            let upright = [P(side*0.156,-0.427,0.54),P(side*0.156,-0.45,0.634),
+                            P(side*0.146,-0.483,0.69),P(side*0.130,-0.5,0.738),
+                            P(side*0.128,-0.502,0.795),P(side*0.128,-0.502,0.92)]
+            shell(upright.map { Ring($0,0.009,0.009) },across,along,steel,0.56,10,followPath:true)
+            tube(P(side*0.104,-0.502,0.91),P(side*0.139,-0.502,0.91),0.014,alloy,10)
+            let anchor = P(side*0.155,-0.406,0.598)
+            tube(anchor,anchor-along*0.048,0.018,graphite,10)
+            // Parallel webbing runs over the bucket rim to the rear deck.
+            let belt = [P(side*0.106,-0.607,0.414),P(side*0.113,-0.461,0.633),
+                        P(side*0.113,-0.437,0.664),P(side*0.113,-0.414,0.674),
+                        P(side*0.113,-0.388,0.659),P(side*0.113,-0.353,0.612)]
+            shell(belt.map { Ring($0,0.022,0.003,0.32) },across,along,trim,0.12,8,garment:.cloth,followPath:true)
+            box(P(side*0.106,-0.616,0.414),P(0.063,0.046,0.03),graphite)
+            tube(P(side*0.106,-0.633,0.414),P(side*0.106,-0.644,0.414),0.009,alloy,8,material:12)
         }
     }
 

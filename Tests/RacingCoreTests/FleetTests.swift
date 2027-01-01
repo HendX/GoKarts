@@ -4,6 +4,22 @@ import simd
 import RacingCore
 
 final class FleetTests: XCTestCase {
+    func testFleetSeatHasAnOpenNeckAndIndependentOvalPad() {
+        let mesh = Mesh()
+        mesh.fleetBackrest(lime,number:27,wrap:.classic)
+        let points = mesh.vertices.map { $0.position }
+        let neck = points.filter { (0.68...0.735).contains($0.z) }
+        // Only the two bent supports should bridge the bucket and head pad.
+        for sign: Float in [-1,1] {
+            XCTAssertTrue(neck.contains { sign*$0.x > 0.11 })
+        }
+        XCTAssertTrue(neck.allSatisfy { abs($0.x) > 0.11 })
+        let pad = points.filter { $0.z > 0.75 }
+        XCTAssertTrue(pad.contains { $0.z > 1.06 })
+        XCTAssertTrue(pad.allSatisfy { abs($0.x) < 0.15 && $0.y < -0.44 })
+        XCTAssertTrue(pad.filter { $0.z > 1.05 }.allSatisfy { abs($0.x) < 0.09 })
+    }
+
     func testFleetIsDistinctFromGenericBodyAndBrakeStateIsLocalToKart() {
         let cache = KartShellCache()
         let generic = cache.body(.electric,paint:lime,braking:false,number:27)
