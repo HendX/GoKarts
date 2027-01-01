@@ -683,7 +683,14 @@ public struct Drive {
         motion.braking = lerp(motion.braking,clamp((v-pose.speed)/dt,-14,20),blend(12))
         if kart { motion.followDriverLoads(dt,moving:speedRatio) }
         motion.lag = lerp(motion.lag,clamp(-yawRate*0.10+beta*0.42,-0.24,0.24),blend(9))
-        motion.look = lerp(motion.look,clamp(yawRate*0.22+beta*0.52-steering*0.10*speedRatio,-0.58,0.58),blend(10))
+        var look = yawRate*0.22+beta*0.52-steering*0.10*speedRatio
+        if kart && !wrongWay && !inReverse && !inPitLane && pose.speed > 1 {
+            // Compare tangents so running off-centre on a straight does not pull the gaze sideways.
+            let ahead = track.section(pose.station+clamp(pose.speed*0.65,3,14)).forward
+            let bend = atan2(dot(left(pose.forward),ahead),dot(pose.forward,ahead))
+            look = look*0.52 + clamp(bend,-0.8,0.8)*0.61*clamp((pose.speed-1)/4)
+        }
+        motion.look = lerp(motion.look,clamp(look,-0.58,0.58),blend(10))
         let wave = sin(2 * .pi * motion.wheelTravel/Circuit.rippleSpacing)
         motion.vibration = (wave*0.009+0.007)*kerb*speedRatio
         motion.roll = motion.vibration*(offset > 0 ? 1 : -1)

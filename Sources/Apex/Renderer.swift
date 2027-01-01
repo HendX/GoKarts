@@ -201,6 +201,7 @@ struct Scene {
     var broadcastTime: Double?
     var trackside = false
     var lookingBack = false
+    var rearTurn: Float = 0
     var gates: Mesh?
     var trainingLine: Mesh?
     var seatOffset: Float = 0
@@ -379,13 +380,31 @@ struct Scene {
             frame.eye = Q(eye,1.55)
             frame.ahead = Q(forward,0); frame.right = Q(right,aspect)
             frame.above = Q(cross(right,forward),frame.above.w)
-        } else if lookingBack {
+        } else if lookingBack || (rearTurn > 0 && !camera.framesHUD) {
+            let front = frame
             let h: Float = model == .formula ? 1.03 : 0.93
             let rear = pose.point-pose.forward*(model == .formula ? 1.9 : 0.65)
             let eye = ground(rear,course.lap.track.height(at:rear,station:pose.station)+h)
             let ahead = normalize(ground(-pose.forward,-0.075)), right = normalize(cross(ahead,up))
             frame.eye = Q(eye,1.6); frame.ahead = Q(ahead,0)
             frame.right = Q(right,aspect); frame.above = Q(cross(right,ahead),frame.above.w)
+            // Overhead and map views would pass through the roof during a sweep.
+            if !camera.framesHUD && rearTurn > 0 && rearTurn < 1 {
+                // Rotate through the shoulder. Linear direction interpolation collapses at 90°.
+                let t = rearTurn*rearTurn*(3-2*rearTurn)
+                let from = V(front.ahead.x,front.ahead.y)
+                let base = length(from) > 0.001 ? normalize(from) : pose.forward
+                let correction = atan2(dot(left(base),pose.forward),dot(base,pose.forward))
+                let angle = t*(Float.pi+correction)
+                let heading = base*cos(angle)+left(base)*sin(angle)
+                let pitch = lerp(asin(clamp(front.ahead.z,-1,1)),asin(ahead.z),t)
+                let axis = ground(heading*cos(pitch),sin(pitch))
+                let side = ground(-left(heading))
+                frame.eye = front.eye+(frame.eye-front.eye)*t
+                frame.ahead = Q(axis,0)
+                frame.right = Q(side,aspect)
+                frame.above = Q(cross(side,axis),frame.above.w)
+            }
         } else if let shot = showroomShot, showroom {
             let floor = course.lap.track.height(at:pose.point,station:pose.station)
             let center = ground(pose.point,floor+shot.w)
@@ -491,7 +510,10 @@ struct Scene {
         if !lookingBack {
             var displayed = pose
             if showroom { displayed.speed = 0 }
-            mesh.buildVehicle(displayed,model,camera,motion,posture,rider,lean:lean,
+            var glance = motion
+            glance.look = lerp(motion.look,0.62,clamp(rearTurn*2.5))
+            let occupant = rearTurn == 0 ? rider : Driver(glance,model,posture,seatOffset:seatOffset,steering:column(pose,motion))
+            mesh.buildVehicle(displayed,model,camera,motion,posture,occupant,lean:lean,
                           kartPaint:defaultPaint,livery:driverPaint,protection:protection,raceNumber:driverNumber,shells:course.kartShells,appearance:appearance,lapElapsed:lapElapsed)
             if studioRear != nil {
                 let height = course.lap.track.height(at:pose.point,station:pose.station)

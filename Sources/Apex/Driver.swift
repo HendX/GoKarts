@@ -39,7 +39,7 @@ struct Driver {
         let follow = 0.62*(1-clamp(abs(steering))*0.75)
         let reachTurn = sin(wheel)+(sin(settled)-sin(wheel))*follow
         let gaze = attention?.yaw ?? (kart ? clamp(motion.look+motion.gazeLead,-0.62,0.62) : motion.look)
-        let turn = simd_quatf(angle:-reachTurn*0.195 + (attention?.shoulder ?? motion.gazeLead*0.21),axis:up)
+        let turn = simd_quatf(angle:-reachTurn*0.195 + (attention?.shoulder ?? (kart ? gaze*0.16 : motion.gazeLead*0.21)),axis:up)
 
         let hips = P(0,-0.157+shift,vehicle == .formula ? 0.395 : 0.275)
         pivot = hips

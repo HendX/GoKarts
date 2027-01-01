@@ -361,6 +361,7 @@ enum Channel: String, CaseIterable {
     @ObservationIgnored var previousPad = PadState()
     var bumperLean: Float = 0
     var lookingBack = false
+    var rearTurn: Float = 0
     @ObservationIgnored private var wheel: GCRacingWheel?
     @ObservationIgnored private var keys = Set<UInt16>()
     var audio: (any GameAudioOutput)?
@@ -785,6 +786,7 @@ enum Channel: String, CaseIterable {
         secondInput = Controls(); secondLean = 0
         if second != nil { second?.lookingBack = false }
         lookingBack = false
+        rearTurn = 0
         bumperLean = 0
         lab?.stop()
         usb.feedback.suspend()
@@ -810,6 +812,7 @@ enum Channel: String, CaseIterable {
         reading = Controls()
         bumperLean = 0
         lookingBack = false
+        rearTurn = 0
         history.record("Input selected · "+selected.rawValue)
         source = selected
         if persist { trial.storage?.set(selected.rawValue,forKey:"apex.input") }
@@ -984,6 +987,8 @@ enum Channel: String, CaseIterable {
 
     func advanceDrive(_ frameTime: Float, _ input: Controls, digital: Bool) {
         guard driving, playing, !settings, (menu.isEmpty || (eventMode == .online && menu == [.pause])), frameTime > 0 else { return }
+        // Reverse the same continuous turn even when the button is tapped mid-sweep.
+        rearTurn = clamp(rearTurn + (lookingBack ? 1 : -1)*frameTime/0.16)
         let wasOutside = drive.outsideVenue
         weatherElapsed += frameTime
         if eventMode == .race && meeting?.qualifying != true {

@@ -48,11 +48,22 @@ final class DrivingEventTests: XCTestCase {
         XCTAssertNotEqual(camera,s.camera)
         let selected = s.camera
         pad.back = true; input()
+        XCTAssertTrue(s.lookingBack)
+        s.advanceDrive(0.04,Controls(),digital:false)
+        XCTAssertEqual(s.drivingScene.rearTurn,0.25,accuracy:0.001)
+        // Release mid-turn should retrace the sweep without snapping.
+        pad.back = false; input()
+        s.advanceDrive(0.02,Controls(),digital:false)
+        XCTAssertEqual(s.drivingScene.rearTurn,0.125,accuracy:0.001)
+        pad.back = true; input()
+        for _ in 0..<4 { s.advanceDrive(0.04,Controls(),digital:false) }
         XCTAssertTrue(s.drivingScene.lookingBack)
         let rear = s.drivingScene.frame(1).ahead
         XCTAssertLessThan(dot(V(rear.x,rear.y),s.pose.forward),-0.9)
         pad.back = false; input()
         XCTAssertFalse(s.lookingBack)
+        for _ in 0..<4 { s.advanceDrive(0.04,Controls(),digital:false) }
+        XCTAssertEqual(s.drivingScene.rearTurn,0)
         XCTAssertEqual(s.camera,selected)
         pad.left = true; input(0.175)
         XCTAssertEqual(s.liveLean,-0.25,accuracy:0.001)
@@ -60,7 +71,7 @@ final class DrivingEventTests: XCTestCase {
         XCTAssertEqual(s.liveLean,0)
         pad.left = false; input(0.35)
         XCTAssertEqual(s.liveLean,0.5,accuracy:0.001)
-        s.advanceDrive(2,Controls(gas:1),digital:false)
+        s.advanceDrive(s.raceEvent!.countdown-1,Controls(gas:1),digital:false)
         pad.menu = true; input()
         XCTAssertEqual(s.menu,[.pause]); XCTAssertEqual(s.liveLean,0)
         s.advanceDrive(3,Controls(gas:1),digital:false)
