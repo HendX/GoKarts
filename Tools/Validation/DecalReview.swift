@@ -15,7 +15,8 @@ import RacingCore
             s.enterGarage()
             s.startEvent()
             s.camera = .driver
-            let scene = s.drivingScene
+            var scene = s.drivingScene
+            scene.nightLighting = CommandLine.arguments.contains("--night")
             let vertices = scene.course.roof.vertices
             func position(_ i:Int) -> P {
                 let p = vertices[i].position
@@ -33,7 +34,7 @@ import RacingCore
                 frame.eye = Q((a+c)/2+1.5*(b-a)-front*5.2-up*0.9,2.35)
                 frame.right = Q(right,0)
                 frame.ahead = Q(normalize(front+up*0.17),0)
-                frame.above = Q(normalize(up-front*0.17),0)
+                frame.above = Q(normalize(up-front*0.17),frame.above.w)
                 let image = NSBitmapImageRep(cgImage:scene.preview(800,400,from:frame))
                 try image.representation(using:.png,properties:[:])!.write(to:directory.appendingPathComponent("\(site.consumerTitle)-\(design).png"))
             }

@@ -1,6 +1,7 @@
 import ImageIO
 import SwiftUI
 import StoreKit
+import GameController
 import RacingCore
 
 private enum AppleCatalogue {
@@ -31,25 +32,66 @@ enum ClubColour: String, CaseIterable, Codable {
 }
 
 enum KartWrap: String, CaseIterable, Codable {
-    case classic, stealth, chequer, sunset
+    case classic, stealth, chequer, sunset, apex, coast, pulse, sprint, talon, prism, flash, crest
 
     var accent: P {
         switch self {
-        case .classic: rgb(0xeeeae4)
-        case .stealth: rgb(0x111822)
+        case .classic, .apex, .coast, .pulse, .sprint, .talon, .prism, .flash, .crest: rgb(0xeeeae4)
+        case .stealth: rgb(0xd7e0e6)
         case .chequer: rgb(0xfbf5e9)
         case .sunset: rgb(0xff5726)
         }
     }
 
-    func panel(_ paint: P, _ original: P, band: Int, row: Int) -> P {
+}
+
+// Colour regions follow panel lofts, leaving the underside and mechanical
+// parts in their original materials. Also used to draw the style samples.
+enum VinylFinish: String, CaseIterable, Codable {
+    case satin, gloss, matte, polished
+    var shine: Float {
         switch self {
-        case .classic: original
-        case .stealth: band.isMultiple(of:4) ? paint : accent
-        case .chequer: (band/2+row).isMultiple(of:2) ? paint : rgb(0x141821)
-        case .sunset: [paint,accent,rgb(0xffbe42),rgb(0x64235f)][(band+row)%4]
+        case .satin: 0.42
+        case .gloss: 0.74
+        case .matte: 0.13
+        case .polished: 0.96
         }
     }
+}
+
+enum NumberBoard: String, CaseIterable, Codable {
+    case yellow, white, black, navy, gold, snow, carbon, ocean
+    var base: P {
+        switch self {
+        case .yellow, .gold: rgb(0xffdf46)
+        case .white, .snow: rgb(0xfff9ed)
+        case .black, .carbon: rgb(0x101217)
+        case .navy, .ocean: rgb(0x11224b)
+        }
+    }
+    // Two legible inks per backing. Keep the original four saved IDs stable.
+    var digits: P {
+        switch self {
+        case .black, .navy: rgb(0xfff9ed)
+        case .gold, .snow: rgb(0x9b1727)
+        case .carbon: rgb(0xffdf46)
+        case .ocean: rgb(0x54e5ff)
+        default: rgb(0x11131b)
+        }
+    }
+}
+
+struct KartVinyl: Hashable {
+    let style: KartWrap
+    var secondary: ClubColour?
+    var pin: ClubColour?
+    var finish: VinylFinish?
+    var board: NumberBoard?
+    var custom = false
+    static let classic = KartVinyl(style:.classic)
+    var accent: P { pin?.paint ?? style.accent }
+    var contrast: P { (secondary ?? .graphite).paint }
+
 }
 
 enum KartGlow: String, CaseIterable, Codable {
@@ -69,14 +111,120 @@ enum KartGlow: String, CaseIterable, Codable {
 }
 
 enum KartDecal: String, CaseIterable, Codable {
-    case retro, graffiti, rally, comic, sundown, sprint, electric, surf
+    case retro, graffiti, rally, comic, sundown, sprint, electric, surf, clean, automatic
     var index: Int { Self.allCases.firstIndex(of:self)! }
     static func standard(_ number: Int) -> Self {
         [.retro,.rally,.comic,.sundown,.electric][Int(number.magnitude % 5)]
     }
 }
 
+enum WheelBinding: String, CaseIterable, Codable {
+    case amber = "Amber", ice = "Ice", vermilion = "Red", ivory = "Ivory"
+    var ink: P {
+        switch self {
+        case .amber: rgb(0xffbd32)
+        case .ice: rgb(0x48dafe)
+        case .vermilion: rgb(0xff392a)
+        case .ivory: rgb(0xffefd6)
+        }
+    }
+}
+
+enum KartRim: String, CaseIterable, Codable {
+    case sport = "Sport", round = "Round", flat = "D-cut", yoke = "Yoke"
+}
+
+/// Transient showroom choices. Equipping a livery cannot change the race class.
+enum InspectionKart: String, CaseIterable {
+    case venue = "Current", guarded = "E · Guard", electric = "Electric", rental = "4-stroke", sport = "RT8", racing = "2-stroke"
+    var vehicle: Vehicle? {
+        switch self {
+        case .venue: nil
+        case .guarded, .electric: .electric
+        case .rental: .four
+        case .sport: .rt8
+        case .racing: .two
+        }
+    }
+}
+
+enum VisorTint: String, CaseIterable, Codable {
+    case smoke = "Smoke", copper = "Copper", glacier = "Glacier", iris = "Iris"
+    var lens: P {
+        switch self {
+        case .smoke: rgb(0x0d2534)
+        case .copper: rgb(0xa24815)
+        case .glacier: rgb(0x027b99)
+        case .iris: rgb(0x53268d)
+        }
+    }
+}
+
+enum HelmetGraphic: String, CaseIterable, Codable {
+    case classic = "Classic", twin = "Twin", check = "Check", solid = "Solid"
+    case falcon = "Falcon", halo = "Halo", comet = "Comet", rally = "Rally"
+}
+
+enum SuitDesign: String, CaseIterable, Codable {
+    case club = "Club", heritage = "Heritage", chevron = "Chevron", enduro = "Enduro"
+}
+
+enum GloveDesign: String, CaseIterable, Codable {
+    case race = "Race", classic = "Classic", stealth = "Stealth", split = "Split"
+}
+
+enum HelmetShell: String, CaseIterable, Codable {
+    case club = "Club", aero = "Aero", touring = "Touring", sprint = "Sprint"
+}
+
+// Templates write ordinary editable channels. A manual change therefore
+// leaves the kit without losing the other colours or inventing ownership.
+enum TeamKit: String, CaseIterable {
+    case reef = "Reef", ember = "Ember", wattle = "Wattle", night = "Midnight"
+    case squall = "Squall", iron = "Iron", surge = "Surge", gum = "Mallee"
+    func applying(to source: DriverLook) -> DriverLook {
+        var look = source
+        let palette: (ClubColour,ClubColour,ClubColour,KartWrap,HelmetShell,HelmetGraphic,VisorTint,VinylFinish)
+        switch self {
+        case .squall: palette = (.blue,.graphite,.white,.talon,.aero,.falcon,.glacier,.satin)
+        case .iron: palette = (.graphite,.red,.white,.prism,.touring,.halo,.smoke,.polished)
+        case .surge: palette = (.red,.white,.graphite,.flash,.sprint,.comet,.iris,.gloss)
+        case .gum: palette = (.lime,.white,.graphite,.crest,.club,.rally,.copper,.matte)
+        case .reef: palette = (.blue,.white,.graphite,.coast,.aero,.twin,.glacier,.gloss)
+        case .ember: palette = (.red,.graphite,.white,.apex,.sprint,.classic,.copper,.satin)
+        case .wattle: palette = (.lime,.graphite,.white,.sprint,.club,.check,.smoke,.polished)
+        case .night: palette = (.graphite,.blue,.white,.pulse,.touring,.twin,.iris,.matte)
+        }
+        let (base,contrast,accent,wrap,shell,graphic,visor,finish) = palette
+        look.body = base
+        look.secondary = contrast
+        look.pin = accent
+        look.wrap = wrap
+        look.finish = finish
+        look.helmet = contrast
+        look.stripe = base
+        look.shell = shell
+        look.graphic = graphic
+        look.visor = visor
+        look.suit = contrast
+        look.suitTrim = base
+        look.gloves = base
+        switch self {
+        case .squall: look.tailoring = .chevron; look.gloveDesign = .race; look.binding = .ice
+        case .iron: look.tailoring = .enduro; look.gloveDesign = .split; look.binding = .vermilion
+        case .surge: look.tailoring = .club; look.gloveDesign = .stealth; look.binding = .ivory
+        case .gum: look.tailoring = .heritage; look.gloveDesign = .classic; look.binding = .amber
+        case .reef: look.tailoring = .heritage; look.gloveDesign = .split
+        case .ember: look.tailoring = .chevron; look.gloveDesign = .classic
+        case .night: look.tailoring = .enduro; look.gloveDesign = .stealth
+        case .wattle: look.tailoring = .club; look.gloveDesign = .race
+        }
+        return look
+    }
+}
+
 struct DriverLook: Codable, Equatable {
+    var teamKit: TeamKit? { TeamKit.allCases.first { $0.applying(to:self) == self } }
     static let key = "apex.driver.v1"
     var name = "Driver"
     var number = 27
@@ -90,6 +238,31 @@ struct DriverLook: Codable, Equatable {
     var wrap: KartWrap?
     var decal: KartDecal?
     var glow: KartGlow?
+    var rim: KartRim?
+    var binding: WheelBinding?
+    var secondary: ClubColour?
+    var pin: ClubColour?
+    var finish: VinylFinish?
+    var board: NumberBoard?
+    var visor: VisorTint?
+    var graphic: HelmetGraphic?
+    var suitTrim: ClubColour?
+    var shell: HelmetShell?
+    var tailoring: SuitDesign?
+    var gloveDesign: GloveDesign?
+    var trimColour: ClubColour {
+        get { suitTrim ?? body }
+        set { suitTrim = newValue }
+    }
+    var contrastColour: ClubColour {
+        get { secondary ?? .graphite }
+        set { secondary = newValue }
+    }
+    var accentColour: ClubColour {
+        get { pin ?? (wrap == .sunset ? .orange : .white) }
+        set { pin = newValue }
+    }
+    var vinyl: KartVinyl { KartVinyl(style:wrap ?? .classic,secondary:secondary,pin:pin,finish:finish,board:board,custom:true) }
     var gloves: ClubColour {
         get { gloveOverride ?? body }
         set { gloveOverride = newValue }
@@ -106,6 +279,9 @@ struct DriverLook: Codable, Equatable {
         for path in [\Self.body,\.helmet,\.stripe,\.suit] where !self[keyPath:path].unlocked(count,owned:owned) {
             result[keyPath:path] = Self()[keyPath:path]
         }
+        for path in [\Self.secondary,\.pin,\.suitTrim] {
+            if let colour = result[keyPath:path], !colour.unlocked(count,owned:owned) { result[keyPath:path] = nil }
+        }
         if let gloves = result.gloveOverride, !gloves.unlocked(count,owned:owned) {
             result.gloveOverride = nil
         }
@@ -115,14 +291,22 @@ struct DriverLook: Codable, Equatable {
 }
 
 enum Mastery {
+    static let milestones = ClubColour.allCases.filter { !$0.premium && $0.target > 0 }.sorted { $0.target < $1.target }
+    static func progress(_ stamps: Set<String>) -> String {
+        let current = stamps.intersection(GameFeatures.candidates).count
+        let legacy = stamps.intersection(GameFeatures.legacyRoutes).count
+        return "Clean layouts   \(current) / \(GameFeatures.candidates.count)" + (legacy > 0 ? "   +\(legacy) legacy" : "")
+    }
     static let key = "apex.cleanRoutes.v1"
     static func routes(_ store: UserDefaults) -> Set<String> {
         Set(store.stringArray(forKey:key) ?? []).intersection(GameFeatures.candidates.union(GameFeatures.legacyRoutes))
     }
-    static func record(_ name: String, store: UserDefaults) {
-        guard GameFeatures.candidates.contains(name) else { return }
+    @discardableResult static func record(_ name: String, store: UserDefaults) -> ClubColour? {
+        guard GameFeatures.candidates.contains(name) else { return nil }
         var list = routes(store)
-        if list.insert(name).inserted { store.set(list.sorted(),forKey:key) }
+        guard list.insert(name).inserted else { return nil }
+        store.set(list.sorted(),forKey:key)
+        return milestones.first { $0.target == list.count }
     }
 }
 
@@ -216,8 +400,347 @@ extension Scene {
     }
 }
 
-enum StudioCommand {
-    case part(Int), colour(Int), number(Int), rotate, cancel, equip, unlocks
+enum StudioCommand: Equatable {
+    case finish, cycle(Int), group(Int), section(Int), part(Int), number(Int), move(Int,Int), pick(Int), rotate, cancel, accept, equip, unlocks
+}
+
+struct StudioFlow: Equatable {
+    enum Focus: Hashable {
+        case undoChoice, keepChoice, tabs, exit, name, number, digits, category, items, rewards, apply, rename
+        case shopBack, progress, buy, restore
+    }
+    enum Effect: Equatable { case stay, leave, save, buy, restore }
+    static let parts = ["Paint","Wrap","Decals","Underglow","Helmet","Stripe","Suit","Gloves","Wheel","Secondary","Accent","Finish","Plate","Visor","Graphics","Trim","Model","Shell","Team kits","Design","Style","Binding"]
+    static let groups = ["Kart","Helmet","Suit","Gloves","Model","Wheel"]
+    static let sections = [[0,1,9,10,11,12,2,3],[4,5,13,14,17],[6,15,19,18],[7,20],[16],[8,21]]
+    var group: Int { Self.sections.firstIndex { $0.contains(part) } ?? 0 }
+    var sectionColumns: Int { Self.sections[group].count == 5 ? 5 : 4 }
+    var lastPart = [0,4,6,7,16,8]
+    var model = InspectionKart.venue
+    var priorModel: InspectionKart?
+    mutating func switchGroup(_ step: Int) {
+        undo()
+        lastPart[group] = part
+        part = lastPart[(group+step+Self.groups.count)%Self.groups.count]
+    }
+    var draft: DriverLook
+    var part = 0
+    var focus = Focus.category
+    var angleStep = 0
+    var steeringStep = 0
+    var cockpit: Bool { group == 5 || group == 3 }
+    var rackPreview: Float { steeringStep == 1 ? 0.42 : steeringStep == 3 ? -0.42 : 0 }
+    var rear: Bool { angleStep % 4 == 2 }
+    var origin: Focus?
+    var before: DriverLook?
+    var cursor = 0
+    var lastProfile = Focus.number
+    var channel: WritableKeyPath<DriverLook,ClubColour> {
+        switch part {
+        case 4: \.helmet
+        case 5: \.stripe
+        case 6: \.suit
+        case 7: \.gloves
+        case 9: \.contrastColour
+        case 10: \.accentColour
+        case 15: \.trimColour
+        default: \.body
+        }
+    }
+    var browsing: Bool { focus == .items || focus == .undoChoice || focus == .keepChoice }
+    var exitIndex = 1
+    var rows: Int { part == 1 ? 3 : 2 }
+    var columns: Int {
+        switch part {
+        case 8,11,13,17,19,20,21: 2
+        case 1,3,12,14,18: 4
+        case 16: 3
+        default: 5
+        }
+    }
+    func item(_ look: DriverLook) -> String {
+        switch part {
+        case 19: (look.tailoring ?? .club).rawValue
+        case 20: (look.gloveDesign ?? .race).rawValue
+        case 17: (look.shell ?? .club).rawValue
+        case 18: look.teamKit?.rawValue ?? "Custom"
+        case 13: (look.visor ?? .smoke).rawValue
+        case 14: (look.graphic ?? .classic).rawValue
+        case 16: model.rawValue
+        case 11: (look.finish ?? .satin).rawValue
+        case 12: (look.board ?? .yellow).rawValue
+        case 21: (look.binding ?? .amber).rawValue
+        case 8: (look.rim ?? .sport).rawValue
+        case 1: (look.wrap ?? .classic).rawValue
+        case 2: (look.decal ?? .automatic).rawValue
+        case 3: (look.glow ?? .amber).rawValue
+        default: look[keyPath:channel].rawValue
+        }
+    }
+    var index: Int {
+        switch part {
+        case 19: SuitDesign.allCases.firstIndex(of:draft.tailoring ?? .club)!
+        case 20: GloveDesign.allCases.firstIndex(of:draft.gloveDesign ?? .race)!
+        case 17: HelmetShell.allCases.firstIndex(of:draft.shell ?? .club)!
+        case 18: TeamKit.allCases.firstIndex(of:draft.teamKit ?? .reef)!
+        case 13: VisorTint.allCases.firstIndex(of:draft.visor ?? .smoke)!
+        case 14: HelmetGraphic.allCases.firstIndex(of:draft.graphic ?? .classic)!
+        case 16: InspectionKart.allCases.firstIndex(of:model)!
+        case 11: VinylFinish.allCases.firstIndex(of:draft.finish ?? .satin)!
+        case 12: NumberBoard.allCases.firstIndex(of:draft.board ?? .yellow)!
+        case 21: WheelBinding.allCases.firstIndex(of:draft.binding ?? .amber)!
+        case 8: KartRim.allCases.firstIndex(of:draft.rim ?? .sport)!
+        case 1: KartWrap.allCases.firstIndex(of:draft.wrap ?? .classic)!
+        case 2: (draft.decal ?? .automatic).index
+        case 3: KartGlow.allCases.firstIndex(of:draft.glow ?? .amber)!
+        default: ClubColour.allCases.firstIndex(of:draft[keyPath:channel])!
+        }
+    }
+    mutating func preview(_ i: Int) {
+        guard (0..<rows*columns).contains(i) else { return }
+        // Returning to the original tile also restores implicit defaults
+        // (for example gloves that automatically follow the kart colour).
+        let initial = before ?? draft
+        if part != 16 && part != 18 {
+            var original = self
+            original.draft = initial
+            if i == original.index {
+                draft = initial
+                focus = .items
+                return
+            }
+        }
+        if before == nil { before = draft }
+        focus = .items
+        switch part {
+        case 19: draft.tailoring = SuitDesign.allCases[i]
+        case 20: draft.gloveDesign = GloveDesign.allCases[i]
+        case 17: draft.shell = HelmetShell.allCases[i]
+        case 18: draft = TeamKit.allCases[i].applying(to:draft)
+        case 13: draft.visor = VisorTint.allCases[i]
+        case 14: draft.graphic = HelmetGraphic.allCases[i]
+        case 16:
+            if priorModel == nil { priorModel = model }
+            model = InspectionKart.allCases[i]
+        case 11: draft.finish = VinylFinish.allCases[i]
+        case 12: draft.board = NumberBoard.allCases[i]
+        case 21: draft.binding = WheelBinding.allCases[i]
+        case 8: draft.rim = KartRim.allCases[i]
+        case 1: draft.wrap = KartWrap.allCases[i]
+        case 2: draft.decal = KartDecal.allCases[i] == .automatic ? nil : KartDecal.allCases[i]
+        case 3: draft.glow = KartGlow.allCases[i]
+        default: draft[keyPath:channel] = ClubColour.allCases[i]
+        }
+    }
+    mutating func browse() {
+        focus = .items
+        if part == 18 && draft.teamKit == nil { preview(0) }
+    }
+    mutating func undo() {
+        if let priorModel { model = priorModel }
+        priorModel = nil
+        if let before { draft = before }
+        before = nil
+        focus = .category
+    }
+    mutating func showShop() {
+        origin = focus
+        focus = .shopBack
+    }
+    // The shop can change asynchronously. Never let Restore inherit a Buy press.
+    mutating func repairShop(canBuy: Bool) {
+        if focus == .buy && !canBuy { focus = .progress }
+    }
+    static let letters = Array(" ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'")
+    mutating func editName(_ action: StudioCommand) {
+        var text = Array(draft.name)
+        switch action {
+        case .cancel: undo(); focus = .name; return
+        case .accept:
+            draft.name = String(text).trimmingCharacters(in:.whitespaces)
+            if draft.name.isEmpty { draft.name = "Driver" }
+            before = nil
+            focus = .name
+            return
+        case .move(let x,let y):
+            cursor = min(17,text.count,max(0,cursor+x))
+            if y != 0 {
+                if cursor == text.count { text.append(" ") }
+                let i = Self.letters.firstIndex(of:text[cursor]) ?? 0
+                text[cursor] = Self.letters[(i-y+Self.letters.count)%Self.letters.count]
+            }
+        case .rotate:
+            if cursor == text.count && cursor > 0 { cursor -= 1 }
+            if cursor < text.count { text.remove(at:cursor) }
+        default: return
+        }
+        draft.name = String(text)
+    }
+    @discardableResult mutating func send(_ action: StudioCommand, count: Int, owned: Bool,
+                                         canBuy: Bool = false, busy: Bool = false, dirty: Bool = false) -> Effect {
+        if focus == .exit {
+            switch action {
+            case .move(_,let y): exitIndex = min(2,max(0,exitIndex+y))
+            case .cancel: focus = .category
+            case .accept:
+                if exitIndex == 0 { return .save }
+                if exitIndex == 2 { return .leave }
+                focus = .category
+            default: break
+            }
+            return .stay
+        }
+        if let origin {
+            let rows: [Focus] = [.shopBack,.progress] + (canBuy && !owned ? [.buy] : []) + [.restore]
+            switch action {
+            case .move(_,let y):
+                if let i = rows.firstIndex(of:focus), rows.indices.contains(i+y) { focus = rows[i+y] }
+            case .accept where focus == .buy && canBuy && !owned && !busy: return .buy
+            case .accept where focus == .restore && !busy: return .restore
+            case .cancel, .unlocks, .accept:
+                if action == .accept && focus != .shopBack { return .stay }
+                self.origin = nil
+                focus = origin
+            default: break
+            }
+            return .stay
+        }
+        if focus == .rename { editName(action); return .stay }
+        let available = draft == draft.validated(count:count,owned:owned)
+        switch action {
+        case .finish:
+            guard available, [.category,.tabs,.apply,.rewards].contains(focus) else { return .stay }
+            return .save
+        case .cycle(let step):
+            let cells = Self.sections[group]
+            guard cells.count > 1, browsing || focus == .category,
+                  let i = cells.firstIndex(of:part) else { return .stay }
+            let reopen = browsing
+            undo()
+            part = cells[(i+cells.count+step)%cells.count]
+            if reopen { browse() }
+        case .rotate:
+            if cockpit { steeringStep = (steeringStep+1)%4 }
+            else { angleStep += 1 }
+        case .unlocks: showShop()
+        case .cancel:
+            if focus == .category {
+                if !dirty { return .leave }
+                exitIndex = 1
+                focus = .exit
+                return .stay
+            }
+            let editingNumber = focus == .digits
+            undo()
+            if editingNumber { focus = .number }
+        case .group(let step):
+            switchGroup(step)
+        case .section(let target):
+            guard Self.parts.indices.contains(target) else { return .stay }
+            undo()
+            lastPart[group] = part
+            part = target
+        case .part(let step):
+            undo()
+            let order = Self.sections.flatMap { $0 }
+            let index = order.firstIndex(of:part) ?? 0
+            lastPart[group] = part
+            part = order[(index+order.count+step)%order.count]
+        case .number(let step):
+            undo()
+            focus = .number
+            draft.number = min(99,max(1,draft.number+step))
+        case .pick(let i):
+            preview(i)
+            if draft == draft.validated(count:count,owned:owned) { before = nil; priorModel = nil; focus = .category }
+        case .equip:
+            if available { return .save }
+            showShop()
+        case .accept:
+            switch focus {
+            case .name: before = draft; cursor = 0; focus = .rename
+            case .number: before = draft; focus = .digits
+            case .digits: before = nil; focus = .number
+            case .tabs: focus = .category
+            case .category: browse()
+            case .undoChoice: undo()
+            case .items, .keepChoice:
+                if available { before = nil; priorModel = nil; focus = .category } else { showShop() }
+            case .rewards: showShop()
+            case .apply: return send(.equip,count:count,owned:owned)
+            default: break
+            }
+        case .move(let x,let y):
+            switch focus {
+            case .tabs:
+                if x != 0 { switchGroup(x); focus = .tabs }
+                if y < 0 { focus = lastProfile }
+                if y > 0 { focus = .category }
+            case .category:
+                let cells = Self.sections[group]
+                let i = cells.firstIndex(of:part) ?? 0
+                let next = i + sectionColumns*y + x
+                if cells.indices.contains(next), x == 0 || next/sectionColumns == i/sectionColumns {
+                    part = cells[next]
+                } else if y < 0 { focus = .tabs }
+                else if y > 0 { focus = i%sectionColumns*2 < min(sectionColumns,cells.count) ? .rewards : .apply }
+            case .digits: draft.number = min(99,max(1,draft.number+x))
+            case .number:
+                if y > 0 { focus = .tabs }
+                if x < 0 { focus = .name; lastProfile = .name }
+            case .name:
+                if x > 0 { focus = .number; lastProfile = .number }
+                if y > 0 { focus = .tabs }
+            case .items:
+                let row = index/columns+y, col = index%columns+x
+                if (0..<rows).contains(row), (0..<columns).contains(col) { preview(row*columns+col) }
+                else if y > 0 && row == rows { focus = col*2 < columns ? .undoChoice : .keepChoice }
+            case .undoChoice, .keepChoice:
+                if y < 0 { focus = .items }
+                else if x != 0 { focus = x < 0 ? .undoChoice : .keepChoice }
+            case .rewards, .apply:
+                if y < 0 {
+                    let cells = Self.sections[group]
+                    let i = cells.firstIndex(of:part) ?? 0
+                    let width = min(cells.count,sectionColumns)
+                    let left = i%width*2 < width
+                    if left != (focus == .rewards) {
+                        part = cells[cells.count-width+(focus == .rewards ? (width-1)/2 : width/2)]
+                    }
+                    focus = .category
+                }
+                else if x != 0 { focus = x < 0 ? .rewards : .apply }
+            default: break
+            }
+        }
+        return .stay
+    }
+}
+
+private struct StudioCamera: View, Animatable {
+    let scene: Scene
+    let review: Bool
+    var animatableData: AnimatablePair<AnimatablePair<Double,Double>,Double>
+    init(_ scene: Scene, review: Bool) {
+        self.scene = scene
+        self.review = review
+        animatableData = .init(.init(Double(scene.studioDetail),Double(scene.studioOrbit ?? (scene.studioRear == true ? 1 : 0))),Double(scene.motion.roadAngle))
+    }
+    private var framed: Scene {
+        var frame = scene
+        frame.studioDetail = Float(animatableData.first.first)
+        frame.studioOrbit = Float(animatableData.first.second)
+        frame.motion.roadAngle = Float(animatableData.second)
+        frame.pose.input.steering = frame.motion.roadAngle/0.46
+        return frame
+    }
+    var body: some View {
+        #if os(macOS)
+        CameraView(scene:framed,preview:review)
+        #else
+        StudioDisplay(scene:framed)
+        #endif
+    }
 }
 
 struct DriverStudio: View {
@@ -227,36 +750,62 @@ struct DriverStudio: View {
     init(store: ClubStore, session: Session, close: @escaping () -> Void) {
         self.init(store:store)
         self.session = session
+        if !session.eventTrack.isGP {
+            site = session.eventTrack
+            vehicle = session.selectedVehicle == .formula ? site.recommended : session.selectedVehicle
+        }
         self.close = close
     }
     #endif
     @ObservedObject var store: ClubStore
     @Environment(\.dismiss) private var dismiss
-    @State private var draft: DriverLook
-    @State private var part = 0
-    private let vehicle = Vehicle.electric
+    @State private var flow: StudioFlow
+    private var vehicle = Vehicle.electric
+    private var site = EventTrack.kart(.hindmarsh)
     @State private var course: Course?
-    @State private var rear = false
     private var review = false
     private let stamps = Mastery.routes(.standard)
-    init(store: ClubStore, reviewCourse: Course? = nil, reviewPart: Int = 0) {
-        _part = State(initialValue:reviewPart)
+    init(store: ClubStore, site: EventTrack = .kart(.hindmarsh), reviewCourse: Course? = nil, reviewPart: Int = 0, reviewFlow: StudioFlow? = nil) {
+        self.site = site
         review = reviewCourse != nil
         _course = State(initialValue:reviewCourse)
         self.store = store
-        _draft = State(initialValue:store.equipped)
+        _flow = State(initialValue:reviewFlow ?? StudioFlow(draft:store.equipped,part:reviewPart))
     }
-    private static let parts = ["Paint","Wrap","Decals","Underglow","Helmet","Stripe","Suit","Gloves"]
-    private var channel: WritableKeyPath<DriverLook,ClubColour> {
-        [\DriverLook.body,\.helmet,\.stripe,\.suit,\.gloves][max(0,part-3)]
-    }
+    private var draft: DriverLook { flow.draft }
+    private var part: Int { flow.part }
+    private var rear: Bool { flow.rear }
+    private var collection: Bool { flow.origin != nil }
+    private var chosen: String { flow.item(draft) }
     private var available: Bool { draft == draft.validated(count:stamps.count,owned:store.owned) }
+    private var canBuy: Bool { !store.owned && store.item != nil }
+    private var status: String {
+        if part == 16 { return "Inspection only · Race class unchanged" }
+        if !available {
+            guard flow.columns == 5, part != 2 else { return "Preview only" }
+            let c = draft[keyPath:flow.channel]
+            return c.premium ? "Preview only  ·  Coast collection" : "Preview only  ·  \(c.target) clean layout\(c.target == 1 ? "" : "s")"
+        }
+        if chosen == flow.item(store.equipped) { return draft == store.equipped ? "Equipped" : "Unsaved changes" }
+        return flow.before == nil ? "Selected" : "Preview"
+    }
     private func preview(_ c: Course) -> Scene {
-        var scene = Scene(course:c,pose:c.lap.pose(at:0),camera:.chase,guide:false,compare:false,motion:Motion())
+        var scene = Scene(course:c,pose:c.lap.pose(at:0),camera:flow.cockpit ? .driver : .chase,guide:false,compare:false,motion:Motion())
         scene.showroom = true
-        scene.studioRear = rear
+        if flow.cockpit { scene.motion.roadAngle = clamp(flow.rackPreview + dragAngle,-1,1)*0.46 }
+        scene.studioRear = part == 12 ? !rear : rear
+        let quarterTurn = Float.pi/2
+        let initial: Float = part == 12 ? 1 : 0
+        // Stop short of the number hoop when inspecting helmet artwork.
+        // Start graphics at the side so the visor cannot hide the artwork.
+        let step = flow.angleStep + (part == 14 ? 1 : 0)
+        let turn = Float(step)*quarterTurn
+        let correction: Float = flow.group == 1 ? (step%4 == 1 ? -0.32 : step%4 == 2 ? 0.35 : 0) : 0
+        scene.studioOrbit = initial + (turn+correction)/2.08 + rotation + dragAngle
+        scene.studioDetail = part == 18 ? 0 : flow.group == 1 ? 2 : (flow.group == 2 || flow.group == 3 ? 1 : 0)
         scene.nightLighting = part == 3
-        scene.showroomVehicle = vehicle
+        scene.showroomVehicle = flow.model.vehicle ?? vehicle
+        if flow.model != .venue { scene.studioProtection = flow.model == .guarded ? .integrated : .open }
         scene.wear(draft)
         return scene
     }
@@ -268,38 +817,43 @@ struct DriverStudio: View {
         #endif
     }
     private func command(_ action: StudioCommand) {
-        if collection {
-            switch action {
-            case .cancel, .equip, .unlocks: collection = false
-            default: break
-            }
+        if naming {
+            if action == .cancel { flow.draft.name = priorName }
+            else { finishName() }
+            naming = false
             return
         }
-        naming = false
-        switch action {
-        case .part(let step): part = (part + Self.parts.count + step) % Self.parts.count
-        case .number(let step): draft.number = min(99,max(1,draft.number + step))
-        case .colour(let step):
-            func cycle<T: Equatable>(_ current: T, _ list: [T]) -> T {
-                list[((list.firstIndex(of:current) ?? 0)+list.count+step)%list.count]
-            }
-            switch part {
-            case 1: draft.wrap = cycle(draft.wrap ?? .classic,KartWrap.allCases)
-            case 2: draft.decal = cycle(draft.decal ?? .standard(draft.number),KartDecal.allCases)
-            case 3: draft.glow = cycle(draft.glow ?? .amber,KartGlow.allCases)
-            default: draft[keyPath:channel] = cycle(draft[keyPath:channel],ClubColour.allCases)
-            }
-        case .unlocks: collection = true
-        case .rotate: rear.toggle()
-        case .cancel: leave()
-        case .equip:
+        let previous = flow
+        let effect = flow.send(action,count:stamps.count,owned:store.owned,canBuy:canBuy,busy:store.busy,dirty:draft != store.equipped)
+        if previous.part != flow.part && (flow.part == 12 || flow.part == 13) {
+            rotation = 0
+            flow.angleStep = 0
+        }
+        #if os(macOS)
+        if previous != flow || effect != .stay {
+            let cue: SoundCue = effect == .save ? .equip :
+                action == .cancel ? .back : action == .accept || effect != .stay ? .confirm : .browse
+            session?.playSound(cue)
+        }
+        #endif
+        switch effect {
+        case .stay: break
+        case .buy: Task { await store.buy() }
+        case .restore: Task { await store.restore() }
+        case .leave: leave()
+        case .save:
             guard available, let data = try? JSONEncoder().encode(draft) else { return }
             UserDefaults.standard.set(data,forKey:DriverLook.key)
             store.saved = draft
             leave()
         }
     }
-    @State private var collection = false
+    private func finishName() {
+        flow.draft.name = draft.name.trimmingCharacters(in:.whitespacesAndNewlines)
+        if draft.name.isEmpty { flow.draft.name = "Driver" }
+        naming = false
+    }
+    @State private var priorName = ""
     @State private var naming = false
     @FocusState private var nameFocus: Bool
 
@@ -311,39 +865,38 @@ struct DriverStudio: View {
         #endif
     }
 
-    private func arrow(_ direction: Int, number: Bool) -> some View {
+    private func numberArrow(_ direction: Int) -> some View {
         Button {
-            command(number ? .number(direction) : .part(direction))
+            command(.number(direction))
         } label: {
             Image(systemName:direction < 0 ? "chevron.left" : "chevron.right")
                 .frame(width:44,height:44).contentShape(Rectangle())
-        }.accessibilityLabel((direction < 0 ? "Previous " : "Next ") + (number ? "number" : "part"))
+        }.accessibilityLabel((direction < 0 ? "Previous " : "Next ") + "number")
     }
 
+    @ViewBuilder private func equippedMark(_ name: String) -> some View {
+        if part != 16 && name == flow.item(store.equipped) {
+            Image(systemName:"checkmark.circle.fill")
+                .font(.system(size:13,weight:.bold)).foregroundStyle(Color.racingCream,Color.paddockGreen)
+                .padding(.top,4).padding(.trailing,6).allowsHitTesting(false)
+        }
+    }
     private func swatch(_ c: ClubColour, height: CGFloat) -> some View {
         let p = c.paint
-        let selected = draft[keyPath:channel] == c
+        let selected = draft[keyPath:flow.channel] == c
         let locked = !c.unlocked(stamps.count,owned:store.owned)
-        return Button { draft[keyPath:channel] = c } label: {
+        return Button { command(.pick(ClubColour.allCases.firstIndex(of:c)!)) } label: {
             ZStack {
                 RacePlate().fill(Color(red:Double(p.x),green:Double(p.y),blue:Double(p.z))).padding(3)
-                if selected { RacePlate().stroke(Color.racingCream,lineWidth:3).padding(2) }
-                if locked || selected {
-                    Image(systemName:locked ? "lock.fill" : "checkmark")
+                previewRing(selected).padding(3)
+                if locked || (selected && c.rawValue != flow.item(store.equipped)) {
+                    Image(systemName:locked ? "lock.fill" : flow.before != nil ? "eye.fill" : "checkmark")
                         .font(.system(size:13,weight:.black)).padding(5).background(.black.opacity(0.75),in:Circle())
                 }
             }.frame(maxWidth:.infinity).frame(height:height).contentShape(Rectangle())
-        }.accessibilityLabel(c.rawValue + (locked ? ", locked preview" : ""))
+                .overlay(alignment:.topTrailing) { equippedMark(c.rawValue) }
+        }.accessibilityLabel(c.rawValue + (locked ? ", locked preview" : c.rawValue == flow.item(store.equipped) ? ", equipped" : ""))
             .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private var chosen: String {
-        switch part {
-        case 1: (draft.wrap ?? .classic).rawValue
-        case 2: (draft.decal ?? .standard(draft.number)).rawValue
-        case 3: (draft.glow ?? .amber).rawValue
-        default: draft[keyPath:channel].rawValue
-        }
     }
 
     private static let artwork: [CGImage] = {
@@ -362,19 +915,55 @@ struct DriverStudio: View {
         Color(red:Double(p.x),green:Double(p.y),blue:Double(p.z))
     }
 
+    private func helmetSample(_ graphic: HelmetGraphic) -> some View {
+        let primary = draft.helmet.paint, stripe = draft.stripe.paint
+        let sweep = graphic.sweep(primary:primary,paint:stripe)
+        return Canvas { context,size in
+            let w = size.width/48, h = size.height/12
+            for y in 0..<12 {
+                for x in 0..<48 {
+                    let side = abs(Float(x)-23.5)*0.66
+                    let ring = Float(13-y)+0.5
+                    let ink: P
+                    if let sweep, ring < Float(sweep.limit) {
+                        let u = sweep.coordinate(ring,side)
+                        ink = sweep.inks[sweep.cuts.firstIndex { u < $0 } ?? sweep.cuts.count]
+                    } else {
+                        switch graphic {
+                        case .solid: ink = primary
+                        case .twin: ink = (2...5).contains(side) || y == 10 ? stripe : primary
+                        case .check: ink = (x/6+y/2)%2 == 0 ? stripe : primary
+                        default: ink = side < 2 ? rgb(0x121820) : (5...9).contains(y) ? stripe : primary
+                        }
+                    }
+                    let cell = CGRect(x:CGFloat(x)*w,y:CGFloat(y)*h,width:w+0.5,height:h+0.5)
+                    context.fill(Path(cell),with:.color(shade(ink)))
+                }
+            }
+        }.clipShape(Capsule()).padding(.horizontal,10)
+    }
+
+    private func previewRing(_ selected: Bool) -> some View {
+        let active = selected && flow.focus == .items
+        return RacePlate().stroke(selected ? Color.racingCream : .clear,lineWidth:active ? 5 : 1)
+            .overlay(RacePlate().stroke(active ? Color.racingOrange : .clear,lineWidth:3))
+            .allowsHitTesting(false)
+    }
+
     private func options<T: RawRepresentable & Hashable>(_ list: [T], row: CGFloat,
-            select: @escaping (T)->Void, @ViewBuilder label: @escaping (T)->some View) -> some View where T.RawValue == String {
+            @ViewBuilder label: @escaping (T)->some View) -> some View where T.RawValue == String {
         Grid(horizontalSpacing:3,verticalSpacing:0) {
-            ForEach(0..<2,id:\.self) { i in
+            ForEach(0..<flow.rows,id:\.self) { i in
                 GridRow {
-                    ForEach(list.dropFirst(i*list.count/2).prefix(list.count/2),id:\.self) { option in
+                    ForEach(list.dropFirst(i*flow.columns).prefix(flow.columns),id:\.self) { option in
                         let on = option.rawValue == chosen
-                        Button { select(option) } label: {
+                        Button { command(.pick(list.firstIndex(of:option)!)) } label: {
                             label(option).frame(maxWidth:.infinity).frame(height:row-9)
                                 .background(.black.opacity(0.8)).clipShape(RacePlate())
-                                .overlay(RacePlate().stroke(on ? Color.racingCream : .clear,lineWidth:3))
+                                .overlay { previewRing(on) }
+                                .overlay(alignment:.topTrailing) { equippedMark(option.rawValue) }
                                 .padding(3).frame(height:row).contentShape(Rectangle())
-                        }.accessibilityLabel(option.rawValue).accessibilityAddTraits(on ? .isSelected : [])
+                        }.accessibilityLabel(option.rawValue + (part != 16 && option.rawValue == flow.item(store.equipped) ? ", equipped" : "")).accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
             }
@@ -383,23 +972,85 @@ struct DriverStudio: View {
 
     @ViewBuilder private func choices(_ row: CGFloat) -> some View {
         switch part {
+        case 19:
+            options(SuitDesign.allCases,row:row) { Text($0.rawValue).italic() }
+        case 20:
+            options(GloveDesign.allCases,row:row) { Text($0.rawValue).italic() }
+        case 17:
+            options(HelmetShell.allCases,row:row) { Text($0.rawValue).italic() }
+        case 18:
+            options(TeamKit.allCases,row:row) { kit in
+                let look = kit.applying(to:draft)
+                VStack(spacing:3) {
+                    HStack(spacing:0) {
+                        Rectangle().fill(shade(look.body.paint))
+                        Rectangle().fill(shade(look.contrastColour.paint))
+                        Rectangle().fill(shade(look.accentColour.paint)).frame(width:9)
+                    }.frame(width:row*0.86,height:row*0.16).clipShape(RacePlate())
+                    Text(kit.rawValue).italic().font(.system(size:row*0.25,weight:.heavy))
+                }
+            }
+        case 16:
+            options(InspectionKart.allCases,row:row) { Text($0.rawValue).italic() }
+        case 13:
+            options(VisorTint.allCases,row:row) { tint in
+                HStack {
+                    Capsule().fill(LinearGradient(colors:[shade(tint.lens),.white,shade(tint.lens)],startPoint:.topLeading,endPoint:.bottomTrailing)).frame(width:32,height:14)
+                    Text(tint.rawValue).italic()
+                }
+            }
+        case 14:
+            options(HelmetGraphic.allCases,row:row) { graphic in
+                VStack(spacing:2) {
+                    helmetSample(graphic).frame(height:row*0.32)
+                    Text(graphic.rawValue).italic().font(.system(size:row*0.24,weight:.heavy))
+                }
+            }
+        case 11:
+            options(VinylFinish.allCases,row:row) { finish in
+                Text(finish.rawValue.capitalized).italic()
+            }
+        case 12:
+            options(NumberBoard.allCases,row:row) { board in
+                Text("#"+String(draft.number)).bold().italic()
+                    .foregroundStyle(shade(board.digits)).padding(.horizontal,14)
+                    .background(shade(board.base),in:RacePlate())
+            }
+        case 21:
+            options(WheelBinding.allCases,row:row) { binding in
+                HStack {
+                    RacePlate().fill(shade(binding.ink)).frame(width:19,height:16)
+                    Text(binding.rawValue).italic()
+                }
+            }
+        case 8:
+            options(KartRim.allCases,row:row) { rim in
+                Text(rim.rawValue).italic()
+            }
         case 1:
-            options(KartWrap.allCases,row:row,select:{ draft.wrap = $0 }) { style in
-                HStack(spacing:0) {
-                    ForEach(0..<8,id:\.self) { i in
-                        let paint = draft.body.paint
-                        shade(style.panel(paint,i == 2 ? style.accent : paint,band:i,row:0))
+            options(KartWrap.allCases,row:row) { style in
+                Canvas { context, size in
+                    let sample = KartVinyl(style:style,secondary:draft.secondary,pin:draft.pin).artwork(draft.body.paint)
+                    let w = size.width/64, h = size.height/16
+                    for y in 0..<16 {
+                        for x in 0..<64 {
+                            let tint = sample.sample(P((Float(x)-32)*0.014,Float(y)*0.023,0))
+                            let tile = CGRect(x:CGFloat(x)*w,y:CGFloat(y)*h,width:w+0.5,height:h+0.5)
+                            context.fill(Path(tile),with:.color(shade(tint)))
+                        }
                     }
-                }.overlay { Text(style.rawValue.capitalized).italic().padding(4).background(.black.opacity(0.78)) }
+                }.overlay { Text(style.rawValue.capitalized).italic().font(.system(size:row*0.23,weight:.heavy)).padding(3).background(.black.opacity(0.78)) }
             }
         case 2:
-            options(KartDecal.allCases,row:row,select:{ draft.decal = $0 }) { decal in
-                if Self.artwork.count == 8 {
+            options(KartDecal.allCases,row:row) { decal in
+                if decal == .clean || decal == .automatic {
+                    Text(decal == .clean ? "None" : "Auto").italic()
+                } else if Self.artwork.count == 8 {
                     Image(decorative:Self.artwork[decal.index],scale:1).resizable().scaledToFit()
                 } else { Text(decal.rawValue.capitalized) }
             }
         case 3:
-            options(KartGlow.allCases,row:row,select:{ draft.glow = $0 }) { glow in
+            options(KartGlow.allCases,row:row) { glow in
                 if glow == .off { Image(systemName:"lightbulb.slash") }
                 else {
                     Capsule().fill(shade(glow.light)).frame(height:8).padding(.horizontal,12)
@@ -419,54 +1070,225 @@ struct DriverStudio: View {
         }
     }
 
-    #if !os(tvOS)
-    private func paintShop(_ row: CGFloat) -> some View {
-        VStack(spacing:3) {
-            HStack(spacing:3) {
-                Group {
-                    if naming {
-                        TextField("Driver name",text:$draft.name).textFieldStyle(.plain)
-                            .focused($nameFocus).onAppear { nameFocus = true }
-                            .onSubmit { naming = false }
-                            .onChange(of:nameFocus) { _,focused in if !focused { naming = false } }
-                    } else {
-                        Button { naming = true } label: {
-                            HStack {
-                                Text(draft.name.isEmpty ? "Driver" : draft.name)
-                                Spacer()
-                                Image(systemName:"pencil")
-                            }.frame(minHeight:44).contentShape(Rectangle())
-                        }
+    private func categories(_ row: CGFloat) -> some View {
+        HStack(spacing:2) {
+            ForEach(StudioFlow.groups.indices,id:\.self) { i in
+                let active = i == flow.group
+                let focused = active && flow.focus == .tabs
+                Button { command(.group(i-flow.group)) } label: {
+                    Text(StudioFlow.groups[i]).italic().lineLimit(1).minimumScaleFactor(0.72).font(.system(size:min(17,row*0.285),weight:.black))
+                        .padding(.horizontal,4)
+                        .foregroundStyle(focused ? Color.paddockGreen : Color.racingCream)
+                        .frame(maxWidth:.infinity,minHeight:max(44,row*0.74))
+                        .background(focused ? Color.racingCream : Color.black.opacity(0.76),in:RacePlate())
+                        .overlay(alignment:.bottom) { if active { Color.racingOrange.frame(height:3) } }
+                }.accessibilityAddTraits(active ? .isSelected : [])
+            }
+        }
+    }
+
+    private var singleSectionTitle: String {
+        switch part {
+        case 16: "Inspect kart · Preview only"
+        case 8: "Steering wheel"
+        case 7: "Glove colour"
+        default: StudioFlow.parts[part]
+        }
+    }
+
+    private func sections(_ row: CGFloat) -> some View {
+        let parts = StudioFlow.sections[flow.group]
+        let width = flow.sectionColumns
+        return VStack(spacing:3) {
+            ForEach(0..<(parts.count+width-1)/width,id:\.self) { r in
+                HStack(spacing:3) {
+                    ForEach(parts.dropFirst(width*r).prefix(width),id:\.self) { i in
+                        let active = part == i && flow.focus == .category
+                        Button { command(.section(i)); flow.browse() } label: {
+                            VStack(spacing:2) {
+                                Text(parts.count == 1 ? singleSectionTitle : StudioFlow.parts[i]).italic()
+                                    .font(.system(size:min(21,row*0.29),weight:.heavy))
+                                if row >= 55 && i != 16 {
+                                    Text(StudioFlow(draft:draft,part:i).item(draft).capitalized)
+                                        .font(.system(size:min(15,row*0.21),weight:.semibold)).opacity(0.82)
+                                }
+                            }.lineLimit(1).minimumScaleFactor(0.65)
+                                .foregroundStyle(active ? Color.paddockGreen : Color.racingCream)
+                                .padding(.horizontal,5).frame(maxWidth:.infinity,minHeight:max(44,row*0.81))
+                                .background(active ? Color.racingCream : Color.black.opacity(0.58),in:RacePlate())
+                                .overlay { ring(active && flow.focus == .category) }
+                        }.accessibilityAddTraits(active ? .isSelected : [])
                     }
                 }
-                    .accessibilityLabel("Driver name")
-                    .onChange(of:draft.name) { _,v in draft.name = String(v.prefix(18)) }
-                    .padding(.horizontal,16).frame(height:row).background(.black.opacity(0.72),in:RacePlate())
-                HStack(spacing:0) {
-                    arrow(-1,number:true)
-                    Text("#\(draft.number)").monospacedDigit().accessibilityLabel("Race number \(draft.number)")
-                    arrow(1,number:true)
-                }.frame(height:row).background(Color.paddockGreen,in:RacePlate())
             }
-            HStack(spacing:0) {
-                arrow(-1,number:false)
-                Spacer()
-                Text(Self.parts[part]).italic()
-                Text("  /  "+chosen.capitalized).foregroundStyle(Color.racingOrange)
-                Spacer()
-                arrow(1,number:false)
-            }.padding(.horizontal,6).frame(height:row).background(.black.opacity(0.8),in:RacePlate())
-            choices(row)
-            HStack(spacing:5) {
-                Button { collection = true } label: {
-                    Label("Unlocks",systemImage:"flag.checkered").frame(maxWidth:.infinity).frame(height:row)
-                        .background(Color.paddockGreen,in:RacePlate())
+        }
+    }
+
+    @State private var rotation: Float = 0
+    @GestureState private var dragAngle: Float = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private func inspection(_ course: Course) -> some View {
+        let scene = preview(course)
+        let motion: Animation? = reduceMotion || review ? nil : .easeInOut(duration:0.29)
+        return StudioCamera(scene,review:review)
+            .animation(motion,value:scene.studioDetail)
+            .animation(motion,value:flow.angleStep)
+            .animation(motion,value:flow.steeringStep)
+            .animation(motion,value:part == 12)
+    }
+    private func ring(_ active: Bool) -> some View {
+        RacePlate().stroke(active ? Color.racingOrange : .clear,lineWidth:3).padding(2)
+            .allowsHitTesting(false).animation(reduceMotion ? nil : RaceMotion.focus,value:active)
+    }
+    private var sessionKeyboard: Bool {
+        #if os(macOS)
+        true
+        #else
+        false
+        #endif
+    }
+    private var gamepad: Bool {
+        #if os(macOS)
+        return session.map { $0.nav.showPadHints && !$0.nav.wheelHints } ?? review
+        #elseif os(tvOS)
+        return false
+        #else
+        return GCController.controllers().contains { $0.extendedGamepad != nil }
+        #endif
+    }
+    private var canShortcut: Bool {
+        #if !os(tvOS)
+        available && [.category,.tabs,.apply,.rewards].contains(flow.focus)
+        #else
+        false
+        #endif
+    }
+    private var remote: Bool {
+        #if os(tvOS)
+        true
+        #else
+        false
+        #endif
+    }
+    private var prompt: String {
+        #if os(macOS)
+        let wheel = session?.nav.wheelHints == true
+        let groups = gamepad ? "LB/RB" : wheel ? "Shoulders" : "[ ]"
+        let pad = session?.nav.showPadHints ?? review
+        let a = wheel ? "Select" : pad ? "Ⓐ" : "Return"
+        let b = wheel ? "Back" : pad ? "Ⓑ" : "Esc"
+        let x = wheel ? "" : pad ? "Ⓧ" : "Space"
+        #else
+        let groups = "LB/RB"
+        let a = "Ⓐ", b = "Ⓑ", x = "Ⓧ"
+        #endif
+        #if !os(tvOS)
+        let parts = gamepad && StudioFlow.sections[flow.group].count > 1 ? "   LT/RT Part" : ""
+        #else
+        let parts = ""
+        #endif
+        if remote {
+            switch flow.focus {
+            case .category: return "↑ Categories    Select · Edit    Play · Rotate    Back · Exit"
+            case .items: return "Select · "+(available ? "Keep" : "Unlocks")+"    Play · Rotate    Back · Undo"
+            case .rename: return "↔ Cursor    ↕ Letter    Play · Delete    Select · Done"
+            case .digits: return "↔ Number    Select · Keep    Back · Undo"
+            default: return "↕ ↔ Move    Select · Confirm    Back · Return"
+            }
+        }
+        switch flow.focus {
+        case .undoChoice, .keepChoice: return "↑ Preview   ← → Choose   "+a+" Select   "+b+" Undo"
+        case .rename: return "← → Cursor   ↑ ↓ Letter   "+(x.isEmpty ? "" : x+" Delete   ")+a+" Done   "+b+" Undo"
+        case .name: return a+" Edit name   "+b+" Back"
+        case .number: return a+" Edit number   "+b+" Back"
+        case .digits: return "← → Number   "+a+" Keep   "+b+" Undo"
+        case .tabs: return "← → Category   ↓ Parts   ↑ Driver   "+b+" Back"
+        case .exit: return "↑ ↓ Choose   "+a+" Confirm   "+b+" Keep editing"
+        case .category:
+            return groups+" Category"+parts+"   "+a+" Edit   "+b+" Exit"
+        case .items where part == 16: return a+" Inspect   "+b+" Undo"
+        case .items: return groups+" Category"+parts+"   "+a+(available ? " Keep   " : " Unlocks   ")+b+" Undo"
+        case .apply: return a+(available ? " Equip   " : " Unlocks   ")+b+" Back"
+        case .rewards: return a+" Unlocks   "+b+" Back"
+        case .progress: return "↑ ↓ Browse   "+b+" Back"
+        default: return a+" Select   "+b+" Back"
+        }
+    }
+    private var namePreview: some View {
+        let chars = Array(draft.name)
+        return HStack(spacing:0) {
+            Text(String(chars.prefix(flow.cursor)))
+            Text(flow.cursor < chars.count ? String(chars[flow.cursor]) : "_")
+                .foregroundStyle(Color.paddockGreen).background(Color.racingCream)
+            Text(String(chars.dropFirst(flow.cursor+1)))
+        }.monospaced()
+    }
+    private func studioAction(_ title: String,_ focused: Bool,_ row: CGFloat) -> some View {
+        Text(title).italic().frame(maxWidth:.infinity).frame(height:row)
+            .foregroundStyle(focused ? Color.paddockGreen : Color.racingCream)
+            .background(focused ? Color.racingCream : Color.paddockGreen,in:RacePlate())
+            .overlay { ring(focused) }
+    }
+    private func paintShop(_ row: CGFloat) -> some View {
+        VStack(spacing:row <= 44 ? 1 : 3) {
+            if flow.focus == .exit {
+                Text("Unsaved changes").font(.title2.bold().italic()).padding(.bottom,12)
+                ForEach(0..<3,id:\.self) { i in
+                    Button { flow.exitIndex = i; command(.accept) } label: {
+                        studioAction(["Equip and exit","Keep editing","Discard changes"][i],flow.exitIndex == i,row)
+                    }
                 }
-                Button { if available { command(.equip) } else { draft = store.equipped } } label: {
-                    Text(available ? "Equip" : "Reset preview").italic().frame(maxWidth:.infinity)
-                        .frame(height:row).foregroundStyle(Color.paddockGreen)
-                        .background(Color.racingCream,in:RacePlate())
-                        .background(RacePlate().fill(Color.racingOrange).offset(y:3))
+            } else if flow.browsing {
+                categories(row)
+                HStack {
+                    Text(StudioFlow.parts[part]+" / "+chosen.capitalized).font(.system(size:row*0.31,weight:.black)).italic().lineLimit(1).minimumScaleFactor(0.65)
+                    Spacer()
+                    if part != 16 {
+                        Text("Equipped · "+flow.item(store.equipped).capitalized)
+                            .font(.system(size:row*0.24,weight:.semibold))
+                    }
+                }.padding(.horizontal,9).padding(.vertical,4)
+                choices(row)
+                HStack {
+                    Button { command(.cancel) } label: { studioAction(gamepad ? "Ⓑ Undo" : "Undo",flow.focus == .undoChoice,row) }
+                    Button { flow.focus = .keepChoice; command(.accept) } label: {
+                        studioAction((gamepad && flow.focus != .undoChoice ? "Ⓐ " : "")+(part == 16 ? "Inspect" : available ? "Keep" : "Unlocks"),flow.focus == .keepChoice,row)
+                    }
+                }
+            } else {
+                HStack(spacing:3) {
+                    Group {
+                        if flow.focus == .rename { namePreview } else if naming {
+                            TextField("Driver name",text:$flow.draft.name).textFieldStyle(.plain)
+                                .focused($nameFocus).onAppear { nameFocus = true }
+                                .onSubmit { finishName() }
+                                .onChange(of:nameFocus) { _,focused in if !focused && naming { finishName() } }
+                        } else {
+                            Button { flow.undo(); priorName = draft.name; naming = true } label: {
+                                HStack {
+                                    Text(draft.name.isEmpty ? "Driver" : draft.name)
+                                    Spacer()
+                                    Image(systemName:"pencil")
+                                }.frame(minHeight:44).contentShape(Rectangle())
+                            }
+                        }
+                    }
+                        .accessibilityLabel("Driver name")
+                        .onChange(of:draft.name) { _,v in flow.draft.name = String(v.prefix(18)) }
+                        .padding(.horizontal,16).frame(height:row).background(.black.opacity(0.72),in:RacePlate())
+                        .overlay { ring(flow.focus == .name || flow.focus == .rename) }
+                    HStack(spacing:0) {
+                        numberArrow(-1)
+                        Text("#\(draft.number)").monospacedDigit().accessibilityLabel("Race number \(draft.number)")
+                        numberArrow(1)
+                    }.frame(height:row).background(Color.paddockGreen,in:RacePlate())
+                        .overlay { ring(flow.focus == .number || flow.focus == .digits) }
+                }
+                categories(row)
+                sections(row)
+                HStack(spacing:5) {
+                    Button { command(.unlocks) } label: { studioAction(gamepad ? "Ⓨ Unlocks" : "Unlocks",flow.focus == .rewards,row) }
+                    Button { command(.equip) } label: { studioAction(gamepad && canShortcut ? "☰  Equip and exit" : "Equip and exit",flow.focus == .apply,row) }
                 }
             }
         }.lineLimit(1).minimumScaleFactor(0.65)
@@ -474,104 +1296,167 @@ struct DriverStudio: View {
 
     private var rewards: some View {
         VStack(alignment:.leading,spacing:8) {
-            Button { collection = false } label: {
-                Label("Paint shop",systemImage:"chevron.left").frame(maxWidth:.infinity,minHeight:44)
+            Button { command(.cancel) } label: {
+                Label("Garage",systemImage:"chevron.left").frame(maxWidth:.infinity,minHeight:44)
                     .background(Color.paddockGreen,in:RacePlate())
+            }.overlay { ring(flow.focus == .shopBack) }
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(alignment:.leading,spacing:10) {
+                        VStack(alignment:.leading,spacing:6) {
+                            Text(Mastery.progress(stamps)).font(.headline)
+                            HStack(spacing:6) {
+                                ForEach(Mastery.milestones,id:\.self) { colour in
+                                    let p = colour.paint
+                                    let earned = stamps.count >= colour.target
+                                    HStack(spacing:4) {
+                                        if earned { Image(systemName:"checkmark") }
+                                        else { Text(String(colour.target)) }
+                                        Text(colour.rawValue.capitalized)
+                                    }.font(.callout.bold().italic()).lineLimit(1).minimumScaleFactor(0.72)
+                                        .frame(maxWidth:.infinity,minHeight:30)
+                                        .foregroundStyle(Color.black)
+                                        .background(Color(red:Double(p.x),green:Double(p.y),blue:Double(p.z)),in:RacePlate())
+                                        .accessibilityElement(children:.ignore)
+                                        .accessibilityLabel(colour.rawValue.capitalized + (earned ? " unlocked" : " at \(colour.target) clean layouts"))
+                                }
+                            }
+                            ForEach(GameFeatures.candidates.sorted(),id:\.self) { name in
+                                Label(EventTrack.publicLabel(name),systemImage:stamps.contains(name) ? "checkmark.circle.fill" : "circle").font(.callout)
+                            }
+                        }.padding(10).frame(maxWidth:.infinity,alignment:.leading)
+                            .overlay { Rectangle().stroke(flow.focus == .progress ? Color.racingOrange : .clear,lineWidth:2) }
+                            .id(StudioFlow.Focus.progress)
+                        Text("Coast collection").font(.headline)
+                        Text("Gold and Lagoon for all colour slots. One permanent cosmetic purchase.").font(.callout)
+                        if store.owned { Label("Owned",systemImage:"checkmark.circle") }
+                        else if let product = store.item {
+                            Button { flow.focus = .buy; command(.accept) } label: {
+                                Text("Buy Coast · "+product.displayPrice).frame(maxWidth:.infinity,minHeight:44)
+                                    .background(Color.paddockGreen,in:RacePlate())
+                            }.disabled(store.busy).overlay { ring(flow.focus == .buy) }.id(StudioFlow.Focus.buy)
+                        }
+                        Button { flow.focus = .restore; command(.accept) } label: {
+                            Text("Restore purchases").frame(maxWidth:.infinity,minHeight:44)
+                                .background(Color.paddockGreen,in:RacePlate())
+                        }.disabled(store.busy).overlay { ring(flow.focus == .restore) }
+                        if store.busy { ProgressView() }
+                        if !store.message.isEmpty { Text(store.message).font(.callout) }
+                        Color.clear.frame(height:1).id(StudioFlow.Focus.restore)
+                    }.padding(12)
+                }.background(.black.opacity(0.82))
+                .onChange(of:flow.focus) { _,f in
+                    withAnimation(reduceMotion ? nil : .easeOut(duration:0.12)) {
+                        scroll.scrollTo(f == .shopBack ? .progress : f,anchor:f == .restore ? .bottom : .top)
+                    }
+                }
+                .onChange(of:canBuy) { _,value in flow.repairShop(canBuy:value) }
             }
-            ScrollView {
-                VStack(alignment:.leading,spacing:12) {
-                    Text("Clean layouts   \(stamps.intersection(GameFeatures.candidates).count) / \(GameFeatures.candidates.count)").font(.headline)
-                    Text("Set a clean lap on different layouts. Earn Orange at 1, Mint at 3 and Orchid at 7.").font(.callout)
-                    ForEach(GameFeatures.candidates.sorted(),id:\.self) { name in
-                        Label(EventTrack.publicLabel(name),systemImage:stamps.contains(name) ? "checkmark.circle.fill" : "circle").font(.caption)
-                    }
-                    Divider()
-                    Text("Coast collection").font(.headline)
-                    Text("Gold and Lagoon for all five colour slots. One permanent cosmetic purchase.").font(.callout)
-                    if store.owned { Label("Owned",systemImage:"checkmark.circle") }
-                    else if let product = store.item {
-                        Button("Buy Coast · "+product.displayPrice) { Task { await store.buy() } }.disabled(store.busy)
-                    }
-                    Button("Restore purchases") { Task { await store.restore() } }.disabled(store.busy)
-                    if store.busy { ProgressView() }
-                    if !store.message.isEmpty { Text(store.message).font(.caption) }
-                }.frame(maxWidth:.infinity,alignment:.leading).padding()
-            }.background(.black.opacity(0.82))
         }
     }
 
-    #endif
     @ViewBuilder private var studioContent: some View {
-        #if os(tvOS)
-        televisionStudio
-        #else
         GeometryReader { proxy in
             let w = proxy.size.width, h = proxy.size.height
-            let row = max(44,min(76,h*0.129))
-            let width = min(w*0.59,max(292,min(w*0.44,560)))
+            let row = max(44,min(76,h*0.102))
+            let width = min(w*0.59,max(292,min(w*0.45,610)))
             ZStack {
                 Color.base.ignoresSafeArea()
                 if let course {
-                    #if os(macOS)
-                    CameraView(scene:preview(course),preview:review)
-                    #else
-                    StudioDisplay(scene:preview(course))
-                    #endif
+                    inspection(course)
                 } else { ProgressView() }
-            }.frame(width:w-width*0.99,height:h).position(x:w/2+width*0.495,y:h/2)
-                .allowsHitTesting(false)
-            CircuitLivery().ignoresSafeArea().allowsHitTesting(false)
+            }.frame(width:w-width*0.99,height:h).contentShape(Rectangle())
+                #if !os(tvOS)
+                .gesture(DragGesture(minimumDistance:5)
+                    .updating($dragAngle) { drag,state,_ in
+                        if !collection { state = Float(drag.translation.width)/155 }
+                    }.onEnded { drag in
+                        if !collection && !flow.cockpit { rotation += Float(drag.translation.width)/155 }
+                    })
+                #endif
+                .position(x:w/2+width*0.495,y:h/2)
+            LinearGradient(stops:[.init(color:.paddockGreen,location:0),.init(color:.base,location:width/w),.init(color:.clear,location:width/w+0.1)],startPoint:.leading,endPoint:.trailing)
+                .ignoresSafeArea().allowsHitTesting(false)
             HStack(spacing:0) {
                 VStack(spacing:6) {
+                    if h > 475 {
                     HStack {
                         wordmark.resizable().scaledToFit().frame(height:min(76,row*0.97)).accessibilityLabel("Emu Karts")
                         Spacer()
-                        Text("DRIVER STUDIO").italic().tracking(1)
+                        Text("GARAGE").italic().tracking(1)
                     }.padding(.horizontal,8)
+                    }
                     if collection { rewards } else { paintShop(row) }
+                    if gamepad || (h > 435 && sessionKeyboard) || remote {
+                        Text(prompt).font(.system(size:min(row*0.25,19),weight:.bold))
+                            .lineLimit(1).minimumScaleFactor(0.65).padding(.vertical,8)
+                            .frame(maxWidth:.infinity).background(.black.opacity(0.76),in:RacePlate())
+                    }
                 }.frame(width:width)
                 Spacer()
                 VStack(alignment:.trailing) {
                     Button { command(.cancel) } label: {
-                        Label("Cancel",systemImage:"xmark").padding(.horizontal,18).frame(minHeight:44)
+                        Label(flow.focus == .category ? "Exit" : "Back",systemImage:"xmark").padding(.horizontal,18).frame(minHeight:44)
                             .background(.black.opacity(0.7),in:RacePlate())
                     }
                     Spacer()
-                    if !available { Text("Preview only").padding(6).background(.black.opacity(0.8)) }
-                    Button { command(.rotate) } label: {
-                        Label(rear ? "Front" : "Rear",systemImage:"rotate.3d").padding(.horizontal,18)
-                            .frame(minHeight:44).background(.black.opacity(0.7),in:RacePlate())
+                    if !collection && flow.focus != .exit {
+                        VStack(alignment:.trailing,spacing:3) {
+                            if flow.model != .venue && part != 16 {
+                                Text(flow.model.rawValue+" preview").font(.caption.bold())
+                            }
+                            Text(chosen.capitalized).italic().lineLimit(1)
+                            Text(status).font(.caption.bold()).foregroundStyle(Color.cyan).lineLimit(2)
+                        }.padding(12).background(.black.opacity(0.8),in:RacePlate())
+                    }
+                    if !collection && flow.focus != .exit && flow.focus != .rename {
+                        Button { command(.rotate) } label: {
+                            Label(flow.cockpit ? "Steer" : "Rotate",systemImage:gamepad ? "x.circle" : flow.cockpit ? "steeringwheel" : "rotate.3d").padding(.horizontal,18)
+                                .frame(minHeight:44).background(.black.opacity(0.7),in:RacePlate())
+                        }
                     }
                 }
-            }.padding(.horizontal,w*0.03).padding(.vertical,max(5,h*0.045))
+            }.padding(.horizontal,w*0.03).padding(.vertical,max(0,(h-330)*0.06))
                 .font(.system(size:row*0.31,weight:.heavy)).foregroundStyle(Color.racingCream)
         }.background(Color.base.ignoresSafeArea()).buttonStyle(.plain).environment(\.colorScheme,.dark).tint(Color.racingOrange)
         #if os(macOS)
-        .onAppear { session?.studioCommand = command }
+        .onAppear {
+            session?.nav.waitForNewDirection(session?.previousPad ?? PadState())
+            session?.studioCommand = command
+        }
         .onDisappear { session?.studioCommand = nil }
+        #elseif os(tvOS)
+        .remoteSurface(confirm:{ command(.accept) },move:{ command(.move($0,$1)) })
+        .onPlayPauseCommand { command(.rotate) }
+        .onExitCommand { command(.cancel) }
         #else
         .modifier(PadMenu(editingLook:true) { key in
             switch key {
-            case .previous: command(.part(-1))
-            case .next: command(.part(1))
-            case .shorter: command(.number(-1))
-            case .longer: command(.number(1))
-            case .colourLeft: command(.colour(-1))
-            case .colourRight: command(.colour(1))
+            case .finish: command(.finish)
+            case .previousPart: command(.cycle(-1))
+            case .nextPart: command(.cycle(1))
+            case .previous: command(.move(0,-1))
+            case .next: command(.move(0,1))
+            case .shorter: command(.group(-1))
+            case .longer: command(.group(1))
+            case .colourLeft: command(.move(-1,0))
+            case .colourRight: command(.move(1,0))
             case .difficulty: command(.rotate)
             case .studio: command(.unlocks)
-            case .accept: command(.equip)
+            case .accept: command(.accept)
             case .back: command(.cancel)
             default: break
             }
         })
         #endif
-        #endif
     }
     var body: some View {
         studioContent.task {
             guard !review else { return }
-            course = await Task.detached { Course(track:Circuit(.hindmarsh),.electric,versus:.electric,previewOnly:true) }.value
+            let selected = site, model = vehicle
+            course = await Task.detached {
+                Course(studio:selected.circuit(reverse:false,terrain:nil),vehicle:model)
+            }.value
             await store.discover()
         }
     }
@@ -579,11 +1464,19 @@ struct DriverStudio: View {
 
 #if os(iOS) || os(tvOS)
 import MetalKit
-private struct StudioDisplay: UIViewRepresentable {
+struct StudioDisplay: UIViewRepresentable {
     let scene: Scene
+    var prepared: MetalRenderer? = nil
     final class Display: MTKView {
         var renderer: MetalRenderer?
         var scene: Scene?
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard !autoResizeDrawable, bounds.width > 0, bounds.height > 0 else { return }
+            let scale = min(traitCollection.displayScale,1440/bounds.width)
+            let size = CGSize(width:floor(bounds.width*scale),height:floor(bounds.height*scale))
+            if drawableSize != size { drawableSize = size }
+        }
         override func draw(_ rect: CGRect) {
             guard let renderer, let scene, let target = currentDrawable else { return }
             _ = renderer.render(scene,to:target.texture,drawable:target,quality:.performance)
@@ -592,50 +1485,18 @@ private struct StudioDisplay: UIViewRepresentable {
     func makeUIView(context: Context) -> Display {
         let gpu = MTLCreateSystemDefaultDevice()
         let view = Display(frame:.zero,device:gpu)
-        if let gpu { view.renderer = try? MetalRenderer(gpu) }
+        if let prepared {
+            view.renderer = prepared
+            view.autoResizeDrawable = false
+        } else if let gpu { view.renderer = try? MetalRenderer(gpu) }
         view.isPaused = true
         view.enableSetNeedsDisplay = true
         return view
     }
     func updateUIView(_ view: Display,context: Context) {
         view.scene = scene
-        view.renderer?.resetHistory()
+        if prepared == nil { view.renderer?.resetHistory() }
         view.setNeedsDisplay()
-    }
-}
-#endif
-
-#if os(tvOS)
-extension DriverStudio {
-    private var televisionStudio: some View {
-        HStack(spacing:48) {
-            VStack(spacing:16) {
-                Text("DRIVER STUDIO").font(.title.bold().italic())
-                TextField("Driver name",text:$draft.name)
-                    .onChange(of:draft.name) { _,name in draft.name = String(name.prefix(18)) }
-                HStack {
-                    TVAction(title:"−") { command(.number(-1)) }
-                    Text("#\(draft.number)").monospacedDigit()
-                    TVAction(title:"+") { command(.number(1)) }
-                }
-                TVAction(title:"Part",value:Self.parts[part]) { command(.part(1)) }
-                HStack {
-                    TVAction(title:"‹") { command(.colour(-1)) }
-                    Text(chosen.capitalized).frame(width:245)
-                    TVAction(title:"›") { command(.colour(1)) }
-                }
-                TVAction(title:rear ? "Front view" : "Rear view") { command(.rotate) }
-                TVAction(title:available ? "Equip" : "Preview only") { command(.equip) }.disabled(!available)
-                TVAction(title:"Cancel") { leave() }
-            }.frame(width:560)
-            VStack {
-                if let course { StudioDisplay(scene:preview(course)) } else { ProgressView() }
-                Text("Clean circuits   \(stamps.count)   /   \(GameFeatures.candidates.count)").bold()
-                TVAction(title:"Restore purchases") { Task { await store.restore() } }.disabled(store.busy)
-                if !store.message.isEmpty { Text(store.message).font(.caption) }
-            }
-        }.padding(36).foregroundStyle(Color.racingCream).background(Color.base.ignoresSafeArea())
-            .onExitCommand { leave() }
     }
 }
 #endif

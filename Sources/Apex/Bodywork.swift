@@ -1,3 +1,4 @@
+import Optics
 import Foundation
 import simd
 import RacingCore
@@ -100,7 +101,7 @@ extension Mesh {
             // The GPU projects xyz. Its fourth component can carry a pair of half
             // precision garment coordinates without widening every scenery vertex.
             func coordinates(_ u: Float,_ v: Float) -> Float {
-                Float(bitPattern:UInt32(Float16(u).bitPattern) | UInt32(Float16(v).bitPattern)<<16)
+                Float(bitPattern:UInt32(halfBits(u)) | UInt32(halfBits(v))<<16)
             }
             let circumference = 2*Float.pi*(rings[rings.count/2].u+rings[rings.count/2].v)/2
             for j in rings.indices {
@@ -183,6 +184,15 @@ extension Mesh {
             tube(face,face+axle*0.011,radius*0.12,graphite,6)
             return
         }
+        // Rolled rim bead, inset wheel well and a small valve indexed to
+        // actual wheel travel. Leave the historical hire wheel untouched.
+        if radius < 0.20 {
+            let lip = [(Float(-0.010),Float(0.535)),(0.002,0.545),(0.005,0.53),(0.005,0.496),(-0.006,0.475)]
+            shell(lip.map { Ring(face+axle*$0.0,radius*$0.1,radius*$0.1) },tangent,up,alloy,0.68,32)
+            let angle = travel/radius+Float.pi/6
+            let valve = face+(tangent*sin(angle)+up*cos(angle))*radius*0.42
+            tube(valve,valve+axle*0.013,0.004,rubber,6)
+        }
         tube(face-axle*0.012,face,radius*0.52,alloy,32,material:12)
         let hubFirst = vertices.count
         tube(face,face+axle*0.003,radius*0.47,carbon,28)
@@ -197,7 +207,7 @@ extension Mesh {
                 let d = (P(p.x,p.y,p.z)-center)/radius
                 let t = V(dot(d,v),dot(d,u))
                 let q = V(dot(t,unit(phase)),dot(t,unit(phase+Float.pi/2)))
-                vertices[index].position.w = Float(bitPattern:UInt32(Float16(q.x).bitPattern) | UInt32(Float16(q.y).bitPattern)<<16)
+                vertices[index].position.w = Float(bitPattern:UInt32(halfBits(q.x)) | UInt32(halfBits(q.y))<<16)
                 vertices[index].normal = Q(blur,0,0,0)
                 vertices[index].color.w = 21
             }
@@ -219,7 +229,7 @@ extension Mesh {
 
     /// Sweep the vinyl boundaries as part of the skin. The creases and
     /// graphics share vertices, including where the pod tapers into its nose.
-    func paintedPanel(_ rings: [Ring],_ u: P,_ v: P,_ paint: P,mirror: Bool = false,wrap: KartWrap = .classic) {
+    func paintedPanel(_ rings: [Ring],_ u: P,_ v: P,_ paint: P,mirror: Bool = false,wrap: KartVinyl = .classic) {
         let axes = simd_float3x3(columns:(right,forward,up))*rotation
         var rows = [[Vertex]]()
         var bandColors = [P]()
@@ -250,22 +260,24 @@ extension Mesh {
                     let long = point(rings[min(j+1,rings.count-1)],d)-point(rings[max(0,j-1)],d)
                     let raw = cross(tangent,long)
                     let n = normalize(raw)*(dot(raw,surface-ring.center)<0 ? Float(-1) : 1)
-                    row.append(Vertex(position:Q(world(surface),1),color:.zero,normal:Q(axes*n,0.76)))
+                    row.append(Vertex(position:Q(world(surface),1),color:.zero,normal:Q(axes*n,wrap.finish?.shine ?? 0.76)))
                     if j == 0 { bandColors.append(cuts[k].1) }
                 }
             }
             rows.append(row)
         }
+        let wrapStart = vertices.count
         for j in 1..<rows.count {
             for i in bandColors.indices {
                 let k = (i+1)%bandColors.count
-                let tint = Q(wrap.panel(paint,bandColors[i],band:i/3,row:j),0)
+                let tint = Q(bandColors[i],0)
                 for var vert in [rows[j-1][i],rows[j-1][k],rows[j][k],rows[j][k],rows[j][i],rows[j-1][i]] {
                     vert.color = tint
                     vertices.append(vert)
                 }
             }
         }
+        printVinyl(from:wrapStart,wrap:wrap,paint:paint,excluding:[carbon])
         for j in [0,rows.count-1] {
             let center = Vertex(position:Q(world(rings[j].center),1),color:Q(graphite,0))
             for i in bandColors.indices {
@@ -284,7 +296,20 @@ extension Mesh {
         tube(tip+normal*0.002,tip+normal*0.0023,0.0028,carbon,6)
     }
 
-    func sidePod(_ side: Float,_ paint: P,wrap: KartWrap = .classic) {
+    func sidePod(_ side: Float,_ paint: P,wrap: KartVinyl = .classic,vehicle: Vehicle = .electric) {
+        // Competition pods taper inboard at the rear, exposing the axle and wheels.
+        if vehicle == .two {
+            let profile: [(Float,Float,Float,Float,Float)] = [
+                (-0.32,0.49,0.15,0.072,0.044),(-0.26,0.52,0.16,0.125,0.078),
+                (-0.12,0.54,0.17,0.16,0.099),(0.09,0.54,0.18,0.161,0.11),
+                (0.19,0.53,0.173,0.15,0.10),(0.29,0.49,0.14,0.10,0.057),
+                (0.315,0.47,0.13,0.072,0.035)]
+            let pod = profile.map { Ring(P(side*$0.1,$0.0,$0.2),$0.3,$0.4,0.63) }
+            paintedPanel(pod,across*side,up,paint,wrap:wrap)
+            for y: Float in [-0.12,0.09] { panelFastener(P(side*0.70,y,0.18),normal:across*side) }
+            pipe([P(side*0.32,-0.25,0.1),P(side*0.50,-0.22,0.1),P(side*0.54,0.23,0.1),P(side*0.32,0.26,0.1)],0.015,steel)
+            return
+        }
         let sections: [(Float,Float,Float,Float,Float)] =
             [(-0.351,0.543,0.164,0.109,0.063),(-0.33,0.545,0.17,0.141,0.089),
              (-0.245,0.55,0.179,0.16,0.111),(-0.15,0.55,0.18,0.16,0.114),
@@ -295,6 +320,15 @@ extension Mesh {
         for y: Float in [-0.20,0.075] {
             panelFastener(P(side*(y<0 ? 0.708 : 0.700),y,0.193),normal:across*side)
         }
+        if vehicle == .four || vehicle == .rt8 {
+            // Replaceable wraparound rub rail with captive end fixings.
+            let z: Float = vehicle == .rt8 ? 0.128 : 0.15
+            let rail = [P(side*0.61,-0.35,z),P(side*0.682,-0.27,z),P(side*0.705,-0.15,z),
+                        P(side*0.695,0.13,z),P(side*0.66,0.26,z),P(side*0.60,0.32,z)]
+            shell(rail.map { Ring($0,0.017,0.035,0.54) },across*side,up,rubber,0.23,16)
+            for pt in rail[2...3] { panelFastener(pt+across*side*0.017,normal:across*side) }
+            return
+        }
         // Slotted, recessed rub plate on the outer flank.
         let inset = P(side*0.706,-0.108,0.173)
         mould(inset,P(0.014,0.158,0.040),carbon,0.65,0.18)
@@ -304,7 +338,7 @@ extension Mesh {
         }
     }
 
-    func bumpers(_ paint: P,_ braking: Bool,number: Int,wrap: KartWrap = .classic) {
+    func bumpers(_ paint: P,_ braking: Bool,number: Int,wrap: KartVinyl = .classic) {
         // Wrap the bumper around the rear tyres, with separate inserts,
         // brackets, reflectors and an inset central number board.
         for s: Float in [-1,1] {
@@ -316,10 +350,12 @@ extension Mesh {
                 (0.656,-0.749,0.174,0.053,0.088),(0.697,-0.701,0.17,0.04,0.067),
                 (0.704,-0.67,0.17,0.02,0.04)]
             let rear = path.map { Ring(P($0.0*s,$0.1,$0.2),$0.3,$0.4,0.52) }
-            shell(rear,along,up,graphite,0.28,24) { j,i in
-                if (11...13).contains(i) && j>0 && j<7 { return wrap.panel(paint,paint,band:i,row:j) }
+            let rearStart = vertices.count
+            shell(rear,along,up,graphite,0.28,24,pattern: { j,i in
+                if (11...13).contains(i) && j>0 && j<7 { return paint }
                 return i>15 ? carbon : graphite
-            }
+            })
+            printVinyl(from:rearStart,wrap:wrap,paint:paint,excluding:[carbon,graphite,graphite*0.82])
             mould(P(0.522*s,-0.87,0.191),P(0.129,0.025,0.045),carbon)
             for j in -3...3 {
                 let x = (0.518+Float(j)*0.015)*s
@@ -335,8 +371,8 @@ extension Mesh {
 
         }
         mould(P(0,-0.877,0.211),P(0.315,0.057,0.232),carbon,0.4)
-        mould(P(0,-0.906,0.213),P(0.284,0.023,0.198),rgb(0xffdf46),0.32)
-        word(String(number),P(0,-0.919,0.203),0.138,carbon)
+        mould(P(0,-0.906,0.213),P(0.284,0.023,0.198),wrap.board?.base ?? rgb(0xffdf46),0.32)
+        word(String(number),P(0,-0.919,0.203),0.138,wrap.board?.digits ?? carbon)
         for x: Float in [-0.12,0.12] {
             tube(P(x,-0.917,0.285),P(x,-0.923,0.285),0.009,steel,8)
         }
@@ -413,7 +449,7 @@ extension Mesh {
         ventilatedBrake()
     }
 
-    func helmet(_ paint: P, scale: Float,primary: P = rgb(0xf4f6fc)) {
+    func helmet(_ paint: P, scale: Float,primary: P = rgb(0xf4f6fc), tint: VisorTint = .smoke, graphic: HelmetGraphic = .classic, style: HelmetShell = .club) {
         let profile: [(Float,Float,Float,Float)] = [
             (-0.168,0.113,0.149,0.046),(-0.157,0.136,0.182,0.039),
             (-0.147,0.141,0.193,0.032),(-0.132,0.147,0.199,0.027),
@@ -425,33 +461,192 @@ extension Mesh {
             (0.119,0.143,0.161,0),(0.14,0.123,0.139,0),
             (0.157,0.10,0.11,0),(0.171,0.071,0.082,0),
             (0.18,0.041,0.048,0),(0.183,0.011,0.011,0)]
-        let rings = profile.map { Ring(P(0,$0.3,$0.0)*scale,$0.1*scale,$0.2*scale) }
-        let visor = rgb(0x0d2534)
+        // Keep the neck opening and visor pivots registered to the same rig.
+        let rings = profile.map { section -> Ring in
+            var (z,x,y,centre) = section
+            let crown = clamp((z-0.062)/0.12)
+            let chin = clamp((-z-0.06)/0.065)
+            switch style {
+            case .club: break
+            case .aero:
+                let tail = max(0,1-abs(z-0.099)/0.052)*0.032
+                centre -= tail
+                y += tail
+                z -= crown*0.012
+            case .touring:
+                x *= 1+crown*0.11
+                z += crown*0.013
+                centre -= chin*0.012
+            case .sprint:
+                x *= 1-chin*0.09
+                centre += chin*0.016
+                y += chin*0.013
+                z -= crown*crown*0.017
+            }
+            return Ring(P(0,centre,z)*scale,x*scale,y*scale)
+        }
+        let visor = tint.lens
         let shellStart = vertices.count
-        shell(rings,across,along,white,0.8,64) { j,i in
+        shell(rings,across,along,white,0.8,64,pattern: { j,i in
             let distance = min(abs(Float(i)-47.5),abs(Float(i)-15.5))
             if j<2 { return carbon }
-            if (6...10).contains(j) && (1...30).contains(i) { return visor }
+            if (6...10).contains(j) && (1...30).contains(i) { return rgb(0x090d10) }
+            if (1...30).contains(i) && (j == 5 || j == 11) { return carbon }
+            if style == .aero && j == 13 && i >= 32 { return carbon }
+            if style == .sprint && (3...4).contains(j) && (13...18).contains(i) && i%2 == 0 { return graphite }
+            switch graphic {
+            case .falcon:
+                return j >= 14 && distance < 4 ? paint : primary
+            case .halo:
+                if j >= 15 || j == 3 { return white }
+                if j == 11 || j == 14 { return carbon }
+                return j >= 12 || j < 5 ? paint : primary
+            case .comet:
+                if distance < 4 && j >= 12 { return white }
+                return distance < 6 ? paint : primary
+            case .rally:
+                if distance < 2 { return paint }
+                if distance < 3 || j == 4 { return white }
+                if distance < 5 || j < 4 { return carbon }
+                return primary
+            case .solid: return primary
+            case .check: return (3...12).contains(j) && (i/4+j/2)%2 == 0 ? paint : primary
+            case .twin: return (2...5).contains(distance) || j == 3 ? paint : primary
+            case .classic: break
+            }
             if distance<2 { return carbon }
             if distance<3 || j==4 || j==10 { return paint }
             if j==5 || j==9 { return graphite }
             if (6...8).contains(j) { return paint }
             if j<4 { return graphite }
             return primary
+        })
+        if let sweep = graphic.sweep(primary:primary,paint:paint) {
+            // Each shell quad is two triangles. Clip the sweeps in ring space,
+            // retaining surface normals and keeping clear of the visor gasket.
+            let ink = sweep.inks, cuts = sweep.cuts
+            let source = Array(vertices[shellStart...])
+            vertices.removeSubrange(shellStart...)
+            let corners = [(0,0),(1,0),(1,1),(1,1),(0,1),(0,0)]
+            for n in stride(from:0,to:source.count,by:3) {
+                let j = n/384, i = (n/6)%64
+                if j < 2 || j >= sweep.limit || ((1...30).contains(i) && j >= 5 && j <= 11)
+                    || (style == .sprint && j <= 4 && (13...18).contains(i)) {
+                    vertices.append(contentsOf:source[n...n+2])
+                    continue
+                }
+                var poly = [VinylPoint]()
+                for k in n...n+2 {
+                    let (x,y) = corners[k%6]
+                    let side = Float(min(abs(i+x-48),abs(i+x-16)))
+                    let u = sweep.coordinate(Float(j+y),side)
+                    poly.append(VinylPoint(v:source[k],uv:V(u,0)))
+                }
+                for b in ink.indices {
+                    let (face,rest) = b < cuts.count ? partition(poly,0,cuts[b]) : (poly,[])
+                    if face.count >= 3 {
+                        for tri in 2..<face.count {
+                            for index in [0,tri-1,tri] {
+                                var vertex = face[index].v
+                                vertex.color = Q(ink[b],0)
+                                vertices.append(vertex)
+                            }
+                        }
+                    }
+                    poly = rest
+                    if poly.isEmpty { break }
+                }
+            }
         }
-        for i in shellStart..<vertices.count {
-            let c = vertices[i].color
-            if P(c.x,c.y,c.z) == visor { vertices[i].color.w = 20 }
+        // Build the inlet lips and extraction slots on the actual shell.
+        // A fixed rear vent position disappears into the long Aero tail.
+        func surface(_ j: Int, _ index: Int, _ rise: Float) -> P {
+            let r = rings[j], d = unit(Float(index)*Float.pi/32)
+            return r.center + P(d.x*(r.u+rise*scale),d.y*(r.v+rise*scale),0)
+        }
+        // Moulded shield over the rubber opening. The top edge drops at
+        // the pivots, while the lower edge rises to clear the cheek pieces.
+        // Follow each shell loft instead of intersecting a generic sphere.
+        let axes = simd_float3x3(columns:(right,forward,up))*rotation
+        let brow = style == .touring ? Float(0.006) : 0.002
+        let bow: Float = style == .sprint ? 0.012 : 0.008
+        func shield(_ i: Int) -> [Vertex] {
+            let theta = Float(i)*Float.pi/32
+            let arc = unit(theta), nearPin = pow(abs(arc.x),6)
+            let depth = 0.004 + bow*arc.y*arc.y
+            var column = [Vertex]()
+            for j in 6...11 {
+                let t = Float(j-6)/5
+                let rise = depth + 0.003*sin(t*Float.pi)
+                let cheek = 0.029*nearPin*(1-2*t)
+                let lower = style == .aero ? -0.006*arc.y*arc.y*(1-t) : 0
+                let point = surface(j,i,rise) + up*((cheek+lower-brow*t)*scale)
+                let normal = normalize(P(arc.x,arc.y*0.87,(t-0.5)*0.45))
+                column.append(Vertex(position:Q(world(point),1),color:Q(visor,20),normal:Q(axes*normal,0.96)))
+            }
+            return column
+        }
+        var edge = shield(1)
+        for i in 1...30 {
+            let next = shield(i+1)
+            for j in 0..<5 {
+                let a = edge[j], b = next[j], c = next[j+1], d = edge[j+1]
+                vertices.append(contentsOf:[a,b,c,c,d,a])
+            }
+            // The rolled lip closes the physical gap around the opening.
+            for j in [0,5] {
+                let rim = j == 0 ? carbon : graphite
+                let a = edge[j], b = next[j]
+                let c = surface(j+6,i+1,0.0005), d = surface(j+6,i,0.0005)
+                let v = Vertex(position:Q(world(c),1),color:Q(rim,0))
+                let w = Vertex(position:Q(world(d),1),color:Q(rim,0))
+                let x = Vertex(position:a.position,color:Q(rim,0))
+                let y = Vertex(position:b.position,color:Q(rim,0))
+                vertices.append(contentsOf:[x,y,v,v,w,x])
+            }
+            if i == 1 || i == 30 {
+                let end = i == 1 ? edge : next
+                let index = i == 1 ? 1 : 31
+                for j in 0..<5 {
+                    let a = Vertex(position:end[j].position,color:Q(carbon,0))
+                    let b = Vertex(position:end[j+1].position,color:Q(carbon,0))
+                    let c = Vertex(position:Q(world(surface(j+7,index,0)),1),color:Q(carbon,0))
+                    let d = Vertex(position:Q(world(surface(j+6,index,0)),1),color:Q(carbon,0))
+                    vertices.append(contentsOf:[a,b,c,c,d,a])
+                }
+            }
+            edge = next
+        }
+        // Captive tear-off pins sit outside the field of view.
+        for i in [5,27] {
+            let ray = unit(Float(i)*Float.pi/32)
+            let base = surface(9,i,0.006+bow*ray.y*ray.y)
+            let axis = P(ray.x,ray.y,0)*scale
+            tube(base,base+axis*0.005,0.009*scale,carbon,12)
+            tube(base+axis*0.005,base+axis*0.007,0.005*scale,alloy,12)
+        }
+        func vent(_ j: Int,_ start: Int,_ count: Int) {
+            for i in start..<(start+count) {
+                let a = surface(j,i,0.001), b = surface(j,i+1,0.001)
+                let c = surface(j+1,i+1,0.001), d = surface(j+1,i,0.001)
+                let l = surface(j+1,i,0.007), r = surface(j+1,i+1,0.007)
+                quad(a,b,c,d,rgb(0x090c10))
+                quad(d,c,r,l,graphite)
+                quad(l,r,c+up*0.005*scale,d+up*0.005*scale,carbon)
+                if i == start { tri(a,d,l,graphite) }
+                if i == start+count-1 { tri(b,r,c,graphite) }
+            }
         }
         for side: Float in [-1,1] {
             let pin = P(side*0.178,0,0.012)*scale
-            tube(pin,pin+across*side*0.008,0.029*scale,carbon,18)
-            tube(pin+across*side*0.008,pin+across*side*0.01,0.016*scale,alloy,12)
-            for i in 0..<3 {
-                let z = 0.069+Float(i)*0.012
-                let y = -0.187+Float(i)*0.006
-                tube(P(0.042*side,y,z)*scale,P(0.081*side,y+0.018,z+0.006)*scale,0.004*scale,carbon,7)
-            }
+            let axis = across*side*scale
+            tube(pin,pin+axis*0.008,0.029*scale,carbon,18)
+            tube(pin+axis*0.008,pin+axis*0.010,0.016*scale,alloy,12)
+            tube(pin+axis*0.010,pin+axis*0.011,0.008*scale,graphite,6)
+            let n = side > 0 ? 1 : -1
+            vent(3,16+n*2-1,2)
+            vent(12,48+n*4-2,4)
+            if style == .sprint || style == .aero { vent(13,16+n*4-1,2) }
         }
     }
 
@@ -461,9 +656,9 @@ extension Mesh {
             (0.295,-0.127,0.237,0.23),(0.39,-0.167,0.235,0.19),
             (0.478,-0.224,0.21,0.13),(0.497,-0.243,0.196,0.104)]
         let rings = sections.map { Ring(P(0,$0.1,$0.0),$0.2,$0.3,0.72) }
-        shell(rings,across,along,carbon,0.31,32,garment:.cloth) { j,i in
+        shell(rings,across,along,carbon,0.31,32,garment:.cloth,pattern: { j,i in
             j==4 ? graphite : (i==19 || i==28 ? rgb(0x363c48) : carbon)
-        }
+        })
         for s: Float in [-1,1] {
             tube(P(0.29*s,-0.46,0.144),P(0.18*s,-0.315,0.43),0.012,alloy)
             let stud = P(0.172*s,-0.314,0.43)
@@ -500,11 +695,11 @@ extension Mesh {
         }
         let fairing = [Ring(P(0,0.43,0.39),0.14,0.068,0.63),Ring(P(0,0.53,0.37),0.16,0.065,0.65),
                        Ring(P(0,0.79,0.26),0.14,0.062,0.62),Ring(P(0,0.87,0.207),0.123,0.046)]
-        shell(fairing,across,up,white,0.6) { j,i in
+        shell(fairing,across,up,white,0.6,pattern: { j,i in
             if i > 12 { return graphite }
             if i < 4 || i > 8 { return j == 0 ? scarlet : blue }
             return white
-        }
+        })
     }
 
     // Four webbing straps meet at the buckle on the seated driver's lap.
@@ -521,5 +716,214 @@ extension Mesh {
             box(chest+up*0.007,P(0.045,0.018,0.032),alloy)
         }
         mould(buckle,P(0.065,0.035,0.054),rgb(0xaf392d))
+    }
+}
+
+// Cut the same vector art through every paintable panel in kart space.
+// Clipping the existing triangles keeps colour edges sharp at any zoom and
+// avoids a texture fetch. The shell cache retains the tessellated result.
+extension KartVinyl {
+    struct Artwork {
+        let axis: P
+        let pitch: Float
+        let ends: [Float]
+        let inks: [P]
+        let checks: Bool
+        // Mirror across the chassis centreline before clipping the colour bands.
+        var fold: Float = 0
+        var diamond = false
+        // Lateral breaks in metres. Each slope change is cut into the
+        // panel before projecting so a dart keeps its point across seams.
+        var darts: [(Float,Float)] = []
+        func coordinate(_ uv: V) -> Float {
+            let side = abs(uv.y)
+            var u = (diamond ? abs(uv.x) : uv.x) + side*fold
+            for (edge,slope) in darts { u += max(0,side-edge)*slope }
+            return u
+        }
+        func ink(_ index: Int, _ row: Int) -> P {
+            if checks && index < 2 { return inks[(index + (row & 1)) % 2] }
+            return inks[index]
+        }
+        func sample(_ p: P) -> P {
+            let u = coordinate(V(dot(axis,p)/pitch,p.x))
+            let index = ends.firstIndex { u-floor(u) < $0 } ?? ends.count
+            return ink(index,Int(floor(p.y/0.11)))
+        }
+    }
+    func artwork(_ base: P) -> Artwork {
+        let dark = contrast, light = accent
+        func bars(_ axis: P,_ pitch: Float,_ ends: [Float],_ inks: [P]) -> Artwork {
+            Artwork(axis:axis,pitch:pitch,ends:ends,inks:inks,checks:false)
+        }
+        switch style {
+        case .talon:
+            // Three swept feathers climbing out over the front guards.
+            return Artwork(axis:P(0,1,0.42),pitch:0.91,ends:[0.17,0.21,0.42,0.455,0.53,0.57,0.61,0.63],
+                inks:[dark,light,base,dark,base,light,base,light,dark],checks:false,fold:1.55,
+                darts:[(0.29,-2.7),(0.38,3.25)])
+        case .prism:
+            return Artwork(axis:P(0,1,0.12),pitch:0.69,ends:[0.26,0.32,0.53,0.71,0.74],
+                inks:[base,light,dark,dark*0.54+base*0.46,light,base],checks:false,fold:1.85,diamond:true,
+                darts:[(0.23,-3.7),(0.43,3.7)])
+        case .flash:
+            return Artwork(axis:P(0,-1,1.5),pitch:1.14,ends:[0.14,0.19,0.25,0.47,0.56,0.59],
+                inks:[base,dark,base,dark,light,dark,base],checks:false,fold:1.64,
+                darts:[(0.33,-5.2),(0.395,5.65)])
+        case .crest:
+            // A centre spine opens into twin coach lines around each pod.
+            return Artwork(axis:P(0,1,-1),pitch:1.65,ends:[0.095,0.12,0.185,0.215,0.34,0.38,0.41,0.43],
+                inks:[base,light,rgb(0xffad32),light,dark,light,base,light,base],checks:false,fold:-0.34,diamond:true,
+                darts:[(0.31,1.22)])
+        case .classic: return bars(P(1,0,0.53),0.51,[0.46,0.51,0.69,0.74],[base,light,dark,light,base])
+        case .stealth: return bars(P(1,-0.67,1),0.67,[0.5,0.52,0.59,0.81],[dark,light,dark,base,dark])
+        case .chequer: return Artwork(axis:P(1,0.22,0.85),pitch:0.23,ends:[0.47,0.94],inks:[base,dark,light],checks:true)
+        case .sunset: return bars(P(1,0.65,0.68),0.78,[0.20,0.27,0.36,0.39,0.45,0.47,0.50],
+                                 [dark,light,rgb(0xffbe42),dark,light,dark,light,base])
+        case .apex: return bars(P(1,1.32,0.62),0.74,[0.13,0.16,0.34,0.38,0.87],[light,dark,base,light,dark,base])
+        case .coast: return bars(P(-0.43,1,1.7),0.88,[0.43,0.49,0.52,0.55,0.73],[base,light,base,light,dark,base])
+        case .pulse: return bars(P(1,-1.8,0.8),0.57,[0.11,0.14,0.20,0.24,0.28,0.38],[dark,base,dark,base,dark,light,base])
+        case .sprint: return bars(P(1,0.18,-1.1),0.65,[0.31,0.43,0.49,0.61,0.65],[base,dark,light,dark,light,base])
+        }
+    }
+}
+
+private func partition(_ poly: [VinylPoint],_ axis: Int,_ cut: Float) -> ([VinylPoint],[VinylPoint]) {
+    var low = [VinylPoint](), high = [VinylPoint]()
+    guard var a = poly.last else { return (low,high) }
+    for b in poly {
+        if (a.uv[axis] < cut) != (b.uv[axis] < cut) {
+            let p = a.split(to:b,axis:axis,at:cut)
+            low.append(p); high.append(p)
+        }
+        if b.uv[axis] < cut { low.append(b) } else { high.append(b) }
+        a = b
+    }
+    return (low,high)
+}
+
+private struct VinylPoint {
+    var v: Vertex
+    var uv: V
+    func split(to b: Self,axis: Int,at cut: Float) -> Self {
+        let t = (cut-uv[axis])/(b.uv[axis]-uv[axis])
+        var point = self
+        point.v.position += (b.v.position-v.position)*t
+        point.v.normal += (b.v.normal-v.normal)*t
+        point.uv += (b.uv-uv)*t
+        point.uv[axis] = cut
+        return point
+    }
+}
+
+extension Mesh {
+    func printVinyl(from start: Int, wrap: KartVinyl, paint: P, excluding: [P]) {
+        guard wrap.custom, vertices.count > start else { return }
+        let art = wrap.artwork(paint)
+        let source = Array(vertices[start...])
+        vertices.removeSubrange(start...)
+        func point(_ v: Vertex) -> VinylPoint {
+            let d = P(v.position.x,v.position.y,v.position.z)-origin
+            let local = rotation.transpose*(P(dot(d,right),dot(d,forward),d.z)-translation)
+            return VinylPoint(v:v,uv:V(dot(local,art.axis)/art.pitch,art.fold == 0 ? local.y/0.11 : local.x))
+        }
+        func emit(_ polygon: [VinylPoint],_ ink: P) {
+            guard polygon.count >= 3 else { return }
+            for i in 2..<polygon.count {
+                for k in [0,i-1,i] {
+                    var v = polygon[k].v
+                    v.color = Q(ink,0)
+                    v.normal.w = wrap.finish?.shine ?? 0.42
+                    vertices.append(v)
+                }
+            }
+        }
+        func band(_ poly: [VinylPoint],_ row: Int) {
+            guard poly.count >= 3 else { return }
+            var rest = poly
+            let u = poly.map { $0.uv.x }
+            let lo = u.min()!, hi = u.max()!
+            for repeatIndex in Int(floor(lo))...Int(floor(hi)) {
+                for i in art.inks.indices {
+                    let cut = Float(repeatIndex)+(i < art.ends.count ? art.ends[i] : 1)
+                    if cut <= lo { continue }
+                    if cut >= hi { emit(rest,art.ink(i,row)); return }
+                    let pair = partition(rest,0,cut)
+                    emit(pair.0,art.ink(i,row)); rest = pair.1
+                }
+            }
+        }
+        for i in stride(from:0,to:source.count,by:3) {
+            let c = source[i].color
+            let triangle = source[i...i+2]
+            if excluding.contains(P(c.x,c.y,c.z)) { vertices.append(contentsOf:triangle); continue }
+            var poly = triangle.map(point)
+            if art.fold != 0 {
+                // Splitting first keeps sharp tips even on long, sparse panels.
+                let sides = partition(poly,1,0)
+                for side in [sides.0,sides.1] where side.count >= 3 {
+                    let pieces = art.diamond ? partition(side,0,0) : (side,[])
+                    for piece in [pieces.0,pieces.1] where piece.count >= 3 {
+                        var outer = piece.map { VinylPoint(v:$0.v,uv:V($0.uv.x,abs($0.uv.y))) }
+                        func stripe(_ face: [VinylPoint]) {
+                            guard face.count >= 3 else { return }
+                            band(face.map { VinylPoint(v:$0.v,uv:V(art.coordinate($0.uv),0)) },0)
+                        }
+                        for (edge,_) in art.darts {
+                            let pair = partition(outer,1,edge)
+                            stripe(pair.0)
+                            outer = pair.1
+                        }
+                        stripe(outer)
+                    }
+                }
+                continue
+            }
+            if !art.checks { band(poly,0); continue }
+            let y = poly.map { $0.uv.y }
+            let first = Int(floor(y.min()!)), last = Int(floor(y.max()!))
+            for row in first..<last {
+                let pair = partition(poly,1,Float(row+1))
+                band(pair.0,row); poly = pair.1
+            }
+            band(poly,last)
+        }
+    }
+}
+
+// Unwrapped rear hemisphere, measured from the spine to each visor pivot.
+// The selector samples the same contours as the clipped shell triangles.
+extension HelmetGraphic {
+    struct Sweep {
+        let limit: Int
+        let cuts: [Float]
+        let inks: [P]
+        let coordinate: (Float,Float) -> Float
+    }
+    func sweep(primary: P,paint: P) -> Sweep? {
+        let black = rgb(0x101720), ivory = rgb(0xf6f5eb)
+        switch self {
+        case .falcon:
+            return Sweep(limit:13,cuts:[2.9,3.32,5.65,6.18,7.15,7.45],
+                         inks:[black,ivory,paint,black,paint,ivory,primary]) { ring,side in
+                ring - 0.48*side + max(0,side-11)*0.68
+            }
+        case .comet:
+            return Sweep(limit:13,cuts:[4.6,5.1,6.1,6.5,8.55,9.5,10],
+                         inks:[primary,ivory,paint,primary,paint,ivory,black,primary]) { ring,side in
+                ring + 0.32*side - 0.9*sin(side*0.32)
+            }
+        case .halo:
+            return Sweep(limit:15,cuts:[3.15,3.65,4.75,5.1,10.9,11.55,13.9,14.35],
+                         inks:[black,ivory,paint,black,primary,ivory,paint,black,ivory]) { ring,side in
+                ring + max(0,1-side/14)*max(0,1-abs(ring-10)/5)*3.4
+            }
+        case .rally:
+            return Sweep(limit:14,cuts:[1.85,2.6,4.25,5.0,5.55],
+                         inks:[paint,ivory,black,primary,paint,primary]) { ring,side in
+                side - max(0,9-ring)*0.83
+            }
+        default: return nil
+        }
     }
 }

@@ -4,6 +4,95 @@ import simd
 @testable import Apex
 
 final class DriverRigTests: XCTestCase {
+    func testDriverBracesThenReleasesWithoutMovingSeat() {
+        var state = DriverAttention()
+        func step(_ n: Int,_ load: Float) {
+            for _ in 0..<n {
+                let previous = state.brace
+                state.advance(1/120,road:load*0.4,speed:12,braking:1,overlap:nil,lateral:0,
+                              aggression:0.7,contacts:0,impulse:0,pan:0,lateralG:load,brakingG:max(0,load))
+                XCTAssertLessThan(abs(state.brace-previous),0.012)
+                XCTAssertLessThan(abs(state.brace),0.13)
+            }
+        }
+        step(1,1)
+        XCTAssertLessThan(abs(state.neckRoll),abs(state.brace))
+        step(90,1)
+        XCTAssertLessThan(state.brace,-0.10)
+        XCTAssertGreaterThan(state.dive,0.06)
+        var motion = Motion()
+        motion.lateral = 9.81
+        let left = Driver(motion,.electric,.neutral,attention:state)
+        step(90,-1)
+        motion.lateral = -9.81
+        let right = Driver(motion,.electric,.neutral,attention:state)
+        XCTAssertEqual(left.pivot,right.pivot)
+        XCTAssertLessThan(left.head.x,right.head.x-0.04)
+        step(120,0)
+        XCTAssertEqual(state.brace,0,accuracy:0.001)
+        XCTAssertEqual(state.neckRoll,0,accuracy:0.001)
+        XCTAssertEqual(state.dive,0,accuracy:0.001)
+    }
+
+    func testCornerAttentionOverlapAndRecovery() {
+        var gaze = DriverAttention()
+        func step(_ frames:Int,_ angle:Float,_ peer:Int?,_ brake:Float = 0,_ hits:Int = 0) {
+            for _ in 0..<frames {
+                gaze.advance(1/120,road:angle,speed:10,braking:brake,overlap:peer,lateral:-1.3,
+                             aggression:0.65,contacts:hits,impulse:8,pan:-1)
+                XCTAssertLessThanOrEqual(abs(gaze.velocity),2.7)
+                XCTAssertLessThanOrEqual(abs(gaze.yaw),0.6)
+            }
+        }
+        step(80,0.65,1)
+        XCTAssertGreaterThan(gaze.yaw,0.4)
+        XCTAssertGreaterThan(gaze.shoulder,0.04)
+        step(100,0,nil)
+        step(22,0,2)
+        XCTAssertLessThan(gaze.yaw,-0.24)
+        XCTAssertEqual(gaze.shoulder,0,accuracy:0.001)
+        step(300,0,2)
+        XCTAssertEqual(gaze.yaw,0,accuracy:0.001)
+        step(20,0,3,0.8)
+        XCTAssertGreaterThan(gaze.dive,0.025)
+        XCTAssertEqual(gaze.yaw,0,accuracy:0.001)
+        step(1,0,nil,0,1)
+        XCTAssertLessThan(gaze.kick,0.05)
+        XCTAssertGreaterThan(gaze.kick,0)
+        step(5,0,nil,0,1)
+        XCTAssertLessThan(gaze.bank,-0.08)
+        step(80,0,nil,0,1)
+        XCTAssertLessThan(gaze.kick,0.001)
+        XCTAssertEqual(gaze.dive,0,accuracy:0.001)
+    }
+
+    func testInstrumentFaceStaysLevelThroughLock() {
+        var reference = [P]()
+        for rim in KartRim.allCases {
+            for steering: Float in [0,-1,-0.5,0.5,1] {
+                let driver = Driver(Motion(),.electric,.neutral,steering:steering)
+                let mesh = Mesh()
+                mesh.kartWheel(driver.handwheel,driver,P(repeating:0.3),P(repeating:0.6),
+                               detailed:true,rim:rim,speed:12,elapsed:24.82)
+                let digits = mesh.vertices.filter { $0.color.w == 22 }.map { P($0.position.x,$0.position.y,$0.position.z) }
+                XCTAssertFalse(digits.isEmpty)
+                if reference.isEmpty { reference = digits }
+                XCTAssertEqual(digits,reference)
+            }
+        }
+    }
+
+    func testFingerContactMatchesAllRimProfiles() {
+        for rim in KartRim.allCases {
+            for i in -6...6 {
+                let p = rim.outline(i,segments:96)
+                if abs(p.z) < 0.068 {
+                    XCTAssertEqual(p.x,rim.gripX(at:p.z),accuracy:0.0001)
+                }
+            }
+        }
+    }
+
     func testPedalReachKeepsBothBonesRigid() {
         for side: Float in [-1,1] {
             for seat: Float in [-0.06,0,0.06] {
@@ -53,37 +142,39 @@ final class DriverRigTests: XCTestCase {
                     m.lateral = 10*load
                     m.torsoShift = load
                     m.braking = brake
-                    for side: Float in [-1,1] {
-                        var last: KartArm?, lastRoll: Float?
-                        for i in -240...240 {
-                            let t = Float(i)/240
-                            let driver = Driver(m,.rt8,.neutral,seatOffset:seat,steering:t)
-                            let wheel = KartSteeringPose(angle:Vehicle.rt8.handwheelAngle(input:t))
-                            let arm = driver.kartArm(side,wheel:wheel)
-                            let root = driver.pivot+driver.spine*P(side*0.023,0.015,0.363)
-                            XCTAssertEqual(distance(root,arm.shoulder),length(P(0.159,-0.042,0.008)),accuracy:0.00001)
-                            let roll = arm.cuffRoll(side,wheel:wheel)
-                            XCTAssertLessThan(abs(roll),1.32)
-                            if let lastRoll { XCTAssertLessThan(abs(lastRoll-roll),0.035) }
-                            lastRoll = roll
-                            let contact = wheel.axes.transpose*(arm.grip-KartSteeringPose.hub)
-                            let upper = arm.shoulder-arm.elbow, lower = arm.wrist-arm.elbow
-                            let palm = arm.grip-arm.wrist
-                            let degrees: Float = 180 / .pi
-                            let angle = acos(clamp(dot(normalize(upper),normalize(lower)),-1,1))*degrees
-                            let wrist = acos(clamp(dot(normalize(palm),normalize(lower)),-1,1))*degrees
-                            XCTAssertTrue(angle.isFinite && wrist.isFinite)
-                            minAngle = min(minAngle,angle)
-                            maxAngle = max(maxAngle,angle)
-                            bend = max(bend,wrist)
-                            let rest = driver.pivot+driver.spine*P(side*0.182,-0.027,0.371)
-                            protraction = max(protraction,distance(rest,arm.shoulder))
-                            lengthError = max(lengthError,abs(length(upper)-0.277),abs(length(lower)-0.262),
-                                              abs(length(palm)-0.077),distance(contact,P(side*0.162,0,0.022)))
-                            if let last {
-                                jump = max(jump,distance(last.elbow,arm.elbow),distance(last.wrist,arm.wrist))
+                    for rim in KartRim.allCases {
+                        for side: Float in [-1,1] {
+                            var last: KartArm?, lastRoll: Float?
+                            for i in -240...240 {
+                                let t = Float(i)/240
+                                let driver = Driver(m,.rt8,.neutral,seatOffset:seat,steering:t)
+                                let wheel = KartSteeringPose(angle:Vehicle.rt8.handwheelAngle(input:t),rim:rim)
+                                let arm = driver.kartArm(side,wheel:wheel)
+                                let root = driver.pivot+driver.spine*P(side*0.023,0.015,0.363)
+                                XCTAssertEqual(distance(root,arm.shoulder),length(P(0.159,-0.042,0.008)),accuracy:0.00001)
+                                let roll = arm.cuffRoll(side,wheel:wheel)
+                                XCTAssertLessThan(abs(roll),1.32)
+                                if let lastRoll { XCTAssertLessThan(abs(lastRoll-roll),0.035) }
+                                lastRoll = roll
+                                let contact = wheel.axes.transpose*(arm.grip-KartSteeringPose.hub)
+                                let upper = arm.shoulder-arm.elbow, lower = arm.wrist-arm.elbow
+                                let palm = arm.grip-arm.wrist
+                                let degrees: Float = 180 / .pi
+                                let angle = acos(clamp(dot(normalize(upper),normalize(lower)),-1,1))*degrees
+                                let wrist = acos(clamp(dot(normalize(palm),normalize(lower)),-1,1))*degrees
+                                XCTAssertTrue(angle.isFinite && wrist.isFinite)
+                                minAngle = min(minAngle,angle)
+                                maxAngle = max(maxAngle,angle)
+                                bend = max(bend,wrist)
+                                let rest = driver.pivot+driver.spine*P(side*0.182,-0.027,0.371)
+                                protraction = max(protraction,distance(rest,arm.shoulder))
+                                lengthError = max(lengthError,abs(length(upper)-0.277),abs(length(lower)-0.262),
+                                                  abs(length(palm)-0.077),distance(contact,wheel.rim.contact(side)))
+                                if let last {
+                                    jump = max(jump,distance(last.elbow,arm.elbow),distance(last.wrist,arm.wrist))
+                                }
+                                last = arm
                             }
-                            last = arm
                         }
                     }
                 }

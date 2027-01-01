@@ -10,6 +10,59 @@ import RacingCore
             try bytes.write(to:root.appendingPathComponent(name+".png"))
         }
         let c = Course(track:Circuit(.hindmarsh),.electric,versus:.electric,previewOnly:true)
+        if CommandLine.arguments.contains("--journey") {
+            let club = ClubStore()
+            club.saved = DriverLook()
+            var flow = StudioFlow(draft:club.equipped)
+            if CommandLine.arguments.contains("--pad") {
+                let session = Session.mainMenu(storage:nil,features:.shipping)
+                var saves = 0
+                session.studioCommand = {
+                    if flow.send($0,count:0,owned:false,dirty:flow.draft != club.equipped) == .save {
+                        club.saved = flow.draft
+                        saves += 1
+                    }
+                }
+                let presses: [(inout PadState)->Void] = [
+                    { _ in }, { $0.confirm = true }, { $0.rt = true },
+                    { $0.y = -1 }, { $0.y = -1 }, { $0.y = -1 },
+                    { $0.x = 1 }, { $0.confirm = true }, { $0.left = true },
+                    { $0.rt = true }, { $0.confirm = true }, { $0.x = 1 },
+                    { $0.downshift = true }, { $0.confirm = true }, { $0.menu = true }
+                ]
+                for (i,press) in presses.enumerated() {
+                    var pad = PadState()
+                    press(&pad)
+                    session.handlePad(pad,time:Double(i),dt:1/60)
+                    session.handlePad(PadState(),time:Double(i)+0.1,dt:1/60)
+                    print(i,flow.part,flow.focus,flow.index,saves)
+                    let view = DriverStudio(store:club,reviewCourse:c,reviewFlow:flow).frame(width:1000,height:700)
+                    try save(ImageRenderer(content:view).cgImage!,String(format:"step-%03d",i))
+                }
+                precondition(saves == 1 && club.saved.wrap != nil && club.saved.binding != nil)
+                return
+            }
+            let inputs: [StudioCommand] = CommandLine.arguments.contains("--gear") ?
+                [.group(1),.group(1),.move(1,0),.move(1,0),.move(1,0),.accept,.move(1,0),.accept,
+                 .group(1),.move(1,0),.accept,.move(0,1),.rotate,.rotate,.rotate,.rotate,.accept,
+                 .group(-1),.move(-1,0),.accept,.move(1,0),.rotate,.rotate,.accept,.move(0,1),.accept] : [
+                    .move(1,0),.accept,.move(0,1),.move(0,1),.move(1,0),.accept,
+                    .move(0,-1),.move(1,0),.move(0,1),.move(1,0),.move(1,0),.move(1,0),
+                    .accept,.move(0,1),.move(1,0),.rotate,.accept,.cancel,.move(0,-1),.accept]
+            let binding: [StudioCommand] = [
+                .group(1),.group(1),.move(1,0),.move(1,0),.move(1,0),.accept,
+                .move(0,1),.move(1,0),.accept,.group(-1),.rotate,.rotate,.rotate,.rotate,
+                .group(-1),.group(-1),.move(1,0),.accept,.move(1,0),.rotate,.rotate,
+                .accept,.move(0,1),.accept]
+            let route = CommandLine.arguments.contains("--binding") ? binding : inputs
+            for (i,input) in route.enumerated() {
+                if flow.send(input,count:0,owned:false,dirty:flow.draft != club.equipped) == .save { club.saved = flow.draft }
+                let view = DriverStudio(store:club,reviewCourse:c,reviewFlow:flow).frame(width:1000,height:700)
+                try save(ImageRenderer(content:view).cgImage!,String(format:"step-%03d",i))
+            }
+            precondition(club.saved == flow.draft)
+            return
+        }
         for (index,look) in [DriverLook(),DriverLook(name:"Jo",number:58,body:.red,helmet:.blue,stripe:.white,suit:.blue),DriverLook(name:"Jo",number:58,body:.gold,helmet:.lagoon,stripe:.gold,suit:.lagoon)].enumerated() {
             var scene = Scene(course:c,pose:c.lap.pose(at:0),camera:.chase,guide:false,compare:false,motion:Motion())
             scene.showroom = true
@@ -24,11 +77,58 @@ import RacingCore
             let screen = DriverStudio(store:ClubStore(),reviewCourse:c).frame(width:CGFloat(w),height:CGFloat(h))
             try save(ImageRenderer(content:screen).cgImage!,name)
         }
-        for part in 1...3 {
+        for part in StudioFlow.parts.indices {
             let club = ClubStore()
-            club.saved = DriverLook(body:.blue,wrap:.chequer,decal:.graffiti,glow:.pink)
-            let screen = DriverStudio(store:club,reviewCourse:c,reviewPart:part).frame(width:1000,height:700)
+            club.saved = DriverLook(body:.blue,wrap:.chequer,decal:.clean,glow:.pink,secondary:.graphite,pin:.white,finish:.gloss,board:.black,visor:.copper,graphic:.twin,suitTrim:.blue)
+            let screen = DriverStudio(store:club,reviewCourse:c,reviewFlow:StudioFlow(draft:club.equipped,part:part,focus:.items)).frame(width:1000,height:700)
             try save(ImageRenderer(content:screen).cgImage!,"shop-\(part)")
+        }
+        for (i,model) in InspectionKart.allCases.enumerated() {
+            let club = ClubStore()
+            club.saved = DriverLook(body:.red,wrap:.apex,decal:.clean,secondary:.graphite,pin:.white,visor:.glacier)
+            let flow = StudioFlow(model:model,draft:club.equipped,part:16)
+            let view = DriverStudio(store:club,reviewCourse:c,reviewFlow:flow).frame(width:1000,height:700)
+            try save(ImageRenderer(content:view).cgImage!,"model-\(i)")
+        }
+        let raceSession = Session.mainMenu(storage:nil)
+        raceSession.chooseMode(.race)
+        raceSession.raceFormat = .minutes(5)
+        raceSession.enterGarage()
+        raceSession.startEvent()
+        var race = SprintRace(c.lap,format:.minutes(5),opponents:7)
+        race.time = 180
+        race.countdown = 0
+        race.playerPassages.record(from:-1,to:0,time:1.4,dt:0.01)
+        for i in race.entrants.indices {
+            race.entrants[i].distance = Float(4-i)*4-1
+            race.entrants[i].passages.record(from:-1,to:0,time:Float(i)*0.36,dt:0.01)
+        }
+        var car = Drive(c.lap)
+        car.gridLane(0,station:0)
+        let header = RaceHeader(race:race,drive:car,trial:raceSession.trial,driver:"",position:5,fieldSize:8,finished:false)
+            .frame(width:1120).padding().background(Color.gray).environment(\.colorScheme,.dark)
+        try save(ImageRenderer(content:header).cgImage!,"tower")
+        if CommandLine.arguments.contains("--offscreen") { return }
+        for (name,commands) in [("preview",[StudioCommand.accept,.move(1,0)]),
+                                ("selected",[.accept,.move(1,0),.accept]),
+                                ("locked",[.pick(8)]),("unlock",[.pick(8),.accept])] {
+            var flow = StudioFlow(draft:DriverLook())
+            for command in commands { flow.send(command,count:0,owned:false) }
+            let view = DriverStudio(store:ClubStore(),reviewCourse:c,reviewFlow:flow)
+            // ImageRenderer omits native scroll content. Capture the hosted shop instead.
+            if name == "unlock" {
+                _ = NSApplication.shared
+                let host = NSHostingView(rootView:view.frame(width:1000,height:700))
+                host.frame = CGRect(x:0,y:0,width:1000,height:700)
+                host.layoutSubtreeIfNeeded()
+                RunLoop.main.run(until:Date(timeIntervalSinceNow:0.2))
+                host.layoutSubtreeIfNeeded()
+                let bitmap = host.bitmapImageRepForCachingDisplay(in:host.bounds)!
+                host.cacheDisplay(in:host.bounds,to:bitmap)
+                try save(bitmap.cgImage!,name)
+            } else {
+                try save(ImageRenderer(content:view.frame(width:1000,height:700)).cgImage!,name)
+            }
         }
         let s = Session.mainMenu(storage:nil,features:.shipping)
         s.identity = DriverLook(name:"Jo",number:58)

@@ -1,3 +1,4 @@
+import Optics
 import RacingCore
 import simd
 
@@ -52,7 +53,7 @@ enum PaddockMeshes {
             for (p,t) in zip(points,uv) {
                 let r = length(V(p.x,p.y))
                 let shade = 0.54 + 0.46*clamp((r-0.52)/0.40) + 0.07*p.z
-                let bits = UInt32(Float16(t.x).bitPattern) | UInt32(Float16(t.y).bitPattern)<<16
+                let bits = UInt32(halfBits(t.x)) | UInt32(halfBits(t.y))<<16
                 result.append(TyreVertex(point:p,packedUV:Float(bitPattern:bits),shade:shade))
             }
         }

@@ -4,6 +4,56 @@ import simd
 @testable import RacingCore
 
 final class KartPresentationTests: XCTestCase {
+    func testCornerSupportAndBrakingThroughReversals() {
+        var m = Motion()
+        var maxError: Float = 0, maxStep: Float = 0, excursion: Float = 0
+        for rim in KartRim.allCases {
+            for side: Float in [-1,1] {
+                m = Motion()
+                var previous: KartArm?
+                for i in 0..<600 {
+                    let steer = i < 480 ? sin(Float(i)*Float.pi/120) : 0
+                    m.lateral = -steer*10
+                    m.braking = (110..<156).contains(i%240) && i < 480 ? 9 : 0
+                    m.followDriverLoads(1/120,moving:1)
+                    let driver = Driver(m,.electric,.neutral,steering:steer)
+                    let wheel = KartSteeringPose(angle:driver.handwheel,rim:rim)
+                    let arm = driver.kartArm(side,wheel:wheel)
+                    let rest = Driver(Motion(),.electric,.neutral,steering:steer).kartArm(side,wheel:wheel)
+                    excursion = max(excursion,distance(arm.elbow,rest.elbow))
+                    maxError = max(maxError,distance(arm.grip,wheel.grip(side)),
+                                   abs(distance(arm.elbow,arm.shoulder)-0.277),
+                                   abs(distance(arm.elbow,arm.wrist)-0.262))
+                    if let previous { maxStep = max(maxStep,distance(arm.elbow,previous.elbow)) }
+                    previous = arm
+                }
+                XCTAssertEqual(m.cornerSupport,0,accuracy:0.001)
+                XCTAssertEqual(m.brakeSupport,0,accuracy:0.001)
+            }
+        }
+        print("Cockpit reversal · peak elbow displacement",excursion,"step",maxStep,"error",maxError)
+        XCTAssertGreaterThan(excursion,0.01)
+        XCTAssertLessThan(maxError,0.00001)
+        XCTAssertLessThan(maxStep,0.015)
+    }
+
+    func testMirrorWrapAndHelmetCuts() {
+        for style in KartWrap.allCases.suffix(4) {
+            let art = KartVinyl(style:style).artwork(ClubColour.blue.paint)
+            XCTAssertEqual(art.ends.sorted(),art.ends)
+            XCTAssertEqual(art.inks.count,art.ends.count+1)
+            for i in 0...60 {
+                let x = Float(i)*0.01
+                XCTAssertEqual(art.sample(P(x,0.7,0.2)),art.sample(P(-x,0.7,0.2)))
+            }
+        }
+        for style in HelmetGraphic.allCases.suffix(4) {
+            let sweep = style.sweep(primary:ClubColour.blue.paint,paint:ClubColour.gold.paint)!
+            XCTAssertEqual(sweep.cuts.sorted(),sweep.cuts)
+            XCTAssertEqual(sweep.inks.count,sweep.cuts.count+1)
+        }
+    }
+
     func testMapGatePositionsMatchDrivingDirectionAndFitBothWindows() {
         let forward = Circuit(kartLayout:.monartoA)
         let auscarts = Circuit(.auscarts)

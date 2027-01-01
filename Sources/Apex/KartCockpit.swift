@@ -1,3 +1,5 @@
+import Optics
+import Foundation
 import RacingCore
 import simd
 
@@ -21,6 +23,32 @@ struct KartPedalPose {
     }
 }
 
+// Shared by the cockpit mesh and the touch wheel.
+extension KartRim {
+    func outline(_ i: Int, segments: Int) -> P {
+        let d = unit(2 * .pi * Float(i)/Float(segments))
+        if self == .round { return P(d.x*0.162,0,d.y*0.162) }
+        let x = copysign(pow(abs(d.x),0.83),d.x)*0.162
+        let z = copysign(pow(abs(d.y),0.83),d.y)
+        switch self {
+        case .flat: return P(x,0,max(-0.103,z*0.152))
+        case .yoke: return P(x,0,max(-0.088,z*0.135))
+        default: return P(x,0,z*(z < 0 ? 0.126 : 0.144))
+        }
+    }
+    /// Invert the rim profile at each knuckle, in steering-wheel coordinates.
+    func gripX(at z: Float) -> Float {
+        if self == .round { return sqrt(max(0,0.162*0.162-z*z)) }
+        let scale: Float = self == .yoke ? 0.135 : self == .flat ? 0.152 : z < 0 ? 0.126 : 0.144
+        let sine = pow(abs(z)/scale,1/0.83)
+        return 0.162*pow(max(0,1-sine*sine),0.415)
+    }
+    func contact(_ side: Float) -> P { P(side*gripX(at:0.022),0,0.022) }
+    func openTop(_ i: Int, segments: Int) -> Bool {
+        self == .yoke && (segments/8..<3*segments/8).contains(i)
+    }
+}
+
 struct KartSteeringPose {
     static let base = P(0,0.52,0.2)
     static let hub = P(0,0.321,0.554)
@@ -28,9 +56,11 @@ struct KartSteeringPose {
     let angle: Float
     let axes: simd_float3x3
 
-    func grip(_ side: Float) -> P { Self.hub+axes*P(side*0.162,0,0.022) }
+    let rim: KartRim
+    func grip(_ side: Float) -> P { Self.hub+axes*rim.contact(side) }
 
-    init(angle: Float) {
+    init(angle: Float, rim: KartRim = .sport) {
+        self.rim = rim
         self.angle = angle
         let top = normalize(P(0,0.43,0.90)), depth = normalize(P(0,0.90,-0.43))
         let x = across*cos(angle)-top*sin(angle), z = top*cos(angle)+across*sin(angle)
@@ -133,14 +163,25 @@ extension Driver {
             let mid = p.elbow*0.67+p.wrist*0.33
             return dot(p.elbow,plane) > stop && dot(mid-knee,inner)>0.15
         }
+        // Let the outside arm carry more of the load. Braking opens both
+        // elbows, then releases gradually. Keep the wrist on the same rim.
+        let outside = max(0,side*cornerSupport)
+        // Add swivel beyond the knee clearance limit. Applying it before
+        // solving clearance would cancel the response on the low hand.
+        let opening = 0.16*outside + 0.10*brakeSupport
         var low: Float = 0.40, high: Float = 2.1
-        let resting = pose(low)
-        if clear(resting) { return resting }
-        for _ in 0..<13 {
-            let mid = (low+high)*0.5
-            if clear(pose(mid)) { high = mid } else { low = mid }
+        // Ease away from the clearance envelope before it meets the
+        // resting arm. Keep the whole blend above the solved knee limit.
+        if clear(pose(low)) {
+            high = low
+        } else {
+            for _ in 0..<13 {
+                let mid = (low+high)*0.5
+                if clear(pose(mid)) { high = mid } else { low = mid }
+            }
         }
-        return pose(high)
+        let room = max(0,0.81-high)
+        return pose(min(2.1,high + room*room/0.82 + opening))
     }
 }
 
@@ -155,7 +196,13 @@ extension Mesh {
                 let x = s*(0.088+Float(i)*0.065)
                 tube(P(x,0.19,0.122),P(x*1.20,0.59,0.122),0.0032,rgb(0x596063),6)
             }
-            tube(P(s*0.086,0.34,0.125),support,0.011,graphite)
+            let foot = P(s*0.086,0.34,0.125)
+            tube(foot,support,0.011,graphite)
+            mould(foot,P(0.058,0.042,0.009),steel)
+            for side: Float in [-1,1] {
+                let bolt = foot+across*side*0.021
+                tube(bolt,bolt+up*0.008,0.005,graphite,6)
+            }
             for y: Float in [0.18,0.61] {
                 let screw = P(s*0.27,y,0.122)
                 tube(screw,screw+up*0.004,0.006,alloy,6)
@@ -176,7 +223,7 @@ extension Mesh {
         tube(collar+shaft*0.011,collar+shaft*0.014,0.029,alloy,18)
     }
 
-    func kartPedals(_ controls: Controls,_ rider: Driver,_ suit: P,_ trim: P, detailed: Bool) {
+    func kartPedals(_ controls: Controls,_ rider: Driver,_ suit: P,_ trim: P, detailed: Bool,design: SuitDesign = .club) {
         for side: Float in [-1,1] {
             let p = KartPedalPose(side:side,pressure:side < 0 ? controls.brake : controls.gas)
             let (hip,knee) = rider.kartLeg(side,ankle:p.ankle)
@@ -198,8 +245,11 @@ extension Mesh {
             shell(legSections,across*side,along,suit,0.1,legSides,garment:.cloth,followPath:true,
                   creases:[4:0.012,5:0.014,8:-0.014,9:-0.016], relief:{ j,d in
                       quilting[j]*clamp((side*d.y-0.10)/0.75)
-                  }) { j,i in
+                  },pattern: { j,i in
                 let stripe = min(i,legSides-1-i)
+                if design == .heritage && (stripe == 2 || stripe == 4) { return white }
+                if design == .chevron && (j == 3 || j == 9) { return trim }
+                if design == .enduro && stripe < legSides/5 { return graphite }
                 if stripe == 0 { return rgb(0xc4c6bf) }
                 if stripe == 1 { return trim*0.80 }
                 let face = side > 0 ? i : legSides-1-i
@@ -207,7 +257,7 @@ extension Mesh {
                     return (j == 4 || j == 8) ? rgb(0x3c4958) : rgb(0x435160)
                 }
                 return stripe < legSides/4 ? rgb(0x485769) : suit
-            }
+            })
             let sole = normalize(p.toe-p.heel)
             let instep = normalize(cross(across,sole))
             let footLength = distance(p.heel,p.toe)
@@ -215,13 +265,13 @@ extension Mesh {
             shell([Ring(shoe(-0.025,0.028),0.032,0.025),Ring(shoe(0.08,0.046),0.044,0.045,0.7),
                    Ring(shoe(0.22,0.052),0.047,0.052),Ring(shoe(0.47,0.039),0.046,0.039),
                    Ring(shoe(0.75,0.027),0.050,0.027,0.72),Ring(shoe(0.94,0.023),0.045,0.023,0.72),
-                   Ring(shoe(1,0.015),0.033,0.014)],across,instep,leather,0.24,20) { j,i in
+                   Ring(shoe(1,0.015),0.033,0.014)],across,instep,leather,0.24,20,pattern: { j,i in
                 if i >= 8 { return carbon }
                 if j == 4 { return rgb(0x63686b) }
                 if (i == 1 || i == 6) && j < 4 { return trim }
                 if j <= 1 { return graphite }
                 return leather
-            }
+            })
             if detailed {
                 for t: Float in [0.35,0.42,0.49] {
                     tube(shoe(t,0.081)-across*0.030,shoe(t+0.035,0.075)+across*0.030,0.0032,carbon,8)
@@ -249,14 +299,16 @@ extension Mesh {
         }
     }
 
-    func kartWheel(_ angle: Float,_ rider: Driver,_ suit: P,_ trim: P, detailed: Bool, gloves: P? = nil) {
+    func kartWheel(_ angle: Float,_ rider: Driver,_ suit: P,_ trim: P, detailed: Bool, gloves: P? = nil,
+                   design: SuitDesign = .club, gloveDesign: GloveDesign = .race,
+                   rim: KartRim = .sport, binding: WheelBinding = .amber, speed: Float = 0, elapsed: Float = 0) {
         let chassis = rotation, base = translation
-        let wheel = KartSteeringPose(angle:angle)
+        let wheel = KartSteeringPose(angle:angle,rim:rim)
         // Build arms in chassis space. Wrists and fingers use the same rotating
         // wheel frame as the grip, including on full opposite lock.
         let left = rider.kartArm(-1,wheel:wheel), rightArm = rider.kartArm(1,wheel:wheel)
         func dress(_ arm: KartArm,_ side: Float) {
-            kartSleeve(arm.shoulder,arm.elbow,arm.wrist,side:side,roll:arm.cuffRoll(side,wheel:wheel),suit:suit,trim:trim,detailed:detailed)
+            kartSleeve(arm.shoulder,arm.elbow,arm.wrist,side:side,roll:arm.cuffRoll(side,wheel:wheel),suit:suit,trim:trim,gauntlet:gloves ?? trim,detailed:detailed,design:design,glove:gloveDesign)
         }
         dress(left,-1)
         dress(rightArm,1)
@@ -264,13 +316,12 @@ extension Mesh {
         rotation = chassis*wheel.axes
         defer { rotation = chassis; translation = base }
 
-        let grip = rgb(0x292a2b), plate = rgb(0x353b3e)
-        let segments = detailed ? 64 : 32, sides = detailed ? 12 : 8
-        func outline(_ i: Int) -> P {
-            let d = unit(2 * .pi * Float(i)/Float(segments))
-            return P(copysign(pow(abs(d.x),0.83),d.x)*0.162,0,
-                     copysign(pow(abs(d.y),0.83),d.y)*(d.y < 0 ? 0.126 : 0.144))
-        }
+        let grip = rgb(0x25262a)
+        let plate = rim == .round ? rgb(0x878b8c) : rgb(0x353b3e)
+        let indexInk = binding.ink
+        let segments = detailed ? 96 : 32, sides = detailed ? 16 : 8
+        func outline(_ i: Int) -> P { rim.outline(i,segments:segments) }
+        func openTop(_ i: Int) -> Bool { rim.openTop(i,segments:segments) }
         // Smooth wraparound grip with an indexed twelve-o'clock band.
         let normals = simd_float3x3(columns:(right,forward,up))*rotation
         var ring = [Vertex]()
@@ -281,30 +332,80 @@ extension Mesh {
             for j in 0..<sides {
                 let d = unit(2 * .pi * Float(j)/Float(sides))
                 let n = out*d.x + along*d.y
-                let radius: Float = 0.016 + 0.004*abs(centre.x)/0.162
+                let shoulder = clamp((abs(centre.x)-0.10)/0.06)
+                let thumb = shoulder * max(0,1-abs(centre.z-0.074)/0.033)
+                let radius: Float = 0.016 + 0.004*shoulder + thumb*max(0,-d.x)*0.006
                 let point = centre + n*radius
                 ring.append(Vertex(position:Q(world(point),1),color:Q(grip,0),normal:Q(normals*n,0.22)))
             }
         }
         for i in 0..<segments {
-            let color: P = i == segments/4 || i == segments/4-1 ? rgb(0xeeb750) : grip
+            if openTop(i) {
+                if i == segments/8 || i == 3*segments/8-1 {
+                    let end = i == segments/8 ? i : i+1
+                    let dir = normalize(outline(end+1)-outline(end-1)) * (i == end ? Float(1) : -1)
+                    let tip = outline(end)
+                    // Raised collar and recessed end plug, on the exposed grip axis.
+                    tube(tip-dir*0.004,tip+dir*0.002,0.0194,carbon,16)
+                    tube(tip+dir*0.002,tip+dir*0.006,0.0188,indexInk,16)
+                    tube(tip+dir*0.006,tip+dir*0.007,0.014,grip,16)
+                }
+                continue
+            }
+            let marker = abs(Float(i)+0.5-Float(segments)/4)/Float(segments)
+            let centre = (outline(i)+outline(i+1))*0.5
+            let panel = abs(centre.x) > 0.124
+            let band = marker < 0.014
+            let color = band ? indexInk : marker < 0.027 ? carbon : panel ? rgb(0x383c42) : grip
             for j in 0..<sides {
                 let k = (j+1)%sides, next = ((i+1)%segments)*sides
-                for index in [i*sides+j,next+j,next+k,next+k,i*sides+k,i*sides+j] {
-                    var v = ring[index]; v.color = Q(color,0); vertices.append(v)
+                func sector(_ index: Int, _ u: Int, _ v: Int) -> Vertex {
+                    var point = ring[index]
+                    if detailed {
+                        let arc = Float(u)/Float(segments)*0.96
+                        let width = Float(v)/Float(sides)*0.114
+                        point.position.w = Float(bitPattern:UInt32(halfBits(arc)) | UInt32(halfBits(width))<<16)
+                    }
+                    // Inlaid piping at the seam ends where the grip panels meet.
+                    let welt = detailed && panel && j == sides*5/8 && abs(centre.z) > 0.068
+                    point.color = Q(welt ? indexInk*0.65 : color,detailed ? 30 : 0)
+                    return point
                 }
+                let a = sector(i*sides+j,i,j), b = sector(next+j,i+1,j)
+                let c = sector(next+k,i+1,j+1), e = sector(i*sides+k,i,j+1)
+                vertices.append(contentsOf:[a,b,c,c,e,a])
             }
         }
         // Split spokes leave daylight through the web of the wheel.
         func spoke(_ a: P,_ b: P,_ r: Float,_ tip: Float) {
             let dir = normalize(b-a), wide = normalize(cross(dir,along))
-            shell([Ring(a,r,0.005,0.42),Ring(b,tip,0.005,0.42)],wide,along,plate,0.57,10)
+            let web = detailed ? [
+                Ring(a,r,0.006,0.42),Ring(a+(b-a)*0.32,r*0.84,0.005,0.36),
+                Ring(a+(b-a)*0.72,tip*0.78,0.004,0.37),Ring(b,tip*1.24,0.006,0.42)
+            ] : [Ring(a,r,0.005,0.42),Ring(b,tip,0.005,0.42)]
+            shell(web,wide,along,plate,0.57,12,pattern: { _,i in
+                i == 7 || i == 10 ? rgb(0x78838a) : plate
+            })
         }
+        let bottom = outline(segments*3/4).z
         for s: Float in [-1,1] {
-            spoke(P(s*0.023,0.002,0.018),P(s*0.154,0.005,0.058),0.018,0.013)
-            spoke(P(s*0.027,0.002,-0.012),P(s*0.154,0.005,0.023),0.012,0.009)
-            spoke(P(s*0.020,0,-0.018),P(s*0.032,0.004,-0.119),0.009,0.012)
+            switch rim {
+            case .round:
+                // Three broad pressed alloy arms, one common lower web.
+                spoke(P(s*0.022,0,0.008),P(s*0.156,0.003,0.017),0.024,0.016)
+            case .flat:
+                spoke(P(s*0.025,0,0.008),P(s*0.155,0.003,0.037),0.021,0.017)
+                spoke(P(s*0.016,0,-0.024),P(s*0.082,0.004,bottom),0.013,0.010)
+            case .yoke:
+                spoke(P(s*0.022,0,0.015),P(s*0.150,0.005,0.054),0.016,0.011)
+                spoke(P(s*0.020,0,-0.017),P(s*0.150,0.005,-0.028),0.016,0.013)
+            case .sport:
+                spoke(P(s*0.023,0.002,0.018),P(s*0.154,0.005,0.058),0.018,0.013)
+                spoke(P(s*0.027,0.002,-0.012),P(s*0.154,0.005,0.023),0.012,0.009)
+                spoke(P(s*0.020,0,-0.018),P(s*0.032,0.004,bottom+0.006),0.009,0.012)
+            }
         }
+        if rim == .round { spoke(P(0,0,-0.022),P(0,0.003,bottom),0.022,0.014) }
         tube(P(0,0.016,0),P(0,-0.006,0),0.040,graphite,30)
         tube(P(0,-0.007,0),P(0,-0.011,0),0.035,rgb(0x70787e),30,material:12)
         tube(P(0,-0.012,0),P(0,-0.014,0),0.023,carbon,26)
@@ -316,24 +417,99 @@ extension Mesh {
                 tube(bolt,bolt-along*0.003,0.0043,graphite,6)
             }
         }
+        // A stationary centre spindle carries the dash in front of the
+        // rotating web. Keep the hands and saddle stitching in rim space.
+        rotation = chassis*KartSteeringPose(angle:0).axes
+        tube(P(0,-0.019,0),P(0,-0.032,0),0.019,graphite,16)
+        kartDisplay(speed:speed,elapsed:elapsed,detailed:detailed,ink:indexInk)
+        rotation = chassis*wheel.axes
         if detailed {
-            // Short saddle stitches follow the inner seam of the leather wrap.
-            for i in 0..<segments {
-                let a = outline(i), b = outline(i+1), inward = -normalize(a+b)
-                let seam = inward*0.009-along*0.016
-                let p = a+(b-a)*0.12+seam, q = a+(b-a)*0.67+seam+inward*0.0018
-                let width = inward*0.0011
-                quad(p-width,p+width,q+width,q-width,rgb(0x76736a))
+            // Interpolate the actual leather facets so the thread follows
+            // variable grip thickness, including the corners of a D-cut.
+            func seam(_ i: Int, _ t: Float, _ cross: Float) -> P {
+                func node(_ segment: Int) -> P {
+                    let n = (segment % segments)*sides + sides*5/8
+                    let v = ring[n], w = ring[n+1]
+                    let p = v.position+(w.position-v.position)*cross
+                    let normal = v.normal+(w.normal-v.normal)*cross
+                    return P(p.x,p.y,p.z)+P(normal.x,normal.y,normal.z)*0.00065
+                }
+                let a = node(i)
+                return a+(node(i+1)-a)*t
+            }
+            let thread = binding.ink*0.74
+            for i in 0..<segments where !openTop(i) && abs(Float(i)+0.5-Float(segments/4)) > 2 {
+                if abs(outline(i).x) > 0.144 { continue }
+                let a = seam(i,0.08,0.18), b = seam(i,0.78,0.78)
+                let c = seam(i,0.08,0.43), d = seam(i,0.78,1.0)
+                // seam is already in world space.
+                let normal = normalize(cross(c-a,b-a))
+                for x in [a,c,d,d,b,a] {
+                    vertices.append(Vertex(position:Q(x,1),color:Q(thread,0),normal:Q(normal,0.17)))
+                }
             }
         }
         for side: Float in [-1,1] {
             let arm = side < 0 ? left : rightArm
             let wrist = wheel.axes.transpose*(arm.wrist-KartSteeringPose.hub)
-            kartGlove(side,wrist:wrist,trim:gloves ?? trim,detailed:detailed)
+            kartGlove(side,wrist:wrist,rim:rim,trim:gloves ?? trim,detailed:detailed,design:gloveDesign)
         }
     }
 
-    private func kartSleeve(_ shoulder: P,_ elbow: P,_ wrist: P,side: Float,roll: Float,suit: P,trim: P,detailed: Bool) {
+    private func kartDisplay(speed: Float,elapsed: Float,detailed: Bool,ink: P) {
+        let units = SpeedDisplay.current
+        // Extrude an octagonal housing along the steering axis. The flange
+        // seats on the fixed spindle and the glass sits behind the raised sealing lip.
+        let housing = P(0,-0.038,0.017)
+        func edge(_ inset: Float,_ depth: Float) -> [P] {
+            let x = 0.093-inset, z = 0.055-inset
+            return [P(-x+0.011,0,z),P(x-0.011,0,z),P(x,0,z-0.012),
+                    P(x-0.004,0,-z+0.012),P(x-0.016,0,-z),P(-x+0.016,0,-z),
+                    P(-x+0.004,0,-z+0.012),P(-x,0,z-0.012)].map { housing+$0-along*depth }
+        }
+        func bridge(_ a: [P],_ b: [P],_ paint: P) {
+            for i in a.indices {
+                let j = (i+1)%a.count
+                quad(a[i],a[j],b[j],b[i],paint)
+            }
+        }
+        let back = edge(0.009,-0.009), rim = edge(0,0.017), lip = edge(0.003,0.021)
+        let seal = edge(0.009,0.021), lens = edge(0.011,0.018)
+        bridge(back,rim,graphite)
+        bridge(rim,lip,rgb(0x646e76))
+        bridge(lip,seal,rgb(0x212830))
+        bridge(seal,lens,rgb(0x080b11))
+        let screen = housing-along*0.0186
+        for i in back.indices {
+            let j = (i+1)%back.count
+            tri(housing+along*0.009,back[j],back[i],carbon)
+            tri(housing-along*0.018,lens[i],lens[j],rgb(0x071018),20)
+        }
+        guard detailed else { return }
+        for side: Float in [-1,1] {
+            for height: Float in [-0.034,0.035] {
+                let socket = housing+P(side*(height > 0 ? 0.086 : 0.083),-0.0211,height)
+                tube(socket,socket-along*0.001,0.0034,alloy,12,material:12)
+                tube(socket-along*0.001,socket-along*0.0012,0.0018,carbon,6)
+            }
+        }
+        // Inset registration strip on the fixed bezel, aligned with the
+        // rotating centre marker at neutral. The rubber surround stays dark.
+        for s: Float in [-1,1] {
+            let a = housing+P(0.016*s,-0.0213,0.048)
+            let b = a+across*(0.051*s)
+            quad(a,b,b+up*0.0025-across*(0.003*s),a+up*0.0025,ink)
+        }
+        let divider = screen-up*0.007
+        quad(divider-across*0.067,divider+across*0.067,divider+across*0.067+up*0.001,divider-across*0.067+up*0.001,rgb(0x465660))
+        let seconds = Int(max(0,elapsed)*100)
+        let time = String(format:"%d:%02d.%02d",seconds/6000,seconds/100%60,seconds%100)
+        word(String(units.reading(speed)),screen+P(-0.026,0,0.015),0.034,rgb(0xd9e6ec),material:22)
+        word(units == .metric ? "KM/H" : "MPH",screen+P(0.043,0,0.013),0.015,rgb(0xffbd42),material:22)
+        word(time,screen-up*0.023,0.021,rgb(0x54dfc3),material:22)
+    }
+
+    private func kartSleeve(_ shoulder: P,_ elbow: P,_ wrist: P,side: Float,roll: Float,suit: P,trim: P,gauntlet: P,detailed: Bool,design: SuitDesign,glove: GloveDesign) {
         let upper = normalize(elbow-shoulder), lower = normalize(wrist-elbow)
         let sections = [
             Ring(shoulder-upper*0.069,0.018,0.019), Ring(shoulder-upper*0.047,0.059,0.060),
@@ -357,19 +533,46 @@ extension Mesh {
             let t = clamp(dot(section.center-elbow,lower)/0.19)
             return t*t*(3-2*t)*roll
         }
+        // Cloth bunches on the inside of a flexing elbow. Keep the outside
+        // seam stretched and blend continuously as the arm extends.
+        let bend = clamp((1-dot(upper,lower))*0.86)
+        let inside = normalize(lower-upper+seam*0.0001)
         shell(sections,seam,along,suit,0.10,sides,garment:.cloth,followPath:true,
               twist:twist,creases:[6:0.012,7:0.016,8:0.014,9:-0.008,10:-0.009,15:0.012,16:0.014,17:0.008],
               relief:{ j,d in
-                  let bulge = (6...11).contains(j) ? Float(0.004) : 0.002
-                  return bulge*(d.x*d.y*3*d.x-d.y*d.y*d.y)*(j.isMultiple(of:2) ? 1 : -0.53)
-              }) { j,i in
+                  let compression = max(0,d.y*dot(dorsal,inside))
+                  let bulge: Float = (6...11).contains(j) ? 0.002+0.005*bend*compression : 0.0018
+                  let fold = d.x*d.y*3*d.x-d.y*d.y*d.y
+                  return bulge*fold*(j.isMultiple(of:2) ? 1 : -0.53)
+              },pattern: { j,i in
             let outer = min(i,sides-1-i)
             let panel = j < 5 ? sides/4 : (j < 11 ? sides/6 : sides/4)
+            // Keep the fabric layout registered to the twisted sleeve at
+            // both detail levels. Match the shoulder and leg panel colours.
+            let panelIndex = outer*16/sides
+            switch design {
+            case .heritage:
+                if panelIndex == 2 || panelIndex == 4 { return white }
+                if panelIndex == 3 || j < 3 { return trim }
+                return suit
+            case .chevron:
+                let band = 12 + panelIndex/2
+                if j == band { return white }
+                if j == band+1 || j == band+2 || j < 4 { return trim }
+                return panelIndex < 2 ? graphite : suit
+            case .enduro:
+                if j == 5 || j == 14 { return trim }
+                if j == 13 { return trim*0.72 }
+                return panelIndex < 3 || (7...10).contains(j) ? graphite : suit
+            case .club: break
+            }
             if j < 4 { return outer < panel ? trim*0.84 : suit }
-            if outer == panel { return rgb(0x8996a0) }
+            if outer == panel { return rgb(0xb6c5ce) }
+            if outer == panel-1 && j >= 11 { return trim }
+            if outer == panel-2 && j >= 11 { return suit*0.67 }
             if outer < panel { return j < 12 ? rgb(0x536375) : rgb(0x526477) }
             return suit
-        }
+        })
         // The gauntlet overlaps the sleeve and meets the palm in all wheel poses.
         let cuff = [Ring(wrist-lower*0.074,0.048,0.046),Ring(wrist-lower*0.071,0.052,0.051),
                     Ring(wrist-lower*0.068,0.052,0.051),Ring(wrist-lower*0.065,0.050,0.049),
@@ -378,17 +581,23 @@ extension Mesh {
                     Ring(wrist-lower*0.023,0.045,0.044),Ring(wrist-lower*0.019,0.041,0.040),
                     Ring(wrist-lower*0.012,0.042,0.041),Ring(wrist+lower*0.010,0.040,0.038)]
         shell(cuff,seam*cos(roll)+dorsal*sin(roll),along,graphite,0.18,sides,garment:.leather,followPath:true,
-              creases:[3:0.002,4:0.006,5:0.005,6:0.003,7:0.003,8:0.003]) { j,i in
+              creases:[3:0.002,4:0.006,5:0.005,6:0.003,7:0.003,8:0.003],pattern: { j,i in
+            if glove == .classic { return j == 3 || j == 5 ? white : gauntlet*0.87 }
+            if glove == .stealth { return j == 7 ? gauntlet : graphite*0.46 }
+            if glove == .split && j < 6 { return j < 3 ? white : gauntlet }
             if j == 1 || j == 7 { return rgb(0x949e9f) }
             let outside = min(i,sides-1-i) < sides/3
-            return outside && (3...4).contains(j) ? trim*0.72 : graphite
-        }
+            if j == 4 && outside { return gauntlet*0.82 }
+            if j == 3 && outside { return gauntlet }
+            if j == 8 { return gauntlet*0.58 }
+            return graphite
+        })
     }
 
-    private func kartGlove(_ side: Float,wrist: P,trim: P,detailed: Bool) {
+    private func kartGlove(_ side: Float,wrist: P,rim: KartRim,trim: P,detailed: Bool,design: GloveDesign) {
         // Skin the proximal palm and backhand to the solved cuff. The
         // knuckles, curled digits and thumb stay in the rotating grip frame.
-        let grip = P(side*0.162,0,0.022)
+        let grip = rim.contact(side)
         let towards = normalize(grip-wrist)
         let swing = simd_quatf(from:along,to:towards)
         func pt(_ x: Float,_ y: Float,_ z: Float) -> P {
@@ -397,7 +606,8 @@ extension Mesh {
             let delta = point-P(side*0.160,-0.083,-0.031)
             return point+(wrist+swing.act(delta)-point)*(t*t*(3-2*t))
         }
-        let palm = rgb(0x34383c), suede = rgb(0x24292e), bone = rgb(0xdcd9cd)
+        let palm = rgb(0x34383c), suede = rgb(0x24292e)
+        let bone: P = design == .stealth ? rgb(0x454951) : design == .classic ? trim : rgb(0xdcd9cd)
         let radial = across*side
         // Loft along the solved hand axis. A fixed wheel-plane loft
         // folded back through the cuff at the lower grip on full lock.
@@ -408,12 +618,12 @@ extension Mesh {
                         Ring(wrist+towards*0.048,0.038,0.044),
                         Ring(wrist+towards*0.060,0.031,0.041)]
         let sides = detailed ? 24 : 12
-        shell(sections,swing.act(radial),swing.act(up),palm,0.19,sides,garment:.leather) { j,i in
+        shell(sections,swing.act(radial),swing.act(up),palm,0.19,sides,garment:.leather,pattern: { j,i in
             if i >= sides/2 { return suede }
             if i < sides/6 { return palm }
             if i > sides*3/8 { return trim*0.8 }
             return j < 2 ? trim : bone
-        }
+        })
         if detailed {
             // The floating backhand insert is stitched to the gauntlet below
             // the knuckles. Its thin margins settle into the leather underneath.
@@ -427,15 +637,18 @@ extension Mesh {
             let back = [pad(0.006,0.034,0.012),pad(0.012,0.036,0.019),
                         pad(0.025,0.040,0.023),pad(0.033,0.041,0.024),
                         pad(0.042,0.039,0.021),pad(0.052,0.035,0.014)]
-            shell(back,widthAxis,backAxis,bone,0.12,20,garment:.leather) { j,i in
+            shell(back,widthAxis,backAxis,bone,0.12,20,garment:.leather,pattern: { j,i in
+                if design == .stealth { return j == 2 ? trim : suede }
+                if design == .classic { return j == 1 || j == 3 ? white : trim }
+                if design == .split { return i < 5 ? trim : bone }
                 if j == 0 || i == 2 || i == 8 { return suede }
                 return j == 3 ? bone : trim*0.86
-            }
+            })
             // Articulated knuckle pads, set into the back of each finger
             // with a short expansion gap between pads.
             for index in 0..<4 {
                 let z = 0.056-Float(index)*0.019
-                let outer: Float = index == 0 ? 0.179 : index == 3 ? 0.178 : 0.186
+                let outer = rim.gripX(at:z) + (index == 3 ? 0.018 : 0.022)
                 let root = pt(outer,-0.043,z)
                 shell([Ring(root-radial*0.010-along*0.004,0.006,0.003),
                        Ring(root-radial*0.004-along*0.004,0.008,0.005),
@@ -448,22 +661,40 @@ extension Mesh {
         // pads resting on the far side of the rim. The index sits highest.
         for finger in 0..<4 {
             let z = 0.057-Float(finger)*0.019
-            let outer: Float = finger == 0 ? 0.183 : (finger == 3 ? 0.184 : 0.190)
             let r: Float = finger == 3 ? 0.0081 : 0.0096
-            let route = [Ring(pt(outer-0.020,-0.048,z-0.009),r*1.20,r*1.2),
-                         Ring(pt(outer-0.006,-0.037,z),r*1.20,r*1.13),
-                         Ring(pt(outer,-0.021,z+0.003),r*1.08,r*1.06),
-                         Ring(pt(outer+0.001,-0.003,z+0.002),r,r),
-                         Ring(pt(outer-0.006,0.012,z),r*0.91,r),
-                         Ring(pt(outer-0.019,0.018,z-0.004),r*0.78,r*0.90),
-                         Ring(pt(outer-0.027,0.013,z-0.008),r*0.42,r*0.58)]
-            shell(route,up,along,suede,0.16,detailed ? 12 : 6,garment:.leather,followPath:true) { j,_ in
-                j < 2 ? bone*0.91 : (j == 2 ? trim*0.66 : suede)
+            let x = rim.gripX(at:z)
+            let curl: Float = finger == 3 ? 0.83 : finger == 0 ? 0.92 : 1
+            var route = [Ring(pt(x+0.008,-0.048,z-0.009),r*1.20,r*1.2),
+                         Ring(pt(x+0.021,-0.036,z),r*1.20,r*1.13)]
+            // Curl the phalanges around the outside of the actual rim,
+            // allowing a small compression of the pads at the contact patch.
+            let count = detailed ? 9 : 5
+            for i in 0...count {
+                let t = Float(i)/Float(count)
+                let angle = -0.74 + t*2.94*curl
+                let height = z+0.003-0.008*t*t
+                let thickness = r*(1-0.24*t)
+                let radius = 0.019+thickness
+                let point = pt(rim.gripX(at:height)+cos(angle)*radius,sin(angle)*radius,height)
+                route.append(Ring(point,r*(1.05-0.20*t),thickness))
             }
+            let end = route.last!.center
+            let axis = normalize(end-route[route.count-2].center)
+            route.append(Ring(end+axis*r*0.52,r*0.62,r*0.58))
+            route.append(Ring(end+axis*r*0.82,0.0004,0.0004))
+            shell(route,up,along,suede,0.16,detailed ? 12 : 6,garment:.leather,followPath:true,pattern: { j,i in
+                if design == .split && finger >= 2 && j < 6 { return bone }
+                if design == .stealth && j < 6 { return j == 2 ? trim : suede }
+                if j < 2 { return trim*0.89 }
+                if j == 2 || j == 4 { return suede }
+                if j < 6 { return i == 0 ? trim : bone*0.93 }
+                return palm
+            })
         }
         let thumb = [Ring(pt(0.146,-0.060,0.009),0.020,0.020),Ring(pt(0.136,-0.048,0.029),0.019,0.018),
                      Ring(pt(0.130,-0.029,0.047),0.016,0.016),Ring(pt(0.133,-0.011,0.055),0.013,0.014),
-                     Ring(pt(0.144,0.001,0.054),0.011,0.012),Ring(pt(0.152,0.004,0.050),0.006,0.009)]
-        shell(thumb,radial,up,palm,0.15,detailed ? 16 : 8,garment:.leather,followPath:true) { j,_ in j < 2 ? trim*0.86 : suede }
+                     Ring(pt(0.132,0.003,0.054),0.011,0.012),Ring(pt(0.135,0.013,0.050),0.009,0.010),
+                     Ring(pt(0.139,0.018,0.048),0.003,0.004)]
+        shell(thumb,radial,up,palm,0.15,detailed ? 16 : 8,garment:.leather,followPath:true,pattern: { j,_ in j < 2 ? trim*0.86 : suede })
     }
 }

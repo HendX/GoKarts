@@ -79,9 +79,16 @@ final class RigJourneyTests: XCTestCase {
         let host = NSHostingView(rootView:Dashboard(session:s).frame(width:3840,height:2160))
         host.frame = CGRect(x:0,y:0,width:3840,height:2160)
         var clock = 0.0
+        // Keep SwiftUI's preference tree mounted across page replacements.
+        let window = NSWindow(contentRect:host.frame,styleMask:.borderless,backing:.buffered,defer:false)
+        window.contentView = host
+        defer { window.contentView = nil }
         func layout() {
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            CATransaction.flush()
             host.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until:Date(timeIntervalSinceNow:0.035))
+            RunLoop.main.run(until:Date(timeIntervalSinceNow:0.05))
             host.layoutSubtreeIfNeeded()
         }
         func send(_ usage: UInt32,hat: Int? = nil) {
@@ -228,5 +235,58 @@ extension RigJourneyTests {
         tap(back:true)
         XCTAssertFalse(s.tuningWheel)
         XCTAssertTrue(s.settings)
+    }
+}
+
+extension RigJourneyTests {
+    @MainActor func testConsumerSettingsCategoriesRestorePadFocus() throws {
+        _ = NSApplication.shared
+        let s = Session.mainMenu(storage:nil,features:.shipping)
+        s.menu.append(.settings)
+        let host = NSHostingView(rootView:Dashboard(session:s,preview:true).frame(width:1000,height:700))
+        host.frame = CGRect(x:0,y:0,width:1000,height:700)
+        var time = 0.0
+        // Keep SwiftUI's preference tree mounted across page replacements.
+        let window = NSWindow(contentRect:host.frame,styleMask:.borderless,backing:.buffered,defer:false)
+        window.contentView = host
+        defer { window.contentView = nil }
+        func layout() {
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            CATransaction.flush()
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until:Date(timeIntervalSinceNow:0.05))
+            host.layoutSubtreeIfNeeded()
+        }
+        func tap(down: Bool = false,back: Bool = false) {
+            var p = PadState()
+            p.y = down ? -1 : 0
+            p.confirm = !down && !back
+            p.back = back
+            for value in [p,PadState()] {
+                time += 0.06
+                s.handlePad(value,time:time,dt:0.06)
+                layout()
+            }
+        }
+        layout()
+        let controls = try XCTUnwrap(s.nav.focusedFrame)
+        tap()
+        XCTAssertTrue(s.settings)
+        tap(back:true)
+        XCTAssertFalse(s.settings)
+        XCTAssertEqual(s.nav.focusedFrame,controls)
+        for page in [GamePage.audio,.assists,.display] {
+            tap(down:true)
+            let tile = try XCTUnwrap(s.nav.focusedFrame)
+            tap()
+            XCTAssertEqual(s.menu,[.home,.settings,page])
+            XCTAssertNil(s.panel)
+            tap(back:true)
+            XCTAssertEqual(s.menu,[.home,.settings])
+            XCTAssertEqual(s.nav.focusedFrame,tile)
+        }
+        tap(back:true)
+        XCTAssertEqual(s.menu,[.home])
     }
 }
