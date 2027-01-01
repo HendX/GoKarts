@@ -1,6 +1,10 @@
-# Emu Karts parity register · local 1.0 (160)
+# Emu Karts parity register · local 1.0 (161)
 
 ## Latest review
+
+[161 tour](Validation/ScreenTour/README.md) · Apple shares Quick Race lap presentation and wraps navigation with the portable adapter. Compact time and status share a row. Desktop corner analysis remains absent on mobile. GarageExit supplies the same three options and safe initial focus. Windows now has an eight-region editor with five starter colours. Remaining temporary gaps include independent components, earned colours, premium ownership and native controller checks.
+
+## Build 160
 
 [160 tour](Validation/ScreenTour/README.md) · Quick Race finish labels and order aligned, shared event retry actions available on portable standings. Mobile setup return linked, pending native execution. Portable still separates standings and lacks independent cosmetic parts. Shared Garage navigation now includes Discard and reversible mixed-kit previews. Portable Back focuses Discard on a dirty draft while Apple opens a confirmation panel. Check real controller actions before closing.
 

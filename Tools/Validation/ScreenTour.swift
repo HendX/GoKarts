@@ -30,7 +30,7 @@ for (i,row) in rows.enumerated() {
     pdf.beginPDFPage(nil)
     pdf.setFillColor(color(0x081613))
     pdf.fill(bounds)
-    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (160)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
+    label("EMU KARTS     /     SCREEN TOUR     /     1.0 (161)",42,894,20,0x5edfc8,"Helvetica-BoldOblique")
     label((row[0] as! String).uppercased()+"     /     "+(row[2] as! String).uppercased(),42,841,38,0xfff2d9,"Helvetica-BoldOblique")
     label(String(format:"%02d  /  %02d",i+1,rows.count),1510,848,25)
     for (j,(profile,title)) in profiles.enumerated() {
@@ -57,8 +57,11 @@ for (i,row) in rows.enumerated() {
     case "oldsettings","oldcontrols","oldresults","oldheat": note = "Build 158 reference. Compare the corresponding current page for changes in screen hierarchy."
     case "prevclassified","prevheat","prevpoints","prevgarage": note = "Build 159 reference. Compare finish actions and Garage exits with the current route."
     case "returnsetup": note = "After a timed finish, Race setup returns to Hindmarsh with the one-minute duration retained."
-    case "discard": note = "Apple shows the selected row on an unchanged kit. Portable shows Back on a modified kit before confirming Discard."
-    case "classified": note = "Race again, Race setup and Main Menu now appear in the same order. Phone and TV still lack desktop lap review."
+    case "discard": note = "Unsaved changes starts on Keep editing. Compare explicit Discard on Apple with Back on the portable adapter."
+    case "wasgarage","wasdiscard","wasclassified": note = "Playtest 160 reference. Compare with Garage, Unsaved changes and Classification."
+    case "lap": note = "Apple uses lap one of a three-lap finish. Portable uses a separate timed run. Check sector flags and the clean best."
+    case "kart","secondary","accent","helmetpaint","stripe","suitpaint","trim","gloves": note = "Same colour region in different kits. Portable shows starter colours only. Apple retains additional equipment choices."
+    case "classified": note = "Race again, Race setup and Main Menu now appear in the same order. The selected lap now includes all three sectors."
     case "unlocks": note = "Isolated Apple scroll content. Store offline. No transaction performed."
     case "racehud","hud": note = "Grey backgrounds isolate mobile overlays. Camera and simulation state differ."
     case "pause","racepause": note = "Settings follows Resume on both paths. The portable trial capture shows focus restored after leaving Settings."

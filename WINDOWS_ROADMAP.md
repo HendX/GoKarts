@@ -1,5 +1,9 @@
 # Windows and Steam · 31 December 2026
 
+## 161 · Garage paint and confirmation
+
+Re-bake the Scene directory before running the updated adapter. Wardrobe exports paint-v1.json and paint-v1.bin with the ten-pose EKP meshes. The binary stores additive RGB changes relative to the kit, including mixed Prism ink. Only changed components are copied and uploaded. Keys use StudioFlow part IDs and ClubColour raw values. Only paints unlocked at zero stamps without a purchase are offered. New geometry must pass the mixed-colour comparison before staging. Measure memory and swap timing on Windows and extend earned colours when ownership is available.
+
 ## 155 · event formats
 
 [Host validation](Validation/Portable/rounds/README.md) replaces earlier Sprint-only restrictions. Check all four presets in the native Windows build, including restoring a timed final after qualifying and a double-points final after two heats. Check controller-only navigation, saved options, genuine process restart and driver performance. No Steam or native Windows sign-off.

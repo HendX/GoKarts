@@ -9,11 +9,19 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
- ['Phone finish · 159 → 160','phone','prevclassified','phone','classified'],
+ ['Kart paint · Mac and portable','mac','kart','port','kart'],
+ ['Helmet stripe','tablet','stripe','port','stripe'],
+ ['Glove camera','mac','gloves','port','gloves'],
+ ['Garage · 160 → 161','port','wasgarage','port','garage'],
+ ['Discard · 160 → 161','port','wasdiscard','port','discard'],
+ ['Phone results · 160 → 161','phone','wasclassified','phone','classified'],
+ ['First lap · Mac and TV','mac','lap','tele','lap'],
+ ['Phone · last lap → first','phone','classified','phone','lap'],
+ ['Phone finish · 159 → 160','phone','prevclassified','phone','wasclassified'],
  ['Event actions · 159 → 160','tele','prevheat','tele','heat'],
  ['Standings · 159 → 160','port','prevpoints','port','points'],
  ['Race setup after finish','port','classified','port','returnsetup'],
- ['Garage · 159 → 160','port','prevgarage','port','garage'],
+ ['Garage · 159 → 160','port','prevgarage','port','wasgarage'],
  ['Discard focus','phone','discard','port','discard'],
  ['Final actions','mac','final','port','standings'],
  ['Mac settings · before → after','mac','oldsettings','mac','settings'],
@@ -40,17 +48,19 @@ const pairs = [
  ['Handheld HUD','phone','racehud','tele','racehud']
 ]
 const notes = {
- 'Build 159':'Previous build. Compare the post-race actions, retry path and explicit Garage exit.',
- classified:'Race again, Race setup and Main Menu use the same order. Compare the desktop lap review with the mobile summary.',
+ 'Build 160':'Prior classification, Garage and discard states. Compare with the current views.',
+ lap:'Apple reviews lap one with invalid sectors one and three. The best clean lap remains lap three. Portable shows an independent timed run.',
+ 'Build 159':'Earlier build. Compare the post-race actions, retry path and explicit Garage exit.',
+ classified:'Race again, Race setup and Main Menu use the same order. Compare lap three with lap one using the review shortcut.',
  returnsetup:'Race setup keeps Hindmarsh and the one-minute timed format after a completed Quick Race.',
- discard:'Apple shows focus on Discard with an unchanged kit. Portable shows Back with unsaved changes. Confirm to discard or move back to a part.',
+ discard:'Keep editing has initial focus. Back preserves the draft. Equip and exit saves it. Discard changes restores the equipped kit.',
  points:'Start the next heat, retry the original grid or leave. Retry does not add the previous finish to your starting score.',
 
  Start:'Compare the wordmark, title position, action order and where the primary action sits. Showroom backgrounds are omitted on the mobile host. Layouts and selected venues can vary.',
- Garage:'Apple keeps the same angled list from Garage into Customise. Windows shows inline swatches and has no equivalent fine editor in this capture set. Apple size studies use the Mac preview renderer, including its input hints.',
+ Garage:'Apple keeps the same angled list from Garage into Customise. The portable editor now offers eight independent colour regions. It lacks the Apple equipment library and locked paint catalogue. Apple size studies use the Mac preview renderer, including its input hints.',
  Settings:'Settings and Controls use the same masthead as Garage. Compare device bindings and input options. Portable uses the shared categories and omits Assists until those features work.',
  'Build 158':'Earlier host reference. Compare the title, action order, table width and position of the selected driver.',
- 'Quick Race':'Look for the same position, venue and status hierarchy. Mobile puts actions on the left. Mac and portable retain their lap review controls.',
+ 'Quick Race':'Look for the same position, venue and status hierarchy. Mobile puts actions on the left. Compare the timer, invalid sectors and best clean lap across sizes.',
  'Race Event':'Compare structure and actions. Mobile and TV now show both order and points. Portable shows your points and next grid slot alongside the finish, with the complete standings one step away.',
  pause:'Settings now follows Resume on both paths. The Windows adapter returns focus to Settings on Back. Compare the prior capture to see the restart risk.',
  prior:'The old Windows menu put Restart second, where Apple players expected Settings.',

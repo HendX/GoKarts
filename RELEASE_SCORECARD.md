@@ -2,6 +2,10 @@
 
 **Hold distribution.** This assessment grades readiness of the available experience. Unacceptable means a blocking failure or missing deliverable. Functional but unfinished means a working path with important gaps. Good means convincing evidence in the tested context. Release quality requires the device, reliability and presentation gates to pass. Excellent additionally requires outstanding player feedback. No area has earned either of the last two grades yet.
 
+## 161 · evidence delta
+
+[Tour](Validation/ScreenTour/README.md) shows sector review on phone, tablet and TV, mixed paints on the portable renderer and a safe default on both exit paths. Host checks cover all kit poses. Native memory, rapid input, storefront gating and physical controller testing remain open. Distribution stays on hold.
+
 ## 160 · evidence delta
 
 Shared post-race choices and restored retry grids pass host checks. Mixed kit recovery and Discard validated on the portable adapter. [Tour](Validation/ScreenTour/README.md) shows remaining lap-review, confirmation and editing differences. Keep menu and customisation grades open pending device testing. Distribution remains on hold.

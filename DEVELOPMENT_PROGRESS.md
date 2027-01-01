@@ -1,5 +1,11 @@
 # Programme log
 
+## Local 1.0 (161) · Paint, exit confirmation and lap review
+
+[Tour](Validation/ScreenTour/README.md) refreshed with the compact reader, TV lap controls, Garage confirmation and independent region previews. Apple uses RaceLapReader and the portable path shares LapSelection and GarageExit. The new exporter compared a mixed edit across 8 kits × 10 poses within 0.00001 per RGB component. The 16,436,000-byte patch stream avoids shipping a mesh for each combination. Replaced a crashing write into a mapped buffer with a private copy. All 18 layouts and 15 scripted journeys then ran on Mac EGL. The separate vector comparison found maximum flag difference 4.197 ms. No hardware frame-time claim.
+
+Mac signed, 543 XCTest cases including 3 skipped and zero failures. iOS and tvOS SDK links passed. Native focus and Windows performance remain unverified. No change to track evidence or scoring. No new demonstrated ScadBox limitation.
+
 ## Local 1.0 (160) · Return to setup, retry and mixed kits
 
 EventMenuAction orders finish actions across Apple and the portable adapter. Mobile consumes a one-shot return to the saved Quick Race configuration. Portable retains the pre-round meeting for retry, leaving the classified checkpoint available until replaced. GarageField now orders overview controls and cycles mixed drafts. Back exposes Discard before dropping portable edits.

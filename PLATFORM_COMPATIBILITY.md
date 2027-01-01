@@ -1,4 +1,4 @@
-# Platform readiness · local playtest cycle 160
+# Platform readiness · local playtest cycle 161
 
 Update this matrix every cycle with evidence and unresolved gates. Status applies to the specific environment named. T means tested within the stated scope, I implemented without that runtime test, P partial, L planned, B blocked by a prerequisite. Host tests for shared code never confer T on a target. A tested build does not imply shipping approval.
 
@@ -24,6 +24,8 @@ Update this matrix every cycle with evidence and unresolved gates. Status applie
 |PS5 Pro|B|L|L|L|L|L|L|L|B|B|B|
 
 ## Evidence and gates
+
+161 · Signed Mac playtest. Release XCTest passed 540 with 3 skips. Four iOS and tvOS SDK links passed. [Host comparisons](Validation/ScreenTour/README.md) cover lap review and paint choices. Mac native and portable vector paths completed 15 journeys and exchanged 21 checkpoints each way. No native Windows, mobile, TV or console runtime grade change.
 
 160 · Signed local Mac build. 540 XCTest passes, 3 skipped. iOS and tvOS device and simulator targets linked. The Mac portable adapter ran 15 journeys including setup return, grid restoration and mixed-kit checks. [Updated comparisons](Validation/ScreenTour/README.md). No new native mobile, Windows, Steam or console runtime evidence. Grades unchanged.
 

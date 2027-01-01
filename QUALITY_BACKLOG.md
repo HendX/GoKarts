@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 160 · screen tour follow-up
+## 161 · screen tour follow-up
 
-1. Test Quick Race setup return and controller focus on native mobile and TV. Check scrolling to the last result and extend desktop lap review to compact layouts.
-2. Inspect portable Garage independent part exports and ownership gates. Unify the dirty Back confirmation and test with physical input. See [comparisons](Validation/ScreenTour/README.md).
-3. Reproduce the host SoloRun pilot stall separately. Validate event retry and process recovery on Windows including after the final.
+1. Test touch scrolling, compact eight-driver results, TV remote focus and controller lap changes on native devices. Check invalid sectors, clean best and action focus after a provisional result settles.
+2. Measure Windows mesh upload stalls during rapid edits. Verify process relaunch, then extend independent shell, visor and finish selection and ownership beyond starter paints. [Screen comparisons](Validation/ScreenTour/README.md).
+3. Reproduce the host SoloRun pilot stall separately. Test retry and checkpoint recovery on Windows after a final.
 
 ## 158 · next acceptance checks
 
