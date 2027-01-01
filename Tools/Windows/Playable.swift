@@ -384,14 +384,35 @@ extension CoreSmoke {
             }
             test.act(.down); test.act(.confirm)
             precondition(test.editing)
-            for (i,channel) in paint.regions.enumerated() {
-                let original = test.tint(channel)
-                test.act(.right)
-                precondition(test.tint(channel) != original && test.cockpit == channel.cockpit)
-                try snap(test,810+i)
+            for page in test.editorPages.indices {
+                precondition(test.editorPage == page && test.editorRow == 0)
+                for id in test.editorParts {
+                    test.act(.down)
+                    precondition(test.editorPart == id)
+                    if Weekend.styles[id] != nil {
+                        let before = test.displayedKit
+                        test.act(.right)
+                        precondition(test.displayedKit != before)
+                        try snap(test,830+page)
+                        test.act(.left)
+                        precondition(test.displayedKit == before)
+                    } else {
+                        let channel = test.channelForPart(id)!
+                        let original = test.tint(channel)
+                        test.act(.right)
+                        precondition(test.tint(channel) != original && test.cockpit == channel.cockpit)
+                        try snap(test,810+paint.regions.firstIndex { $0.id == channel.id }!)
+                    }
+                }
                 test.act(.down)
+                precondition(test.editorRow == test.editorParts.count+1)
+                test.act(.down); test.act(.right)
             }
+            precondition(test.editorPage == 0)
+            test.act(.up)
+            try snap(test,818)
             test.act(.confirm)
+            try snap(test,819)
             precondition(!test.editing && test.items[test.focus] == .details)
             test.act(.back); test.act(.up); test.act(.confirm)
             precondition(test.page == .home && test.exitChoice == nil)

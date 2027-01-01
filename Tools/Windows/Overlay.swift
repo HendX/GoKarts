@@ -316,23 +316,29 @@ final class Overlay {
                 text(pad ? "B   Keep editing" : "Esc   Keep editing",72,485,19,cyan)
                 return
             } else if game.editing, let paint = game.paint {
-                for (i,channel) in paint.regions.enumerated() {
-                    let y = 138+i*45, active = game.region == i
-                    let colour = game.tint(channel)
-                    let chip = paint.chips[paint.colours.firstIndex(of:colour)!]
+                func option(_ row:Int,_ name:String,_ value:String?,chip:UInt32? = nil) {
+                    let y = 138+row*60, active = game.editorRow == row
                     let ink = active ? green : cream
-                    box(72,y,456,41,active ? cream : 0xda11100a,cut:11)
-                    box(94,y+9,30,23,chip,cut:5)
-                    text(channel.name,139,y+9,20,ink)
-                    text("<   "+colour.capitalized+"   >",503,y+10,18,ink,right:true)
-                    if active { box(72,y+38,445,4,orange) }
+                    box(72,y,456,54,active ? cream : 0xda11100a,cut:12)
+                    text(name,96,y+14,22,ink)
+                    if let chip { box(281,y+14,29,26,chip,cut:5) }
+                    if let value { text("<   "+value+"   >",503,y+16,19,ink,right:true) }
+                    if active { box(72,y+51,444,4,orange) }
                 }
-                let bottom = 138+paint.regions.count*45
-                let done = game.region == paint.regions.count
-                box(72,bottom,456,41,done ? cream : 0xda11100a,cut:11)
-                text("Done",96,bottom+9,21,done ? green : cream)
-                if !done {
-                    let selected = game.tint(paint.regions[game.region])
+                option(0,"Category",game.editorPages[game.editorPage].0)
+                for (i,id) in game.editorParts.enumerated() {
+                    if let style = Weekend.styles[id] {
+                        option(i+1,GarageParts.parts[id],game.value(style))
+                    } else if let channel = game.channelForPart(id) {
+                        let colour = game.tint(channel)
+                        let chip = paint.colours.firstIndex(of:colour).map { paint.chips[$0] }
+                        option(i+1,GarageParts.parts[id],colour.capitalized,chip:chip)
+                    }
+                }
+                option(game.editorParts.count+1,"Done",nil)
+                let bottom = 138+(game.editorParts.count+1)*60+14
+                if let channel = game.editorPart.flatMap(game.channelForPart) {
+                    let selected = game.tint(channel)
                     for (i,colour) in paint.colours.enumerated() {
                         let x = 80+i*88
                         if selected == colour { box(x,bottom+55,80,43,cream,cut:9) }
@@ -340,7 +346,7 @@ final class Overlay {
                     }
                 }
             } else if item == .details {
-                text("Kart, helmet and suit colours",72,524,22,cream)
+                text("Colours, wraps and driver kit",72,524,22,cream)
             } else if item == .number {
                 text("Rear plate",72,504,20,cream)
                 text(String(game.draftNumber),72,532,65,lime)
@@ -369,8 +375,9 @@ final class Overlay {
                 }
             }
             box(53,637,485,44,0xed0d0c08,cut:10)
-            text(pad ? "Up / Down   Category     Left / Right   Part     B   Back" :
-                "Up / Down   Category     Left / Right   Part     Esc   Back",72,649,15,cream)
+            let navigation = game.editing ? "Up / Down   Row     Left / Right   Change" :
+                "Up / Down   Category     Left / Right   Part"
+            text(navigation+(pad ? "     B   Back" : "     Esc   Back"),72,649,15,cream)
             box(582,583,617,96,0xe2121109,cut:22)
             text(status+"    /    "+(game.value(.kit) ?? "")+"   #"+String(game.draftNumber),620,594,23,lime)
             text(head[0]+" "+head[2]+" helmet   /   "+suit[0]+" "+suit[4]+" suit   /   "+suit[5]+" gloves",620,634,16,cream)
