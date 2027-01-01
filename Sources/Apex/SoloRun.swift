@@ -73,7 +73,7 @@ final class SoloRun {
             let dt: Float = 1/120
             for tick in 0..<count {
                 race.time = Float(race.greenTicks-count+tick)/120
-                race.advance(dt,player:drive.inPitLane ? nil : drive.pose,playerVelocity:drive.velocity)
+                race.advance(dt,player:drive.inPitLane ? nil : drive.pose,playerVelocity:drive.velocity,pitPlayer:drive.inPitLane ? drive.pose : nil)
                 race.time = Float(race.greenTicks-count+tick+1)/120
                 let priorLaps = drive.laps
                 let priorDistance = Float(priorLaps)*race.lap.track.length + drive.distanceRun

@@ -312,12 +312,31 @@ struct SprintRace {
 
     // Lane guidance commands a rack angle, so applying device response curves
     // a second time would push a stick user into the opposite wall at the merge.
-    func advancePlayer(_ drive: inout Drive, _ input: Controls, dt: Float, digital: Bool) {
+    private(set) var waitingForTraffic = false
+    private func blocked(_ drive: Drive, pits: QualifyingPits, number: Int, player: Pose? = nil, playerInLane: Bool = false) -> Bool {
+        if let player, pits.yieldRequired(drive,to:player,inLane:playerInLane) { return true }
+        return entrants.contains { rival in
+            rival.number != number && !rival.returned &&
+                pits.yieldRequired(drive,to:rival.pose,inLane:rival.dynamics?.inPitLane == true)
+        }
+    }
+
+    private func hold(_ drive: Drive) -> Controls {
+        // Release the brake at rest so a traffic hold cannot select reverse.
+        Controls(brake:drive.pose.speed > 0.01 ? 1 : 0)
+    }
+
+    mutating func advancePlayer(_ drive: inout Drive, _ input: Controls, dt: Float, digital: Bool) {
+        waitingForTraffic = false
         if let pits, drive.awaitingTimingLine, drive.inPitLane ||
             abs(lap.track.delta(pits.exit,drive.pose.station)) < 5 {
             let stick = drive.thumbstickSteering
+            var command = launch(input)
+            if stick { command.steering = drive.stickResponse.demand(command.steering) }
             drive.thumbstickSteering = false
-            drive.advance(dt,pits.departure(drive,input:launch(input)),digital:false)
+            waitingForTraffic = time >= release && blocked(drive,pits:pits,number:27)
+            let guided = pits.departure(drive,input:command)
+            drive.advance(dt,waitingForTraffic ? hold(drive) : guided,digital:false)
             drive.thumbstickSteering = stick
         } else {
             drive.advance(dt,playerControls(input,drive:drive),digital:digital)
@@ -340,6 +359,7 @@ struct SprintRace {
     }
 
     func procedureMessage(_ drive: Drive) -> String? {
+        if waitingForTraffic { return "Hold · Traffic" }
         if let message = launchMessage { return message }
         if pits != nil && drive.awaitingTimingLine {
             if drive.inPitLane { return "Accelerate · Pit exit" }
@@ -353,7 +373,7 @@ struct SprintRace {
             let left = max(0,Int(ceil(returnBy-time)))
             if missedReturn { return "Missed pits · Grid +"+String(pits?.missedReturnPlaces ?? 0) }
             if playerFinish != nil { return "Pit return complete" }
-            let direction = entryDistance < 20 || entryDistance > lap.track.length-8 ? (lap.track.isReversed ? "Turn left" : "Straight on") : String(Int(entryDistance))+" m"
+            let direction = entryDistance < 20 || entryDistance > lap.track.length-8 ? (pits?.instruction ?? "Pit entry") : String(Int(entryDistance))+" m"
             return "PIT IN · "+direction+" · "+String(left)+" s"
         }
         if staged {
@@ -535,7 +555,7 @@ struct SprintRace {
         countdown -= held
         return dt-held
     }
-    mutating func advance(_ dt: Float, player: Pose? = nil, playerVelocity: V? = nil) {
+    mutating func advance(_ dt: Float, player: Pose? = nil, playerVelocity: V? = nil, pitPlayer: Pose? = nil) {
         playerCooldown?.advance(dt,lap:lap)
         // Each driver reacts to the same instant, independent of grid order.
         var traffic = entrants.compactMap { other -> TrafficKart? in
@@ -578,7 +598,8 @@ struct SprintRace {
                 }
                 let departing = d.awaitingTimingLine && d.inPitLane
                 if let input = departing ? pits.departure(d,input:Controls(gas:1)) : (car.returning ? pits.approach(d) : nil) {
-                    d.advance(dt,input,digital:false)
+                    let wait = departing && blocked(d,pits:pits,number:car.number,player:pitPlayer ?? player,playerInLane:pitPlayer != nil)
+                    d.advance(dt,wait ? hold(d) : input,digital:false)
                     car.sync(d)
                     car.distance = d.distanceRun
                     entrants[i] = car
@@ -617,7 +638,19 @@ struct SprintRace {
                     lateralG:(drive?.motion.lateral ?? 0)/9.81,brakingG:drive.map { $0.motion.braking/9.81 })
             }
             let old = car.distance
+            let onOutLap = pits != nil && car.dynamics?.awaitingTimingLine == true
             car.driveToward(plan.aim,speed:car.returning ? min(10,plan.speed) : plan.speed,dt:dt,field:traffic)
+            // Slots can straddle station zero (Port Elliot). A projected
+            // wrap inside the pit lane must never credit an extra lap.
+            if onOutLap, let drive = car.dynamics {
+                car.distance = drive.awaitingTimingLine ? drive.pose.station-lap.track.length : drive.distanceRun
+                if !drive.awaitingTimingLine {
+                    car.lapStart = time+dt-drive.elapsed
+                    car.lastGate = car.lapStart
+                }
+                entrants[i] = car
+                continue
+            }
             let step = lap.track.delta(wrap(old,lap.track.length),car.pose.station)
             car.distance += step
             if !openPractice {

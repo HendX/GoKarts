@@ -196,7 +196,7 @@ extension Session {
         }
         for i in 0..<count {
             if fixed { race.time = Float(race.greenTicks-count+i)/120 }
-            race.advance(tick,player:race.playerFinish == nil && !primary.inPitLane ? primary.pose : nil,playerVelocity:primary.velocity)
+            race.advance(tick,player:race.playerFinish == nil && !primary.inPitLane ? primary.pose : nil,playerVelocity:primary.velocity,pitPlayer:primary.inPitLane ? primary.pose : nil)
             if fixed { race.time = Float(race.greenTicks-count+i+1)/120 }
             let previous = primary.laps
             let priorDistance = Float(previous)*race.lap.track.length + primary.distanceRun

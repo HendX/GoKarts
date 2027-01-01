@@ -220,7 +220,7 @@ public struct CircuitPitLane {
     }
 }
 
-/// Operational policy for the surveyed two-mouth loop. Slot spacing and
+/// Operational policy over existing mapped lanes. Slot spacing and
 /// deadlines are game rules, not measurements or venue regulations.
 public struct QualifyingPits {
     public var interval: Float = 1.5
@@ -228,13 +228,38 @@ public struct QualifyingPits {
     public var missedReturnPlaces = 3
     public let entry, exit: Float
     private let path: [V]
-    private let merge: V
+    private let merge, returnTarget: V
+    public let instruction: String
 
     public init?(_ lap: Lap) {
         let track = lap.track
-        guard track.venue == .hindmarsh, let lane = lap.pitLane else { return nil }
+        guard let lane = lap.pitLane else { return nil }
         var points = lane.path.map(\.point)
         if track.isReversed { points.reverse() }
+        if track.venue == .hindmarsh {
+            let fork = HindmarshPitLane.approach
+            let straight = V(HindmarshPitLane.exitX,0)
+            merge = track.isReversed ? fork : straight+V(2.8,0)
+            entry = track.isReversed ? -straight.x : track.corners.last!.apex
+            exit = track.isReversed ? track.length-track.reversed().corners.last!.apex : track.length+straight.x
+            returnTarget = points[0]+V(0,-4)
+            instruction = track.isReversed ? "Turn left" : "Straight on"
+        } else {
+            // Keep generated service roads and short aprons on grid starts.
+            guard track.worldCircuit == .portElliot || track.venue == .monarto ||
+                (track.worldCircuit == .nuriootpa && !track.isReversed) else { return nil }
+            let arrival = points
+            if !lane.departure.isEmpty { points = lane.departure.map(\.point) }
+            guard let first = arrival.firstIndex(where:lane.contains),
+                  let last = points.lastIndex(where:lane.contains) else { return nil }
+            entry = lane.gridStation(arrival[first],track:track)
+            exit = lane.gridStation(points[last],track:track)
+            returnTarget = arrival[min(first+5,arrival.count-1)]
+            let road = track.section(entry)
+            instruction = dot(returnTarget-road.point,left(road.forward)) > 0 ? "Turn left" : "Turn right"
+            merge = track.section(exit+4).point
+            points = Array(points[...last])
+        }
         // Authoring samples are sparse along the straights. Keep the pursuit
         // target close through transitions without changing the physical rails.
         var dense = [points[0]]
@@ -243,15 +268,16 @@ public struct QualifyingPits {
             for i in 1...count { dense.append(a+(b-a)*(Float(i)/Float(count))) }
         }
         path = dense
-        let fork = HindmarshPitLane.approach
-        let straight = V(HindmarshPitLane.exitX,0)
-        merge = track.isReversed ? fork : straight+V(2.8,0)
-        entry = track.isReversed ? -straight.x : track.corners.last!.apex
-        exit = track.isReversed ? track.length-track.reversed().corners.last!.apex : track.length+straight.x
+        guard (0..<8).allSatisfy({ rank in
+            guard let bay = Self.bay(rank,path:dense) else { return false }
+            return lane.contains(bay.point)
+        }) else { return nil }
         grace = max(60,lap.duration*2.5)
     }
 
-    public func slot(_ rank: Int) -> Section {
+    public func slot(_ rank: Int) -> Section { Self.bay(rank,path:path)! }
+
+    private static func bay(_ rank: Int, path: [V]) -> Section? {
         var remaining = Float(rank)*3.4+3
         for i in (1..<path.count).reversed() {
             let axis = path[i]-path[i-1], span = length(axis)
@@ -261,21 +287,45 @@ public struct QualifyingPits {
             }
             remaining -= span
         }
-        preconditionFailure("Qualifying queue exceeds pit road")
+        return nil
     }
 
     public func returned(_ d: Drive) -> Bool {
-        d.inPitLane && distance(d.pose.point,path[0]) < 4 && d.pose.point.y < path[0].y-1
+        guard d.inPitLane else { return false }
+        if d.lap.track.venue == .hindmarsh {
+            return distance(d.pose.point,path[0]) < 4 && d.pose.point.y < path[0].y-1
+        }
+        return distance(d.pose.point,returnTarget) < 3
+    }
+
+    /// Brake behind a slow queue or before committing to the merge.
+    /// Test traffic along the racing surface, including across station zero.
+    public func yieldRequired(_ d: Drive, to other: Pose, inLane: Bool) -> Bool {
+        guard d.inPitLane else { return false }
+        if inLane {
+            let relative = other.point-d.pose.point
+            let gap = dot(relative,d.pose.forward)
+            let closing = max(0,d.pose.speed-other.speed)
+            return gap > 0 && gap < 2.65 + closing*0.38 + closing*closing/12 &&
+                abs(dot(relative,left(d.pose.forward))) < 1.65
+        }
+        let remaining = distance(d.pose.point,path.last!)
+        guard remaining > 1.3, remaining < 4.5 + d.pose.speed*d.pose.speed/10 else { return false }
+        let ahead = d.lap.track.delta(exit,other.station)
+        return ahead > -max(5,other.speed*2.25) && ahead < 5
     }
 
     /// Pure pursuit through the physical lane. The player controls departure
-    /// throttle and braking. Steering assistance ends at the exit mouth.
+    /// throttle and braking. Steering assistance fades across the rejoin.
     public func departure(_ d: Drive, input: Controls) -> Controls {
         if !d.inPitLane {
             var controls = input
             let target = d.lap.pose(at:d.pose.station+2.6).point
             controls.steering = steering(d,target)
-            if d.pose.speed > 4 { controls.gas = 0 }
+            let progress = d.lap.track.delta(exit,d.pose.station)
+            let blend = clamp((progress-1)/4)
+            controls.steering = lerp(controls.steering,input.steering,blend*blend*(3-2*blend))
+            if d.pose.speed > 4+blend*4 { controls.gas = 0 }
             return controls
         }
         let p = d.pose.point
@@ -306,7 +356,7 @@ public struct QualifyingPits {
         let track = d.lap.track
         let gap = track.delta(d.pose.station,entry)
         guard d.inPitLane || (gap < 15 && gap > -8) else { return nil }
-        let target = gap > 2.5 && !d.inPitLane ? track.section(min(entry,d.pose.station+2.8)).point : path[0]+V(0,-4)
+        let target = gap > 2.5 && !d.inPitLane ? track.section(min(entry,d.pose.station+2.8)).point : returnTarget
         let speed: Float = gap > 8 ? 5 : 3
         return Controls(steering:steering(d,target),gas:clamp(speed-d.pose.speed+0.2),brake:clamp(d.pose.speed-speed))
     }
