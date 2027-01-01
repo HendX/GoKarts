@@ -72,6 +72,10 @@ public struct Motion {
         case .inside: return -0.145 * load
         }
     }
+    public func riderPitch(_ vehicle: Vehicle) -> Float {
+        let load = pitch(vehicle)
+        return load*0.28 + (supportedPitch ?? load)*0.72
+    }
     public func pitch(_ vehicle: Vehicle) -> Float {
         clamp(braking/9.81,-0.55,1)*(vehicle == .formula ? 0.025 : 0.14)
     }

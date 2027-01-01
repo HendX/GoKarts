@@ -7,7 +7,7 @@ struct Driver {
     let seatOffset: Float
     let pivot: P
     let spine, helmet: simd_float3x3
-    let head: P
+    let head, neck: P
     let handwheel: Float
     let cornerSupport, brakeSupport: Float
 
@@ -15,7 +15,7 @@ struct Driver {
         self.seatOffset = vehicle == .rt8 ? clamp(seatOffset,-0.06,0.06) : 0
         let lean = motion.lean(vehicle,posture)
         let load = motion.pitch(vehicle)
-        let pitch = vehicle == .formula ? load : load*0.28 + (motion.supportedPitch ?? load)*0.72
+        let pitch = vehicle == .formula ? load : motion.riderPitch(vehicle)
         let shift = self.seatOffset
         cornerSupport = motion.cornerSupport
         brakeSupport = motion.brakeSupport
@@ -66,10 +66,11 @@ struct Driver {
             chest = simd_float3x3(roll*forward*turn)
         }
         spine = chest
-        let yaw = simd_quatf(angle:gaze,axis:up)
-        let bank = simd_quatf(angle:lean*0.26-(kart && attention == nil ? cornerSupport*0.048 : 0)+(attention?.neckRoll ?? 0)-gaze*0.14 + (attention?.bank ?? 0),axis:P(0,1,0))
-        helmet = simd_float3x3(yaw*bank*simd_quatf(angle:-pitch*0.6 - (attention?.dive ?? 0) - (attention?.kick ?? 0),axis:P(1,0,0)))
-        head = pivot + spine*(kart ? P(0,-0.014,0.451-motion.vibration*0.24) : up*0.415) + helmet*(up*(kart ? 0.151 : 0.191))
+        let frame = HelmetFrame(gaze:gaze, lean:lean, support:kart && attention == nil ? cornerSupport : 0,
+                                pitch:pitch, attention:attention)
+        helmet = simd_float3x3(columns:(frame.right,frame.forward,frame.up))
+        neck = pivot + spine*(kart ? P(0,-0.014,0.451-motion.vibration*0.24) : up*0.415)
+        head = neck + helmet*(up*(kart ? 0.151 : 0.191))
     }
 
     func elbow(_ shoulder: P,_ hand: P,_ side: Float) -> P {
@@ -125,14 +126,17 @@ struct DriverAttention {
         bank = clamp(bank*slow + 2.598*rollImpulse*(slow-fast),-0.105,0.105)
         pitchImpulse *= fast
         rollImpulse *= fast
+        // Remember a check only once it actually starts. A kart that draws
+        // alongside under braking can still be checked on corner exit.
+        if overlap != neighbour { neighbour = nil }
         if abs(road) > 0.30 || speed < 3 || braking > 0.48 || hit {
             hold = 0
         } else if let overlap, overlap != neighbour, cooldown == 0, abs(lateral) > 0.65 {
             glance = lateral > 0 ? 0.46 : -0.46
             hold = 0.22-0.05*aggression
             cooldown = 2.35-0.45*aggression
+            neighbour = overlap
         }
-        neighbour = overlap
         // Chest follows the corner, not a brief glance at a neighbour. Neck
         // compression builds under braking and eases out as the pedals release.
         let moving = clamp((speed-0.6)/3)
@@ -152,5 +156,24 @@ struct DriverAttention {
         let acceleration = (clamp(target,-0.58,0.58)-yaw)*response*response-2*response*velocity
         velocity = clamp(velocity+clamp(acceleration,-38,38)*dt,-2.7,2.7)
         yaw = clamp(yaw+velocity*dt,-0.6,0.6)
+    }
+}
+
+/// Column vectors for the head relative to the neck. The order is local
+/// pitch, then bank, then yaw. Both renderers consume this same rigid frame.
+struct HelmetFrame {
+    let right, forward, up: SIMD3<Float>
+
+    init(gaze: Float, lean: Float, support: Float, pitch: Float, attention: DriverAttention?) {
+        let bank = lean*0.26 - support*0.048 + (attention?.neckRoll ?? 0) - gaze*0.14 + (attention?.bank ?? 0)
+        let nod = -pitch*0.6 - (attention?.dive ?? 0) - (attention?.kick ?? 0)
+        let cy = cos(gaze), sy = sin(gaze), cb = cos(bank), sb = sin(bank)
+        let cp = cos(nod), sp = sin(nod)
+        let across = SIMD3<Float>(cy,sy,0), ahead = SIMD3<Float>(-sy,cy,0)
+        let vertical = SIMD3<Float>(0,0,1)
+        let tilted = across*sb + vertical*cb
+        right = across*cb - vertical*sb
+        forward = ahead*cp + tilted*sp
+        up = tilted*cp - ahead*sp
     }
 }

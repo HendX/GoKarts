@@ -59,6 +59,37 @@ final class DriverRigTests: XCTestCase {
         XCTAssertEqual(state.dive,0,accuracy:0.001)
     }
 
+    func testPassingKartIsCheckedAfterBrakeRelease() {
+        var gaze = DriverAttention()
+        func run(_ ticks: Int, brake: Float) {
+            for _ in 0..<ticks {
+                gaze.advance(1/120,road:0,speed:9,braking:brake,overlap:3,lateral:1.4,
+                             aggression:0.5,contacts:0,impulse:0,pan:0)
+            }
+        }
+        run(45,brake:0.9)
+        XCTAssertEqual(gaze.yaw,0)
+        run(22,brake:0)
+        XCTAssertGreaterThan(gaze.yaw,0.24)
+        run(300,brake:0)
+        XCTAssertEqual(gaze.yaw,0,accuracy:0.001)
+    }
+
+    func testPortableHelmetFrameMatchesOriginalRotationOrder() {
+        for yaw: Float in [-0.6,0,0.45] {
+            for lean: Float in [-0.15,0,0.22] {
+                let frame = HelmetFrame(gaze:yaw,lean:lean,support:0,pitch:0.1,attention:nil)
+                let turn = simd_quatf(angle:yaw,axis:up)
+                let bank = simd_quatf(angle:lean*0.26-yaw*0.14,axis:along)
+                let nod = simd_quatf(angle:-0.06,axis:across)
+                let expected = turn*bank*nod
+                for (axis,result) in [(across,frame.right),(along,frame.forward),(up,frame.up)] {
+                    XCTAssertLessThan(distance(expected.act(axis),result),0.000001)
+                }
+            }
+        }
+    }
+
     func testCornerAttentionOverlapAndRecovery() {
         var gaze = DriverAttention()
         func step(_ frames:Int,_ angle:Float,_ peer:Int?,_ brake:Float = 0,_ hits:Int = 0) {
