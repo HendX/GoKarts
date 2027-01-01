@@ -1,0 +1,466 @@
+import Foundation
+
+/// Host-independent actions. All routes use the same SoloRun as the Apple local game.
+final class Weekend {
+    enum Page { case home, venues, garage, setup, rules, settings, audio, driving, pause, results, standings }
+    enum Mode: String, CaseIterable { case trial = "Time Trial", quick = "Quick Race", event = "Race Event" }
+    enum Action { case up, down, left, right, confirm, back, camera, restart }
+    enum Item: String {
+        case garage = "Garage", kit = "Team kit", body = "Kart wrap", helmet = "Helmet", suit = "Suit & gloves", equip = "Equip", number = "Race number"
+        case trial = "Time Trial", quick = "Quick Race", event = "Race Event", settings = "Settings"
+        case preset = "Event", rules = "Event rules", qualifier, second, scoring, finale
+        case start = "Start", grid, length, format, ai, traffic = "Traffic"
+        case audio = "Audio", kart = "Kart", opponents = "Opponents", cues = "Race cues", menu = "Menu"
+        case camera = "Camera", volume = "Master", hud = "HUD", units = "Speed", back = "Back"
+        case continueEvent = "Resume event"
+        case again = "Race again", configure = "Race setup"
+        case resume = "Resume", restart = "Restart", home = "Main menu", points = "Standings", next = "Next heat"
+    }
+    private static func item(_ field:RaceSetupField) -> Item {
+        switch field {
+        case .format: return .format
+        case .length: return .length
+        case .skill: return .ai
+        case .grid: return .grid
+        }
+    }
+    private static func option(_ field:RaceMeeting.Rules.Field) -> Item {
+        switch field {
+        case .qualifier: return .qualifier
+        case .second: return .second
+        case .scoring: return .scoring
+        case .finale: return .finale
+        }
+    }
+    func ruleField(_ item:Item) -> RaceMeeting.Rules.Field? {
+        RaceMeeting.Rules.Field.allCases.first { Self.option($0) == item }
+    }
+    func title(_ item:Item) -> String {
+        if let field = ruleField(item) { return field.rawValue }
+        if item == .next, let title = meeting?.report?.nextTitle { return "Start "+title }
+        if item == .points && run.qualifying { return "Starting grid" }
+        if item == .start && mode == .event { return "Start "+plan.rounds[0].title }
+        return RaceSetupField.allCases.first { Self.item($0) == item }?.rawValue ?? item.rawValue
+    }
+    private(set) var course = Course()
+    var browser = VenueMenu([],layout:"")
+    var layout = Venue.hindmarsh.rawValue
+    var venue: VenueEntry? { browser.entries.first { $0.layouts.contains(layout) } }
+    var venueName: String { venue?.title ?? "Hindmarsh" }
+    var kits = [[String]]()
+    var equipped = [0,0,0], draft = [0,0,0]
+    var displayedKit:[Int] { page == .garage ? draft : equipped }
+    var draftNumber = 27, equippedNumber = 27
+    var displayedNumber:Int { page == .garage ? draftNumber : equippedNumber }
+    var angle:Float = 2.3
+    var cockpit = false
+    func configure(_ entries:[VenueEntry],_ catalogue:[[String]]) {
+        kits = catalogue
+        if let n = storage?.integer(forKey:"garage.number"), (1...99).contains(n) { equippedNumber = n }
+        if let names = storage?.stringArray(forKey:"garage.parts.v1"), names.count == 3 {
+            equipped = names.map { name in kits.firstIndex { $0[0] == name } ?? 0 }
+        }
+        let last = storage?.string(forKey:"garage.layout.v1") ?? layout
+        browser = VenueMenu(entries,layout:last)
+        if let selected = browser.layout { select(selected) }
+        refreshCheckpoint()
+    }
+    private func select(_ id:String) {
+        guard id != layout, let track = Routes.circuit(id) else { return }
+        course = Course(track)
+        layout = id
+        previewSeconds = 0
+        run = SoloRun(course:course,racing:true,laps:3,difficulty:.club,storage:nil)
+        storage?.set(id,forKey:"garage.layout.v1")
+    }
+    private func browse(_ action:Action) {
+        let command:VenueMenu.Action
+        switch action {
+        case .up: command = .move(0,-1)
+        case .down: command = .move(0,1)
+        case .left: command = .move(-1,0)
+        case .right: command = .move(1,0)
+        case .back: command = .back
+        case .confirm: command = .confirm
+        default: return
+        }
+        mixer.trigger(action == .back ? .back : action == .confirm ? .confirm : .browse)
+        switch browser.send(command) {
+        case .exit:
+            browser = VenueMenu(browser.entries,layout:layout,choices:browser.choices)
+            home()
+        case .select(let id): select(id); show(.setup)
+        case .stay: break
+        }
+    }
+    private(set) var page = Page.home
+    var focus = 0
+    var mode = Mode.trial
+    var grid = 0, difficulty = 0, traffic = 0, length = 3
+    var timed = false, chase = false, hud = true, mph = false, volume = 8
+    var preset = RaceMeeting.Preset.sprint
+    var rules = RaceMeeting.Rules()
+    var plan: RaceMeeting { .make(preset,rules:rules,opponents:QuickGrid.allCases[grid].opponents) }
+    var meeting: RaceMeeting?
+    struct Resume {
+        let save: LocalMeetingSave
+        let event: RaceMeeting
+        let gridIndex: Int
+        let skillIndex: Int
+    }
+    private(set) var checkpoint: Resume?
+    private(set) var saveFailed = false
+
+    private func refreshCheckpoint() {
+        checkpoint = nil
+        guard let storage, let save = LocalMeetingSave.load(from:storage),
+              !save.night,
+              browser.entries.contains(where:{ $0.layouts.contains(save.circuit) }),
+              let track = CircuitID.all.first(where:{ $0.name == save.circuit }),
+              let event = save.rebuild(for:track),
+              let grid = QuickGrid.allCases.firstIndex(where:{ $0.opponents == event.drivers.count-1 }),
+              let skill = RaceDifficulty.allCases.firstIndex(of:save.difficulty) else { return }
+        checkpoint = Resume(save:save,event:event,gridIndex:grid,skillIndex:skill)
+    }
+
+    private func classify(_ scored:RaceMeeting,after previous:RaceMeeting) {
+        meeting = scored
+        pending = false
+        if scored.report?.qualifying == true { show(.standings) }
+        saveFailed = false
+        guard let storage, let track = CircuitID.all.first(where:{ $0.name == layout }) else { return }
+        do {
+            _ = try LocalMeetingSave.commit(scored,after:previous,track:track,
+                    difficulty:RaceDifficulty.allCases[difficulty],laps:length,night:false,
+                    timed:timed,storage:storage)
+            refreshCheckpoint()
+        } catch { saveFailed = true }
+    }
+    var run: SoloRun
+    var pending = false
+    var splits = [Float]()
+    var previous = [Float]()
+    struct LapReview {
+        let time: Float
+        let sectors: [Float]
+        let invalid: Set<Int>
+    }
+    var history = [LapReview]()
+    var reviewing = 0
+    var sectorStart: Float = 0
+    var mixer = EffectsMixer()
+    var settingsParent = Page.home
+    var previewSeconds:Float = 0
+    var preview: Bool { page == .venues || page == .home || page == .setup || page == .rules || ((page == .settings || page == .audio) && settingsParent == .home) }
+    var cameraMode: Int32 { page == .garage ? (cockpit ? 4:3) : preview || page == .standings || page == .results ? 2 : chase ? 1 : 0 }
+    var visiblePose: Pose {
+        if page == .garage {
+            var parked = course.lap.pose(at:0)
+            parked.point = .zero
+            parked.forward = V(0,1)
+            parked.speed = 0
+            return parked
+        }
+        if preview { return previewPose(0) }
+        return run.field?.playerCooldown?.pose ?? run.drive.pose
+    }
+    func previewPose(_ offset:Float) -> Pose {
+        let length = course.lap.track.length
+        return course.lap.pose(at:(previewSeconds*8+length+offset).truncatingRemainder(dividingBy:length))
+    }
+    private let storage: UserDefaults?
+    init(_ storage:UserDefaults? = nil) {
+        self.storage = storage
+        run = SoloRun(course:course,racing:true,laps:3,difficulty:.club,storage:nil)
+        mixer.mix = RaceMix.load(storage)
+        if let raw = storage?.string(forKey:"event.preset.v1"), let value = RaceMeeting.Preset(rawValue:raw) { preset = value }
+        if let data = storage?.data(forKey:"event.rules.v1"), let draft = try? JSONDecoder().decode(RaceMeeting.Rules.self,from:data) { rules = draft }
+        if let prefs = storage?.dictionary(forKey:"weekend.v1") as? [String:Int] {
+            grid = min(QuickGrid.allCases.count-1,max(0,prefs["grid"] ?? 0))
+            difficulty = min(RaceDifficulty.allCases.count-1,max(0,prefs["ai"] ?? 0))
+            traffic = min(TrialTraffic.allCases.count-1,max(0,prefs["traffic"] ?? 0))
+            length = RaceFormat.local(timed:false,amount:prefs["length"] ?? 3).amount
+            volume = min(10,max(0,prefs["volume"] ?? 8))
+            timed = prefs["timed"] == 1
+            chase = prefs["chase"] == 1
+            hud = prefs["hud"] != 0
+            mph = prefs["mph"] == 1
+        }
+    }
+    private func save() {
+        storage?.set(["grid":grid,"ai":difficulty,"traffic":traffic,"length":length,"volume":volume,
+                      "timed":timed ? 1:0,"chase":chase ? 1:0,"hud":hud ? 1:0,"mph":mph ? 1:0],forKey:"weekend.v1")
+        mixer.mix.save(storage)
+    }
+    var items: [Item] {
+        switch page {
+        case .home: return [.trial,.quick,.event] + (checkpoint == nil ? [] : [.continueEvent]) + [.garage,.settings]
+        case .venues: return []
+        case .garage: return [.kit,.body,.helmet,.suit,.number,.equip]
+        case .setup:
+            if mode == .trial { return [.traffic,.start,.back] }
+            var rows = RaceSetupField.allCases.map(Self.item)
+            if mode == .event {
+                rows.append(.preset)
+                if preset == .custom { rows.append(.rules) }
+            }
+            return rows + [.start,.back]
+        case .rules: return RaceMeeting.Rules.Field.allCases.map(Self.option) + [.back]
+        case .settings: return [.camera,.hud,.units,.audio,.back]
+        case .audio: return [.volume,.kart,.opponents,.cues,.menu,.back]
+        case .pause: return [.resume,.restart,.settings,.home]
+        case .results: return mode == .event ? [.points] : [.again,.configure,.home]
+        case .standings: return meeting?.complete == true ? [.home] : [.next,.home]
+        case .driving: return []
+        }
+    }
+    var title: String {
+        switch page {
+        case .home: return "Race"
+        case .venues: return mode.rawValue+"  /  Circuits"
+        case .garage: return "Garage"
+        case .setup: return mode.rawValue
+        case .rules: return "Event rules"
+        case .settings: return "Settings"
+        case .audio: return "Audio"
+        case .pause: return "Paused"
+        case .standings: return run.qualifying ? "Qualifying results" : "Event standings"
+        case .results: return pending ? "Provisional results" : "Race results"
+        case .driving: return ""
+        }
+    }
+    var timeLimit: Bool { mode != .trial && timed }
+    func channel(_ item:Item) -> WritableKeyPath<RaceMix,Float>? {
+        switch item {
+        case .kart: return \.kart
+        case .opponents: return \.opponents
+        case .menu: return \.menu
+        case .cues: return \.raceCues
+        default: return nil
+        }
+    }
+    func value(_ item: Item) -> String? {
+        if let field = ruleField(item) {
+            let values = rules.choices(field)
+            return values.titles[values.selected]
+        }
+        if item == .preset { return preset.rawValue }
+        if let key = channel(item) { return String(Int((mixer.mix[keyPath:key]*100).rounded()))+"%" }
+        switch item {
+        case .number: return String(draftNumber)
+        case .kit: return Set(draft).count == 1 ? kits[draft[0]][0] : "Custom"
+        case .body: return kits[draft[0]][1]
+        case .helmet: return kits[draft[2]][3]
+        case .suit: return kits[draft[1]][4]
+        case .grid: return QuickGrid.allCases[grid].label
+        case .traffic: return TrialTraffic.allCases[traffic].label
+        case .ai: return RaceDifficulty.allCases[difficulty].rawValue
+        case .length: return RaceFormat.local(timed:timed,amount:length).label
+        case .format: return RaceFormat.modeLabel(timed)
+        case .volume: return "\(volume*10)%"
+        case .camera: return chase ? "Chase" : "Driver"
+        case .hud: return hud ? "On" : "Off"
+        case .units: return mph ? "MPH" : "KM/H"
+        default: return nil
+        }
+    }
+    func show(_ page: Page, _ index: Int = 0) { self.page = page; focus = index }
+    private func returnHome(to item:Item) {
+        show(.home)
+        focus = items.firstIndex(of:item) ?? 0
+    }
+    func home() { meeting = nil; show(.home,Mode.allCases.firstIndex(of:mode)!) }
+    func suspend() { if page == .driving { show(.pause); mixer.trigger(.pause) } }
+    func start() {
+        let size = QuickGrid.allCases[grid]
+        if mode == .event && meeting == nil { meeting = plan }
+        let format = RaceFormat.local(timed:timeLimit,amount:length).session(meeting)
+        run = SoloRun(course:course,racing:mode != .trial,laps:format.amount,difficulty:RaceDifficulty.allCases[difficulty],
+                      storage:nil,grid:meeting?.grid,timed:format.timed,quickGrid:size,traffic:TrialTraffic.allCases[traffic],qualifying:meeting?.qualifying == true)
+        pending = false
+        splits = []
+        previous = []
+        history = []
+        reviewing = 0
+        sectorStart = 0
+        show(.driving)
+        mixer.trigger(.countdown)
+    }
+    func act(_ action: Action) {
+        if page == .venues { browse(action); return }
+        if page == .garage && action == .camera { cockpit.toggle(); return }
+        if page == .driving {
+            switch action {
+            case .back,.confirm: suspend()
+            case .camera: chase.toggle(); save()
+            case .restart: start()
+            default: break
+            }
+            return
+        }
+        if action == .back {
+            mixer.trigger(.back)
+            switch page {
+            case .audio: show(.settings,3)
+            case .settings:
+                if settingsParent == .home { returnHome(to:.settings) }
+                else { show(.pause,2) }
+            case .pause: show(.driving)
+            case .garage: draft = equipped; returnHome(to:.garage)
+            case .rules:
+                show(.setup)
+                focus = items.firstIndex(of:.rules) ?? 0
+            case .setup: if browser.entries.isEmpty { home() } else { show(.venues) }
+            case .results: if !pending && mode == .event { show(.standings) } else if !pending { home() }
+            case .standings: home()
+            default: break
+            }
+            return
+        }
+        let rows = items
+        if page == .results && history.count > 1 && (action == .left || action == .right) {
+            reviewing = (reviewing+history.count+(action == .left ? -1:1))%history.count
+            mixer.trigger(.browse)
+            return
+        }
+        if action == .up || action == .down {
+            focus = (focus + rows.count + (action == .down ? 1 : -1)) % rows.count
+            mixer.trigger(.browse)
+            return
+        }
+        let item = rows[focus]
+        guard action == .confirm || ((action == .left || action == .right) && value(item) != nil) else { return }
+        if pending && page == .results && mode == .event { return }
+        let step = action == .left ? -1 : 1
+        mixer.trigger(action == .confirm ? .confirm : .browse)
+        switch item {
+        case .trial,.quick,.event: mode = Mode.allCases[focus]; show(browser.entries.isEmpty ? .setup : .venues)
+        case .continueEvent:
+            guard let saved = checkpoint else { return }
+            mode = .event
+            browser = VenueMenu(browser.entries,layout:saved.save.circuit)
+            select(saved.save.circuit)
+            grid = saved.gridIndex
+            difficulty = saved.skillIndex
+            length = saved.save.laps
+            timed = saved.save.timed ?? false
+            preset = saved.save.preset
+            if let draft = saved.save.rules { rules = draft }
+            meeting = saved.event
+            start()
+        case .garage:
+            guard !kits.isEmpty else { return }
+            draft = equipped; draftNumber = equippedNumber; cockpit = false; show(.garage)
+        case .kit:
+            let index = (draft[0]+kits.count+step)%kits.count
+            draft = [index,index,index]
+        case .body,.helmet,.suit:
+            let part = item == .body ? 0 : item == .helmet ? 2 : 1
+            draft[part] = (draft[part]+kits.count+step)%kits.count
+            if item == .helmet { cockpit = false }
+        case .number:
+            draftNumber = (draftNumber+98+step)%99+1
+            angle = .pi/2
+            cockpit = false
+        case .equip:
+            equippedNumber = draftNumber
+            storage?.set(equippedNumber,forKey:"garage.number")
+            equipped = draft
+            storage?.set(equipped.map { kits[$0][0] },forKey:"garage.parts.v1")
+            mixer.trigger(.equip)
+            returnHome(to:.garage)
+        case .settings: settingsParent = page; show(.settings)
+        case .preset:
+            let options = RaceMeeting.Preset.allCases
+            preset = options[((options.firstIndex(of:preset) ?? 0)+options.count+step)%options.count]
+            storage?.set(preset.rawValue,forKey:"event.preset.v1")
+        case .rules: show(.rules)
+        case .qualifier,.second,.scoring,.finale:
+            guard let field = ruleField(item) else { return }
+            rules = rules.choices(field).step(step)
+            if let data = try? JSONEncoder().encode(rules) { storage?.set(data,forKey:"event.rules.v1") }
+        case .start,.again,.restart,.next: start()
+        case .configure: show(.setup)
+        case .points: show(.standings)
+        case .home: home()
+        case .resume: show(.driving)
+        case .back: act(.back)
+        case .grid: grid = (grid+QuickGrid.allCases.count+step)%QuickGrid.allCases.count
+        case .ai: difficulty = (difficulty+RaceDifficulty.allCases.count+step)%RaceDifficulty.allCases.count
+        case .traffic: traffic = (traffic+TrialTraffic.allCases.count+step)%TrialTraffic.allCases.count
+        case .length: length = RaceFormat.local(timed:timed,amount:length).adjusted(by:step).amount
+        case .format:
+            let next = RaceFormat.local(timed:timed,amount:length).selecting(timed:!timed)
+            timed = next.timed
+            length = next.amount
+        case .camera: chase.toggle()
+        case .hud: hud.toggle()
+        case .units: mph.toggle()
+        case .audio: show(.audio)
+        case .kart,.opponents,.menu,.cues:
+            if let key = channel(item) {
+                let v = Int((mixer.mix[keyPath:key]*10).rounded())
+                mixer.mix[keyPath:key] = Float((v+11+step)%11)/10
+            }
+        case .volume: volume = (volume+11+step)%11
+        }
+        // Persist edits at the action boundary, never on a render tick or a preview.
+        switch item {
+        case .grid,.ai,.traffic,.length,.format,.camera,.hud,.units,.volume,.kart,.opponents,.menu,.cues:
+            save()
+        default: break
+        }
+    }
+    func advance(_ seconds: Float,_ input: Controls,digital: Bool, thumbstick: Bool = false) {
+        if page == .garage && !cockpit && items[focus] != .number { angle = (angle+min(seconds,0.1)*0.28).truncatingRemainder(dividingBy:2 * .pi) }
+        if preview { previewSeconds = (previewSeconds+min(0.1,seconds)).truncatingRemainder(dividingBy:course.lap.track.length/8) }
+        if page == .results && pending {
+            if let event = meeting {
+                if let scored = run.resolveMeeting(event) { classify(scored,after:event) }
+            } else { pending = !run.advanceFinishers() }
+            return
+        }
+        guard page == .driving else { return }
+        if seconds > 0.25 { suspend(); return }
+        let lights = run.lights, lap = run.drive.laps
+        run.drive.thumbstickSteering = thumbstick
+        let distance = run.drive.distanceRun, elapsed = run.drive.elapsed
+        let contact = run.drive.contact
+        run.advance(seconds,input:input,digital:digital)
+        let d = run.drive
+        if d.contact > contact+0.05 { mixer.trigger(.impact,strength:d.contact) }
+        if d.laps > lap {
+            if let time = d.lastTime {
+                previous = splits.count == 2 ? splits + [time-sectorStart] : []
+                if mode != .trial {
+                    history.append(LapReview(time:time,sectors:previous,invalid:d.lastContactSectors))
+                    reviewing = history.count-1
+                }
+            }
+            splits = []
+            sectorStart = 0
+        } else if !d.awaitingTimingLine && splits.count < 2 {
+            let beam = d.lap.track.length*Float(splits.count+1)/3
+            if distance < beam && d.distanceRun >= beam {
+                let t = elapsed+(d.elapsed-elapsed)*(beam-distance)/(d.distanceRun-distance)
+                splits.append(t-sectorStart)
+                sectorStart = t
+                mixer.trigger(.sector)
+            }
+        }
+        if let n = run.lights, n != lights { mixer.trigger(n == 0 ? .green : .countdown) }
+        if run.field?.playerFinish != nil {
+            pending = true
+            mixer.trigger(.finish)
+            show(.results)
+        } else if run.drive.laps > lap { mixer.trigger(.lap) }
+    }
+    func mix(_ samples: inout [Int16]) {
+        let state = page == .driving ? run.sound : SoundState()
+        for i in stride(from:0,to:samples.count,by:2) {
+            let s = mixer.sample(state,volume:Float(volume)*0.1)
+            samples[i] = Int16(max(-1,min(1,s.x))*32767)
+            samples[i+1] = Int16(max(-1,min(1,s.y))*32767)
+        }
+    }
+}

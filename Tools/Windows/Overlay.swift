@@ -1,0 +1,490 @@
+import Foundation
+
+/// Top-down premultiplied RGBA, composed over the resolved HDR scene.
+final class Overlay {
+    struct Sprite { let w,h,advance: Int; let data: [UInt32] }
+    var pixels = [UInt32](repeating:0,count:1280*720)
+    private var atlas = [Int:Sprite]()
+    var map: TrialFrame
+    let cream: UInt32 = 0xffd8f2ff, green: UInt32 = 0xff213900, orange: UInt32 = 0xff1663ff
+    let lime: UInt32 = 0xff39ffcc, cyan: UInt32 = 0xfff4dd47
+    init(_ url: URL,track: Circuit) throws {
+        map = TrialFrame(track)
+        let bytes = try Data(contentsOf:url)
+        let error = CoreSmoke.Failure("Incompatible interface atlas. Rebuild the development kit.")
+        guard bytes.prefix(4) == MenuAtlas.signature else { throw error }
+        var offset = 4
+        func word() -> Int {
+            defer { offset += 4 }
+            return bytes.withUnsafeBytes { Int($0.loadUnaligned(fromByteOffset:offset,as:UInt32.self)) }
+        }
+        for id in Array(1...MenuAtlas.lastTile)+Array(32...126) {
+            guard offset+16 <= bytes.count, word() == id else { throw error }
+            let w = word(), h = word(), advance = word()
+            guard (1...4096).contains(w),(1...4096).contains(h),advance <= w,offset+w*h*4 <= bytes.count else { throw error }
+            if id == 4 && (w != 1280 || h != 720) { throw error }
+            let end = offset+w*h*4
+            let data = bytes.withUnsafeBytes { Array($0.bindMemory(to:UInt32.self)[offset/4..<end/4]) }
+            atlas[id] = Sprite(w:w,h:h,advance:advance,data:data)
+            offset = end
+        }
+    }
+    func box(_ x:Int,_ y:Int,_ w:Int,_ h:Int,_ color:UInt32, cut:Int = 0) {
+        guard x>=0,y>=0,w>0,h>0,x+w<=1280,y+h<=720 else { return }
+        for j in 0..<h {
+            let start = (j+y)*1280+x
+            let inset = cut*(h-j)/h
+            for i in inset..<(w-cut+inset) { pixels[start+i] = color }
+        }
+    }
+    // Blend two channels at a time with no cross-channel carry.
+    func scale(_ v:UInt32,_ a:UInt32) -> UInt32 {
+        let mask:UInt32 = 0x00ff00ff
+        return (((v & mask)*a)>>8 & mask) | ((((v>>8) & mask)*a) & 0xff00ff00)
+    }
+    func sprite(_ id:Int,_ x:Int,_ y:Int,_ size:Int = 40,_ tint:UInt32? = nil) {
+        guard let g = atlas[id] else { return }
+        let w = g.w*size/40, h = g.h*size/40
+        for j in 0..<h where (0..<720).contains(y+j) {
+            let row = j*g.h/h*g.w
+            for i in 0..<w where (0..<1280).contains(x+i) {
+                let v = g.data[row+i*g.w/w], a = v>>24
+                if a == 0 { continue }
+                let k = (y+j)*1280+x+i
+                let src = tint.map { scale($0,a+1) } ?? v
+                pixels[k] = src &+ scale(pixels[k],255-a)
+            }
+        }
+    }
+    func text(_ str:String,_ x:Int,_ y:Int,_ size:Int = 22,_ color:UInt32 = 0xffffffff,right:Bool = false,center:Bool = false) {
+        var pen = x
+        let ids = str.unicodeScalars.map { (32...126).contains(Int($0.value)) ? Int($0.value) : 45 }
+        func advance(_ id:Int) -> Int { (atlas[id]!.advance*size+20)/40 }
+        if right || center { pen -= ids.reduce(0) { $0 + advance($1) } / (center ? 2 : 1) }
+        for id in ids {
+            sprite(id,pen-size/4,y,size,color)
+            pen += advance(id)
+        }
+    }
+    func clock(_ t:Float?) -> String {
+        guard let t else { return "-" }
+        let m = Int(max(0,t*1000).rounded())
+        return String(format:"%d:%02d.%03d",m/60000,m/1000%60,m%1000)
+    }
+    func route(_ origin:V,_ scale:Float,_ cars:[RaceEntry] = [],_ player:Pose? = nil) {
+        func point(_ p:V) -> V { origin+(map.projectMap(p)-map.mapCentre)*V(1,-1)*map.mapScale*scale }
+        func dot(_ p:V,_ r:Int,_ color:UInt32) {
+            let at = point(p)
+            for j in -r...r {
+                let width = Int(sqrt(Float(r*r-j*j)))
+                box(Int(at.x)-width,Int(at.y)+j,2*width+1,1,color)
+            }
+        }
+        let r = Int(2*scale)
+        for pass in [true,false] {
+            for i in 1..<map.polyline.count {
+                let a = map.polyline[i-1], b = map.polyline[i]
+                for j in 0..<4 {
+                    dot(a+(b-a)*(Float(j)/4),pass ? r+2 : r,pass ? 0xff090908 : i<129 ? cyan : i<257 ? lime : cream)
+                }
+            }
+        }
+        let start = point(map.polyline[0])
+        for j in 0..<3 {
+            for i in 0..<4 {
+                box(Int(start.x)-8+i*4,Int(start.y)-6+j*4,4,4,(i+j)%2 == 0 ? 0xffffffff : 0xff000000)
+            }
+        }
+        for c in cars {
+            let rgb = UInt32(truncatingIfNeeded:c.paint)
+            let tint = 0xff000000 | ((rgb & 255)<<16) | (rgb & 0xff00) | ((rgb>>16)&255)
+            dot(c.pose.point,6,0xff000000)
+            dot(c.pose.point,4,tint)
+        }
+        if let player { dot(player.point,7,0xff000000); dot(player.point,5,lime) }
+    }
+    var swatches = [[UInt32]]()
+    var previews = [String:Routes.Preview]()
+    var outlines = [String:[Int]]()
+    private func outline(_ id:String,_ x:Int,_ y:Int,_ size:Int,_ color:UInt32) {
+        guard let points = outlines[id] else { return }
+        let width = size > 150 ? 5 : 2
+        let upper = size>150 ? previews[id]?.elevated : nil
+        let indices = stride(from:0,to:points.count,by:2)
+        let ordered = indices.filter { upper?[$0/2] != true } + indices.filter { upper?[$0/2] == true }
+        for i in ordered {
+            let tint:UInt32
+            if size <= 150 { tint = color }
+            else if upper?.contains(true) == true { tint = upper?[i/2] == true ? orange : color }
+            else { tint = i<128 ? cream : i<256 ? orange : cyan }
+            let j = (i+2)%points.count
+            let px = x+points[i]*size/1000, py = y+points[i+1]*size/1000
+            let dx = x+points[j]*size/1000-px, dy = y+points[j+1]*size/1000-py
+            let steps = max(1,max(abs(dx),abs(dy)))
+            for k in 0..<steps {
+                box(px+k*dx/steps-width,py+k*dy/steps-width,width*2,width*2,tint)
+            }
+        }
+        if size>150 { box(x+points[0]*size/1000-6,y+points[1]*size/1000-6,12,12,cyan) }
+    }
+    private var specs = [String:String]()
+    private func venues(_ game:Weekend,pad:Bool) {
+        let menu = game.browser, rows = menu.visible
+        guard let i = rows.firstIndex(where:{$0.key == menu.preview}), let layout = menu.layout else { return }
+        let venue = rows[i]
+        sprite(1,40,2,max(1,6500/atlas[1]!.w),cream)
+        text(game.mode.rawValue.uppercased(),244,45,22,cream)
+        for (n,f) in menu.filters.reversed().enumerated() {
+            let x = 1032-205*n, active = menu.filter == f
+            box(x,36,194,54,active ? cream : 0xc010100e,cut:12)
+            let label = menu.choices[f] ?? f.allLabel
+            text(label+"  v",x+26,51,18,active ? green : cream)
+        }
+        text(venue.states.joined(separator:" / "),75,172,24,cyan)
+        text(venue.title,72,211,50,cream)
+        if specs[layout] == nil, let circuit = Routes.circuit(layout) {
+            let turns = circuit.worldCircuit == .mooreSprint ? "9 numbered turns" : "\(circuit.corners.count) turns"
+            specs[layout] = "\(Int(circuit.length.rounded())) m   /   "+turns
+        }
+        text((specs[layout] ?? "")+"   /   "+(previews[layout]?.badge ?? ""),74,279,20,cream)
+        text(venue.settings.joined(separator:"   /   ")+"   /   "+venue.uses.joined(separator:" / "),74,311,18,cream)
+        if venue.layouts.count > 1 {
+            box(70,344,437,54,menu.choosingLayout ? cream : 0xd5101510,cut:13)
+            text("<   "+layout.replacingOccurrences(of:" · ",with:" / ")+"   >",94,358,20,menu.choosingLayout ? green : cream)
+        }
+        outline(layout,918,281,296,cream)
+        text("PICK YOUR CIRCUIT",64,452,18,cream)
+        text("\(i+1) / \(rows.count)",1214,452,18,cream,right:true)
+        let first = max(0,min(rows.count-5,i-2))
+        for (slot,row) in rows.dropFirst(first).prefix(5).enumerated() {
+            let x = 54+slot*236, selected = row.key == menu.preview
+            let on = selected && !menu.choosingLayout && menu.filter == nil
+            let ink = on ? green : cream
+            box(x,488,231,138,on ? cream : 0xdf0e100a,cut:22)
+            if selected { box(x,622,210,5,orange) }
+            text(row.states.first ?? "",x+32,504,14,ink)
+            outline(selected ? layout : row.layouts[0],x+126,537,68,ink)
+            text(row.title,x+22,581,row.title.count > 13 ? 17:20,ink)
+        }
+        box(44,644,460,46,0xe4111109,cut:10)
+        text(pad ? "D-pad   Move     A   Select     B   Back" : "Arrows   Move     Enter   Select     Esc   Back",66,660,16,cream)
+        text("Up   Filters / layouts",1203,660,16,cream,right:true)
+    }
+    private func setupRow(_ game:Weekend,_ item:Weekend.Item,_ y:Int,_ focused:Bool) -> Bool {
+        let options:[String]
+        switch item {
+        case .format: options = [false,true].map(RaceFormat.modeLabel)
+        case .ai: options = RaceDifficulty.allCases.map(\.rawValue)
+        case .grid: options = QuickGrid.allCases.map(\.label)
+        case .traffic: options = TrialTraffic.allCases.map(\.label)
+        case .length: options = []
+        default:
+            guard let field = game.ruleField(item) else { return false }
+            options = game.rules.choices(field).titles
+        }
+        guard let current = game.value(item), options.isEmpty || MenuAtlas.choices.contains(options.count) else { return false }
+        text(game.title(item),74,y+17,20,focused ? cream : 0xffc9c4be)
+        if options.isEmpty {
+            box(193,y+6,MenuAtlas.width,48,focused ? cream : 0xbd15110c,cut:10)
+            let ink = focused ? green : cream
+            text("-",222,y+12,24,game.length == RaceFormat.lengths.lowerBound ? 0xff898989 : ink)
+            text(current,379,y+16,20,ink,center:true)
+            text("+",528,y+12,24,game.length == RaceFormat.lengths.upperBound ? 0xff898989 : ink)
+        } else {
+            let w = MenuAtlas.optionWidth(options.count)
+            for (i,label) in options.enumerated() {
+                let x = 193+i*(w+MenuAtlas.gap)
+                let selected = label == current, active = focused && selected
+                sprite(MenuAtlas.tile(options.count,selected:selected,focused:active),x,y+6)
+                let ink = active ? green : cream
+                if selected {
+                    for j in 0..<5 { box(x+14+j,y+29+j,3,3,ink) }
+                    for j in 0..<11 { box(x+18+j,y+33-j,3,3,ink) }
+                }
+                text(label,x+w/2+(selected ? 9 : 0),y+17,options.count == 3 ? 16 : 19,ink,center:true)
+            }
+        }
+        return true
+    }
+    func draw(_ game:Weekend,pad:Bool) {
+        pixels.withUnsafeMutableBufferPointer { $0.update(repeating:0) }
+        if game.page == .driving { race(game); return }
+        pixels = atlas[4]!.data
+        if game.page == .venues { venues(game,pad:pad); return }
+        if game.page == .garage {
+            for y in 0..<720 {
+                let row = y*1280
+                for x in 392..<648 { pixels[row+x] = scale(pixels[row+x],UInt32(648-x)) }
+                pixels.withUnsafeMutableBufferPointer { buf in
+                    buf.baseAddress!.advanced(by:row+648).update(repeating:0,count:632)
+                }
+            }
+        }
+        let home = game.page == .home
+        sprite(1,56,home ? 82:20,max(1,(home ? 9600:7800)/atlas[1]!.w),cream)
+        let results = game.page == .results || game.page == .standings
+        if game.pending && game.run.qualifying {
+            box(300,260,680,190,0xea100c08,cut:22)
+            text("Qualifying",640,292,37,cream,center:true)
+            text("Waiting for the remaining drivers",640,363,23,cyan,center:true)
+            return
+        }
+        let eventSetup = game.page == .setup && game.mode == .event
+        if game.page == .garage { text("GARAGE",322,62,24,cream) }
+        else if !home { text(game.title,72,results || eventSetup ? 130:160,46,cream) }
+        if eventSetup || game.page == .rules {
+            let plan = game.plan
+            let format = RaceFormat.local(timed:game.timed,amount:game.length)
+            box(644,134,580,458,0xea100c08,cut:25)
+            text(game.venueName,681,163,28,cream)
+            text(game.preset.rawValue+"   /   "+QuickGrid.allCases[game.grid].label,682,209,19,cyan)
+            route(V(1100,206),0.62)
+            for (i,round) in plan.rounds.enumerated() {
+                let y = 290+i*52
+                box(675,y,512,47,0x77231c13)
+                text(String(i+1),690,y+11,18,cyan)
+                text(round.title,729,y+11,19,cream)
+                text(round.kind == .qualifying ? RaceFormat.laps(plan.qualifyingLaps).label : format.label,
+                     1160,y+11,19,cream,right:true)
+            }
+            text(plan.pointsSummary.replacingOccurrences(of:"·",with:"/").replacingOccurrences(of:"×",with:"x"),685,515,16,lime)
+            if game.preset != .custom { text(game.preset.rule,685,551,15,cream) }
+            if game.timeLimit { text(RaceFormat.timedHint,685,618,18,cream) }
+        } else if game.page == .setup {
+            text(game.venueName,762,190,40,cream)
+            let detail = game.venue?.layouts.count == 1 ? "Indoor" : game.layout.components(separatedBy:" · ").last!
+            text((game.venue?.states.first ?? "SA")+"   /   "+detail+"   /   Electric",765,248,19,cyan)
+            route(V(928,439),1.65)
+            if game.timeLimit {
+                box(704,615,469,46,0xe4111109,cut:11)
+                text(RaceFormat.timedHint,730,626,19,cream)
+            }
+        }
+        if game.page == .garage {
+            let head = game.kits[game.draft[2]], suit = game.kits[game.draft[1]]
+            let status = game.draft == game.equipped && game.draftNumber == game.equippedNumber ? "Equipped" : "Preview"
+            let item = game.items[game.focus]
+            let index = item == .helmet ? 2 : item == .suit ? 1 : 0
+            if item == .number {
+                text("Rear plate",72,468,20,cream)
+                text(String(game.draftNumber),72,500,76,lime)
+            } else if item == .equip {
+                text("Save this combination?",72,474,26,cream)
+                text(pad ? "A   Equip       B   Discard" : "Enter   Equip       Esc   Discard",72,531,21,lime)
+            } else {
+                let field = item == .body ? 1 : item == .helmet ? 3 : item == .suit ? 4 : 0
+                for i in game.kits.indices {
+                    let x = 72+(i%4)*117, y = 458+(i/4)*85
+                    let active = game.draft[index] == i && (item != .kit || Set(game.draft).count == 1)
+                    let saved = game.equipped[index] == i && (item != .kit || Set(game.equipped).count == 1)
+                    let palette = swatches[i]
+                    box(x,y,111,77,active ? cream : 0xea100c07,cut:8)
+                    box(x+11,y+6,94,22,palette[0],cut:6)
+                    box(x+47,y+6,27,22,palette[1],cut:12)
+                    box(x+65,y+6,18,22,palette[2],cut:12)
+                    text(game.kits[i][field],x+10,y+31,16,active ? green : cream)
+                    if saved { text("Equipped",x+10,y+54,13,active ? green : lime) }
+                    else if field != 0 { text(game.kits[i][0],x+10,y+54,13,active ? green : cyan) }
+                    if active { box(x,y+74,103,4,orange) }
+                }
+            }
+            box(53,637,485,44,0xed0d0c08,cut:10)
+            text(pad ? "Up / Down   Category     Left / Right   Part     B   Discard" :
+                "Up / Down   Category     Left / Right   Part     Esc   Discard",72,649,15,cream)
+            box(582,583,617,96,0xe2121109,cut:22)
+            text(status+"    /    "+game.kits[game.draft[0]][0]+"   #"+String(game.draftNumber),620,594,23,lime)
+            text(head[0]+" "+head[2]+" helmet   /   "+suit[0]+" "+suit[4]+" suit   /   "+suit[5]+" gloves",620,634,16,cream)
+            text(pad ? "LB / RB   Rotate      Y   Camera" : "Q / E   Rotate      C   Camera",1180,101,18,cream,right:true)
+        }
+        let rows = game.items
+        for (i,item) in rows.enumerated() {
+            let on = game.focus == i, y = results ? 392+i*72 : eventSetup ? 183+i*62 : 240+i*70
+            let x = results ? 768 : 72
+            let ink = on ? green : cream
+            if game.page == .garage {
+                let top = 145+i*49
+                box(x,top,456,44,on ? cream : 0xd811100a,cut:11)
+                text(game.title(item),x+23,top+9,21,ink)
+                if let value = game.value(item) {
+                    text("<   "+value+"   >",x+431,top+11,18,ink,right:true)
+                }
+                if on { box(x,top+41,445,4,orange) }
+                continue
+            }
+            if (game.page == .setup || game.page == .rules) && setupRow(game,item,y,on) { continue }
+            sprite(on ? 3:2,x,y)
+            if item == .continueEvent, let saved = game.checkpoint {
+                text(game.title(item),x+36,y+6,22,ink)
+                let label = RaceFormat.local(timed:saved.save.timed ?? false,amount:saved.save.laps).label
+                text(saved.event.rounds[saved.event.index].title+"   /   "+label+"   /   "+saved.save.difficulty.rawValue,x+36,y+34,15,ink)
+                if on {
+                    text(">>",x+382,y+17,24,ink,right:true)
+                    box(590,339,608,113,0xe4111109,cut:14)
+                    text(saved.save.circuit,618,358,23,cream)
+                    let pos = (saved.event.grid.firstIndex(of:27) ?? 0)+1
+                    text(saved.save.preset.rawValue+"    /    Grid    P"+String(pos)+" / "+String(saved.event.drivers.count),618,404,21,lime)
+                }
+                continue
+            }
+            let title = item == .start && game.mode != .event ? "Start "+game.mode.rawValue.lowercased() : game.title(item)
+            text(title,x+36,y+17,24,ink)
+            if let value = game.value(item) {
+                text("<  "+value+"  >",x+397,y+20,20,ink,right:true)
+            } else if on { text(">>",x+382,y+17,24,ink) }
+        }
+        box(747,28,493,42,0xd9100d09,cut:10)
+        text(pad ? "D-pad   Move      A   Select      B   Back      Y   Camera" :
+             "Arrows   Move      Enter   Select      Esc   Back      C   Camera",1215,40,15,cream,right:true)
+        if results, let field = game.run.field {
+            let order = RaceOrder(race:field,drive:game.run.drive)
+            let standings = game.page == .standings
+            let report = standings ? game.meeting?.report : nil
+            let ids = report?.rows.map(\.number) ?? order.rows.map(\.number)
+            box(72,196,664,40,0xee191109)
+            text("Pos      Driver",98,206,16,cyan)
+            if let report {
+                if !report.qualifying { text("Earned",431,206,16,cyan,right:true) }
+                text(report.qualifying ? "Best lap" : "Total",567,206,16,cyan,right:true)
+                if report.nextTitle != nil { text("Next grid",708,206,16,cyan,right:true) }
+            }
+            else {
+                text("Laps",395,206,16,cyan,right:true)
+                text("Time",557,206,16,cyan,right:true)
+                text("Gap",708,206,16,cyan,right:true)
+            }
+            for (i,id) in ids.enumerated() {
+                guard let row = order.rows.first(where:{$0.number == id}) else { continue }
+                let y = 237+i*47, ink = id == 27 ? green : cream
+                box(72,y,664,45,id == 27 ? cream : 0xe5151010)
+                text("P\(i+1)",98,y+11,18,ink)
+                text(row.name,171,y+11,18,ink)
+                if let report {
+                    let score = report.rows[i]
+                    if report.qualifying {
+                        text(score.time == nil ? "No time" : clock(score.time),567,y+11,18,ink,right:true)
+                    } else {
+                        text("+"+String(score.earned),431,y+11,18,ink,right:true)
+                        text(String(score.total),567,y+11,18,ink,right:true)
+                    }
+                    if let place = score.next { text("P"+String(place),708,y+11,18,ink,right:true) }
+                }
+                else {
+                    text(String(order.laps(row)),395,y+11,18,ink,right:true)
+                    text(row.retired ? "DNF" : clock(row.finish),557,y+11,18,ink,right:true)
+                    text(order.gap(row),708,y+11,18,ink,right:true)
+                }
+            }
+            let rank = (ids.firstIndex(of:27) ?? 0)+1
+            box(770,121,446,55,lime,cut:13)
+            text("P\(rank)   /   "+game.venueName,801,133,24,green)
+            box(770,196,446,177,0xeb14100f)
+            if standings, let event = game.meeting {
+                text(game.preset.rawValue+"   /   "+event.rounds[event.index-1].title,799,222,24,cream)
+                if let next = report?.nextTitle, let slot = report?.rows.first(where:{ $0.number == 27 })?.next {
+                    text(next+"   /   Start P"+String(slot),799,275,26,lime)
+                } else if let winner = report?.winner, let row = order.rows.first(where:{ $0.number == winner }) {
+                    text(winner == 27 ? "You won the event" : "Winner   "+row.name,799,275,25,lime)
+                } else { text("Event complete",799,275,30,lime) }
+                if game.saveFailed { text("Could not save progress",799,332,17,orange) }
+                else if !event.complete && game.checkpoint != nil { text("Progress saved",799,332,17,cyan) }
+            } else if game.history.indices.contains(game.reviewing) {
+                let review = game.history[game.reviewing]
+                text("Lap \(game.reviewing+1) / \(game.history.count)",797,210,19,cyan)
+                if game.history.count > 1 { text("<      >",1181,208,22,cream,right:true) }
+                text(clock(review.time),797,239,35,cream)
+                if !review.invalid.isEmpty { text("Invalid lap",1181,254,17,orange,right:true) }
+                else if review.time == game.run.drive.best { text("Best lap",1181,254,17,lime,right:true) }
+                for (i,v) in review.sectors.enumerated() {
+                    text("S\(i+1)",797+131*i,297,15,cyan)
+                    text(String(format:"%.3f",Double(v)),797+131*i,320,20,review.invalid.contains(i) ? orange : cream)
+                }
+            }
+        }
+    }
+    // Chamfered timing panels with a fine rim like the Mac dashboard.
+    private func panel(_ x:Int,_ y:Int,_ w:Int,_ h:Int) {
+        for j in 0..<h {
+            let dx = max(0,10-j)+j*9/h
+            box(x+dx,y+j,w-18,1,0xb4807975)
+            if j>0 && j<h-1 { box(x+dx+1,y+j,w-20,1,0xe014100f) }
+        }
+    }
+    func race(_ game:Weekend) {
+        let run = game.run, d = run.drive, car = d.pose
+        if let lights = run.lights {
+            box(543,44,194,62,0xec131111,cut:12)
+            for i in 0..<3 {
+                let count = run.field == nil ? 4-lights : lights
+                box(570+i*52,56,36,36,lights == 0 ? lime : i<count ? 0xff2727ff : 0xff312625)
+            }
+        }
+        guard game.hud else { return }
+        if let field = run.field {
+            if run.qualifying {
+                panel(28,28,295,87)
+                text("Qualifying",54,39,20,cyan)
+                text("Best",54,75,18,cream)
+                text(d.best == nil ? "No time" : clock(d.best),293,74,20,lime,right:true)
+            } else {
+                let metres = Float(d.laps)*field.lap.track.length+d.distanceRun
+                let rows = field.tower(playerDistance:metres,playerRetired:d.retired)
+                panel(28,28,295,rows.count*31+44)
+                text("P\(run.position ?? 1) / \(field.entrants.count+1)",56,36,18,lime)
+                text("Interval",292,36,17,right:true)
+                for (i,row) in rows.enumerated() {
+                    let y = 64+i*31, color:UInt32 = row.id == 27 ? green : cream
+                    if row.id == 27 { box(44,y,263,30,lime,cut:7) }
+                    text("\(row.rank)   "+row.name,57,y+4,17,color)
+                    text(row.interval,293,y+4,17,color,right:true)
+                }
+            }
+            if run.lights == nil {
+                let display = RaceProgress(format:field.format,elapsed:field.time,completed:d.laps,
+                    finished:field.playerFinish != nil,retired:d.retired).readout
+                panel(524,28,232,display.detail == nil ? 83 : 105)
+                if let title = display.caption { text(title.uppercased(),640,38,15,cream,center:true) }
+                if display.finalLap {
+                    let y = display.caption == nil ? 37 : 64
+                    box(567,y,146,26,cream,cut:7)
+                    text(RaceProgress.Readout.finalTitle,640,y+3,16,green,center:true)
+                }
+                if let value = display.value { text(value,640,61,31,lime,center:true) }
+                if let detail = display.detail { text(detail,640,101,15,cream,center:true) }
+            }
+            if let message = field.launchMessage ?? field.notice(for:d,finished:field.playerFinish != nil)?.label {
+                panel(517,142,246,44)
+                text(message,640,151,20,orange,center:true)
+            }
+        } else {
+            panel(28,28,238,60)
+            text("Best",54,43,22,0xffff75de)
+            text(clock(d.best),238,43,22,cream,right:true)
+        }
+        panel(926,28,326,104)
+        for i in 0..<3 {
+            let x = 952+i*94
+            let current = game.splits.indices.contains(i)
+            let times = current ? game.splits : game.previous
+            let value = times.indices.contains(i) ? String(format:"%.3f",Double(times[i])) : "-"
+            let color:UInt32 = (current ? d.contactSectors : d.lastContactSectors).contains(i) ? orange : current ? lime : 0xffb9aba6
+            text("S\(i+1)  "+value,x,40,14,color)
+            box(x,64,86,4,color)
+        }
+        box(952,77,272,1,0x55404040)
+        text("LAP "+String(d.laps+1),956,94,15,cream)
+        text(clock(d.elapsed),1223,84,29,right:true)
+        if !d.contactSectors.isEmpty {
+            box(1059,94,25,19,0xffffffff)
+            box(1061,96,21,15,0xff000000)
+            for i in 0..<15 { box(1061,96+i,21-i*21/15,1,0xffffffff) }
+        }
+        panel(28,603,304,84)
+        text(String(Int((Double(abs(car.kmh))*(game.mph ? 0.62137 : 1)).rounded())),144,611,54,right:true)
+        if car.reverseGear { text("R",157,616,19,orange) }
+        text(game.mph ? "MPH" : "KM/H",155,644,16,lime)
+        for (i,v) in [car.input.gas,car.input.brake].enumerated() {
+            for j in 0..<12 { box(222+j*7,629+i*20,5,11,Float(j)<v*12 ? (i == 0 ? lime : orange) : 0xff453d3c) }
+        }
+        route(V(1145,589),1,run.mapCars,car)
+    }
+}

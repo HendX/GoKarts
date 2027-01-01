@@ -1,0 +1,229 @@
+import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
+import simd
+#endif
+#if TRIAL_ADAPTER
+import EmuXInput
+#endif
+
+extension CoreSmoke {
+    static func pilot(_ d:Drive) -> Controls {
+        let car = d.pose, v = car.speed
+        let target = d.lap.pose(at:car.station+min(5,max(2.6,0.32*v)))
+        let delta = target.point-car.point
+        let travel = v > 0.1 ? d.velocity/v : car.forward
+        let angle = atan(2*d.lap.vehicle.wheelbase*dot(delta,left(travel))/max(1,dot(delta,delta)))
+        let front = atan2(v*sin(d.sideslip)+0.59*d.yawRate,max(2,v*cos(d.sideslip)))
+        let steer = -min(front+0.055,max(front-0.055,angle))/0.46
+        let error = d.lap.pose(at:car.station+v*0.10).speed*0.86-v
+        return Controls(steering:steer,gas:min(1,max(0,0.2+error*1.2)),brake:min(1,max(0,(-error-0.2)*0.75)))
+    }
+    static func journeys(_ entries:[VenueEntry],_ capture:(Weekend,Int)->Void = {_,_ in}) throws {
+        let suite = "EmuKarts.Journey." + UUID().uuidString
+        let prefs = UserDefaults(suiteName:suite)!
+        defer { prefs.removePersistentDomain(forName:suite) }
+        var g = Weekend(prefs)
+        func reopen(_ expected:RaceMeeting) throws -> Weekend {
+            let reopened = Weekend(UserDefaults(suiteName:suite))
+            reopened.configure(entries,[])
+            guard reopened.checkpoint?.event == expected else { throw Failure("Saved grid or points mismatch") }
+            reopened.act(.up)
+            reopened.act(.confirm)
+            reopened.act(.back)
+            precondition(reopened.items[reopened.focus] == .settings)
+            reopened.act(.up)
+            reopened.act(.up)
+            precondition(reopened.items[reopened.focus] == .continueEvent)
+            return reopened
+        }
+        func press(_ actions:Weekend.Action...) { for a in actions { g.act(a) } }
+        press(.up,.confirm,.down,.right)
+        precondition(!g.hud)
+        press(.left,.down,.down,.confirm,.down,.left)
+        precondition(g.page == .audio && g.mixer.mix.kart == 0.9)
+        let options = Weekend(UserDefaults(suiteName:suite))
+        precondition(options.hud && options.mixer.mix.kart == 0.9)
+        capture(g,33)
+        press(.right,.back,.back,.down,.confirm,.down,.confirm)
+        precondition(g.page == .driving && g.mode == .trial)
+        func race(_ id:Int) throws {
+            let start = ProcessInfo.processInfo.systemUptime
+            var audio = Data()
+            var pcm = [Int16](repeating:0,count:1600)
+            let folder = ProcessInfo.processInfo.environment["EMU_PCM_CAPTURE"]
+            #if TRIAL_ADAPTER
+            let movie = ProcessInfo.processInfo.environment["EMU_GAME_MOVIE"] != nil
+            #endif
+            var sawExpiry = false, sawPending = false
+            for frame in 0..<14400 {
+                if frame == 120 {
+                    let pose = g.run.drive.pose.point
+                    g.suspend()
+                    g.advance(0.1,Controls(gas:1),digital:false)
+                    precondition(pose == g.run.drive.pose.point)
+                    press(.confirm)
+                }
+                let input = (g.run.lights ?? 0)>0 ? Controls() : pilot(g.run.drive)
+                g.advance(1/60,input,digital:false)
+                if !sawExpiry, let field = g.run.field, case .minutes(let minutes) = field.format,
+                   field.time >= Float(minutes)*60, field.playerFinish == nil {
+                    sawExpiry = true
+                    capture(g,id+3)
+                }
+                if !sawPending && g.pending && g.run.qualifying {
+                    sawPending = true
+                    capture(g,id+5)
+                }
+                if frame == 530 { capture(g,id) }
+                if folder != nil && id == 40 && frame < 600 {
+                    #if TRIAL_ADAPTER
+                    if movie && frame%3 == 0 { capture(g,1000+frame/3) }
+                    #endif
+                    g.mix(&pcm)
+                    pcm.withUnsafeBytes { audio.append(contentsOf:$0) }
+                }
+                if g.mode == .trial && g.run.drive.laps > 0 { break }
+                if (g.page == .results || g.page == .standings) && !g.pending { break }
+            }
+            if let folder, !audio.isEmpty {
+                try audio.write(to:URL(fileURLWithPath:folder).appendingPathComponent("race.pcm"))
+            }
+            let t = ProcessInfo.processInfo.systemUptime-start
+            let d = g.run.drive
+            report("Journey \(id) \(g.page) laps \(d.laps) wall \(t) flag \(g.run.field?.playerFinish ?? 0)")
+            guard d.laps > 0 else { throw Failure("No lap at station "+String(d.pose.station)) }
+            if g.mode != .trial {
+                guard g.page == (g.run.qualifying ? .standings : .results), !g.pending,
+                      let field = g.run.field, let f = field.playerFinish,
+                      field.format.timed ? (sawExpiry && f>=Float(field.format.amount*60)) : d.laps == field.format.amount else { throw Failure("Race flag or classification") }
+                capture(g,id+1)
+            }
+        }
+        try race(30)
+        press(.back,.up,.confirm,.down,.confirm)
+        precondition(g.page == .setup && g.mode == .quick)
+        press(.right,.down)
+        precondition(g.timeLimit && g.length == 5)
+        capture(g,39)
+        press(.left,.left,.left,.left,.left,.down,.down,.down,.confirm)
+        precondition(g.timeLimit && g.length == 1)
+        let setup = Weekend(UserDefaults(suiteName:suite))
+        precondition(setup.timed && setup.length == 1)
+        press(.camera)
+        precondition(Weekend(UserDefaults(suiteName:suite)).chase)
+        press(.camera)
+        report("Restored camera, audio and timed setup after edits")
+        try race(40)
+        precondition(g.history.count == g.run.drive.laps && g.history.count > 1)
+        for lap in g.history {
+            precondition(lap.sectors.count == 3 && abs(lap.sectors.reduce(0,+)-lap.time)<0.001)
+        }
+        press(.left)
+        precondition(g.reviewing == g.history.count-2 && g.focus == 0)
+        capture(g,42)
+        press(.down,.confirm)
+        precondition(g.page == .setup && g.timeLimit && g.length == 1)
+        press(.back,.down,.confirm)
+        precondition(g.timeLimit && g.length == 1)
+        press(.left,.down,.left,.left,.down,.down,.down,.down,.confirm)
+        precondition(g.mode == .event && !g.timeLimit)
+        try race(50)
+        press(.confirm)
+        precondition(g.page == .standings && g.meeting?.index == 1)
+        let grid = g.meeting!.grid
+        let copy = try reopen(g.meeting!)
+        copy.act(.confirm)
+        precondition(copy.run.field?.startingOrder == grid && !copy.timeLimit && copy.length == 1)
+        press(.confirm)
+        precondition(g.run.field?.startingOrder == grid)
+        try race(60)
+        press(.confirm)
+        precondition(g.meeting?.complete == true)
+        precondition(LocalMeetingSave.load(from:prefs) == nil)
+        capture(g,62)
+        press(.confirm)
+        precondition(g.page == .home && g.meeting == nil)
+        press(.up,.confirm,.up,.up,.up,.left,.down,.confirm)
+        precondition(g.run.mapCars.count == 7)
+        precondition(g.run.field?.tower(playerDistance:g.run.drive.distanceRun).count == 5)
+        capture(g,70)
+
+        // Repeat Sprint in timed mode, going through configuration and both grids.
+        press(.back,.up,.confirm,.down,.confirm)
+        precondition(g.mode == .event && g.page == .setup)
+        press(.right,.down,.left,.left,.left,.left,.down,.down,.down,.down,.confirm)
+        precondition(g.timeLimit && g.length == 1)
+        try race(130)
+        press(.confirm)
+        let timedGrid = g.meeting!.grid
+        let saved = g.meeting!
+        press(.back)
+        g = try reopen(saved)
+        capture(g,135)
+        press(.confirm)
+        precondition(g.run.field?.startingOrder == timedGrid && g.run.field?.format == .minutes(1))
+        try race(140)
+        press(.confirm)
+        precondition(g.meeting?.complete == true)
+        precondition(LocalMeetingSave.load(from:prefs) == nil)
+        capture(g,142)
+        press(.confirm)
+        precondition(g.page == .home && !g.items.contains(.continueEvent))
+        // Start each weekend from home, including a timed GP whose qualifying is lap-based.
+        for (i,preset) in [RaceMeeting.Preset.grandPrix,.cup,.custom].enumerated() {
+            g = Weekend(prefs)
+            g.configure(entries,[])
+            press(.down,.down,.confirm)
+            precondition(g.page == .venues)
+            press(.confirm)
+            precondition(g.page == .setup)
+            if preset == .cup { press(.left,.down,.left,.left,.up) }
+            press(.down,.down,.down,.down)
+            for _ in RaceMeeting.Preset.allCases where g.preset != preset { press(.right) }
+            precondition(g.items[g.focus] == .preset && g.preset == preset)
+            capture(g,150+i*50)
+            if preset == .custom {
+                press(.down,.confirm,.right,.down,.right,.down,.right,.down,.right)
+                capture(g,251)
+                precondition(g.rules.qualifier == .three && g.rules.finale == .double)
+                precondition(Weekend(prefs).rules == g.rules)
+                press(.back)
+                precondition(g.items[g.focus] == .rules)
+            }
+            let plan = g.plan
+            press(.down,.confirm)
+            for round in plan.rounds.indices {
+                let id = 160+i*50+round*10
+                guard let before = g.meeting, before.index == round else { throw Failure("Unexpected event session") }
+                press(.restart)
+                precondition(g.meeting == before && g.run.field?.startingOrder == before.grid)
+                if before.qualifying { precondition(g.run.field?.format == .laps(before.qualifyingLaps)) }
+                else if preset == .grandPrix { precondition(g.run.field?.format == .minutes(1)) }
+                try race(id)
+                if !before.qualifying { press(.confirm) }
+                guard let after = g.meeting, after.index == round+1, g.page == .standings else { throw Failure("Missing classification") }
+                if before.qualifying {
+                    precondition(after.scores.values.allSatisfy { $0 == 0 })
+                    precondition(after.report?.rows.map(\.number) == after.grid)
+                }
+                if !after.complete { precondition(g.checkpoint?.event == after) }
+                capture(g,id+2)
+                if after.complete {
+                    precondition(LocalMeetingSave.load(from:prefs) == nil)
+                    press(.confirm)
+                    precondition(g.page == .home)
+                } else {
+                    g = try reopen(after)
+                    capture(g,id+4)
+                    press(.confirm)
+                    precondition(g.run.field?.startingOrder == after.grid && g.preset == preset)
+                }
+            }
+            report("Completed "+preset.rawValue+" including restart, classification and checkpoint checks")
+        }
+        prefs.set(Data([0,1,2]),forKey:LocalMeetingSave.key)
+        g.configure(entries,[])
+        precondition(!g.items.contains(.continueEvent))
+        report("Lap and timed checkpoints restored, reverse grids and final cleanup verified")
+    }
+}

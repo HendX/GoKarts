@@ -1,0 +1,267 @@
+[
+  {
+    "key" : "P1 Hindmarsh",
+    "layouts" : [
+      "P1 Hindmarsh"
+    ],
+    "settings" : [
+      "Indoor"
+    ],
+    "states" : [
+      "SA"
+    ],
+    "title" : "Hindmarsh",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Auscarts Port Melbourne",
+    "layouts" : [
+      "Auscarts Port Melbourne"
+    ],
+    "settings" : [
+      "Indoor"
+    ],
+    "states" : [
+      "VIC"
+    ],
+    "title" : "Port Melbourne",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Drift City · Onboard study",
+    "layouts" : [
+      "Drift City · Onboard study"
+    ],
+    "settings" : [
+      "Indoor",
+      "Multi-level"
+    ],
+    "states" : [
+      "SA"
+    ],
+    "title" : "Elizabeth South",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "OZ EKARTS · Holden Hill · Indoor",
+    "layouts" : [
+      "OZ EKARTS · Holden Hill · Indoor"
+    ],
+    "settings" : [
+      "Indoor"
+    ],
+    "states" : [
+      "SA"
+    ],
+    "title" : "Holden Hill",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Power Kart Raceway · Canberra",
+    "layouts" : [
+      "Power Kart Raceway · Canberra"
+    ],
+    "settings" : [
+      "Indoor"
+    ],
+    "states" : [
+      "ACT"
+    ],
+    "title" : "Canberra",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Kingston · Indoor Sprint",
+    "layouts" : [
+      "Kingston · Indoor Sprint"
+    ],
+    "settings" : [
+      "Indoor"
+    ],
+    "states" : [
+      "TAS"
+    ],
+    "title" : "Kingston",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Oxley · May 2026 · Custom clockwise",
+    "layouts" : [
+      "Oxley · May 2026 · Custom clockwise"
+    ],
+    "settings" : [
+      "Indoor"
+    ],
+    "states" : [
+      "QLD"
+    ],
+    "title" : "Oxley",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Bibra Lake",
+    "layouts" : [
+      "Bibra Lake"
+    ],
+    "settings" : [
+      "Indoor",
+      "Multi-level"
+    ],
+    "states" : [
+      "WA"
+    ],
+    "title" : "Bibra Lake",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Joondalup",
+    "layouts" : [
+      "Joondalup"
+    ],
+    "settings" : [
+      "Indoor",
+      "Multi-level"
+    ],
+    "states" : [
+      "WA"
+    ],
+    "title" : "Joondalup",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Malaga",
+    "layouts" : [
+      "Malaga"
+    ],
+    "settings" : [
+      "Indoor",
+      "Multi-level"
+    ],
+    "states" : [
+      "WA"
+    ],
+    "title" : "Malaga",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Braybrook",
+    "layouts" : [
+      "Braybrook"
+    ],
+    "settings" : [
+      "Indoor",
+      "Multi-level"
+    ],
+    "states" : [
+      "VIC"
+    ],
+    "title" : "Braybrook",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Campbellfield",
+    "layouts" : [
+      "Campbellfield"
+    ],
+    "settings" : [
+      "Indoor",
+      "Multi-level"
+    ],
+    "states" : [
+      "VIC"
+    ],
+    "title" : "Campbellfield",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Moorabbin",
+    "layouts" : [
+      "Moorabbin"
+    ],
+    "settings" : [
+      "Indoor",
+      "Multi-level"
+    ],
+    "states" : [
+      "VIC"
+    ],
+    "title" : "Moorabbin",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Moore Park",
+    "layouts" : [
+      "Moore Park · Main 2024",
+      "Moore Park · Infield",
+      "Moore Park · Sprint"
+    ],
+    "settings" : [
+      "Indoor"
+    ],
+    "states" : [
+      "NSW"
+    ],
+    "title" : "Moore Park",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Thomastown",
+    "layouts" : [
+      "Thomastown"
+    ],
+    "settings" : [
+      "Indoor"
+    ],
+    "states" : [
+      "VIC"
+    ],
+    "title" : "Thomastown",
+    "uses" : [
+      "Rental"
+    ]
+  },
+  {
+    "key" : "Bayswater · Custom anticlockwise",
+    "layouts" : [
+      "Bayswater · Custom anticlockwise"
+    ],
+    "settings" : [
+      "Indoor"
+    ],
+    "states" : [
+      "VIC"
+    ],
+    "title" : "Bayswater",
+    "uses" : [
+      "Rental"
+    ]
+  }
+]

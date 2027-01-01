@@ -1,0 +1,10 @@
+module EmuXInput [system] {
+    header "EmuXInput.h"
+    header "TrialWindow.h"
+    link "Winmm"
+    link "User32"
+    link "Gdi32"
+    link "Opengl32"
+    link "Xinput"
+    export *
+}
