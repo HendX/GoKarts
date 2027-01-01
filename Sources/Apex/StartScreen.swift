@@ -240,7 +240,7 @@ struct StartScreen: View {
         .buttonStyle(.plain)
         .ignoresSafeArea()
         .accessibilityElement(children:.ignore)
-        .accessibilityLabel(revealed ? "Emu Karts. \(FinishTitle.prompt)" : "The Half Bakery presents. Skip introduction")
+        .accessibilityLabel(finished ? "Emu Karts. \(FinishTitle.prompt)" : revealed ? "Emu Karts" : "The Half Bakery presents. Skip introduction")
         #if os(macOS)
         .focusable(false)
         .onAppear { session.introAdvance = advance }
@@ -255,9 +255,10 @@ struct StartScreen: View {
         .keyboardShortcut(.defaultAction)
         .modifier(PadMenu { if $0 == .accept { advance() } })
         #endif
-        .task(id: revealed) {
-            guard revealed else { return }
-            do { try await Task.sleep(for: .seconds(3.35)) } catch { return }
+        .task(id: revealed && phase == .active) {
+            guard revealed, phase == .active else { return }
+            let wait = still ? 0.16 : FinishTitle.readyTime + 0.20 - Date().timeIntervalSince(epoch)
+            do { try await Task.sleep(for: .seconds(max(0,wait))) } catch { return }
             finished = true
         }
         .task(id: playSound) {
@@ -298,8 +299,10 @@ struct StartScreen: View {
     private var playSound: Bool { revealed && !leaving && !finished && !still && phase == .active }
 
     private func advance() {
-        guard !leaving else { return }
+        guard phase == .active, !leaving else { return }
         guard revealed else { reveal(duration: 0.16); return }
+        // All button, keyboard, remote and pad activations go through this gate.
+        guard finished else { return }
         leaving = true
         begin()
     }
@@ -384,6 +387,7 @@ private struct StudioCredit: View {
 /// The kart enters from deep left, turns across the lens, then accelerates
 /// away. Smoke samples the rear axle at the time each puff was emitted.
 struct FinishTitle: View {
+    static let readyTime = 3.08
     static let prompt = "Continue"
     let time: Double
     private let green = Color.paddockGreen
@@ -440,7 +444,7 @@ struct FinishTitle: View {
                     .rotationEffect(.degrees(-6-10*(1-settle)))
                     .position(x:w*0.5-(1-settle)*w*0.77,y:h*0.405 + unit*0.18*(1-settle))
                     .opacity(Self.ease((time-1.45)/0.58))
-                if time < 3.08 {
+                if time < Self.readyTime {
                     Canvas { ctx, size in
                         ctx.translateBy(x:w/2,y:h*0.52)
                         ctx.scaleBy(x:unit/400,y:unit/400)
@@ -461,7 +465,7 @@ struct FinishTitle: View {
                 .foregroundStyle(green)
                 .padding(.horizontal,30).frame(height:min(92,max(44,unit*0.105)))
                 .background(cream,in:RacePlate())
-                .opacity(Self.ease((time-2.36)/0.35))
+                .opacity(Self.ease((time-Self.readyTime)/0.12))
                 .position(x:w/2,y:h*0.5+unit*0.32)
             }
         }

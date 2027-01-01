@@ -1,10 +1,38 @@
-// Mac host projection of the production SwiftUI views. No GPU, device or input simulation.
+// Mac host projection of the production SwiftUI views. The optional input check invokes the real Mac title action.
 import SwiftUI
 import RacingCore
 @testable import Apex
 
 @main struct StageReview {
+    // Exercise the actual Mac action installed by the shared title, including
+    // repeated activation during the pass. Pixel captures alone cannot prove gating.
+    @MainActor static func checkTitleInput() {
+        _ = NSApplication.shared
+        let session = Session.mainMenu(storage:nil,features:.shipping)
+        var entered = 0
+        let host = NSHostingView(rootView: StartScreen(session:session,begin:{ entered += 1 }).frame(width:900,height:600).environment(\.scenePhase,.active))
+        let win = NSWindow(contentRect:NSRect(x:-5000,y:-5000,width:900,height:600),styleMask:.borderless,backing:.buffered,defer:false)
+        win.contentView = host
+        win.orderBack(nil)
+        func pump(_ seconds: Double) { RunLoop.main.run(until:Date().addingTimeInterval(seconds)) }
+        pump(0.35)
+        precondition(session.introAdvance != nil)
+        session.introAdvance?()
+        for _ in 0..<12 {
+            pump(0.22)
+            session.introAdvance?()
+        }
+        print("Early",entered)
+        precondition(entered==0)
+        pump(1.1)
+        session.introAdvance?()
+        print("Ready",entered)
+        precondition(entered==1)
+        win.orderOut(nil)
+    }
+
     @MainActor static func main() throws {
+        if CommandLine.arguments.contains("--input") { checkTitleInput() }
         let output = URL(fileURLWithPath:CommandLine.arguments[1])
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
         let track = EventTrack.kart(.hindmarsh)
@@ -37,6 +65,10 @@ import RacingCore
                 }
             }
             try capture("title",FinishTitle(time:3.2))
+            if name == "small" || name == "phone" {
+                try capture("pass",FinishTitle(time:1.35))
+                try capture("settling",FinishTitle(time:2.68))
+            }
             for (key,stage) in stages {
                 try capture(key,ZStack {
                     Color.base
