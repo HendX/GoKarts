@@ -20,17 +20,19 @@ struct HallPose {
 /// crosses to the GPU each frame. Coarse silhouettes live on the parent mesh.
 final class HallInstances {
     let radius, limit: Float
+    private let annexEdge: Float?
     let annex: Bool
     let distant: Bool
     var poses = [HallPose]()
 
-    init(_ mesh: Mesh, limit: Float, annex: Bool, distant: Bool = false) {
+    init(_ mesh: Mesh, limit: Float, annex: Bool, edge: Float? = nil, distant: Bool = false) {
         self.distant = distant
         radius = sqrt(mesh.vertices.reduce(Float(0)) { r,v in
             max(r,length_squared(P(v.position.x,v.position.y,v.position.z)))
         }) + 0.02
         self.limit = limit
         self.annex = annex
+        self.annexEdge = edge
     }
     func visible(_ planes: [Q], eye: P?, detailScale: Float = 1) -> [HallPose] {
         if eye == nil && distant { return [] }
@@ -47,7 +49,7 @@ final class HallInstances {
                     let h = eye.y+3.9
                     let a = h/(eye.y-p.y+radius), b = h/(eye.y-p.y-radius)
                     let l = p.x-radius-eye.x, r = p.x+radius-eye.x
-                    if eye.x+max(r*a,r*b) < Hindmarsh.annexLeft || eye.x+min(l*a,l*b) > -17 { return false }
+                    if eye.x+max(r*a,r*b) < (annexEdge ?? Hindmarsh.annexLeft) || eye.x+min(l*a,l*b) > -17 { return false }
                 }
             }
             return !clips.contains { dot(pose.origin,$0)<0 }

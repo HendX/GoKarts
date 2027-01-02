@@ -86,7 +86,7 @@ public struct Lap {
             return path
         }
         let rooms = track.road.indices.map { track.width(at:track.station($0))/2 - vehicle.clearance - 0.12 }
-        let p1Rental = !track.isReversed && track.venue == .hindmarsh && vehicle == .electric
+        let coaching = track.coaching(vehicle)
         let late: Float
         switch vehicle { case .formula: late = 0.19; case .electric: late = 0.09
         case .two: late = 0.04; case .four,.rt8: late = 0 }
@@ -98,11 +98,11 @@ public struct Lap {
             let reach = min(track.width * (vehicle == .formula ? 1.9 : 2.9), gap * 0.5)
             // P1 describes a single double left, then a delayed T7 apex to
             // line up T8. The weights are teaching choices, not telemetry.
-            let bias: Float = p1Rental && corner.number == 7 ? 0.38 : late
+            let bias = coaching.flatMap { corner.number == $0.lateTurn ? $0.delay : nil } ?? late
             knots.append((corner.apex + bias*(corner.end-corner.start), room * corner.sign))
             // Stay on one arc around each continuous tyre island. Inserting
             // an outside target between these apexes creates a false unwind.
-            if p1Rental && [2,7,9,11].contains(corner.number) { continue }
+            if coaching?.linked.contains(corner.number) == true { continue }
             if next.sign == corner.sign || gap > track.width * 2.5 {
                 if reach > 0.3 {
                     knots.append((corner.end + reach, -room * corner.sign))
@@ -150,7 +150,7 @@ public struct Lap {
             }
             p = q
         }
-        if p1Rental {
+        if coaching != nil {
             roundFirstLeft(&p,track,room)
         }
         if track.venue == .theBend || track.venue == .auscarts {
@@ -346,11 +346,12 @@ public struct Lap {
             // Leave a turn-in margin on the instructor's fast P1 entry.
             // The player can spend that reserve by turning early and smoothly.
             let station = track.station(i)
-            let firstLeft = !track.isReversed && track.venue == .hindmarsh && vehicle == .electric &&
-                (station < track.corners[0].end || station > track.corners.last!.end)
+            let entry = track.coaching(vehicle).flatMap { guide in
+                station < track.corners[0].end || station > track.corners.last!.end ? guide : nil
+            }
             // Teach the venue's brief lift at T1. Keep the demonstration's
             // entry pace independent of the full grip available to a player.
-            let reserve: Float = firstLeft ? min(0.82,0.74*9.80665/baseGrip) : track.worldCircuit == .ozEkarts ? 0.70 : track.deckRoute?.isPowerPlay == true ? 0.78 : 0.92
+            let reserve: Float = entry.map { min($0.entryReserve,$0.entryG*9.80665/baseGrip) } ?? (track.worldCircuit == .ozEkarts ? 0.70 : track.deckRoute?.isPowerPlay == true ? 0.78 : 0.92)
             speed.append(min(pace == nil ? track.speedLimit(vehicle) : 98,
                              sqrt(max(1,baseGrip*reserve+bankAssist[i])/max(limitCurve-aero*grip*reserve,0.0001))))
         }
@@ -360,10 +361,10 @@ public struct Lap {
         // backwards over the timing stripe, and carry speed between the
         // chicane apexes instead of accelerating into a short brake stab.
         let liftOnly = p.indices.map { i in
-            guard !track.isReversed && track.venue == .hindmarsh, vehicle == .electric else { return false }
+            guard let guide = track.coaching(vehicle) else { return false }
             let s = track.station(i)
             return s >= track.corners.last!.end || s < track.corners[0].end ||
-                (s >= track.corners[5].apex && s < track.corners[7].apex)
+                (s >= track.corners[guide.liftFrom-1].apex && s < track.corners[guide.liftTo-1].apex)
         }
         // The Formula exercise supplies a calibrated target speed for its
         // constant-radius arc and has open straights at either end.

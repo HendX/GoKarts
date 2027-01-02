@@ -5,14 +5,14 @@ import simd
 /// follow the A-track onboard at 115–116 s. Local +X points to pit lane and
 /// +Y towards arriving clockwise traffic. Detail dimensions are estimates.
 enum MonartoControl {
-    static let anchor = V(283,545)
-    static func locate(_ mesh: Mesh, in site: KartSiteFrame) {
+    static let anchor = TrackDocument.Paddock.reference.control
+    static func locate(_ mesh: Mesh, in site: KartSiteFrame, anchor: V = MonartoControl.anchor) {
         let c = site.point(anchor)
         mesh.place(c,normalize(site.point(anchor+V(1,0))-c))
     }
 
-    static func build(_ mesh: Mesh, in site: KartSiteFrame) {
-        locate(mesh,in:site)
+    static func build(_ mesh: Mesh, in site: KartSiteFrame, anchor: V = MonartoControl.anchor) {
+        locate(mesh,in:site,anchor:anchor)
         defer { mesh.place() }
         let iron = rgb(0x394144), cement = rgb(0xacaa9e), trim = rgb(0x847966)
         let panel = rgb(0xd3c6a6), soffit = rgb(0xe2dbc9), deck: Float = 2.54

@@ -3,6 +3,7 @@ import simd
 
 extension Mesh {
     func portElliotSite(_ site: KartSiteFrame,pit: CircuitPitLane,track: Circuit) {
+        let local = track.scenery?.neighbourhood
         let grass = rgb(0x869161), timber = rgb(0x786e57)
         let iron = rgb(0xc9c8b9), ochre = rgb(0xd4a53e)
         let north = site.mapUp, east = -left(north)
@@ -17,12 +18,12 @@ extension Mesh {
                 }
             }
         }
-        portElliotRoads(site)
+        portElliotRoads(site,track:track)
         portElliotBuildings(site,track:track)
 
         // Way 1432164936 follows the surviving roof. The additional southern
         // bays and their signage reconstruct the period frontage from photos.
-        let roof = PortElliotSurvey.shed.map(site.portElliotPoint)
+        let roof = (local?.shed ?? PortElliotSurvey.shed).map { track.surveyPoint($0,in:site) }
         let northEnd = (roof[0]+roof[3])/2, oldEnd = (roof[1]+roof[2])/2
         let axis = normalize(northEnd-oldEnd), southEnd = oldEnd-axis*7
         let shed = (northEnd+southEnd)/2
@@ -80,18 +81,18 @@ extension Mesh {
             box(p+across*0.135,P(0.04,0.22,0.075),graphite)
         }
 
-        for kart in PortElliot.stagedKarts(in:pit,site:site) {
+        for kart in local?.parked ?? PortElliot.stagedKarts(in:pit,site:site) {
             place(kart.point,kart.forward)
             origin.z = 0.023
             parkedPortElliotKart()
         }
 
-        for point in PortElliot.lightPoles {
+        for point in local?.poles ?? PortElliot.lightPoles {
             place(site.point(point),north)
             tube(.zero,up*8.9,0.12,iron,8,end:0.078)
             tube(up*0.32,up*1.59,0.132,ochre,8)
             for z: Float in [0.32,1.58] { tube(up*z,up*(z+0.075),0.135,graphite,8) }
-            barrierTyre(up*0.16,axle:up,radius:PortElliot.poleGuardRadius,halfWidth:0.16,paint:iron)
+            barrierTyre(up*0.16,axle:up,radius:local?.guardRadius ?? PortElliot.poleGuardRadius,halfWidth:0.16,paint:iron)
             box(P(0.19,0,8.87),P(0.68,0.35,0.20),steel)
         }
         // The open frame in the east-facing period photograph.
@@ -105,7 +106,7 @@ extension Mesh {
         }
         tube(P(0,-2,2.83),P(0,2,2.83),0.05,steel,6)
 
-        if !mappedHorizon || District.town == nil {
+        if !mappedHorizon || (local == nil && District.town == nil) {
             // Distant housing on the eastern skyline comes from the period photos.
             // Keep this backdrop beyond the eastern edge of the supplied map.
             for i in 0..<22 {

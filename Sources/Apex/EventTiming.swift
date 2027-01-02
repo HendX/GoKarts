@@ -637,7 +637,7 @@ struct SprintRace {
             let targetSpeed = formula ? min(target.speed,lap.pose(at:car.pose.station).speed) : target.speed
             let track = lap.track
             let linked = track.venue == .indoor && track.worldCircuit == nil
-            let preview: Float = difficulty != .pro ? 0.30 : linked ? 0.33 : track.venue == .hindmarsh ? 0.35 : 0.30
+            let preview: Float = difficulty != .pro ? 0.30 : linked ? 0.33 : track.proPreview
             let look = formula ? clamp(car.speed*0.37,4.8,28) : clamp(car.speed*preview,2.6,6)
             let aimStation = car.pose.station+look
             let plan = trafficPlan(&car,field:traffic,aimStation:aimStation,desiredSpeed:targetSpeed*car.pace,dt:dt)

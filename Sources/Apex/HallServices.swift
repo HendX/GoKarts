@@ -18,7 +18,7 @@ extension IndoorVenue {
         // bridge the purlins. Only every other bay gets translucent roof strips.
         for bay in 0...count {
             let x = start+Float(bay)*pitch
-            let a: Float = p1 && (x < Hindmarsh.annexLeft || x > -17) ? -3.9 : lo
+            let a: Float = p1 && (x < (site.scenery?.charging?.annexLeft ?? Hindmarsh.annexLeft) || x > -17) ? -3.9 : lo
             m.box(P(x,(a+hi)/2,bottom),P(0.165,hi-a,0.162),steelwork,18)
             for end in [a,hi] {
                 let n = max(1,Int(ceil(abs(end-ridge)/4.25)))

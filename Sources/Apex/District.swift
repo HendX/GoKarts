@@ -15,23 +15,19 @@ enum District {
     struct Field: Decodable {
         let side: Int, spacing: Float, dm,north: [Int16]
     }
-    struct House: Decodable {
-        let id: Int, outline: [V], faces: [Int], levels: Int?, kind: String, shape: String?
-    }
-    struct Street: Decodable { let a,b: V, width: Float }
-    struct Map: Decodable { let buildings: [House], streets: [Street], canopy: [P] }
+    typealias Map = TrackDocument.Town
     static let data: Field? = resource("PortHeight")
     static let port: TerrainGrid? = {
         guard let field = data else { return nil }
         return TerrainGrid(side:field.side,spacing:field.spacing,heights:field.dm.map { Float($0)/10 })
     }()
-    static func coastHeight(_ offset: V, grid: TerrainGrid) -> Float {
-        guard offset.y>2304, let data, data.north.count == 97*49 else { return grid.height(offset) }
+    static func coastHeight(_ offset: V, grid: TerrainGrid, north: [Int16]? = data?.north) -> Float {
+        guard offset.y>2304, let north, north.count == 97*49 else { return grid.height(offset) }
         let x = clamp(offset.x/48+48,0,96), y = clamp((offset.y-2304)/48,0,48)
         let i = min(95,Int(x)), j = min(47,Int(y))
         func row(_ n: Int) -> Float {
             let k = n*97+i
-            return lerp(Float(data.north[k]),Float(data.north[k+1]),x-Float(i))
+            return lerp(Float(north[k]),Float(north[k+1]),x-Float(i))
         }
         return lerp(row(j),row(j+1),y-Float(j))/10-grid.heights[grid.heights.count/2]
     }
@@ -58,7 +54,8 @@ extension Mesh {
         let coast = track.worldCircuit == .portElliot
         let park = track.worldCircuit == .nuriootpa
         guard coast || park || track.venue == .monarto, let frame = track.siteFrame else { return false }
-        let source = coast ? District.port : park ? District.park : District.monarto
+        let local = track.scenery?.neighbourhood
+        let source = track.scenery?.district ?? (coast ? District.port : park ? District.park : District.monarto)
         guard let field = source, District.extends(coast ? track.venueTerrain : track.terrain,with:field) else { return false }
         var landscape = track
         landscape.terrain = field
@@ -78,8 +75,8 @@ extension Mesh {
         for y in rows {
             let row = samples.map { x -> P in
                 let offset = V(x,y)
-                let point = coast ? frame.portElliotPoint(offset) : park ? track.mapCenter+offset : offset
-                let h = coast ? District.coastHeight(offset,grid:field) : landscape.height(at:point)
+                let point = coast ? track.surveyPoint(offset,in:frame) : park ? track.mapCenter+offset : offset
+                let h = coast ? District.coastHeight(offset,grid:field,north:local?.north ?? District.data?.north) : landscape.height(at:point)
                 return ground(point,recess+h-track.height(at:point))
             }
             if !last.isEmpty {
@@ -90,7 +87,7 @@ extension Mesh {
             }
             last = row
         }
-        if coast, let map = District.town { suburb(map,field,frame,track) }
+        if coast, let map = local?.town ?? District.town { suburb(map,field,frame,track) }
         mappedHorizon = true
         return true
     }
@@ -99,7 +96,7 @@ extension Mesh {
         // Cancel the common final drape at each point. Foundations follow
         // grade while the masonry courses, ridge and eaves remain level.
         func vertex(_ p: V,_ z: Float) -> P {
-            let point = frame.portElliotPoint(p)
+            let point = track.surveyPoint(p,in:frame)
             return ground(point,z-track.height(at:point))
         }
         func road(_ p: V) -> P { vertex(p,field.height(p)+0.018) }

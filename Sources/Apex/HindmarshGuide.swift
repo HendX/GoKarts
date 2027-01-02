@@ -27,8 +27,6 @@ enum Hindmarsh {
         default: return ""
         }
     }
-    static let chargerX = HindmarshPitLane.islandX + 0.62
     static let annexLeft = HindmarshPitLane.entryX - 6
-    static let perimeter: [V] = [V(27,-3.9),V(-17,-3.9),V(-17,-29),V(annexLeft,-29),
-                                 V(annexLeft,-3.9),V(-46,-3.9),V(-46,48),V(27,48)]
+    static let perimeter: [V] = Circuit.rentalAcousticWalls
 }

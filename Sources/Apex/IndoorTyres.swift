@@ -62,7 +62,7 @@ enum IndoorTyres {
                 // The deeper red modules and both pit openings replace the
                 // belt. Start a fresh belt run on the far side of each break.
                 let open = pit?.opensFace(a,b,track:site,station:site.station(i))
-                    ?? (HindmarshPitLane.opensFace(a,b) || Hindmarsh.hasBlock(s.point,side:side))
+                    ?? (site.opensIslandFace(a,b) || Hindmarsh.hasBlock(s.point,side:side))
                 if open {
                     untilNext = pitch*0.5
                     count = 0
@@ -98,7 +98,7 @@ enum IndoorTyres {
         var result = [Mesh]()
         for (style,poses) in sets.enumerated() where !poses.isEmpty {
             let m = stack(style:style)
-            m.instances = HallInstances(m,limit:range,annex:true)
+            m.instances = HallInstances(m,limit:range,annex:true,edge:site.scenery?.charging?.annexLeft)
             m.instances?.poses = poses
             m.hallCaster = true
             result.append(m)
@@ -106,7 +106,7 @@ enum IndoorTyres {
         // Retain the open bore in the overview and down long straights.
         for (style,poses) in [(0,sets.prefix(3).flatMap { $0 }),(3,sets.count > 3 ? sets[3] : [])] where !poses.isEmpty {
             let far = stack(style:style,distant:true)
-            far.instances = HallInstances(far,limit:range,annex:true,distant:true)
+            far.instances = HallInstances(far,limit:range,annex:true,edge:site.scenery?.charging?.annexLeft,distant:true)
             far.instances?.poses = poses
             result.append(far)
         }

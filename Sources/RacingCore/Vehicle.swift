@@ -14,7 +14,7 @@ public enum ElectricFootprint {
     }
 }
 
-public enum Vehicle: String, CaseIterable, Codable {
+public enum Vehicle: String, CaseIterable, Codable, Sendable {
     case four = "4-stroke", electric = "Electric", two = "2-stroke", formula = "Formula"
     case rt8 = "Sodi RT8"
     public var category: String {

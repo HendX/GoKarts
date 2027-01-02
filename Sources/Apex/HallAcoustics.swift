@@ -13,7 +13,7 @@ struct HallAcoustics {
     private let panels: [(V,V)]
     init(_ building: IndoorVenue) {
         let center = building.center, r = building.span/2
-        let footprint = building.p1 ? Hindmarsh.perimeter :
+        let footprint = building.site.chargingIsland?.acousticWalls ??
             [center-r,center+V(r.x,-r.y),center+r,center+V(-r.x,r.y)]
         self.init(site:building.site,walls:footprint,height:building.height,mixed:nil)
     }

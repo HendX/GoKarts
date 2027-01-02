@@ -2,7 +2,8 @@ import RacingCore
 import simd
 
 extension Mesh {
-    func portElliotRoads(_ site: KartSiteFrame) {
+    func portElliotRoads(_ site: KartSiteFrame,track: Circuit) {
+        let local = track.scenery?.neighbourhood
         func pave(_ points: [V], width: Float, tint: P, z: Float, centreMarks: Bool = false) {
             let tangents = zip(points,points.dropFirst()).map { normalize($1-$0) }
             let sides = points.indices.map { i -> V in
@@ -30,7 +31,7 @@ extension Mesh {
         }
         // The OSM commercial parcel bounds the trade yard. Tessellate the
         // ground cover so it follows the same terrain as the service roads.
-        let yard = PortElliotSurvey.tradeYard.map(site.portElliotPoint)
+        let yard = (local?.yard ?? PortElliotSurvey.tradeYard).map { track.surveyPoint($0,in:site) }
         let middle = yard.reduce(V.zero,+)/Float(yard.count)
         let steps = 24, gravel = rgb(0xa6a49a)
         for i in yard.indices {
@@ -45,8 +46,8 @@ extension Mesh {
                 }
             }
         }
-        for road in PortElliotSurvey.roads {
-            let points = road.points.map(site.portElliotPoint)
+        for road in local?.roads ?? PortElliotSurvey.roads {
+            let points = road.points.map { track.surveyPoint($0,in:site) }
             switch road.kind {
             case .main: pave(points,width:8,tint:rgb(0x636564),z:0.034,centreMarks:true)
             case .street: pave(points,width:6,tint:rgb(0x727571),z:0.027,centreMarks:road.id == 23075204)
@@ -70,11 +71,12 @@ extension Mesh {
     }
 
     func portElliotBuildings(_ site: KartSiteFrame,track: Circuit) {
-        for building in PortElliotSurvey.buildings {
+        let local = track.scenery?.neighbourhood
+        for building in local?.buildings ?? PortElliotSurvey.buildings {
             place()
-            let outline = building.outline.map(site.portElliotPoint)
+            let outline = building.outline.map { track.surveyPoint($0,in:site) }
             let groundZ = outline.map { track.height(at:$0) }
-            let shop = building.id == PortElliotSurvey.shopID
+            let shop = building.id == (local?.shop ?? PortElliotSurvey.shopID)
             let warehouse = shop || building.id == 1433072991
             // Footprints are mapped. Heights and materials are scenic estimates.
             let top = groundZ.max()! + (shop ? 7.1 : warehouse ? 5.4 : 3.3)
@@ -85,7 +87,7 @@ extension Mesh {
                 // North-facing long wall carrying the lettering in the period photo.
                 let plan = building.outline
                 frontage = plan.indices.filter { distance(plan[$0],plan[($0+1)%plan.count])>30 }
-                    .max { plan[$0].y+plan[($0+1)%plan.count].y < plan[$1].y+plan[($1+1)%plan.count].y }!
+                    .max { plan[$0].y+plan[($0+1)%plan.count].y < plan[$1].y+plan[($1+1)%plan.count].y } ?? 0
             }
             for i in outline.indices {
                 let j = (i+1)%outline.count

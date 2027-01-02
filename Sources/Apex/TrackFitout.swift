@@ -46,11 +46,12 @@ extension IndoorVenue {
         if p1 {
             // Raised island (existing pit geometry), double-sided numbered
             // chargers, fenced centre and rubber bumpers along the grid wall.
-            let island = HindmarshPitLane.islandX
+            guard let anchors = site.chargingIsland else { return }
+            let island = anchors.island
             m.place(V(island-0.3,-11.8),V(1,0))
             railing(-6.6,6.6,0,0.18)
-            for (i,y) in [Float(-7.4),-13.4,-18].enumerated() {
-                m.place(V(Hindmarsh.chargerX,y),V(-1,0))
+            for (i,y) in anchors.bays.enumerated() {
+                m.place(V(anchors.charger,y),V(-1,0))
                 m.box(P(0,-0.247,1.02),P(0.46,0.046,0.34),ink)
                 m.word("0"+String(i+1),P(0,-0.272,1.01),0.181,white)
                 m.box(P(0,-0.275,0.88),P(0.32,0.02,0.034),cyan,22)

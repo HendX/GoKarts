@@ -103,21 +103,21 @@ extension Mesh {
             }
             place()
         }
+        let yard = track.scenery?.paddock ?? .reference
         if bend {
             pad(245,580,224,104)
             shed(V(324,687),length:85,width:6,height:3.6,open:true)
             shed(V(432,594),length:20,width:8,height:4.6,open:false)
             shed(V(272,617),length:16,width:10,height:3.6,open:false)
         } else {
-            pad(222,558,157,89)
-            pad(480,568,22,36)
-            MonartoControl.build(self,in:site)
-            shed(V(221,594),length:10,width:17,height:3.5,open:false)
-            shed(V(488,589),length:13,width:12,height:3.1,open:false)
-            shed(V(391,637),length:19,width:8,height:3.5,open:true)
+            for area in yard.pads { pad(area.x,area.y,area.z,area.w) }
+            MonartoControl.build(self,in:site,anchor:yard.control)
+            for unit in yard.sheds {
+                shed(unit.point,length:unit.length,width:unit.width,height:unit.height,open:unit.open)
+            }
         }
         let serviceRow = bend ? [V(299,612),V(311,612),V(359,612),V(402,612)] :
-                                [V(244,569),V(257,569),V(278,569),V(314,569),V(328,569),V(346,569)]
+                                yard.service
         for (i,p) in serviceRow.enumerated() {
             let axis = normalize(site.point(p+V(0,1))-site.point(p))
             let shade = [rgb(0xebebe4),rgb(0x345378),rgb(0xb23724),rgb(0xe1e2d5)][i%4]
@@ -125,16 +125,7 @@ extension Mesh {
         }
         // Give the driver a visible route choice where alternate sections
         // join. Keep the whole cone row outside the active paved width.
-        let cutoffs: [(V,V)]
-        switch layout {
-        case .bendGP: cutoffs = [(V(177,442),V(170,417)),(V(470,517),V(460,540)),(V(548,509),V(530,500)),(V(602,333),V(631,365))]
-        case .bendSprint: cutoffs = [(V(177,442),V(170,417)),(V(503,490),V(520,475)),(V(478,557),V(506,557))]
-        case .bendChallenge: cutoffs = [(V(571,537),V(561,553)),(V(504,493),V(487,495)),(V(594,314),V(615,348))]
-        case .monartoA: cutoffs = [(V(254,304),V(246,283)),(V(346,290),V(377,318))]
-        case .monartoB: cutoffs = [(V(237,334),V(201,337)),(V(346,290),V(377,318)),(V(314,229),V(322,190))]
-        case .monartoC: cutoffs = [(V(254,304),V(246,283)),(V(376,253),V(398,233)),(V(465,323),V(493,301))]
-        case .monartoD: cutoffs = [(V(237,334),V(201,337)),(V(376,253),V(398,233)),(V(465,323),V(493,301))]
-        }
+        let cutoffs = track.routeClosures?.map { (V($0.x,$0.y),V($0.z,$0.w)) } ?? layout.coneRows
         for (p,toward) in cutoffs {
             let pos = site.point(p), forward = normalize(site.point(toward)-pos)
             let gap = track.road.map { distance_squared($0.point,pos) }.min() ?? 0
@@ -209,6 +200,20 @@ extension Mesh {
         if i%3 == 0 {
             let tip = p+(q-p)*0.085
             quad(ground(p,0.031),ground(tip,0.031),ground(tip,0.27),ground(p,0.27),graphite)
+        }
+    }
+}
+
+extension KartLayout {
+    var coneRows: [(V,V)] {
+        switch self {
+        case .bendGP: return [(V(177,442),V(170,417)),(V(470,517),V(460,540)),(V(548,509),V(530,500)),(V(602,333),V(631,365))]
+        case .bendSprint: return [(V(177,442),V(170,417)),(V(503,490),V(520,475)),(V(478,557),V(506,557))]
+        case .bendChallenge: return [(V(571,537),V(561,553)),(V(504,493),V(487,495)),(V(594,314),V(615,348))]
+        case .monartoA: return [(V(254,304),V(246,283)),(V(346,290),V(377,318))]
+        case .monartoB: return [(V(237,334),V(201,337)),(V(346,290),V(377,318)),(V(314,229),V(322,190))]
+        case .monartoC: return [(V(254,304),V(246,283)),(V(376,253),V(398,233)),(V(465,323),V(493,301))]
+        case .monartoD: return [(V(237,334),V(201,337)),(V(376,253),V(398,233)),(V(465,323),V(493,301))]
         }
     }
 }

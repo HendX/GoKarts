@@ -7,6 +7,7 @@ extension TrackDocument {
         let ground: TerrainGrid?
         let roads: [[V]]
         let serviceRoad: [V]
+        var scenery: Scenery?
     }
 
     public struct Infrastructure: Codable, Equatable, Sendable {
@@ -88,7 +89,7 @@ extension TrackDocument {
         let road = try compileRoad(layout:id,reverse:reverse)
         guard let layout = layouts.first(where: { $0.id == id }), let ribbon = layout.ribbon,
               let data = layout.infrastructure, let site else { throw Issue("Missing physical definition") }
-        return Circuit(road:road,width:layout.width,ribbon:ribbon,site:site,data:data,reverse:reverse,context:context)
+        return Circuit(road:road,width:layout.width,ribbon:ribbon,site:site,data:data,layoutID:id,rules:layout.session,reverse:reverse,context:context)
     }
 }
 
@@ -96,6 +97,8 @@ extension TrackDocument {
 /// inside the renderer, so retain both grid orders and both face masks.
 struct TrackInstallation {
     let site: TrackDocument.Site
+    let layoutID: String
+    let rules: TrackDocument.SessionRules?
     let data: TrackDocument.Infrastructure
     let frame: TrackDocument.Frame
     let profile: [SIMD4<Float>]

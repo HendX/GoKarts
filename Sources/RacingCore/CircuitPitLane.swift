@@ -249,9 +249,14 @@ public struct CircuitPitLane {
 /// Operational policy over existing mapped lanes. Slot spacing and
 /// deadlines are game rules, not measurements or venue regulations.
 public struct QualifyingPits {
-    public var interval: Float = 1.5
+    static let releaseInterval: Float = 1.5
+    static let minimumGrace: Float = 60
+    static let graceLaps: Float = 2.5
+    static let penalty = 3
+
+    public var interval: Float
     public var grace: Float
-    public var missedReturnPlaces = 3
+    public var missedReturnPlaces: Int
     public let entry, exit: Float
     private let path: [V]
     private let merge, returnTarget: V
@@ -259,7 +264,7 @@ public struct QualifyingPits {
 
     public init?(_ lap: Lap) {
         let track = lap.track
-        guard let lane = lap.pitLane else { return nil }
+        guard track.hasPitStart, let lane = lap.pitLane else { return nil }
         var points = lane.path.map(\.point)
         if track.isReversed { points.reverse() }
         if let loop = lane.loop {
@@ -271,9 +276,6 @@ public struct QualifyingPits {
             returnTarget = points[0]+V(0,-4)
             instruction = track.isReversed ? "Turn left" : "Straight on"
         } else {
-            // Keep generated service roads and short aprons on grid starts.
-            guard track.worldCircuit == .portElliot || track.venue == .monarto ||
-                (track.worldCircuit == .nuriootpa && !track.isReversed) else { return nil }
             let arrival = points
             if !lane.departure.isEmpty { points = lane.departure.map(\.point) }
             guard let first = arrival.firstIndex(where:lane.contains),
@@ -298,7 +300,10 @@ public struct QualifyingPits {
             guard let bay = Self.bay(rank,path:dense) else { return false }
             return lane.contains(bay.point)
         }) else { return nil }
-        grace = max(60,lap.duration*2.5)
+        let rules = track.sessionRules
+        interval = rules?.interval ?? Self.releaseInterval
+        missedReturnPlaces = rules?.missedPlaces ?? Self.penalty
+        grace = max(rules?.minimumGrace ?? Self.minimumGrace,lap.duration*(rules?.graceLaps ?? Self.graceLaps))
     }
 
     public func slot(_ rank: Int) -> Section { Self.bay(rank,path:path)! }

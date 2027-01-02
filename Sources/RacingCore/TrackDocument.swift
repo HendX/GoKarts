@@ -4,7 +4,7 @@ import simd
 #endif
 
 /// Version 1 edits tangent intersections. Version 2 imports sampled components.
-/// Version 3 adds physical infrastructure for offline comparison.
+/// Version 3 adds physical infrastructure. Version 4 adds scenery and race inputs.
 public struct TrackDocument: Codable, Equatable, Sendable {
     public struct Turn: Codable, Equatable, Sendable {
         public let id: String
@@ -20,6 +20,7 @@ public struct TrackDocument: Codable, Equatable, Sendable {
         public var turns: [Turn]
         public var ribbon: Ribbon?
         public var infrastructure: Infrastructure?
+        public var session: SessionRules?
     }
 
     public struct Issue: Error, CustomStringConvertible {
@@ -72,7 +73,18 @@ public struct TrackDocument: Codable, Equatable, Sendable {
 
     func validate() throws {
         let draft = schemaVersion == 1 && profile == "indoor.fillet.v1" && provenance == "fictional"
-        let physical = schemaVersion == 3 && profile == "infrastructure.v3"
+        let features = schemaVersion == 4 && profile == "venue.v4"
+        let physical = features || (schemaVersion == 3 && profile == "infrastructure.v3")
+        guard features == (site?.scenery != nil), layouts.allSatisfy({ ($0.session != nil) == features })
+        else { throw Issue("Incompatible scenery or session version") }
+        if let scenery = site?.scenery {
+            try checkDistrict(scenery)
+            if let yard = scenery.paddock {
+                guard Set(yard.closures.keys) == Set(layouts.map(\.id)), !yard.pads.isEmpty,
+                      yard.sheds.allSatisfy({ $0.length > 0 && $0.width > 0 && $0.height > 0 })
+                else { throw Issue("Invalid paddock or missing layout closures") }
+            }
+        }
         let sampled = ((schemaVersion == 2 && profile == "sampled.v2") || physical) && provenance == "legacy-model"
         guard physical == (site != nil), layouts.allSatisfy({ ($0.infrastructure != nil) == physical }) else {
             throw Issue("Incompatible infrastructure version")
@@ -92,6 +104,12 @@ public struct TrackDocument: Codable, Equatable, Sendable {
                 }
                 try ribbon.validate()
                 if physical { try checkInfrastructure(layout,ribbon) }
+                if let scenery = site?.scenery, let rules = layout.session {
+                    guard (scenery.paddock != nil) == ribbon.rotateReverseFrame,
+                          (scenery.neighbourhood != nil) == (ribbon.environment == "Outdoor" && !ribbon.rotateReverseFrame)
+                    else { throw Issue("Missing or incompatible neighbourhood") }
+                    try checkFeatures(scenery,rules,ribbon)
+                }
             } else {
                 guard layout.ribbon == nil else { throw Issue("Unexpected sampled geometry") }
                 try Self.validate(layout)

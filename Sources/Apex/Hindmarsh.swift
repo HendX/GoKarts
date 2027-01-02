@@ -15,8 +15,9 @@ extension Hindmarsh {
 extension Mesh {
     func hindmarshFloor(_ track: Circuit,pit: CircuitPitLane,reversed: Bool) {
         let floor = Hindmarsh.concrete
+        let annexLeft = track.scenery?.charging?.annexLeft ?? Hindmarsh.annexLeft
         quad(P(-47,-3.9,-0.028),P(28,-3.9,-0.028),P(28,50,-0.028),P(-47,50,-0.028),floor*0.87,4)
-        quad(P(Hindmarsh.annexLeft,-29,-0.028),P(-17,-29,-0.028),P(-17,-3.9,-0.028),P(Hindmarsh.annexLeft,-3.9,-0.028),floor*0.87,4)
+        quad(P(annexLeft,-29,-0.028),P(-17,-29,-0.028),P(-17,-3.9,-0.028),P(annexLeft,-3.9,-0.028),floor*0.87,4)
         guard let (entry,island,exit) = pit.islandBranches else { return }
         let pits = pit.path
         for (a,b) in zip(pits,pits.dropFirst()) {
@@ -66,7 +67,7 @@ extension Mesh {
             place()
         }
         // The onboard crosses a separate painted stripe at each mouth.
-        let cell = HindmarshPitLane.halfWidth / 6
+        let cell = pit.halfWidth / 6
         for gate in [entry,exit] {
             for i in 0..<12 {
                 for j in 0..<2 {
@@ -166,11 +167,16 @@ extension Mesh {
             box(P(0,-0.1,1.78),P(0.53,0.035,0.59),tint)
             box(P(0,-0.122,1.78),P(0.44,0.012,0.50),tint*0.80+white*0.20,22)
         }
-        for i in [0,3,7,10,12] {
-            let c = track.corners[i], s = track.section(c.apex)
-            panel(s.across(c.sign*(track.wallOffset+0.57)),track.section(c.start).forward)
+        guard let anchors = track.chargingIsland else { return }
+        // Re-evaluate turn-relative panels on the active site. Reversing
+        // a lap changes the rounding of stations at the timing beam.
+        for turn in anchors.signalTurns {
+            let corner = track.corners[turn-1], section = track.section(corner.apex)
+            panel(section.across(corner.sign*(track.wallOffset+anchors.signalOffset)),track.section(corner.start).forward)
         }
-        panel(V(HindmarshPitLane.islandX+2.2,-4.8),V(0,1))
+        for signal in anchors.signals {
+            panel(signal.point,signal.forward)
+        }
         place()
     }
 }

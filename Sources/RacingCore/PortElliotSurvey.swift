@@ -1,14 +1,14 @@
 import Foundation
 /// Metric surroundings registered against the north end of the photographed shed.
 public enum PortElliotSurvey {
-    public struct Building {
+    public struct Building: Codable, Equatable, Sendable {
         public let id: Int
         public let outline: [V]
         public let roof: [Int]
     }
 
-    public struct Road {
-        public enum Kind { case main, street, service, aisle, unsealed }
+    public struct Road: Codable, Equatable, Sendable {
+        public enum Kind: String, Codable, Sendable { case main, street, service, aisle, unsealed }
         public let id: Int
         public let kind: Kind
         public let points: [V]

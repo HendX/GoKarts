@@ -1,0 +1,200 @@
+import Foundation
+
+extension TrackDocument {
+    /// Site-space placements are shared by every layout and direction.
+    public struct Scenery: Codable, Equatable, Sendable {
+        public var paddock: Paddock?
+        public var district: TerrainGrid?
+        public var neighbourhood: Neighbourhood?
+        public var charging: Charging?
+        public var deck: Deck?
+    }
+
+    public struct Shed: Codable, Equatable, Sendable {
+        public let point: V
+        public let length, width, height: Float
+        public let open: Bool
+    }
+
+    public struct Paddock: Codable, Equatable, Sendable {
+        public let pads: [SIMD4<Float>]
+        public let control: V
+        public let sheds: [Shed]
+        public let service: [V]
+        public let closures: [String:[SIMD4<Float>]]
+
+        public static let reference = Paddock(
+            pads:[.init(222,558,157,89),.init(480,568,22,36)], control:V(283,545),
+            sheds:[.init(point:V(221,594),length:10,width:17,height:3.5,open:false),
+                   .init(point:V(488,589),length:13,width:12,height:3.1,open:false),
+                   .init(point:V(391,637),length:19,width:8,height:3.5,open:true)],
+            service:[V(244,569),V(257,569),V(278,569),V(314,569),V(328,569),V(346,569)],
+            closures:[:])
+    }
+
+    public struct Charging: Codable, Equatable, Sendable {
+        public let island, charger, storage, annexLeft: Float
+        public let walls, acousticWalls: [V]
+        public let bays: [Float]
+        public let signalTurns: [Int]
+        public let signalOffset: Float
+        public let signals: [Section]
+    }
+
+    public struct Deck: Codable, Equatable, Sendable {
+        public let fascia, wideFascia: Int
+        public let wideThreshold: Float
+        public let beamPitch, lampPitch, fencePitch, columnPitch: Int
+        public let columnWidth, clearance: Float
+
+        public static let standard = Deck(fascia:0xff782b,wideFascia:0x34c9ff,wideThreshold:5,
+                                         beamPitch:8,lampPitch:24,fencePitch:5,columnPitch:18,
+                                         columnWidth:0.19,clearance:0.9)
+    }
+
+    public struct House: Codable, Equatable, Sendable {
+        public let id: Int, outline: [V], faces: [Int], levels: Int?, kind: String, shape: String?
+    }
+    public struct Street: Codable, Equatable, Sendable {
+        public let a,b: V, width: Float
+    }
+    public struct Town: Codable, Equatable, Sendable {
+        public let buildings: [House], streets: [Street], canopy: [SIMD3<Float>]
+    }
+    public struct Neighbourhood: Codable, Equatable, Sendable {
+        public let town: Town
+        public let north: [Int16]
+        public let roads: [PortElliotSurvey.Road]
+        public let buildings: [PortElliotSurvey.Building]
+        public let shop: Int
+        public let yard, shed, poles: [V]
+        public let guardRadius: Float
+        public let parked: [Section]
+    }
+
+    /// Marshal rules and driving advice are simulation settings, not surveyed data.
+    public struct SessionRules: Codable, Equatable, Sendable {
+        public let vehicle: Vehicle
+        public let pitStart, reversePitStart: Bool
+        public let interval, minimumGrace, graceLaps: Float
+        public let missedPlaces: Int
+        public let proPreview: Float
+        public let cornerReserve: Float?
+        public let electricLimit: Float
+        public let coaching: Coaching?
+    }
+
+    public struct Coaching: Codable, Equatable, Sendable {
+        let lateTurn: Int, delay: Float, linked: [Int]
+        let liftFrom, liftTo: Int
+        let entryReserve, entryG: Float
+        static let rental = Coaching(lateTurn:7,delay:0.38,linked:[2,7,9,11],liftFrom:6,liftTo:8,
+                                     entryReserve:0.82,entryG:0.74)
+    }
+
+    func checkFeatures(_ scenery: Scenery, _ rules: SessionRules, _ ribbon: Ribbon) throws {
+        guard (0.1...30).contains(rules.interval), (1...600).contains(rules.minimumGrace),
+              (1...10).contains(rules.graceLaps), (0...7).contains(rules.missedPlaces),
+              (0...1).contains(rules.proPreview), (0...1).contains(rules.cornerReserve ?? 0),
+              (1...100).contains(rules.electricLimit), rules.vehicle != .formula,
+              (scenery.district != nil) == (ribbon.environment == "Outdoor"),
+              (scenery.deck != nil) == !ribbon.deck.isEmpty,
+              (scenery.charging != nil) == (ribbon.environment == "Indoor" && ribbon.deck.isEmpty)
+        else { throw Issue("Invalid scenery or session profile") }
+        if let c = rules.coaching {
+            guard (c.linked + [c.lateTurn,c.liftFrom,c.liftTo]).allSatisfy({ (1...ribbon.bends.count).contains($0) }),
+                  c.liftFrom < c.liftTo, (0...1).contains(c.delay), (0...1).contains(c.entryReserve),
+                  (0.1...2).contains(c.entryG) else { throw Issue("Invalid coaching turns") }
+        }
+        if let c = scenery.charging {
+            let turns = min(ribbon.bends.count,ribbon.reverseBends.count)
+            guard !c.bays.isEmpty, !c.signals.isEmpty, c.walls.count >= 3, c.acousticWalls.count >= 3,
+                  c.signalTurns.allSatisfy({ $0 >= 1 && $0 <= turns }), (0...10).contains(c.signalOffset)
+            else { throw Issue("Invalid charging island or signal anchor") }
+        }
+        if let d = scenery.deck {
+            guard [d.beamPitch,d.lampPitch,d.fencePitch,d.columnPitch].allSatisfy({ $0 > 0 }),
+                  d.lampPitch.isMultiple(of:d.beamPitch), d.columnWidth > 0, d.clearance > 0,
+                  (0...0xffffff).contains(d.fascia), (0...0xffffff).contains(d.wideFascia)
+            else { throw Issue("Invalid deck structure") }
+        }
+    }
+
+    func checkDistrict(_ scenery: Scenery) throws {
+        if let grid = scenery.district {
+            guard grid.valid, let local = site?.ground, local.spacing == grid.spacing, local.side < grid.side
+            else { throw Issue("District must extend the local grid") }
+            let pad = (grid.side-local.side)/2
+            for i in 0..<local.side {
+                for j in 0..<local.side where local.heights[i*local.side+j] != grid.heights[(i+pad)*grid.side+j+pad] {
+                    throw Issue("District does not match local heights")
+                }
+            }
+        }
+        guard let n = scenery.neighbourhood else { return }
+        func roof(_ id: Int,_ p: [V],_ faces: [Int]) -> Bool {
+            id >= 0 && p.count >= 3 && faces.count.isMultiple(of:3) && faces.allSatisfy(p.indices.contains)
+        }
+        guard scenery.district != nil, n.shed.count == 4, n.yard.count >= 3, n.guardRadius > 0,
+              n.north.count == 97*49, n.roads.allSatisfy({ $0.points.count >= 2 }),
+              n.buildings.allSatisfy({ roof($0.id,$0.outline,$0.roof) }),
+              n.town.buildings.allSatisfy({ roof($0.id,$0.outline,$0.faces) })
+        else { throw Issue("Invalid survey geometry") }
+    }
+}
+
+extension Circuit {
+    public var routeClosures: [SIMD4<Float>]? {
+        guard let installation else { return nil }
+        return scenery?.paddock?.closures[installation.layoutID]
+    }
+    public var scenery: TrackDocument.Scenery? { installation?.site.scenery }
+    public var sessionRules: TrackDocument.SessionRules? { installation?.rules }
+    public var proPreview: Float { sessionRules?.proPreview ?? (venue == .hindmarsh ? 0.35 : 0.30) }
+    public var rivalReserve: Float? {
+        if let sessionRules { return sessionRules.cornerReserve }
+        if venue == .hindmarsh { return 0.17 }
+        return worldCircuit == .powerKart ? 0.12 : nil
+    }
+    func coaching(_ vehicle: Vehicle) -> TrackDocument.Coaching? {
+        guard !isReversed && vehicle == .electric else { return nil }
+        if let sessionRules { return sessionRules.coaching }
+        return venue == .hindmarsh ? .rental : nil
+    }
+
+    var hasPitStart: Bool {
+        if let sessionRules { return isReversed ? sessionRules.reversePitStart : sessionRules.pitStart }
+        return venue == .hindmarsh || worldCircuit == .portElliot || venue == .monarto ||
+            (worldCircuit == .nuriootpa && !isReversed)
+    }
+
+    /// Reference placement is evaluated only on pre-migration circuits. Keep
+    /// the floor, numbered plinths and parked karts on the same bay centres.
+    public var chargingIsland: TrackDocument.Charging? {
+        if let scenery { return scenery.charging }
+        guard venue == .hindmarsh, corners.count >= 13 else { return nil }
+        let x = HindmarshPitLane.islandX
+        let side = HindmarshPitLane.entryX-6
+        let bounds = [V(28,-3.9),V(-17,-3.9),V(-17,-29),V(side,-29),V(side,-3.9),V(-47,-3.9),V(-47,50),V(28,50)]
+        return .init(island:x,charger:x+0.62,storage:x-1.27,annexLeft:side,
+                     walls:bounds,acousticWalls:Self.rentalAcousticWalls,bays:[-7.4,-13.4,-18],
+                     signalTurns:[1,4,8,11,13],signalOffset:0.57,
+                     signals:[Section(point:V(x+2.2,-4.8),forward:V(0,1))])
+    }
+
+    public static var rentalAcousticWalls: [V] {
+        let x = HindmarshPitLane.entryX-6
+        return [V(27,-3.9),V(-17,-3.9),V(-17,-29),V(x,-29),V(x,-3.9),V(-46,-3.9),V(-46,48),V(27,48)]
+    }
+
+    public func opensIslandFace(_ a: V,_ b: V) -> Bool {
+        installation?.frame.pit.loop?.opensFace(a,b) ?? HindmarshPitLane.opensFace(a,b)
+    }
+
+    public func surveyPoint(_ offset: V, in frame: KartSiteFrame) -> V {
+        if let f = installation?.frame {
+            return f.terrainOrigin + f.east*offset.x + frame.mapUp*offset.y
+        }
+        return frame.portElliotPoint(offset)
+    }
+}

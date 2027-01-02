@@ -44,8 +44,7 @@ extension SprintRace {
         else if tight { driveOut = 0.20 }
         else { driveOut = inTraffic ? 0.12 : 0.22 }
         let cornerReserve: Float
-        if track.venue == .hindmarsh { cornerReserve = 0.17 }
-        else if track.worldCircuit == .powerKart { cornerReserve = 0.12 }
+        if let reserve = track.rivalReserve { cornerReserve = reserve }
         else { cornerReserve = inTraffic ? 0 : tight ? 0.03 : 0.06 }
         var cruise = desiredSpeed*(1+driveOut*attack)
         let sprint = vehicle == .two && !track.venue.isIndoor

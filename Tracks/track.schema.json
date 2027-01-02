@@ -415,6 +415,9 @@
           "items": {
             "$ref": "#/$defs/point"
           }
+        },
+        "scenery": {
+          "$ref": "#/$defs/scenery"
         }
       },
       "required": [
@@ -777,6 +780,631 @@
         "ribbon",
         "infrastructure"
       ]
+    },
+    "charging": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "island": {
+          "type": "number"
+        },
+        "charger": {
+          "type": "number"
+        },
+        "storage": {
+          "type": "number"
+        },
+        "annexLeft": {
+          "type": "number"
+        },
+        "walls": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "acousticWalls": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "bays": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          }
+        },
+        "signalTurns": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "signalOffset": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "signals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        }
+      },
+      "required": [
+        "island",
+        "charger",
+        "storage",
+        "annexLeft",
+        "walls",
+        "acousticWalls",
+        "bays",
+        "signalTurns",
+        "signalOffset",
+        "signals"
+      ]
+    },
+    "deckStructure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fascia": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "wideFascia": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "wideThreshold": {
+          "type": "number"
+        },
+        "beamPitch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lampPitch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fencePitch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "columnPitch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "columnWidth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "clearance": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "fascia",
+        "wideFascia",
+        "wideThreshold",
+        "beamPitch",
+        "lampPitch",
+        "fencePitch",
+        "columnPitch",
+        "columnWidth",
+        "clearance"
+      ]
+    },
+    "shed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "point": {
+          "$ref": "#/$defs/point"
+        },
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "open": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "point",
+        "length",
+        "width",
+        "height",
+        "open"
+      ]
+    },
+    "paddock": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pads": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/vector"
+          }
+        },
+        "control": {
+          "$ref": "#/$defs/point"
+        },
+        "sheds": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/shed"
+          }
+        },
+        "service": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "closures": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "$ref": "#/$defs/vector"
+            }
+          }
+        }
+      },
+      "required": [
+        "pads",
+        "control",
+        "sheds",
+        "service",
+        "closures"
+      ]
+    },
+    "districtHouse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outline": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "faces": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "levels": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "outline",
+        "faces",
+        "kind"
+      ]
+    },
+    "districtStreet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "$ref": "#/$defs/point"
+        },
+        "b": {
+          "$ref": "#/$defs/point"
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "width"
+      ]
+    },
+    "town": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "buildings": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/districtHouse"
+          }
+        },
+        "streets": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/districtStreet"
+          }
+        },
+        "canopy": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3
+          }
+        }
+      },
+      "required": [
+        "buildings",
+        "streets",
+        "canopy"
+      ]
+    },
+    "surveyRoad": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "main",
+            "street",
+            "service",
+            "aisle",
+            "unsealed"
+          ]
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "points"
+      ]
+    },
+    "surveyBuilding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outline": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "roof": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "id",
+        "outline",
+        "roof"
+      ]
+    },
+    "neighbourhood": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "town": {
+          "$ref": "#/$defs/town"
+        },
+        "north": {
+          "type": "array",
+          "minItems": 4753,
+          "items": {
+            "type": "integer",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "maxItems": 4753
+        },
+        "roads": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/surveyRoad"
+          }
+        },
+        "buildings": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/surveyBuilding"
+          }
+        },
+        "shop": {
+          "type": "integer"
+        },
+        "yard": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "shed": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "maxItems": 4
+        },
+        "poles": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "guardRadius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "parked": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        }
+      },
+      "required": [
+        "town",
+        "north",
+        "roads",
+        "buildings",
+        "shop",
+        "yard",
+        "shed",
+        "poles",
+        "guardRadius",
+        "parked"
+      ]
+    },
+    "scenery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paddock": {
+          "$ref": "#/$defs/paddock"
+        },
+        "charging": {
+          "$ref": "#/$defs/charging"
+        },
+        "deck": {
+          "$ref": "#/$defs/deckStructure"
+        },
+        "district": {
+          "$ref": "#/$defs/ground"
+        },
+        "neighbourhood": {
+          "$ref": "#/$defs/neighbourhood"
+        }
+      },
+      "required": []
+    },
+    "coaching": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lateTurn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "delay": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "linked": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "liftFrom": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "liftTo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "entryReserve": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "entryG": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "lateTurn",
+        "delay",
+        "linked",
+        "liftFrom",
+        "liftTo",
+        "entryReserve",
+        "entryG"
+      ]
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vehicle": {
+          "enum": [
+            "Electric",
+            "2-stroke",
+            "4-stroke",
+            "Sodi RT8"
+          ]
+        },
+        "pitStart": {
+          "type": "boolean"
+        },
+        "reversePitStart": {
+          "type": "boolean"
+        },
+        "interval": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "minimumGrace": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "graceLaps": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "missedPlaces": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "proPreview": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cornerReserve": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "electricLimit": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "coaching": {
+          "$ref": "#/$defs/coaching"
+        }
+      },
+      "required": [
+        "vehicle",
+        "pitStart",
+        "reversePitStart",
+        "interval",
+        "minimumGrace",
+        "graceLaps",
+        "missedPlaces",
+        "proPreview",
+        "electricLimit"
+      ]
+    },
+    "venueLayout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "turns": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 0,
+          "items": {
+            "$ref": "#/$defs/turn"
+          }
+        },
+        "ribbon": {
+          "$ref": "#/$defs/ribbon"
+        },
+        "infrastructure": {
+          "$ref": "#/$defs/infrastructure"
+        },
+        "session": {
+          "$ref": "#/$defs/session"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "width",
+        "turns",
+        "ribbon",
+        "infrastructure",
+        "session"
+      ]
     }
   },
   "oneOf": [
@@ -850,6 +1478,42 @@
           "items": {
             "$ref": "#/$defs/physical"
           }
+        },
+        "site": {
+          "not": {
+            "required": [
+              "scenery"
+            ]
+          }
+        }
+      },
+      "required": [
+        "site"
+      ]
+    },
+    {
+      "properties": {
+        "schemaVersion": {
+          "const": 4
+        },
+        "profile": {
+          "const": "venue.v4"
+        },
+        "provenance": {
+          "const": "legacy-model"
+        },
+        "layouts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/venueLayout"
+          }
+        },
+        "site": {
+          "required": [
+            "scenery"
+          ]
         }
       },
       "required": [

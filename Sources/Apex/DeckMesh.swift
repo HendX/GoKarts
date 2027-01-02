@@ -48,8 +48,9 @@ extension Mesh {
             track.height(at:track.road[$0].point,station:track.station($0)) > 1.4
         } : []
         let dark = rgb(0x23272e), panel = rgb(0x454951)
+        let design = track.scenery?.deck ?? .standard
         let gravity = route.venue == .wandsworth || route.venue == .stratford
-        let warm = route.isPowerPlay ? rgb(0xcbea38) : route == .driftCity ? rgb(0xd5eb38) : gravity ? rgb(0xff782b) : rgb(0xe13943)
+        let warm = route.isPowerPlay ? rgb(0xcbea38) : route == .driftCity ? rgb(0xd5eb38) : gravity ? rgb(design.fascia) : rgb(0xe13943)
         let bridges = track.overpasses.map { s in
             (track.section(s),track.width(at:s)/2,track.height(at:track.section(s).point,station:s))
         }
@@ -80,7 +81,9 @@ extension Mesh {
             let j = track.index(i+1), s = track.station(i), t = track.station(j)
             let a = track.road[i], b = track.road[j]
             let w = track.width(at:s)/2, v = track.width(at:t)/2
-            let accent = route == .space || (route == .combined && w > 2.5) ? rgb(0x34c9ff) : warm
+            let wide = track.scenery?.deck.map { w*2 > $0.wideThreshold }
+                ?? (route == .space || (route == .combined && w > 2.5))
+            let accent = wide ? rgb(design.wideFascia) : warm
             func end(_ section: Section,_ station: Float,_ offset: Float,_ z: Float) -> P {
                 let p = section.across(offset)
                 return ground(p,track.height(at:p,station:station)+z)
@@ -107,12 +110,12 @@ extension Mesh {
             let elevated = track.height(at:a.point,station:s)>0.22
             if elevated {
                 strip(-w-0.3,w+0.3,-v-0.3,v+0.3,-0.24,dark)
-                if i.isMultiple(of:8) {
+                if i.isMultiple(of:design.beamPitch) {
                     let l = end(a,s,-w,-0.27), r = end(a,s,w,-0.27)
                     let depth = ground(a.forward*0.12)
                     quad(l,r,r-up*0.14,l-up*0.14,panel)
                     quad(l,r,r+depth,l+depth,steel)
-                    if i.isMultiple(of:24) {
+                    if i.isMultiple(of:design.lampPitch) {
                         let light = end(a,s,0,-0.44), side = ground(left(a.forward))*0.8
                         quad(light-side,light+side,light+side+depth,light-side+depth,rgb(0xe9ecfa))
                     }
@@ -144,18 +147,18 @@ extension Mesh {
                     quad(back+up*0.52,nextBack+up*0.52,nextBack+up*0.91,back+up*0.91,graphite,3)
                     for (k,d) in [s,t,t,t,s,s].enumerated() { vertices[wire+k].normal.x = d }
                     quad(back+up*0.91,nextBack+up*0.91,nextBack+up*0.96,back+up*0.96,steel,12)
-                    if i.isMultiple(of:5) {
+                    if i.isMultiple(of:design.fencePitch) {
                         box(back+up*0.72,P(0.07,0.07,0.46),steel,12)
                         box(back+up*0.54,P(0.15,0.14,0.034),steel,13)
                     }
-                    if i.isMultiple(of:18), back.z > 0.75 {
+                    if i.isMultiple(of:design.columnPitch), back.z > 0.75 {
                         let xy = V(back.x,back.y)
                         let clear = !track.road.indices.contains { k in
                             abs(track.delta(s,track.station(k))) > 8 &&
-                            distance(track.road[k].point,xy)<track.width(at:track.station(k))/2+0.9 &&
+                            distance(track.road[k].point,xy)<track.width(at:track.station(k))/2+design.clearance &&
                             track.height(at:track.road[k].point,station:track.station(k)) < back.z
                         }
-                        if clear { box(ground(xy,back.z/2-0.2),P(0.19,0.19,back.z),steel,13) }
+                        if clear { box(ground(xy,back.z/2-0.2),P(design.columnWidth,design.columnWidth,back.z),steel,13) }
                     }
                 }
             }

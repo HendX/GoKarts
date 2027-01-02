@@ -116,7 +116,7 @@ final class IndoorVenue {
         else {
             asset = Mesh()
             build(asset)
-            asset.instances = HallInstances(asset,limit:range,annex:p1)
+            asset.instances = HallInstances(asset,limit:range,annex:p1,edge:site.scenery?.charging?.annexLeft)
             asset.hallCaster = shadow
             library[key] = asset
             assets.append(asset)
@@ -128,15 +128,14 @@ final class IndoorVenue {
     func build(_ track: Circuit) {
         let m = mesh
         m.place()
-        if p1 {
-            let bounds = [V(28,-3.9),V(-17,-3.9),V(-17,-29),V(Hindmarsh.annexLeft,-29),
-                          V(Hindmarsh.annexLeft,-3.9),V(-47,-3.9),V(-47,50),V(28,50)]
+        if let anchors = site.chargingIsland {
+            let bounds = anchors.walls
             for i in bounds.indices {
                 let a = bounds[i], b = bounds[(i+1)%bounds.count]
                 wall((a+b)/2,left(normalize(b-a)),distance(a,b),side:i)
             }
             m.hindmarshHall(site)
-            chargingIsland()
+            chargingIsland(anchors)
         } else {
             for (i,dir) in [V(0,-1),V(-1,0),V(0,1),V(1,0)].enumerated() {
                 wall(center+dir*span/2,dir,dir.x == 0 ? span.x : span.y,side:i)
@@ -182,7 +181,7 @@ final class IndoorVenue {
                 m.box(P(0,-0.74,0.27),P(1.22,0.28,0.16),style.paint)
             default: continue
             }
-            m.instances = HallInstances(m,limit:source.limit,annex:p1,distant:true)
+            m.instances = HallInstances(m,limit:source.limit,annex:p1,edge:site.scenery?.charging?.annexLeft,distant:true)
             m.instances?.poses = source.poses
             assets.append(m)
         }

@@ -129,11 +129,11 @@ public struct Circuit {
     public var venueRoads: [[V]] { installation?.site.roads ?? kartLayout?.siteRoads ?? [] }
 
     init(road compiled: TrackDocument.SampledRoad, width: Float, ribbon: TrackDocument.Ribbon,
-         site: TrackDocument.Site, data: TrackDocument.Infrastructure, reverse: Bool, context: CircuitID) {
+         site: TrackDocument.Site, data: TrackDocument.Infrastructure, layoutID: String, rules: TrackDocument.SessionRules?, reverse: Bool, context: CircuitID) {
         anticlockwise = reverse && ribbon.rotateReverseFrame
         isReversed = reverse && !anticlockwise
         let frame = anticlockwise ? data.rotated! : data.forward
-        installation = TrackInstallation(site:site,data:data,frame:frame,profile:ribbon.cross,
+        installation = TrackInstallation(site:site,layoutID:layoutID,rules:rules,data:data,frame:frame,profile:ribbon.cross,
                                          surface:KartSurface(rawValue:ribbon.surface)!,grip:ribbon.grip)
         // These categories still select legacy scenery and race rules. No
         // constructor, plan lookup, pit generator or terrain bake runs here.
@@ -325,6 +325,7 @@ public struct Circuit {
         if worldCircuit == .genk && vehicle == .four { return 60/3.6 }
         if venue == .auscarts && vehicle == .four { return 55/3.6 }
         guard vehicle == .electric else { return vehicle.topSpeed }
+        if let sessionRules { return sessionRules.electricLimit*electricPower.speedFraction }
         // Junior electric fleet is documented. Governor is a game estimate.
         if worldCircuit == .xkartsJunior { return 30/3.6*electricPower.speedFraction }
         if worldCircuit == .queenstown { return 40/3.6*electricPower.speedFraction }
