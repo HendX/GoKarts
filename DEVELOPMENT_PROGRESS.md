@@ -1,5 +1,9 @@
 # Programme log
 
+## 180 · Simpler race setup and physical Xcode folders
+
+Removed consumer filter stops and kart tuning. Custom switches four race settings for four event rules without moving Start. Elizabeth South uses elevation shading within sectors. Shared navigation, preview and build evidence is in the [tour](Validation/ScreenTour/README.md) and parity register. Retained catalogue, geometry, saved setups and purchase policy. No new ScadBox issue.
+
 ## 179 · Native build recovery and complete source sharing
 
 Five native unsigned builds passed. Host portable SwiftPM RaceCheck and both vector builds passed all 15 journeys with zero reported flag delta and 21 checkpoint round trips each way. The adapter rendered all 18 layouts and completed GP, Cup and Custom. The refreshed wardrobe matched 25 previous EKP files and parsed paint metadata. Shader comparison matched after whitespace normalisation. See parity register for fresh scene differences. Six membership tests and 509 tour links passed.

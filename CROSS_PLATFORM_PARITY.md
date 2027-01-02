@@ -1,4 +1,10 @@
-# Emu Karts parity register · local 1.0 (179)
+# Emu Karts parity register · local 1.0 (180)
+
+## 180 · Custom rule groups, circuit browser and target membership
+
+Mac host tested three to five laps, Edit → qualifying → race settings → Start, keeping values. Apple mobile and TV use the same group definitions and value face with a pinned launch action and Circuit shortcut. New setup interaction there still needs physical testing. Portable retains explicit Back and Circuit, lacks Lights and uses a start dot. Both paths use relief within sectors. Compare [Mac](Validation/ScreenTour/shots/small-rules.jpg) and [portable](Validation/ScreenTour/shots/port-rules.jpg). No native Windows, frame pacing or thermal measurement.
+
+All 540 resolved memberships matched after path translation. Seven membership tests passed. Five native SDK builds passed. Fresh GLSL matched the adapter inputs. Both host vector paths completed 15 journeys with 0.000 ms maximum flag delta and restored 21 checkpoints each way.
 
 ## 179 · Native products and baked runtime
 

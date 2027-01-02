@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 179
+# Platform readiness · local playtest cycle 180
+
+## 180 · Reorganised project and shared menus
+
+KartMac, KartMobile (iOS/iPadOS) and KartTV compiled and packaged unsigned arm64 Release with the native project. Device and simulator SDKs passed for both mobile targets, version 1.0 build 106. No mobile execution, signing, TestFlight upload or certification. Windows setup and browser ran through the Mac adapter only. Android, Steam, Deck and console gates unchanged.
 
 ## 179 · Native Xcode build gate
 

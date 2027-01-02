@@ -1,5 +1,11 @@
 # Engineering decisions
 
+## 180 · Project layout and race setup
+
+Physical parent groups keep target-specific synchronized folders at their true relative paths. The native project owns membership, including Bundle.swift on Mac and TV artwork only on KartTV. Preserve Brand, Terrain and Paddock as opaque bundle directories. The [Apple guide](Mobile/README.md) covers regeneration and checks. Keep renderer resource filenames stable across SwiftPM, Xcode, standalone and portable staging.
+
+RaceSetupField selects the visible group. MobileSetup binds the same options for touch and remote. SetupValueFace renders Apple adjustments and PadNavigation keeps horizontal input on the active row. Custom defaults to race settings with Edit switching to qualifying, second grid, points and final. This UI choice stays out of saved race rules. MapRelief divides the same 192 stations at sector boundaries and draws upper bands last.
+
 ## 179 · Whole-file portable inputs and Apple build validation
 
 Supersedes the source assembly notes in 178. Tools/Windows/shared.sh lists complete game and runtime inputs. Host parity, the scripted adapter and benchmarks compile directly. SwiftPM and the VM stage the same inputs byte-for-byte, checking basename collisions and removing obsolete Swift files from generated directories. The baked runtime builds a single RacingCore module. Guard imports there with BAKED_SCENE and keep simd imports conditional for the scalar path. Apple views consume MenuActions, MeetingCheckpoint, RaceOrder, DriverAttention, EngineVoice, DiffuseReturn and HindmarshGuide alongside the baked runtime. PaintCatalogue belongs to the scene writer and reader.

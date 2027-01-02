@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 180 · Setup, catalogue and build evidence
+
+571 release tests, three skipped (loopback bind, Metal device and window server), zero failures. Twelve Mac setup, nineteen portable setup and 29 browser references passed after visual review. Fifty-one repeat and density checks passed. Keep subjective grades unchanged pending hardware testing.
+
 ## 179 · Engineering evidence
 
 Ten declaration slices and both name-dependent shader cuts removed. Checked 78 staged inputs, stale file removal and collision rejection. Over 600 eight-kart host frames the optimised Swift benchmark measured 0.051 ms simulation, 0.356 ms overlay and 0.083 ms per 800 stereo samples. Same checksum as 178. Host load varies so no speedup or GPU frame-rate conclusion. No change to release approval.

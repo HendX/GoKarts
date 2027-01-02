@@ -1,5 +1,9 @@
 # Consumer release decision · 0.45.1 (105)
 
+## 180 · Apple compilation
+
+Native unsigned Release 1.0 (106) compiled for both KartMobile and KartTV device and simulator SDKs. Confirm build availability per platform before the next upload. Signing, archive validation, device smoke tests and distribution remain separate. Follow [TestFlight builds](Mobile/README.md#testflight-builds).
+
 ## Local playtest 1.0 (155)
 
 [Race Event host evidence](Validation/Portable/rounds/README.md) closes the portable preset implementation gap. Native execution, real process restart, physical controller, performance, purchasing, licensing and storefront checks remain open. Distribution stays on hold.

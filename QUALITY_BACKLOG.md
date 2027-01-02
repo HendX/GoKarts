@@ -1,5 +1,11 @@
 # Player experience priorities
 
+## Follow-up · 180
+
+- P0 release. Confirm the latest uploaded build separately for iOS and tvOS before signing, archiving and validating. Unsigned compilation passed. Check cold launch and bundled TV artwork on devices.
+- P1 usability. In Custom, compare Edit on a small phone, remote and Mac mouse. Confirm previous chevron, pad handoff, scroll to Lights, and return to Start. Replace historical mobile setup cells only after inspection.
+- P1 parity. Check the shaded crossing in native Windows and TV output and review the missing portable Lights setting. Keep filters and kart tuning off the consumer path.
+
 ## Follow-up · 179
 
 | Priority / severity | Impact | Next check | Cost |
