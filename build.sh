@@ -11,7 +11,7 @@ if [[ ${1:-} == test ]]; then
     runSwift test
     exit
 fi
-xcrun -sdk macosx metal -fmodules-cache-path="$CLANG_MODULE_CACHE_PATH" -mmacosx-version-min=14.0 Sources/Apex/Scene.metal -o .build/Scene.metallib
+xcrun -sdk macosx metal -fmodules-cache-path="$CLANG_MODULE_CACHE_PATH" -mmacosx-version-min=14.0 Sources/Apex/Shaders/Scene.metal -o .build/Scene.metallib
 runSwift build -c release --arch arm64
 app="dist/Emu Karts.app"
 if [[ ${1:-} == playtest ]]; then
@@ -38,7 +38,7 @@ if [[ ${1:-} == playtest ]]; then
     plutil -insert EmuInternalCircuitReview -bool YES "$plist"
 fi
 rm -f "$resources/OnlinePeer.js"
-cp Sources/Apex/Lighting.h Sources/Apex/Scene.metal Sources/Apex/Surfaces.rgba Sources/Apex/HireKart.mesh "$resources/"
+cp Sources/Apex/Shaders/Lighting.h Sources/Apex/Shaders/Scene.metal Sources/Apex/Baked/Surfaces.rgba Sources/Apex/Baked/HireKart.mesh "$resources/"
 cp -R Sources/Apex/Brand "$resources/"
 cp Tools/PrivacyInfo.xcprivacy "$resources/"
 cp Tools/Adelaide-Track-Notice.txt Tools/Port-Elliot-Site-Notice.txt "$resources/"

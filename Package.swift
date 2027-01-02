@@ -8,7 +8,7 @@ let package = Package(
         .target(name: "RacingCore"),
         .target(name: "Optics"),
         .executableTarget(name: "PhysicsLab", dependencies:["RacingCore"]),
-        .executableTarget(name: "Apex", dependencies: ["RacingCore","Optics"], resources: [.copy("Brand"), .copy("Lighting.h"), .copy("Scene.metal"), .copy("Surfaces.rgba"), .copy("HireKart.mesh"), .copy("Paddock"), .copy("Terrain")]),
+        .executableTarget(name: "Apex", dependencies: ["RacingCore","Optics"], resources: [.copy("Brand"), .copy("Shaders/Lighting.h"), .copy("Shaders/Scene.metal"), .copy("Baked/Surfaces.rgba"), .copy("Baked/HireKart.mesh"), .copy("Paddock"), .copy("Terrain")]),
         .testTarget(name: "RacingCoreTests", dependencies: ["RacingCore", "Apex"])
     ]
 )

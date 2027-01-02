@@ -15,12 +15,28 @@ versions(data)
 targets = {t["name"]: t for t in data["targets"]}
 phases, shared = memberships(data, root)
 errors = []
+def check_layout(entries, base=Path()):
+    for entry in entries:
+        path = entry.get("path", "")
+        if path.startswith("<PRODUCTS>/") or entry.get("name") == "Products":
+            continue
+        if len(Path(path).parts) != 1:
+            errors.append(f"Mirror the actual parent folders for {base / path}")
+        if entry.get("kind") == "group":
+            if not (root / base / path).is_dir():
+                errors.append(f"Missing physical group {base / path}")
+            check_layout(entry["children"], base / path)
+        elif path.endswith(".swift"):
+            errors.append(f"Swift input outside a synchronized folder: {base / path}")
+
+
+check_layout(data["files"])
 for name in ("KartMac", "RacingCoreMac"):
     if targets[name]["build-settings"].get("ARCHS") not in ("arm64", ["arm64"]):
         errors.append(f"{name} must target Apple silicon only")
-mobile = {Path("Mobile") / p.name for p in (root / "Mobile").glob("*.swift")}
+mobile = {p.relative_to(root) for p in (root / "Mobile/Sources").glob("*.swift")}
 mobile.update(shared)
-mac = {p.relative_to(root) for p in (root / "Sources/Apex").glob("*.swift")} | {Path("Mobile/Bundle.swift")}
+mac = {p.relative_to(root) for p in (root / "Sources/Apex").glob("*.swift")} | {Path("Mobile/Sources/Bundle.swift")}
 core = {p.relative_to(root) for p in (root / "Sources/RacingCore").glob("*.swift")}
 for app, lib in [("KartMac", "RacingCoreMac"), ("KartMobile", "RacingCore"), ("KartTV", "RacingCoreTV")]:
     info = plistlib.loads((root / targets[app]["build-settings"]["INFOPLIST_FILE"]).read_bytes())
@@ -34,13 +50,23 @@ for app, lib in [("KartMac", "RacingCoreMac"), ("KartMobile", "RacingCore"), ("K
         errors.append(f"{app} scheme does not reference its application")
     if lib not in targets[app].get("dependencies", []) or Path(f"<PRODUCTS>/lib{lib}.a") not in phases[app + "/frameworks"]:
         errors.append(f"{app} missing library {lib}")
-    sources = (mac if app == "KartMac" else mobile) | {Path("Sources/Apex/Scene.metal"), Path("Sources/Optics/Optics.cpp")}
+    sources = (mac if app == "KartMac" else mobile) | {Path("Sources/Apex/Shaders/Scene.metal"), Path("Sources/Optics/Optics.cpp")}
     for name, expected in [(app, sources), (lib, core)]:
         actual = phases[name + "/compile-sources"]
         for diff in sorted(expected ^ actual):
             errors.append(f"{name} source membership mismatch for {diff}")
     resources = phases[app + "/resources"]
-    for asset in ("Brand", "Surfaces.rgba", "HireKart.mesh", "Terrain", "Paddock"):
+    catalogs = {p for p in resources if p.suffix == ".xcassets"}
+    expected_catalogs = set()
+    if app != "KartMac":
+        expected_catalogs.add(Path("Mobile/Resources/Assets.xcassets"))
+    if app == "KartTV":
+        expected_catalogs.add(Path("Mobile/Resources/TVAssets.xcassets"))
+    if catalogs != expected_catalogs:
+        errors.append(f"{app} asset catalog mismatch. Run bash Mobile/generate.sh and check membership")
+    if any(p.suffix in (".sh", ".md", ".plist") for p in resources):
+        errors.append(f"{app} would ship scripts, documentation or raw property lists")
+    for asset in ("Brand", "Baked/Surfaces.rgba", "Baked/HireKart.mesh", "Terrain", "Paddock"):
         path = Path("Sources/Apex") / asset
         if path not in resources:
             errors.append(f"{app} missing renderer resource {asset}")

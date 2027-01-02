@@ -50,3 +50,4 @@ __pycache__/
 
 # Relative Xcode plugin cache when the user cache is unavailable
 /com.apple.DeveloperTools/
+/Mobile/Resources/TVAssets.xcassets/

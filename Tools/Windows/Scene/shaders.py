@@ -13,7 +13,7 @@ def lighting(*defines):
     # names and declaration order must never delimit a shader stage.
     src = subprocess.check_output([
         'clang', '-E', '-P', '-x', 'c', '-DEMU_GLSL', *defines,
-        '-include', 'Sources/Apex/Lighting.h', '/dev/null'
+        '-include', 'Sources/Apex/Shaders/Lighting.h', '/dev/null'
     ], text=True)
     src = src.replace('inline ','').replace('atan2','atan').replace('patch','repairPatch')
     src = re.sub(r'\(float4\)\{(.*?)\}',r'vec4(\1)',src)

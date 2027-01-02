@@ -41,7 +41,7 @@ inline float4 readAtlas(const unsigned char *bytes,float2 uv,float freq,int laye
     };
     return mix(mix(fetch(x,y),fetch(x+1,y),fract(p.x)),mix(fetch(x,y+1),fetch(x+1,y+1),fract(p.x)),fract(p.y))/255.f;
 }
-#include "../Apex/Lighting.h"
+#include "../Apex/Shaders/Lighting.h"
 
 float3 movingLeaf(float3 p,float seed,float4 eye,float seconds) { return canopy(p,seed,eye,seconds); }
 float2 fanBlade(float2 p,float2 wall,float seconds) { return impeller(p,wall,seconds); }

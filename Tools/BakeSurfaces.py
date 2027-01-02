@@ -80,5 +80,5 @@ def bake(material, index):
 
 
 if __name__ == "__main__":
-    target = Path(__file__).resolve().parents[1]/"Sources/Apex/Surfaces.rgba"
+    target = Path(__file__).resolve().parents[1]/"Sources/Apex/Baked/Surfaces.rgba"
     target.write_bytes(b"".join(bake(material,i) for i,material in enumerate(LAYERS)))

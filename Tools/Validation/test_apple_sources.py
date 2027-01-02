@@ -51,3 +51,22 @@ class AppleSourcesTests(unittest.TestCase):
     def test_target_without_swift(self):
         with self.assertRaisesRegex(ValueError, "No Swift"):
             swift_inputs({"TV/compile-sources": {Path("Scene.metal")}}, "TV")
+
+    def test_synchronized_membership_and_opaque_assets(self):
+        folder = self.source.parent
+        (folder / "Mac.swift").touch()
+        (folder / "Brand").mkdir()
+        (folder / "Brand/logo.png").touch()
+        item = {"kind": "folder", "path": folder.name, "target-membership": ["TV"],
+                "opaque-folders": ["Brand"], "membership-exceptions": [
+                    {"target": "TV", "exclusions": ["Mac.swift"]},
+                    {"target": "Mac", "inclusions": ["Mac.swift"]}]}
+        project = {"files": [item]}
+        phases, _ = memberships(project, self.root)
+        base = Path(folder.name)
+        self.assertEqual(swift_inputs(phases, "TV"), [base / "Input.swift"])
+        self.assertEqual(swift_inputs(phases, "Mac"), [base / "Mac.swift"])
+        self.assertEqual(phases["TV/resources"], {base / "Brand"})
+        (folder / "Alias.swift").symlink_to(self.source)
+        with self.assertRaisesRegex(ValueError, "Indirect"):
+            memberships(project, self.root)

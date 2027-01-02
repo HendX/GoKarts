@@ -4,8 +4,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 sdk=${1:-iphonesimulator}
-plist=Mobile/Info.plist
-assets=(Mobile/Assets.xcassets)
+plist=Mobile/Configuration/Info.plist
+assets=(Mobile/Resources/Assets.xcassets)
 icon=(--app-icon AppIcon --target-device iphone --target-device ipad)
 case "$sdk" in
     iphoneos) platform=iPhoneOS; label="Unsigned device";;
@@ -13,9 +13,9 @@ case "$sdk" in
     appletvos|appletvsimulator)
         platform=AppleTVOS; label="TV unsigned device"
         if [[ $sdk == appletvsimulator ]]; then platform=AppleTVSimulator; label="TV simulator"; fi
-        plist=Mobile/TVInfo.plist
+        plist=Mobile/Configuration/TVInfo.plist
         swift -module-cache-path .build/cache Tools/TVAssets.swift
-        assets+=(.build/TVAssets.xcassets)
+        assets+=(Mobile/Resources/TVAssets.xcassets)
         icon=(--app-icon Console --target-device tv);;
     *) exit 2;;
 esac
@@ -28,10 +28,10 @@ d="$PWD/.build/mobile-$sdk"
 stage=$(mktemp -d "$d/stage.XXXXXXXX")
 app="$stage/Emu Karts.app"
 mkdir -p "$app" dist
-cp "$d/Apex" "$d/default.metallib" Sources/Apex/Surfaces.rgba Sources/Apex/HireKart.mesh "$app/"
+cp "$d/Apex" "$d/default.metallib" Sources/Apex/Baked/Surfaces.rgba Sources/Apex/Baked/HireKart.mesh "$app/"
 cp -R Sources/Apex/Terrain Sources/Apex/Paddock "$app/"
 cp Sources/Apex/Brand/Murals.png "$app/"
-cp Mobile/PrivacyInfo.xcprivacy "$app/"
+cp Mobile/Resources/PrivacyInfo.xcprivacy "$app/"
 cp Tools/Adelaide-Track-Notice.txt Tools/Port-Elliot-Site-Notice.txt map.osm "$app/"
 xcrun actool "${assets[@]}" --compile "$app" --platform "$sdk" --minimum-deployment-target 17.0 "${icon[@]}" --output-partial-info-plist "$stage/assets.plist" >"$stage/actool.log"
 version=$(python3 -B - "$app" "$stage/assets.plist" "$platform" "$plist" "${2:-}" <<'PY'

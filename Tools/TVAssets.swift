@@ -2,7 +2,7 @@
 // Run via Mobile/generate.sh before building KartTV.
 import AppKit
 
-let root = URL(fileURLWithPath:".build/TVAssets.xcassets")
+let root = URL(fileURLWithPath:"Mobile/Resources/TVAssets.xcassets")
 let brand = root.appendingPathComponent("Console.brandassets")
 let mark = NSImage(contentsOfFile:"Sources/Apex/Brand/Wordmark.png")!
 let emu = NSImage(contentsOfFile:"Sources/Apex/Brand/Emu.png")!

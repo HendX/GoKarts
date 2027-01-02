@@ -92,7 +92,7 @@ def bake(source):
 
 
 if __name__ == "__main__":
-    paths = [(models / "HireKart.obj", resources / "HireKart.mesh")]
+    paths = [(models / "HireKart.obj", resources / "Baked/HireKart.mesh")]
     paths.extend((models / "Paddock" / f"{name}.obj", resources / "Paddock" / f"{name}.mesh")
                  for name in paddock_parts)
     for source, output in paths:

@@ -5,7 +5,7 @@ func chunk(_ key: String, _ bytes: Data) -> Data {
     return Data(key.utf8) + withUnsafeBytes(of:&size) { Data($0) } + bytes
 }
 
-let artwork = NSImage(contentsOfFile:"Mobile/Assets.xcassets/AppIcon.appiconset/Icon.png")!
+let artwork = NSImage(contentsOfFile:"Mobile/Resources/Assets.xcassets/AppIcon.appiconset/Icon.png")!
 var icons = Data()
 let keys = [["icp4","ic11"],["icp5","ic12"],["ic07","ic13"],["ic08","ic14"],["ic09","ic10"]]
 for (i,points) in [16,32,128,256,512].enumerated() {

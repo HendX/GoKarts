@@ -11,7 +11,7 @@ import ucrt
     }
 
     static func checkAssets(_ root: URL) throws {
-        let paths = ["HireKart","Paddock/BarrierTyre","Paddock/ElectricDrive","Paddock/Extinguisher",
+        let paths = ["Baked/HireKart","Paddock/BarrierTyre","Paddock/ElectricDrive","Paddock/Extinguisher",
                      "Paddock/RT8Guard","Paddock/RentalEngine","Paddock/ScissorLift","Paddock/SprintEngine"]
         var points = 0, elements = 0
         for path in paths {
@@ -25,7 +25,7 @@ import ucrt
             points += mesh.vertices.count
             elements += mesh.indices.count
         }
-        let atlas = try Data(contentsOf:root.appendingPathComponent("Surfaces.rgba"))
+        let atlas = try Data(contentsOf:root.appendingPathComponent("Baked/Surfaces.rgba"))
         guard atlas.count == 8*256*256*4 else { throw Failure("Invalid base surface atlas size") }
         report("Loaded \(paths.count) meshes, \(points) vertices, \(elements) indices and \(atlas.count) base atlas bytes")
     }

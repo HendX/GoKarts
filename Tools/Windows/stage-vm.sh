@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/../.."
 out=.build/Windows-Check
 mkdir -p "$out"
-rsync -aR Sources/Apex/{HireKart.mesh,Surfaces.rgba} Sources/Apex/Paddock/*.mesh Tools/Windows/{Smoke.ps1,XInput/EmuXInput.h,XInput/TrialWindow.h,XInput/module.modulemap,Scene/SceneGL.h} "$out/"
+rsync -aR Sources/Apex/Baked/{HireKart.mesh,Surfaces.rgba} Sources/Apex/Paddock/*.mesh Tools/Windows/{Smoke.ps1,XInput/EmuXInput.h,XInput/TrialWindow.h,XInput/module.modulemap,Scene/SceneGL.h} "$out/"
 bash Tools/Windows/Scene/bake.sh "$out/Scene"
 # Exercise the exact package inputs, including the newly authored catalogue.
 EMU_ASSET_ROOT="$out/Sources/Apex" bash Tools/Windows/compare.sh
