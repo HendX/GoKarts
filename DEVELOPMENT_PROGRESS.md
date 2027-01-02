@@ -1,5 +1,11 @@
 # Programme log
 
+## 192 · All built-ins independently compiled
+
+- Started at 90062db on main. 2052500 migrated the last seven sites, eight layouts and ten directions. [Comparison and gates](Tracks/README.md) include the Adelaide survey correction, solo telemetry and all kart sessions. 51 files reproduced. No venue, accuracy, release or production status change.
+- b3a16fe added [Studio corner editing](Validation/TrackStudio/insert.jpg) and [private SDK 0.2.0](Tracks/SDK.md). Concurrent scripted authors made Shearwater Shed and Wattle Works without checkout access. All three layouts reopened with matching trials and four views, seven finishes each, 0/0/1 AI impacts and 60 recorded frames each. Prior Banksia Hall package passed. Local products under dist/Track-Authoring-192 and dist/EmuKarts-TrackSDK-0.2.0-macOS-arm64.zip stay outside Git.
+- 596 Mac tests passed including three sandbox skips rerun separately. [Platform scope](PLATFORM_COMPATIBILITY.md) and [parity](CROSS_PLATFORM_PARITY.md) distinguish builds from execution. Signed Mac playtest 1.0 (192). [Priorities](QUALITY_BACKLOG.md) include repeatable Nuriootpa cost and remaining validation gates.
+
 ## 191 · Linked layouts, qualifying and local authoring
 
 - Continued from 51d3796 on main. Added seven sites, nine layouts and 15 directions to independent comparisons. [Evidence and gates](Tracks/README.md) cover 44/51, 55/63 and 93/103. All catalogue documents re-extracted identically. No production switch, new venue claim, rights change or schema freeze.

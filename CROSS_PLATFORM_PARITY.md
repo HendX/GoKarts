@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (191)
+# Emu Karts parity register · local 1.0 (192)
+
+## 192 · Complete comparison inventory
+
+[Direction matrix](Validation/TrackStudio/migration.csv) covers 103 independent scene paths. Host native and portable vectors matched 129,717 rows exactly and resumed 21 checkpoints per path. 82 intact inputs, seven Apple project checks and 516 tour links passed. Same-profile Mac comparisons matched 24 pit and proximity views, 69 stage views and 28 reference views. CircuitReview output unchanged from 191. CPU captures and signal inputs leave native GPU rendering, sound, controller and physical device checks open. The shipping catalogue still constructs legacy scenes.
 
 ## 191 · Shared route and timing checks
 

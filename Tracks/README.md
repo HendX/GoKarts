@@ -2,7 +2,7 @@
 
 [Open the Mac developer host](../Tools/TrackStudio.command) from a checkout with the Apple toolchain. It builds release tests first. To reopen a different draft run `Tools/TrackStudio.command path/to/draft.json`. The game catalogue and developer host remain separate.
 
-## Migration gate • 191
+## Migration gate • 192
 
 [Direction inventory](../Validation/TrackStudio/migration.csv) · [Batch and image signatures](../Validation/TrackStudio/reference.sha256) · [Visual comparison](../Validation/TrackStudio/comparison.jpg)
 
@@ -12,18 +12,18 @@
 
 |Inventory|Total|Fully migrated|Partial|Awaiting|Fully verified|Canonical production|Independent scene comparisons|
 |---|---:|---:|---:|---:|---:|---:|---:|
-|Venues|51|0|51|0|0|0|44|
-|Layouts|63|0|63|0|0|0|55|
-|Directions|103|0|103|0|0|0|93|
+|Venues|51|0|51|0|0|0|51|
+|Layouts|63|0|63|0|0|0|63|
+|Directions|103|0|103|0|0|0|103|
 
-Run the catalogue verification below with --dashboard. It reconciles the inventory with JSON IDs, layout counts and reversibility. A venue earns a gate only when all its directions meet it. Independent means the comparison circuit is compiled from a scene document. The remaining 35 sites and 40 layouts use a hybrid comparison.
+Run the catalogue verification below with --dashboard. It reconciles the inventory with JSON IDs, layout counts and reversibility. A venue earns a gate only when all its directions meet it. Independent means the comparison circuit is compiled from a scene document. All 103 now follow that path. No candidate receives a reference circuit.
 
-[Venues](Venues) contains version 2, 7, 8, 9, 10 and 11 JSON components extracted directly from the original models. Keep [the v1 editing sample](dock-12.json) as a regression fixture. No changes to real-world evidence or geometry. Reuse of a venue model does not establish accuracy, redistribution rights or endorsement. Preserve existing estimates and unresolved issues in the circuit evidence register.
+[Venues](Venues) contains JSON components for scene versions 7–13 extracted directly from the original models. Keep [the v1 editing sample](dock-12.json) as a regression fixture. No changes to real-world evidence or geometry. Reuse of a venue model does not establish accuracy, redistribution rights or endorsement. Preserve existing estimates and unresolved issues in the circuit evidence register.
 
 ### Production cutover checklist
 
 - [x] All 51 archived venue documents and 63 layouts validate and reproduce byte-for-byte. Keep the original 103 route keys pinned in reference.sha256. New tracks start in JSON.
-- [ ] Compile the remaining seven sites, eight layouts and ten directions without legacy context. Replace each sampled comparison with the independent one as it lands. The original 113 catalogue pairs include hybrid scenes.
+- [x] Compile all 51 sites without catalogue context. All 113 catalogue and 309 focused CPU pairs use independent scenes. Recheck the full set before any production switch.
 - [ ] Match gameplay and complete scenes including pits, assets and rights, GPU lighting, rendered audio, hardware performance and cold restoration. Resolve significant regressions, stalled pilots, deadline findings and slow outliers. A grid-only hall must not acquire a pit lane.
 - [ ] Package the validated documents and assets. Switch the shared catalogue to the canonical loader, fail explicitly on invalid data and run the full regression suite on that production path.
 - [ ] Remove redundant construction, extractors and temporary comparison code once the production path passes. Retain regression evidence. Review the compatibility contract and freeze 1.0 only then.
@@ -33,7 +33,7 @@ Run the catalogue verification below with --dashboard. It reconciles the invento
 - The same [schema](track.schema.json) and TrackDocument loader accept sampled.v2, provenance legacy-model, up to 4 MiB. Each layout carries the nominal width, ordered coaching bends and a ribbon. No external dependencies in this profile. The source of the import remains the working Swift implementation until cutover. Do not hand-maintain two versions.
 - Each centre vector is X, Y, forward X, forward Y. Ordinal zero marks the beam. Distances are metres. Step and length retain original station arithmetic. Each cross vector holds width, centre Z and two positive offsets to the left and right barrier faces. Deck triples are the raw Z, bank and width, before interpolation. Store dry grip independently of the floor material preset.
 - compileRoad creates runtime sections, cross sections, bends, deck and emitter data without a venue lookup. Reverse runs share the original samples and exchange sides. A reversed site frame also rotates the plan 180 degrees. Its reflected Y must preserve negative zero. Reverse bends preserve original station arithmetic and names. Lights use batch plus ordinal, with position and shader kind in center, direction and span in axis. Sparse reverse vectors preserve start-line and other direction-sensitive changes. These are packed emitters, not complete lighting rigs.
-- Sampled documents support inspection and Save copy. The v1 fillet controls cannot represent these samples. Unknown fields fail before editing. Full Circuit compilation deliberately fails for partial venues. No application or server route has switched. For the remaining 35 version 2 sites the comparison host joins compiled sections, bends, bank profiles and emitter lists to a copy of the reference fixture. Width, grip, height and barrier offsets are compared separately against the original queries. Continuous queries for those sites still depend on legacy code.
+- Archived v2 samples support inspection and Save copy only. The v1 fillet controls cannot represent them. Unknown fields fail before editing. Extract a scene profile to compare the full circuit. The application and server still use the original catalogue.
 
 ### Infrastructure profile
 
@@ -43,6 +43,9 @@ Run the catalogue verification below with --dashboard. It reconciles the invento
 - Versions 3 and 4 still read with explicit comparison context. Re-extract older samples from the original venue sources to add missing fields. Preserve the original files. The game and server continue to load the existing catalogue.
 
 ### Scene profile
+
+- [Last eight layouts](../Validation/TrackStudio/remaining.jpg) show original, independent and absolute pixel difference. Version 12 uses warehouse stagingStation in metres (Canberra), one-based offsetTurn (Holden Hill), bowl [local X, Y, radius, depth] (Port Melbourne), deck underpass [start, end] as fractions of forward length (Drift City), and enclosed yard openings with distinct petrol powerGearing and speed cap (Kartmania). Retain the original asymmetric boundaries, roof and closed access on reversal.
+- Version 13 uses one forward outdoor direction with 18 grid places and no pit lane. Store bridge station, lettering and garage count per layout. Use either a surveyed street frame with local origin, unit forward axis, translation, frontage stations and skyline points (both Adelaide layouts) or coast offset and turbine points (Gulf Coast Raceway). Garage rows follow the survey axis. A road sample tangent introduces a small rotation. Formula inspection uses the preview driver at 0.65 target scale because the rental pilot times out on both sources. Compare two clean solo traces separately from normal seven-rival races.
 
 - [Linked courses and local grounds](../Validation/TrackStudio/twins.jpg) show legacy, independent and difference images. Version 11 adds Southern and X Karts (two layouts each), Mallala, Alpine Park, Saltpan, Dock 12 and Fort Wayne. Indoor warehouse fitout is linked or grandstand. Outdoor mountains use the site turf. The windmill uses a one-based turn. Optional layoutBanners override the banner by layout ID. This prevents Junior inheriting the Adult text. Elevation and racing geometry remain the original model.
 - With edging, specify five 24-bit RGB integers in shoulder, kerb A/B and barrier A/B order. Supply either tieIns (ascending forward station pair in metres) or paddock. Paddock origins map both layout IDs to local XY translations in metres. Draw the other forward ribbon at the difference of origins. Shared spurs clip common pavement and omit rails near the join. Separate loops keep both boundaries. Sign, trim RGB and bay count belong to the shared building. Re-extract from the original source for the added components. A version-number edit cannot supply these fields.
@@ -56,17 +59,17 @@ Run the catalogue verification below with --dashboard. It reconciles the invento
 - [Six compact decks](../Validation/TrackStudio/aprons.jpg) add one forward run each at Bibra Lake, Joondalup, Malaga, Braybrook, Campbellfield and Moorabbin. Layout infrastructure stores the marked apron endpoints and half-width in metres, approach station and corner reserve. Require a closed racing ribbon without pit, rotating frame, reverse grid or reverse mask. Keep both pit-start flags off. The apron footprint informs slab, hall and editor geometry. Do not infer a real pit junction.
 - Version 7 ties block zones to the charging hall, tower supports, palette and shelter belt to the paddock, and roof, openings, sign, landmark frame and pole height to the coastal neighbourhood. Site dimensions stay in the original plan units until projected through the site frame. Reverse travel swaps the block side. Collision, sound and rendering share the test. Detailed construction still uses procedural Swift builders.
 - [Wandsworth, Edmonton and Warrington](../Validation/TrackStudio/decks.jpg) add six runs. Hall bounds and ceiling lights belong to the layout because the three Stratford layouts occupy different extents. The light grid stores first XY and spacing XY. The lights vector stores inclusive last indices, height and signed half-length (negative along X). The building stays fixed on reversal. Board station, outside clearance and facing use the driving direction. Covered approach endpoints are distances before the finish. Sloped and curved baffles are mutually exclusive. The third tier controls signage and landmark height.
-- [Timing and lighting comparison](../Validation/TrackStudio/displays.jpg) shows legacy, JSON and absolute differences. DisplayReview checks nine renderer states per direction and captures seven of them, 651 paired frames. [Prior build signatures](../Validation/TrackStudio/signals.sha256) cover selected start and caution meshes, board vertices, emitter selection, glow, sky and animated rail inputs. Use --signals-only for a fast check without images. 56 directions render nine board faces. Wandsworth and Port Elliot lack separate start panels in the reference. The close camera uses the reference board transform. Outdoor shots compare cockpit day and dusk showers. These scripted states complement live race tests.
+- [Timing and lighting comparison](../Validation/TrackStudio/displays.jpg) shows legacy, JSON and absolute differences. DisplayReview checks nine renderer states per direction and captures seven of them, 721 paired frames (700 kart and 21 Formula). [Prior build signatures](../Validation/TrackStudio/signals.sha256) cover selected start and caution meshes, board vertices, emitter selection, glow, sky and animated rail inputs. Use --signals-only for a fast check without images. 63 directions render nine board faces. Wandsworth and Port Elliot lack separate start panels in the reference. The close camera uses the reference board transform. Outdoor shots compare cockpit day and dusk showers. These scripted states complement live race tests.
 - Finish data supplies road RGB, indoor palette, procedural seed, baffle type, rail lighting endpoints and ordered mural IDs. IDs 0–7 each select four consecutive atlas slices starting at layer 8. A dedicated mural reserves its design outside the bay sequence. Unused designs may remain when there are fewer eligible bays.
-- [Material references](../Validation/TrackStudio/materials.sha256) were derived from build 184 engine objects with six further directions each captured on builds 185 and 186 plus three on 187 and six on 188, 39 on 189 and 15 on 190. Compare per-batch material streams, complete print quads with packed UVs and 40 atlas layers across nine mip levels. All 7,597 groups and 256 placements match across 93 directions. [Print comparison](../Validation/TrackStudio/prints.jpg) shows representative day and night pairs and absolute differences. The inspector moves inside the bay to avoid intervening decks. This does not guarantee sightlines from a racing kart.
-- PitReview matched 95 qualifying pairs, 190 heats and 186 finals, plus four deadline controls. Compare 10 Hz trajectories, results and resumed grids. GP and Cup run separately. Hindmarsh Custom includes missed returns. Keep 30 no-time cases with player 27 last. Preserve the paired stalls at reverse Warrington, Killarney and reverse Prokart in qualifying, Granja GP final, South Garda and reverse Suzuka Cup heats and Edmonton and Canary Wharf Cup finals. Only retry those rounds after exact trace agreement. In both directions at Algarve and Le Mans five karts total were still running at the former 25 s cutoff. Pin those slots at 25 s. All finish before classification with one guide lap clamped to 25–120 s for qualifying without pit return. Pit rules and regular race limits are unchanged. Restoring checkpoints in process leaves cold restart untested.
+- [Material references](../Validation/TrackStudio/materials.sha256) were derived from build 184 engine objects with six further directions each captured on builds 185 and 186 plus three on 187 and six on 188, 39 on 189 and 15 on 190 and ten on 191. Compare per-batch material streams, complete print quads with packed UVs and 40 atlas layers across nine mip levels. All 8,392 groups and 287 placements match across 103 directions. 388 day and night print pairs also matched. [Print comparison](../Validation/TrackStudio/prints.jpg) shows representative day and night pairs and absolute differences. The inspector moves inside the bay to avoid intervening decks. This does not guarantee sightlines from a racing kart.
+- PitReview matched 102 qualifying pairs, 204 heats and 200 finals across the 49 kart sites, plus four deadline controls. Compare 10 Hz trajectories, results and resumed grids. GP and Cup run separately. Hindmarsh Custom includes missed returns. Keep 33 no-time cases with player 27 last. Preserve the paired stalls at reverse Warrington, Killarney and reverse Prokart in qualifying, Granja GP final, South Garda and reverse Suzuka Cup heats and Edmonton and Canary Wharf Cup finals. Only retry those rounds after exact trace agreement. In both directions at Algarve and Le Mans five karts total were still running at the former 25 s cutoff. Pin those slots at 25 s. All finish before classification with one guide lap clamped to 25–120 s for qualifying without pit return. Pit rules and regular race limits are unchanged. Restoring checkpoints in process leaves cold restart untested.
 
 - Hindmarsh includes charger bays, storage, wall and acoustic footprints and signal anchors. Locate turn panels from the current bend and offset. Baking world points caused a reverse-direction vertex mismatch. Stratford shares one deck specification across three ribbons for support and lamp spacing, clearance and fascia.
 - Monarto and Port Elliot carry extended terrain registered against local heights. Monarto adds service and control positions, sheds, pads and per-layout closures. Port Elliot embeds the north grid, local roads, buildings, yard and kart placements, plus district footprints, streets and canopy. Preserve [terrain credits](../Sources/Apex/Terrain/Attribution.txt) and [Port Elliot ODbL notice](../Tools/Port-Elliot-Site-Notice.txt) with derived data. These imports confer no new distribution permission.
 - Session inputs include vehicle, directional pit eligibility, release interval, return deadline parameters, grid drop, electric limit, petrol speed, reference mass, power, torque and guide tuning. Shared race code runs for both builds. Compare qualifying traces every 0.1 s, finish, clean best or no time, penalty, classification and next grid. All migrated deck tracks start on the grid without pit returns.
-- 55 layouts across 93 directions gave 87,842 centre samples, 126 replay impacts, 93 matched seven-rival fields and 279 equal CPU image pairs. Compared widths, gradients, kerbs, face openings, pit zones, slots where defined, contacts, grid, paths and rails. Scene comparisons covered 66,982,071 vertices, 58,041 instance poses, 1,387 emitters and 138 packed material codes across directions, including repeated assets. Indoor acoustic inputs are checked separately. On-track display legibility, individual non-atlas assets, rendered audio and GPU lighting remain open.
-- Studio Save copy round-tripped the seven new scene files byte-for-byte. Native and portable host vectors matched 117,100 rows. Keep focused runs separate from pinned catalogue counts. Matrix pairs and ai_finished refer to the catalogue pass.
-- Warmed scene construction, 93 route medians of eight alternating pairs, measured 15.34 ms legacy vs 15.22 ms independent. Individual medians were 31.78 vs 28.94 at Monarto D, 66.01 vs 41.63 at Bend GP and 40.06 vs 42.44 at Nuriootpa. These Mac host samples overlapped other tests. Repeat on idle hardware before setting budgets. Excludes decoding and drawing.
+- 63 layouts across 103 directions gave 97,919 centre samples, 148 replay impacts, 103 matched seven-rival fields and 309 equal CPU pairs. Compared widths, gradients, kerbs, face openings, pit zones, slots where defined, contacts, grid, paths and rails. See the pinned batch totals below. Indoor acoustic inputs are checked separately. On-track display legibility, individual non-atlas assets, rendered audio and GPU lighting remain open.
+- Studio Save copy reproduced all 51 files byte-for-byte. All 103 trials reported clean solo runs and seven finishes. Split pits retained 18 matching cockpit pairs. Native and portable host vectors matched 129,717 rows. Matrix pairs and ai_finished refer to the smaller catalogue pass.
+- Warmed course construction on Mac, median over 103 direction medians of eight alternating pairs. First pass 13.71 ms legacy and 13.24 ms document. Repeat after other checks 12.96 and 12.93 ms. Nuriootpa consistently regressed (30.45 → 39.71 and 31.23 → 40.38 ms). Profile the independent path before switching. Excludes decoding, I/O and frame rendering.
 - Same-host 190 → 191 independent terrain queries, five paired runs of five 500,000-sample loops, median of medians with equal sums. Monarto D 10.30 → 4.95 ms, Bend GP 17.99 → 5.05 ms, Nuriootpa 4.71 → 4.45 ms. Cache the reference plan and projected origin once per installation. Retain Float operation order.
 
 ### Remaining feature audit
@@ -86,11 +89,11 @@ See [the local kit guide](SDK.md). After release tests and before any playtest r
 ```sh
 bash Tools/Validation/run.sh TrackStudio --version
 python3 -B Tools/Validation/check_track_authoring.py
-bash Tools/Validation/build_authoring_sdk.sh dist/EmuKarts-TrackSDK-0.1.0-macOS-arm64
-bash Tools/Validation/check_sdk_isolation.sh dist/EmuKarts-TrackSDK-0.1.0-macOS-arm64
+bash Tools/Validation/build_authoring_sdk.sh dist/EmuKarts-TrackSDK-0.2.0-macOS-arm64
+bash Tools/Validation/check_sdk_isolation.sh dist/EmuKarts-TrackSDK-0.2.0-macOS-arm64
 ```
 
-Use a fresh output directory. The Mac harness launches two offline processes against one read-only copy, denying access to the project and sibling workspace. Banksia Hall changes the template geometry. Red Gum renames a two-layout example. Each exercises package import and four CPU views per layout. Compare against the developer CLI. Separate tests are still needed for independent authoring from scratch, explicit pit construction, a clean machine and unchanged game import. The package contract is experimental.
+Use a fresh output directory. Two scripted local sessions create distinct fictional plans from coordinates in isolated Mac workspaces. Shearwater Shed contains Wharf. Wattle Works contains Foundry and Short. Each sandbox denies network, checkout access, sibling access and kit writes. Compare draft and package views, recordings, pilot laps, AI and byte-stable repackaging. Independent humans, a clean machine, explicit pit creation and shipping game import remain open.
 
 ### Reproduce after release tests, before a playtest rebuild
 
@@ -105,6 +108,8 @@ python3 Tools/Validation/verify_migration.py "$out/check" --dashboard
 bash Tools/Validation/compare_tracks.sh "$out/check"
 bash Tools/Validation/run.sh MigrateTracks --focus "$out/physical"
 python3 Tools/Validation/verify_migration.py "$out/physical" --focus
+bash Tools/Validation/compare_tracks.sh "$out/physical" --remaining
+cp "$out/physical/pairs/comparison.jpg" "$out/remaining.jpg"
 bash Tools/Validation/compare_tracks.sh "$out/physical" --twins
 bash Tools/Validation/compare_tracks.sh "$out/physical" --focus
 bash Tools/Validation/run.sh PitReview --migration --rounds
@@ -132,13 +137,13 @@ done
 bash Tools/Windows/compare.sh
 ```
 
-The pinned reference was built with the preceding engine objects. Check each batch CSV by ID before accepting any change. SHA-256 covers ordered triangle streams, instance poses, emitters and flags. A changed hash requires inspection of the source channels. Counts across direction runs include repeated geometry. The 1,797 nonempty batches contain 72,626,493 vertices, 62,148 instance poses, 138 distinct packed material codes and 1,506 emitter records. Per-print checks currently cover the scene.v7 through v10 groups.
+The pinned reference was built with the preceding engine objects. Check each batch CSV by ID before accepting any change. SHA-256 covers ordered triangle streams, instance poses, emitters and flags. A changed hash requires inspection of the source channels. Counts across direction runs include repeated geometry. The 1,797 nonempty batches contain 72,626,493 vertices, 62,148 instance poses, 138 distinct packed material codes and 1,506 emitter records.
 
 The CPU preview uses the same reference pose and motion in both passes. Every run includes the approach 6 m before the first apex. Five featured runs add chase and circuit views at 43% distance. Featured captures are 768×432, others 384×216. All 113 PNG pairs matched exactly on the Mac host. The comparison sheet shows original, partial conversion and absolute difference before resizing. Same-host approval requires exact matches. PNG encoder or toolchain changes need review. No GPU or cross-device tolerance inferred.
 
 Each direction replays 960 scripted input ticks at 120 Hz through Drive, comparing position, forward, speed, station, yaw, impact and invalidation traces exactly. 148 impacts across 97 runs. Five featured runs also match two-lap seed 17 seven-rival trajectories and finishes with the player inactive. Add recorded player runs, targeted scrapes, pit and kerb strikes, night and pit views, and multi-session tests before cutover.
 
-Last pass median per-site file decode and validation 7.94 ms, maximum 113.32 ms. Median compileRoad 0.037 ms. Median legacy and candidate course creation 14.346 and 15.195 ms. Single host samples during parallel validation exclude file I/O, fixture construction, post-build emitter replacement and rendering. No production performance conclusion. Measure asset loading, cache invalidation, peak memory and sustained frame pacing independently.
+Cycle 191 median per-site file decode and validation 7.94 ms, maximum 113.32 ms. Median compileRoad 0.037 ms. Median legacy and candidate course creation 14.346 and 15.195 ms. Single host samples during parallel validation exclude file I/O, fixture construction, post-build emitter replacement and rendering. No production performance conclusion. Measure asset loading, cache invalidation, peak memory and sustained frame pacing independently.
 
 ## Edit → check → drive
 
@@ -149,6 +154,8 @@ Last pass median per-site file decode and validation 7.94 ms, maximum 113.32 ms.
 [Scene editor views](../Validation/TrackStudio/editor.jpg) · Open a migrated scene with `Tools/TrackStudio.command Tracks/Venues/bibra-lake.json`. Select a layout and direction where available. Click near a bend or use the arrows, then choose Driver view. Plan returns to the compiled barriers, grid, pit rails or painted apron, lamp grid and board or landmark. Measurements change by 0.25 per step. Hall and apron edits belong to this layout. Building and block edits affect every layout at the site. Each edit increments contentVersion. Invalid drafts disable preview, drive and save until repaired or undone. Save a separate copy. Sample-only files remain inspection-only.
 
 [Before and after](../Validation/TrackStudio/handles.jpg) • Top row shows Dock 12 before and after adding handles. Bottom row shows Lantern Works and its edited copy. On a fictional fillet loop select **Duplicate layout**, then drag a white or orange intersection, yellow radius point or cyan outer edge. Width changes the whole layout. Snap toggles quarter metres. The closing straight stays on the beam. Each valid drag records one edit. Invalid releases revert. **Drive from here** starts 8 m before the selected apex.
+
+[Insert a corner](../Validation/TrackStudio/insert.jpg) by dragging the mint plus between the selected and following turns. The timing straight stays fixed. Remove corner joins adjacent segments after validation. Sequential sketch labels update without renaming authored bends. Undo restores selection.
 
 Start from [Dock 12](dock-12.json). Select Standard or Club, select Gantry on Standard, increase Radius four steps to 13 m. Width affects the layout. X and Y position the intersection of the two tangents, so moving one affects both adjoining straights. The plan shows actual sampled barrier faces. Invalid edits block driving and saving. Undo or repair the indicated constraint. Undo and redo retain up to 80 edits across layouts.
 
@@ -188,7 +195,7 @@ Cycle 181 compared the same extractor linked to prior and current release object
 
 |Scenario|Evidence or outstanding gate|
 |---|---|
-|Create from empty|Hosted mouse events drew a loop, rejected a bad closing line, removed and replaced a point, then closed. Reopened 205.398 m, 15.559 s second clean lap, seven finishes, zero AI impacts. Arbitrary insertion pending|
+|Create from empty|Hosted mouse events drew a loop, rejected a bad closing line, removed and replaced a point, then closed. Reopened 205.398 m, 15.559 s second clean lap, seven finishes, zero AI impacts. Midpoint drag, rejection, removal and undo checked|
 |Reproduce indoor venue|Dock 12 Standard shadow comparison, exact points, tangents, barrier points, guide times and one driver image|
 |Change radius and drive|12 → 13 m, 319.08847 → 318.65927 m. Scripted throttle 2.193 m in 1 s, return retained selection. Live keys pending|
 |Move pit entry|Split lane anchors implemented. Six scripted moves persisted with undo. Live mouse control, approach and merge on edited geometry pending|
@@ -196,7 +203,7 @@ Cycle 181 compared the same extractor linked to prior and current release object
 |Edit barrier lighting|Pending material and fixture bindings and renderer comparison|
 |New multi-kart race|Club 259.965 m, seven Pro AI finished two laps, one impact. Player inactive, seed 17|
 |Save and reopen|Fresh decode, value equality, undo and redo verified. Cold launch and save panel pending|
-|Transfer package|Pending manifest, sandbox validation and independent install|
+|Transfer package|Two offline SDK 0.2.0 scripted sessions, three layouts, revision 1 round trip. Clean machine and game integration pending|
 |Multiple platforms|Mac host only. Execute same draft on each target|
 |Headless server|Pending server load and client content identity check|
 |Preserve built-ins|Legacy controls above. Repeat after every migration|

@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 191 · Next migration gates
+## 192 · Next migration gates
 
-1. Finish seven sampled sites and eight layouts. Resolve Holden Hill and Canberra walls, closed service access and timing first. Then handle Kartmania, Drift City, Port Melbourne and separate GP terrain and street fixtures at Adelaide and Gulf Coast. Preserve all 103 direction keys.
-2. Reproduce the eight paired pilot stalls and 30 no-time controls. Separate invalid player laps from field timeouts. Recheck residual Nuriootpa construction cost, cold decode, GPU, sound, assets and device gates before production cutover.
-3. Extend the fictional profile to explicit pit connections, editable timing and warehouse presets. Validate packages under resource limits in staging before game import. Test a source-free Astra workflow and cross-machine compatibility. Keep 1.0 unfrozen.
+1. All routes now have independent scenes. Profile Nuriootpa construction, reproduce the eight paired stalls and classify the 33 player no-times. Compare live driving, GPU lighting and audio with original captures. Check cold resume, resources, permissions and devices against the [cutover checklist](Tracks/README.md#production-cutover-checklist).
+2. Stage validated documents and licensed dependencies with stable IDs for clients and server. Prove invalid content stops loading. Switch production only after acceptance, then retire redundant code and freeze 1.0.
+3. Remove inherited Dock 12 identity from fictional halls. Add editable hall, lighting, timing and pit connections to the shared authoring profile. Verify package resource budgets and clean-machine authoring before shipping an importer.
 
 ## Follow-up · 180
 

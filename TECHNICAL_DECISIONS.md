@@ -1,5 +1,11 @@
 # Engineering decisions
 
+## 192 · Independent scene inputs and private authoring
+
+Built-in comparison accepts only scene documents and a layout ID and direction. Rental wall, deck, gearing and enclosure features and Formula street or coast frames drive shared builders. Preserve the survey basis for garage placement. The rental pilot times out on both Formula sources, so Studio and the comparison runner share a reduced-speed preview pilot there. Gameplay and the seven-rival benchmark keep normal pacing. See [profiles and gates](Tracks/README.md).
+
+The [SDK](Tracks/SDK.md) exposes only fictional fillets. Studio drag edits derive from the original layout and commit as one validated operation. Keep timing anchors and authored labels stable. Record poses from the shared simulation before rendering offline so capture speed cannot change the drive.
+
 ## 191 · Reuse forward ribbons and authoring semantics
 
 - Keep the other layout's forward ribbon for scenery. Resolve exchanges and offsets by layout ID, with no recursive circuit construction. Cache terrain registration once per installed layout. Preserve the arithmetic ordering for height samples.

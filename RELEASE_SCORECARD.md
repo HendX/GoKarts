@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 192 · Host equivalence
+
+Independent coverage advanced from 44/51 sites to 51/51 and 93/103 directions to 103/103. [Measured scope](Tracks/README.md) includes geometry, contact traces, CPU images and fields. Zero sites cleared full production gates. Nuriootpa construction remains slower. Gameplay ratings, geographical confidence, hardware performance, rights and commercial readiness unchanged. No new ScadBox issue reproduced.
+
 ## 191 · Measured migration scope
 
 [Track evidence](Tracks/README.md) grew from 37 to 44 independent sites. All 51 remain partial. Late qualifier completion improved on four controls. Paired stalls and no-time cases remain. Terrain query timing is a host microbenchmark. No change to gameplay, visual, commercial, hardware or release ratings. Local SDK smoke tests do not establish community readiness.

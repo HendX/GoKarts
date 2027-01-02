@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 191
+# Platform readiness · local playtest cycle 192
+
+## 192 · Independent scene checks
+
+macOS arm64 ran Studio, the offline SDK, cockpit recordings and the [103-direction comparison](Tracks/README.md). Local Mac playtest 1.0 (192) signed and menu checked. Unsigned Xcode builds passed for macOS, iOS/iPadOS and tvOS device and simulator SDKs. No mobile, TV or simulator execution this cycle. Both vector paths ran on Mac only. Windows, Steam, Android, handhelds and consoles have no new execution or certification evidence. No store or distribution change.
 
 ## 191 · Authoring host boundary
 
