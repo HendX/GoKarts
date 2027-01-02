@@ -8,8 +8,8 @@ extension Mesh {
     func raceScenery(_ track: Circuit) {
         let city = track.grandPrix?.isStreet == true
         let coast = track.grandPrix == .gulf
-        let venue = VenueScenery(track.worldCircuit)
-        let turf = (track.scenery?.park?.turf ?? track.scenery?.yard?.turf).map(rgb) ?? venue?.groundColor ?? (track.worldCircuit == .kranji ? rgb(0x59784b) : track.worldCircuit == .algarve ? rgb(0xb79a62) : city ? rgb(0x8b9367) : coast ? rgb(0x98986c) : rgb(0x9b985e))
+        let venue = VenueScenery(track)
+        let turf = (track.scenery?.grounds?.turf ?? track.scenery?.park?.turf ?? track.scenery?.yard?.turf).map(rgb) ?? venue?.groundColor ?? (track.worldCircuit == .kranji ? rgb(0x59784b) : track.worldCircuit == .algarve ? rgb(0xb79a62) : city ? rgb(0x8b9367) : coast ? rgb(0x98986c) : rgb(0x9b985e))
         let center = track.mapCenter
         let size = track.mapSpan+V(repeating:1500)
         place(center)
@@ -130,7 +130,7 @@ extension Mesh {
                 box(P(0,0,h),P(10.6,span+0.6,0.34),rgb(0xded7cc))
                 continue
             }
-            if track.worldCircuit == .kranji && i.isMultiple(of:4) {
+            if (track.scenery?.grounds?.palms ?? (track.worldCircuit == .kranji)) && i.isMultiple(of:4) {
                 tube(.zero,up*11,0.16,steel,8,end:0.09)
                 box(P(0,0,11),P(2.5,0.5,0.45),graphite)
                 for k in [-1,0,1] { box(P(Float(k)*0.76,-0.26,10.98),P(0.67,0.09,0.3),white) }
@@ -146,7 +146,7 @@ extension Mesh {
                 leafyBough(crown,P(height*0.26,height*0.30,height*0.22),[rgb(0x4f6751),rgb(0x637958),rgb(0x748466)][(i+j)%3],seed:i*3+j)
             }
         }
-        place(.zero,track.worldCircuit == nil ? V(1,0) : track.road[0].forward*track.corners[0].sign)
+        place(.zero,track.worldCircuit == nil && track.scenery?.grounds == nil ? V(1,0) : track.road[0].forward*track.corners[0].sign)
         let side = track.wallOffset+7
         let bays = track.grandPrix == nil ? 3 : 9
         for i in 0..<bays {

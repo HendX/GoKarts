@@ -182,13 +182,13 @@ public struct Circuit {
     // coefficient is a transfer estimate, not a Canberra measurement.
     public var surface: KartSurface {
         if let installation { return installation.surface }
-        return worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true || worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? .concrete : venue.surface
+        return closedWarehouse || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? .concrete : venue.surface
     }
     // Use the Hindmarsh rental handling baseline until we have measured
     // Elizabeth tyre data. Keep the sealed floor material for rendering.
     var dryGrip: Float {
         if let installation { return installation.grip }
-        return worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true || worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? surface.grip : venue.grip
+        return closedWarehouse || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? surface.grip : venue.grip
     }
     public var grip: Float { dryGrip*scenario.surfaceGrip }
     var geographicScale: Float = 1
@@ -315,7 +315,7 @@ public struct Circuit {
     }
 
     public func hasKerb(at station: Float,side: Float) -> Bool {
-        if worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true || worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts { return false }
+        if closedWarehouse || worldCircuit == .powerKart || worldCircuit == .ozEkarts { return false }
         if worldCircuit?.southern == true { return southernKerb(station,side:side) }
         if !mappedKerbs.isEmpty { return mappedEdge(at:station) & (side>0 ? 1 : 2) != 0 }
         guard siteFrame != nil else { return hasKerb(at:station) }

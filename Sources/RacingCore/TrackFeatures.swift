@@ -3,6 +3,8 @@ import Foundation
 extension TrackDocument {
     /// Site-space placements are shared by every layout and direction.
     public struct Scenery: Codable, Equatable, Sendable {
+        public var grounds: Grounds?
+        public var warehouse: Warehouse?
         public var complex: RentalComplex?
         public var paddock: Paddock?
         public var district: TerrainGrid?
@@ -106,12 +108,60 @@ extension TrackDocument {
         public var displayStation, displayClearance, displayAim: Float
     }
 
+    // The paddock and landscape are separate so a new combination needs
+    // neither another venue identifier nor another procedural builder.
+    public struct Grounds: Codable, Equatable, Sendable {
+        public let banner: String
+        public let turf: Int
+        public let palms, timingBoard: Bool
+        public let reverseApex: Float
+        public var garage: Garage?
+    }
+
+    public struct Garage: Codable, Equatable, Sendable {
+        public enum Roof: String, Codable, Sendable { case tower, terrace, flat, office }
+        public enum Surround: String, Codable, Sendable { case dunes, pine, forest, grove }
+        public var bays: Int
+        public var pitch: Float
+        public let wall, trim, shoulder, kerbA, kerbB, barrierA, barrierB: Int
+        public let roof: Roof
+        public let surround: Surround
+        public let lights, trees: Int
+        public let moundTurn: Int?
+        public let previewDistance, previewHeight: Float
+
+        // Historical input adapter for the reference renderer and extractor.
+        // Independent scenes never pass a WorldCircuit to the builder.
+        public static func reference(_ site: WorldCircuit, palette: [Int]) -> Self? {
+            guard [.leMans,.granja,.bahrain,.wackersdorf].contains(site), palette.count == 6 else { return nil }
+            return Self(bays:site == .leMans ? 40 : site == .granja ? 12 : site == .bahrain ? 10 : 8,
+                        pitch:site == .leMans ? 2.7 : 4.8,
+                        wall:site == .bahrain ? 0xcab49a : site == .granja ? 0xbcb2a3 : 0xd6d7ce,
+                        trim:site == .granja ? 0x8b473c : site == .leMans ? 0x496580 : 0x647070,
+                        shoulder:palette[1],kerbA:palette[2],kerbB:palette[3],barrierA:palette[4],barrierB:palette[5],
+                        roof:site == .leMans ? .tower : site == .granja ? .terrace : site == .bahrain ? .flat : .office,
+                        surround:site == .bahrain ? .dunes : site == .wackersdorf ? .pine : site == .granja ? .grove : .forest,
+                        lights:site == .bahrain ? 19 : 0,trees:site == .bahrain ? 18 : 165,
+                        moundTurn:site == .leMans ? 13 : nil,previewDistance:site == .wackersdorf ? 31 : 20,
+                        previewHeight:site == .bahrain ? 8.4 : 5.2)
+        }
+    }
+
+    public struct Warehouse: Codable, Equatable, Sendable {
+        public enum Graphic: String, Codable, Sendable { case skyline, ridge, waves, spikes }
+        public let graphic: Graphic
+        public let pattern: Int
+        public let closed, darkRail, serviceBay: Bool
+        public var depth: Float
+    }
+
     public struct PetrolDrive: Codable, Equatable, Sendable {
         public let limit, mass, watts, torque: Float
+        public var gearing: Float?
         static let standard = PetrolDrive(limit:Vehicle.four.topSpeed,mass:210,watts:6300,torque:19.1)
 
         func acceleration(at speed: Float) -> Float {
-            Vehicle.petrolDrive(speed:speed,top:limit,watts:watts,torque:torque,loadedMass:mass)
+            Vehicle.petrolDrive(speed:speed,top:gearing ?? limit,watts:watts,torque:torque,loadedMass:mass)
         }
     }
 
@@ -290,15 +340,34 @@ extension TrackDocument {
               (1...10).contains(rules.graceLaps), (0...7).contains(rules.missedPlaces),
               (0...1).contains(rules.proPreview), (0...1).contains(rules.cornerReserve ?? 0),
               (1...100).contains(rules.electricLimit), rules.vehicle != .formula,
-              (scenery.district != nil) == (ribbon.environment == "Outdoor" && scenery.yard == nil && scenery.complex == nil),
+              (scenery.district != nil) == (ribbon.environment == "Outdoor" && scenery.yard == nil && scenery.complex == nil && scenery.grounds == nil),
               (scenery.deck != nil) == !ribbon.deck.isEmpty,
-              (scenery.charging != nil) == (ribbon.environment == "Indoor" && ribbon.deck.isEmpty)
+              (scenery.charging != nil) == (ribbon.environment == "Indoor" && ribbon.deck.isEmpty && scenery.warehouse == nil)
         else { throw Issue("Invalid scenery or session profile") }
+        if let g = scenery.grounds {
+            guard ribbon.environment == "Outdoor", ribbon.deck.isEmpty,
+                  (1...48).contains(g.banner.utf8.count), (0...0xffffff).contains(g.turf),
+                  (-1...1).contains(g.reverseApex) else { throw Issue("Invalid outdoor grounds") }
+            if let b = g.garage {
+                guard (1...64).contains(b.bays), (1...12).contains(b.pitch),
+                      (0...64).contains(b.lights), (0...500).contains(b.trees),
+                      (1...100).contains(b.previewDistance), (1...30).contains(b.previewHeight),
+                      b.moundTurn.map({ (1...ribbon.bends.count).contains($0) }) ?? true,
+                      [b.wall,b.trim,b.shoulder,b.kerbA,b.kerbB,b.barrierA,b.barrierB].allSatisfy({ (0...0xffffff).contains($0) })
+                else { throw Issue("Invalid garage fixtures or landmark turn") }
+            }
+        }
+        if let w = scenery.warehouse {
+            guard ribbon.environment == "Indoor", ribbon.deck.isEmpty,
+                  (0...2).contains(w.pattern), (0.05...1).contains(w.depth),
+                  !w.closed || (!rules.pitStart && !rules.reversePitStart && !w.serviceBay)
+            else { throw Issue("Invalid warehouse or closed pit access") }
+        }
         guard (rules.petrol != nil) == (schemaVersion >= 6 && rules.vehicle == .four) else {
             throw Issue("Missing or incompatible petrol class")
         }
         if let p = rules.petrol {
-            guard (1...100).contains(p.limit), (50...500).contains(p.mass),
+            guard p.gearing.map({ schemaVersion >= 10 && (1...100).contains($0) }) ?? true, (1...100).contains(p.limit), (50...500).contains(p.mass),
                   (100...50000).contains(p.watts), (1...100).contains(p.torque) else { throw Issue("Invalid petrol class") }
         }
         if let c = rules.coaching {
@@ -346,6 +415,12 @@ extension TrackDocument {
 extension Circuit {
     // A document has no legacy venue identity. Branch on the installed
     // components, including when the renderer reverses the circuit.
+    public var closedWarehouse: Bool {
+        if let installation { return installation.site.scenery?.warehouse?.closed ?? false }
+        return worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true ||
+            worldCircuit == .oxley || worldCircuit == .kingston
+    }
+
     public var hasSprintPark: Bool { scenery?.park != nil || worldCircuit == .nuriootpa }
     public var hasRentalYard: Bool { scenery?.yard != nil || worldCircuit == .pooraka }
 

@@ -68,7 +68,7 @@ extension IndoorVenue {
                     b.barrierTyre(.zero,axle:along,radius:0.327,halfWidth:0.11)
                 }
             }
-        } else if let pit, track.worldCircuit != .dubai, track.venue != .fortWayne {
+        } else if let pit, track.scenery?.warehouse?.serviceBay ?? (track.worldCircuit != .dubai), track.venue != .fortWayne {
             let electric = track.venue != .auscarts && track.rentalDrive == nil
             let q = pit.path[pit.path.count/2]
             let road = track.section(pit.gridStation(q.point,track:track))

@@ -67,11 +67,11 @@ extension TrackDocument {
         // The renderer paints two extra boxes behind the eight race slots.
         let places = schemaVersion >= 5 ? 10 : 8
         guard let site, let data = layout.infrastructure,
-              (data.rotated != nil) == ribbon.rotateReverseFrame, ribbon.reversible || data.compact != nil || data.split != nil,
+              (data.rotated != nil) == ribbon.rotateReverseFrame, schemaVersion == 10 || ribbon.reversible || data.compact != nil || data.split != nil,
               data.reverseGrid.count == (ribbon.reversible ? places : 0), data.kerbWidth >= 0, data.kerbWidth <= 3,
               data.wallOffset > 0, data.rippleLift > 0,
               site.roads.count <= 128, site.roads.allSatisfy({ $0.count >= 2 }),
-              (ribbon.environment == "Outdoor" && site.scenery?.yard == nil) == (site.ground != nil),
+              (site.scenery?.grounds != nil || (ribbon.environment == "Outdoor" && site.scenery?.yard == nil) == (site.ground != nil)),
               site.ground?.valid != false else { throw Issue("Invalid site or directional infrastructure") }
         let yard = site.scenery?.yard, park = site.scenery?.park
         guard (data.split != nil) == (yard != nil || park != nil) else { throw Issue("Missing split pit inputs") }
@@ -166,7 +166,7 @@ extension TrackDocument {
         }
         for frame in [data.forward,data.rotated].compactMap({ $0 }) {
             guard mask(frame.kerbs), mask(frame.faces), frame.grid.count == places,
-                  frame.grid.allSatisfy(validBox), (frame.pit == nil) == (data.compact != nil || data.split != nil),
+                  frame.grid.allSatisfy(validBox), (frame.pit == nil) == (data.compact != nil || data.split != nil || site.scenery?.warehouse?.closed == true),
                   frame.overpasses.isEmpty == ribbon.deck.isEmpty,
                   frame.span.x > 0, frame.span.y > 0, frame.scale > 0,
                   frame.plan?.scale ?? 1 > 0, abs(frame.terrainScale) > 0,
@@ -202,9 +202,12 @@ extension TrackDocument {
 // Circuit is copied frequently during terrain and scene queries. Share the
 // immutable installation instead of retaining every collection on each copy.
 final class TrackInstallation {
+    let centeredGrid: Bool
     init(site: TrackDocument.Site, layoutID: String, layoutName: String, rules: TrackDocument.SessionRules?,
          data: TrackDocument.Infrastructure, frame: TrackDocument.Frame, profile: [SIMD4<Float>],
          surface: KartSurface, grip: Float) {
+        centeredGrid = site.scenery?.complex == nil && frame.terrainOrigin == frame.center &&
+            frame.terrainScale == 1 && frame.east == V(1,0)
         self.site = site
         self.layoutID = layoutID
         self.layoutName = layoutName

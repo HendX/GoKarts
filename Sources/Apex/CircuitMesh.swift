@@ -15,7 +15,8 @@ extension Circuit {
     // Two facing shells must fit in the 0.29 m gap between the closest
     // Bayswater returns. Depth extends away from the collision plane.
     var flatRailDepth: Float {
-        switch worldCircuit {
+        if let warehouse = scenery?.warehouse { return warehouse.depth }
+        return switch worldCircuit {
         case .bayswater: 0.14
         case .ozEkarts: 0.19
         default: 0.48
@@ -48,11 +49,11 @@ extension Mesh {
         if track.usesDeck { multilevelTrack(site,route:track.deckRoute,groove:groove); return }
         let indoor = track.venue.isIndoor, p1 = track.hasChargingHall, w = track.width(at:0)/2
         let gp = track.grandPrix != nil, city = track.grandPrix?.isStreet == true
-        if site.hasCoastalSurvey, let frame = site.siteFrame, let pit = groove.pitLane { portElliotSite(frame,pit:pit,track:site) } else if track.usesSitePlan { kartSite(track) } else if gp || track.venue == .saltpan || track.splitAccess != nil || (track.worldCircuit != nil && !indoor) { raceScenery(site) } else if p1, let pit = groove.pitLane { hindmarshFloor(site,pit:pit,reversed:track.isReversed) } else if indoor { indoorSlab(groove) } else { park(site) }
+        if site.hasCoastalSurvey, let frame = site.siteFrame, let pit = groove.pitLane { portElliotSite(frame,pit:pit,track:site) } else if track.usesSitePlan { kartSite(track) } else if gp || track.venue == .saltpan || track.splitAccess != nil || track.scenery?.grounds != nil || (track.worldCircuit != nil && !indoor) { raceScenery(site) } else if p1, let pit = groove.pitLane { hindmarshFloor(site,pit:pit,reversed:track.isReversed) } else if indoor { indoorSlab(groove) } else { park(site) }
         let rural = track.hasCoastalSurvey || track.hasSprintPark || track.usesSitePlan
         if rural { ruralBackdrop(track) }
         if track.usesSitePlan { brakingBoards(track,groove.pitLane) }
-        let venue = VenueScenery(track.worldCircuit)
+        let venue = VenueScenery(track)
         let canberra = track.worldCircuit == .powerKart
         let asphalt = track.scenery?.finish.map { rgb($0.road) } ?? (canberra ? rgb(0xa09c93) : track.hasCoastalSurvey ? rgb(0x696967) : p1 ? Hindmarsh.concrete : track.venue == .fortWayne ? rgb(0x85817e) : track.venue == .auscarts ? rgb(0x48474a) : indoor ? rgb(0x444658) : rgb(0x595c64))
         let house = indoor ? IndoorVenue.Style(track) : nil
@@ -176,7 +177,7 @@ extension Mesh {
                 } else if holden { color = graphite }
                 else if let house {
                     let module = i/max(1,Int(round(1.55/track.step)))
-                    let dark = track.venue == .auscarts || track.worldCircuit == .canary || track.worldCircuit == .ozEkarts
+                    let dark = track.scenery?.warehouse?.darkRail == true || track.venue == .auscarts || track.worldCircuit == .canary || track.worldCircuit == .ozEkarts
                     let main = dark ? graphite : house.paint
                     color = (module%4==0 ? white : main)*(0.93+0.018*Float(module%5))
                 } else {
@@ -262,7 +263,7 @@ extension Mesh {
             box(P(side*(track.wallOffset+0.19),-0.26,2.3),P(0.085,0.04,4.6),lime)
         }
         box(P(0,0,4.34),P(track.wallOffset*2+1.1,0.56,1.32),ink)
-        let gantry = track.worldCircuit?.sign ?? (city ? "ADELAIDE" : gp ? "GULF COAST" : track.venue == .saltpan ? "SALTPAN" : "EMU KARTS")
+        let gantry = track.scenery?.grounds?.banner ?? track.worldCircuit?.sign ?? (city ? "ADELAIDE" : gp ? "GULF COAST" : track.venue == .saltpan ? "SALTPAN" : "EMU KARTS")
         word(gantry,P(0,-0.29,4.3),0.87,white)
         for side: Float in [-1,1] {
             for i in 0...2 {

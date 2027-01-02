@@ -88,10 +88,10 @@ extension IndoorVenue {
                 let u = Float(index)/26
                 let x = (u-0.5)*w
                 let y: Float
-                switch site.worldCircuit {
-                case .queenstown: y = 1.28-abs(0.37-u)*1.46+variation(index)*0.42
-                case .dubai: y = 0.57+0.42*cos(7*u)+0.39*sin(12*u)
-                case .volt: y = (index%6==0 ? 1.72 : 0.55)+u*0.30
+                switch site.featureGraphic {
+                case .ridge: y = 1.28-abs(0.37-u)*1.46+variation(index)*0.42
+                case .waves: y = 0.57+0.42*cos(7*u)+0.39*sin(12*u)
+                case .spikes: y = (index%6==0 ? 1.72 : 0.55)+u*0.30
                 default: y = 0.72+variation(index)*0.94
                 }
                 return P(x,-0.302,1.31+y)
@@ -136,5 +136,17 @@ extension IndoorVenue {
         m.box(P(0,-0.09,z-0.41),P(w,0.034,0.079),style.paint)
         m.word(style.name,P(0,-0.096,z),min(w/Float(style.name.count),0.56),white)
         m.place()
+    }
+}
+
+extension Circuit {
+    var featureGraphic: TrackDocument.Warehouse.Graphic {
+        if let w = scenery?.warehouse { return w.graphic }
+        switch worldCircuit {
+        case .queenstown: return .ridge
+        case .dubai: return .waves
+        case .volt: return .spikes
+        default: return .skyline
+        }
     }
 }

@@ -91,7 +91,7 @@ extension Circuit {
         }
     }
     // Kranji's hire-speed programme caps the kart independently of gearing.
-    private var petrolGearingSpeed: Float { worldCircuit == .kranji ? Vehicle.four.topSpeed : speedLimit(.four) }
+    private var petrolGearingSpeed: Float { rentalDrive?.gearing ?? (worldCircuit == .kranji ? Vehicle.four.topSpeed : speedLimit(.four)) }
 
     public var rentalDrive: TrackDocument.PetrolDrive? {
         if let sessionRules { return sessionRules.petrol }

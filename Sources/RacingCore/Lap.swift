@@ -225,8 +225,9 @@ public struct Lap {
         // The reverse sprint replay brushes the barrier in the opening
         // sequence. Advancing the lateral targets gave two clean flying laps.
         var chosen = guide
-        if track.worldCircuit == .killarney && track.isReversed && vehicle == .two {
-            let shifted = guide.lineVariant(widthFraction:1,apexShift:-track.width*0.4)
+        let shift = track.scenery?.grounds?.reverseApex ?? (track.worldCircuit == .killarney ? -0.4 : 0)
+        if shift != 0 && track.isReversed && vehicle == .two {
+            let shifted = guide.lineVariant(widthFraction:1,apexShift:track.width*shift)
             chosen = Lap(track,vehicle,path:shifted.samples.map(\.point),pace:pace)
         }
         if !track.venue.isIndoor, vehicle != .formula, track.conditions.weather.water > 0 {

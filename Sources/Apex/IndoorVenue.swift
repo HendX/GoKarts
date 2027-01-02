@@ -204,12 +204,13 @@ final class IndoorVenue {
         // Night-only styling on existing steelwork. Long runs, paired
         // uprights or split beams, with a four-bay colour progression.
         let pattern: Int
-        switch site.worldCircuit {
+        if let warehouse = site.scenery?.warehouse { pattern = warehouse.pattern }
+        else { switch site.worldCircuit {
         case .bayswater,.kingston: pattern = 0
         case .powerKart,.thomastown: pattern = 1
         case .moorePark,.mooreInfield,.mooreSprint,.oxley: pattern = 2
         default: pattern = s.seed % 3
-        }
+        } }
         var lastPrint = -3
         // Sight lines along the grid and back straight terminate at occupied
         // bays. Keep the P1 pit annex, long lift corner and shutter end distinct.
@@ -279,7 +280,7 @@ final class IndoorVenue {
                 emergency()
             } else if phase==4 || phase==6 || (p1 && side==1) {
                 technicalBay(phase==4)
-            } else if site.worldCircuit != nil && phase==0 {
+            } else if (site.scenery?.warehouse != nil || site.worldCircuit != nil) && phase==0 {
                 featureBay(pitch)
             } else if phase==0 || phase==5 {
                 wallBrand(pitch,number:side+1)

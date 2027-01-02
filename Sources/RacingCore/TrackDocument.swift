@@ -73,7 +73,12 @@ public struct TrackDocument: Codable, Equatable, Sendable {
 
     func validate() throws {
         let draft = schemaVersion == 1 && profile == "indoor.fillet.v1" && provenance == "fictional"
-        let standalone = (5...9).contains(schemaVersion) && profile == "scene.v\(schemaVersion)"
+        let standalone = (5...10).contains(schemaVersion) && profile == "scene.v\(schemaVersion)"
+        let outdoor = site?.scenery?.grounds != nil, indoor = site?.scenery?.warehouse != nil
+        guard !(outdoor && indoor), (schemaVersion == 10) == (outdoor || indoor),
+              schemaVersion != 10 || (site?.scenery?.yard == nil && site?.scenery?.park == nil &&
+                  site?.scenery?.paddock == nil && layouts.allSatisfy({ $0.infrastructure?.compact == nil }))
+        else { throw Issue("Incompatible site components") }
         guard (schemaVersion == 9) == (site?.scenery?.complex != nil),
               layouts.allSatisfy({ ($0.infrastructure?.route != nil) == (schemaVersion == 9) })
         else { throw Issue("Incompatible shared complex or route markings") }
@@ -118,7 +123,7 @@ public struct TrackDocument: Codable, Equatable, Sendable {
                 if physical { try checkInfrastructure(layout,ribbon) }
                 if let scenery = site?.scenery, let rules = layout.session {
                     guard (scenery.paddock != nil) == ribbon.rotateReverseFrame,
-                          (scenery.neighbourhood != nil) == (ribbon.environment == "Outdoor" && !ribbon.rotateReverseFrame && layout.infrastructure?.split == nil && scenery.complex == nil)
+                          (scenery.neighbourhood != nil) == (ribbon.environment == "Outdoor" && !ribbon.rotateReverseFrame && layout.infrastructure?.split == nil && scenery.complex == nil && !outdoor)
                     else { throw Issue("Missing or incompatible neighbourhood") }
                     if standalone { try checkFinish(scenery,ribbon,layout.infrastructure?.fixtures) }
                     try checkFeatures(scenery,rules,ribbon)

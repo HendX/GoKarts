@@ -48,6 +48,28 @@ final class TrackMigrationTests: XCTestCase {
         XCTAssertEqual(routes,Set(expected.keys))
     }
 
+    func testStandaloneGroundsAndWarehouseBoundaries() throws {
+        func read(_ site: String) throws -> TrackDocument {
+            try TrackDocument.load(Data(contentsOf:root.appendingPathComponent(site+".json")))
+        }
+        var hall = try read("moore-park")
+        for layout in hall.layouts {
+            let track = try hall.comparisonCircuit(layout:layout.id,reverse:false)
+            XCTAssertNil(track.worldCircuit)
+            XCTAssertTrue(track.closedWarehouse)
+            XCTAssertFalse(track.hasPitStart)
+        }
+        var outdoor = try read("bahrain-international-karting-circuit")
+        let id = outdoor.layouts[0].id
+        let track = try outdoor.comparisonCircuit(layout:id,reverse:false)
+        XCTAssertNil(track.worldCircuit)
+        XCTAssertEqual(track.scenery?.grounds?.garage?.bays,10)
+        outdoor.site?.scenery?.grounds?.garage?.bays = 0
+        XCTAssertThrowsError(try outdoor.comparisonCircuit(layout:id,reverse:false))
+        hall.site?.scenery?.warehouse?.depth = -1
+        XCTAssertThrowsError(try hall.comparisonCircuit(layout:hall.layouts[0].id,reverse:false))
+    }
+
     func testInspectionPreservesDirectionalLightingAndRejectsDamagedComponents() throws {
         let bytes = try Data(contentsOf:root.appendingPathComponent("p1-hindmarsh.json"))
         var doc = try TrackDocument.load(bytes)

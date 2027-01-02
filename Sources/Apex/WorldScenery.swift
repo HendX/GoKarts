@@ -5,11 +5,20 @@ import RacingCore
 /// Materials for the four reconstructed outdoor sites. Geometry is authored
 /// in metres in the forward site frame and reused when driving in reverse.
 struct VenueScenery {
-    let site: WorldCircuit
+    let garage: TrackDocument.Garage?
+    let turf: Int
     let groundColor, shoulder, kerbA, kerbB, barrierA, barrierB: P
-    init?(_ site: WorldCircuit?) {
+    init?(_ track: Circuit) {
+        if let grounds = track.scenery?.grounds {
+            guard let g = grounds.garage else { return nil }
+            garage = g
+            turf = grounds.turf
+            (groundColor,shoulder,kerbA,kerbB,barrierA,barrierB) =
+                (rgb(turf),rgb(g.shoulder),rgb(g.kerbA),rgb(g.kerbB),rgb(g.barrierA),rgb(g.barrierB))
+            return
+        }
+        let site = track.worldCircuit
         guard let site else { return nil }
-        self.site = site
         let colors: [Int]
         switch site {
         case .bolivar,.bolivarClassic: colors = [0xa59868,0xaca081,0xa04336,0xdedbc9,0x33383a,0xd2cdbb]
@@ -24,6 +33,8 @@ struct VenueScenery {
         case .granja: colors = [0x698348,0x749645,0xcf4037,0xe3dfd4,0xa74235,0xdedcd3]
         default: return nil
         }
+        garage = .reference(site,palette:colors)
+        turf = colors[0]
         (groundColor,shoulder,kerbA,kerbB,barrierA,barrierB) =
             (rgb(colors[0]),rgb(colors[1]),rgb(colors[2]),rgb(colors[3]),rgb(colors[4]),rgb(colors[5]))
     }
@@ -31,7 +42,8 @@ struct VenueScenery {
 
 extension Mesh {
     func internationalSite(_ track: Circuit, _ venue: VenueScenery) {
-        let site = venue.site, span = track.mapSpan, center = track.mapCenter
+        guard let layout = venue.garage else { return }
+        let span = track.mapSpan, center = track.mapCenter
         let straight = track.section(0)
         // Pick the paddock side from the circuit footprint, independently of
         // the first kink's handedness. Put the pit complex outside the ribbon.
@@ -39,11 +51,9 @@ extension Mesh {
         let pits = straight.across(side*(track.wallOffset+12))
         let along = straight.forward
         place(pits,along)
-        let bays = site == .leMans ? 40 : site == .granja ? 12 : site == .bahrain ? 10 : 8
-        let pitch: Float = site == .leMans ? 2.7 : 4.8
+        let bays = layout.bays, pitch = layout.pitch
         let length = Float(bays)*pitch
-        let wall = site == .bahrain ? rgb(0xcab49a) : site == .granja ? rgb(0xbcb2a3) : rgb(0xd6d7ce)
-        let trim = site == .granja ? rgb(0x8b473c) : site == .leMans ? rgb(0x496580) : rgb(0x647070)
+        let wall = rgb(layout.wall), trim = rgb(layout.trim)
         box(P(-side*3.92,0,1.62),P(0.16,length,3.24),wall*0.76,9)
         for end: Float in [-1,1] {
             box(P(0,end*length/2,1.62),P(8,0.19,3.24),wall,9)
@@ -80,8 +90,8 @@ extension Mesh {
         }
         box(P(side*0.56,0,3.36),P(9.9,length+1.1,0.28),white)
         box(P(side*5.51,0,3.35),P(0.15,length+1.2,0.32),trim)
-        switch site {
-        case .leMans:
+        switch layout.roof {
+        case .tower:
             for sign: Float in [-1,1] {
                 box(P(sign*4.45,0,4.20),P(0.08,length,0.1),steel)
                 for i in 0...20 {
@@ -91,19 +101,26 @@ extension Mesh {
             box(P(0,0,5.5),P(7.4,9.8,4),wall)
             box(P(0,0,8),P(8.8,12.2,1.9),rgb(0x4e707f))
             box(P(0,0,9.1),P(10.1,14,0.34),white)
-            let hairpin = track.corners[12], q = track.section(hairpin.apex)
-            place(q.across(-hairpin.sign*(track.wallOffset+26)),q.forward)
-            oval(P(0,0,-0.6),P(13,30,3.8),rgb(0x739047),24,rings:9)
-        case .granja:
+        case .terrace:
             // Raised viewing deck and shaded spectator seating at the paddock.
             box(P(-side,0,4.55),P(6.7,length*0.68,2.2),rgb(0x526668))
             for i in -5...5 {
                 box(P(side*4.7,Float(i)*4,5.1),P(0.17,0.17,3.2),rgb(0x883e36))
             }
             box(P(side,0,6.8),P(11.5,length*0.86,0.26),rgb(0xc5c8c2))
-        case .bahrain:
+        case .office:
+            box(P(0,0,4.4),P(6,13,2.2),rgb(0x535e62))
+            box(P(0,0,5.7),P(8.7,15,0.36),rgb(0x893e34))
+        case .flat: break
+        }
+        if let turn = layout.moundTurn {
+            let hairpin = track.corners[turn-1], q = track.section(hairpin.apex)
+            place(q.across(-hairpin.sign*(track.wallOffset+26)),q.forward)
+            oval(P(0,0,-0.6),P(13,30,3.8),rgb(0x739047),24,rings:9)
+        }
+        if layout.lights > 0 {
             // Floodlight arrays along the paddock and outfield perimeter.
-            let poles = 19
+            let poles = layout.lights
             for i in 0..<poles {
                 let station = track.length*Float(i)/Float(poles)
                 let q = track.section(station)
@@ -117,24 +134,20 @@ extension Mesh {
                     for lamp in -2...2 { box(P(Float(lamp)*0.70,-0.23,h),P(0.59,0.07,0.58),rgb(0xf3ecd7)) }
                 }
             }
-        case .wackersdorf:
-            box(P(0,0,4.4),P(6,13,2.2),rgb(0x535e62))
-            box(P(0,0,5.7),P(8.7,15,0.36),rgb(0x893e34))
-        default: break
         }
         // Keep the backdrop outside the footprint, with gaps for the paddock.
-        for i in 0..<(site == .bahrain ? 18 : 165) {
+        for i in 0..<layout.trees {
             let a = Float(i)*2.39996
             let r = Float(1.48)+Float(i%7)*0.065
             let pos = center+V(cos(a),sin(a))*(span*0.5+V(repeating:15))*r
             place(pos)
             let h = Float(7+(i*7)%11)
-            if site == .bahrain {
+            if layout.surround == .dunes {
                 oval(P(0,0,-1.5),P(34+h,17+h*0.65,3+h*0.25),[rgb(0xb39a7d),rgb(0xc9b294)][i%2],15,rings:5)
-            } else if site == .wackersdorf {
+            } else if layout.surround == .pine {
                 conifer(height:h,seed:i)
             } else {
-                let leaves = site == .granja ? [rgb(0x355735),rgb(0x597343),rgb(0x47603b)] : [rgb(0x526347),rgb(0x657650),rgb(0x829367)]
+                let leaves = layout.surround == .grove ? [rgb(0x355735),rgb(0x597343),rgb(0x47603b)] : [rgb(0x526347),rgb(0x657650),rgb(0x829367)]
                 tube(.zero,up*(0.71*h),0.33,rgb(0x6e604b),7,end:0.14)
                 leafyBough(up*(0.72*h),P(h*0.45,h*0.39,h*0.35),leaves[i%3],seed:i)
 

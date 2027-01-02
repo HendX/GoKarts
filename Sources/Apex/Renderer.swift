@@ -319,15 +319,15 @@ struct Scene {
             let forward = normalize(aim-eye), right = normalize(cross(forward,up))
             frame.eye = Q(eye,1.55); frame.ahead = Q(forward,0)
             frame.right = Q(right,aspect); frame.above = Q(cross(right,forward),frame.above.w)
-        } else if circuitPreview, course.lap.track.splitAccess != nil || VenueScenery(course.lap.track.worldCircuit) != nil {
-            let site = course.lap.track.worldCircuit
+        } else if circuitPreview, course.lap.track.splitAccess != nil || VenueScenery(course.lap.track) != nil {
+            let garage = VenueScenery(course.lap.track)?.garage
             let track = course.lap.track
             let q = track.section(0)
             let inside: Float = dot(track.mapCenter-q.point,left(q.forward))>=0 ? 1 : -1
-            let sight = site == .wackersdorf ? Float(31) : 20
+            let sight = garage?.previewDistance ?? 20
             let spot = q.across(inside*(track.width+5))-q.forward*sight
             let aim = q.across(-inside*(track.wallOffset+5))+q.forward*8
-            let eye = ground(spot,track.height(at:spot,station:0)+(site == .bahrain ? 8.4 : 5.2))
+            let eye = ground(spot,track.height(at:spot,station:0)+(garage?.previewHeight ?? 5.2))
             let axis = normalize(ground(aim,track.height(at:aim,station:0)+1.8)-eye)
             let right = normalize(cross(axis,up))
             frame.eye = Q(eye,1.35); frame.ahead = Q(axis,0)
