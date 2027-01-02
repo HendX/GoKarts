@@ -35,8 +35,8 @@ private func extract(_ event: CircuitID) throws -> Document.Layout {
         bends:track.corners,reverseBends:opposite?.corners ?? [],lights:lights)
     try r.validate()
     return .init(id:event.layoutID,name:event.name,width:track.width,turns:[],ribbon:r,
-                 infrastructure:event.checksInfrastructure ? event.infrastructure(track,opposite!) : nil,
-                 session:event.checksInfrastructure ? event.sessionRules(track,opposite!) : nil)
+                 infrastructure:event.checksInfrastructure ? event.infrastructure(track,opposite) : nil,
+                 session:event.checksInfrastructure ? event.sessionRules(track,opposite) : nil)
 }
 
 private func replay(_ lap: Lap) -> (String,Int) {
@@ -189,11 +189,45 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
         }
     }
 
+    // Scene construction only. Build the two circuits before timing, warm
+    // both paths and alternate first place to limit allocator/order bias.
+    private static func measure(_ output: URL) throws {
+        func time(_ track: Circuit,_ event: CircuitID) -> Double {
+            autoreleasepool {
+                let start = DispatchTime.now().uptimeNanoseconds
+                let course = makeCourse(track,event)
+                let end = DispatchTime.now().uptimeNanoseconds
+                withExtendedLifetime(course) {}
+                return Double(end-start)/1_000_000
+            }
+        }
+        var rows = "route,iteration,legacy_ms,scene_ms\n"
+        for event in CircuitID.migrationInventory where event.checksInfrastructure {
+            let file = URL(fileURLWithPath:"Tracks/Venues/"+event.siteID+".json")
+            let doc = try Document.load(Data(contentsOf:file))
+            for reverse in event.directions {
+                let a = event.referenceCircuit(reverse)
+                let b = try doc.comparisonCircuit(layout:event.layoutID,reverse:reverse)
+                let route = event.layoutID+(reverse ? "-reverse" : "")
+                _ = time(a,event)
+                _ = time(b,event)
+                for i in 1...8 {
+                    let first = time(i.isMultiple(of:2) ? a : b,event)
+                    let last = time(i.isMultiple(of:2) ? b : a,event)
+                    let (old,new) = i.isMultiple(of:2) ? (first,last) : (last,first)
+                    rows += "\(route),\(i),\(old),\(new)\n"
+                }
+            }
+        }
+        try rows.write(to:output.appendingPathComponent("construction.csv"),atomically:true,encoding:.utf8)
+    }
+
     private static func run() throws {
         let args = CommandLine.arguments
-        guard args.count == 3 else { throw Document.Issue("Expected --extract, --focus or --compare and a fresh output directory") }
+        guard args.count == 3 else { throw Document.Issue("Expected --extract, --focus, --cost or --compare and a fresh output directory") }
         let output = URL(fileURLWithPath:args[2],isDirectory:true)
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:false)
+        if args[1] == "--cost" { return try measure(output) }
         if args[1] != "--extract" {
             let assets = output.appendingPathComponent("materials")
             try FileManager.default.createDirectory(at:assets,withIntermediateDirectories:false)
@@ -209,8 +243,8 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
                 if args[1] == "--extract" {
                     let layouts = try events.map { e in try autoreleasepool { try extract(e) } }
                     let physical = events[0].checksInfrastructure
-                    let doc = Document(schemaVersion:physical ? 6 : 2,contentVersion:physical ? 5 : 1,id:site,
-                                       profile:physical ? "scene.v6" : "sampled.v2",
+                    let doc = Document(schemaVersion:physical ? 7 : 2,contentVersion:physical ? 6 : 1,id:site,
+                                       profile:physical ? "scene.v7" : "sampled.v2",
                                        units:"metres",provenance:"legacy-model",name:events[0].migrationSite,layouts:layouts,
                                        site:physical ? try events[0].extractSite() : nil)
                     let bytes = try doc.encoded()

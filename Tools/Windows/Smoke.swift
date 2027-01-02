@@ -94,11 +94,11 @@ import ucrt
         for path in paths {
             let doc = try TrackDocument.load(Data(contentsOf:URL(fileURLWithPath:path)))
             for layout in doc.layouts {
-                for reverse in [false,true] {
+                for reverse in layout.ribbon?.reversible == true ? [false,true] : [false] {
                     let track = try doc.comparisonCircuit(layout:layout.id,reverse:reverse)
                     guard let rules = track.sessionRules else { throw Failure("Missing session rules") }
                     let lap = Lap(track,rules.vehicle)
-                    guard let pit = lap.pitLane else { throw Failure("Missing pit lane for \(layout.id)") }
+                    guard (lap.pitLane == nil) == track.hasCompactDeck else { throw Failure("Pit access drift") }
                     let key = layout.id + (reverse ? "-reverse" : "")
                     if let pits = QualifyingPits(lap) {
                         lines.append("\(key) qualifying \(pits.entry) \(pits.exit) \(pits.interval) \(pits.grace) \(pits.missedReturnPlaces)")
@@ -111,7 +111,11 @@ import ucrt
                         let z = track.height(at:s.point,station:t)
                         lines.append("\(key) edge-\(i) \(p.x) \(p.y) \(z) \(track.width(at:t)) \(track.hasBarrier(index:i,side:1) ? 1 : 0)")
                     }
-                    for (i,s) in pit.path.enumerated() {
+                    for (i,p) in (track.compactDeck?.apron.corners ?? []).enumerated() {
+                        lines.append("\(key) apron-\(i) \(p.x) \(p.y) 0 0 0")
+                    }
+                    for (i,s) in (lap.pitLane?.path ?? []).enumerated() {
+                        guard let pit = lap.pitLane else { throw Failure("Lost pit") }
                         let station = pit.gridStation(s.point,track:track)
                         lines.append("\(key) pit-\(i) \(s.point.x) \(s.point.y) \(station) \(pit.halfWidth) \(pit.speedZone(at:s.point).limitKmh)")
                     }

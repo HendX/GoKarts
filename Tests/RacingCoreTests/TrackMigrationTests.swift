@@ -249,4 +249,54 @@ final class TrackMigrationTests: XCTestCase {
         XCTAssertNotEqual(original,edited)
         XCTAssertEqual(original.sorted(),edited.sorted())
     }
+
+    func testApronIsPaintOnlyAndCannotInventAPitOrReverseGrid() throws {
+        for name in ["bibra-lake","joondalup","malaga","braybrook","campbellfield","moorabbin"] {
+            var doc = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent(name+".json")))
+            let id = doc.layouts[0].id
+            XCTAssertThrowsError(try doc.comparisonCircuit(layout:id,reverse:true))
+            let t = try doc.comparisonCircuit(layout:id,reverse:false)
+            XCTAssertTrue(t.hasCompactDeck)
+            XCTAssertNil(t.deckRoute)
+            XCTAssertNil(Lap(t,.electric).pitLane)
+            XCTAssertNil(QualifyingPits(Lap(t,.electric)))
+            let apron = try XCTUnwrap(t.compactDeck?.apron)
+            doc.layouts[0].infrastructure?.compact?.apron.halfWidth += 0.25
+            let copy = try TrackDocument.load(doc.encoded()).comparisonCircuit(layout:id,reverse:false)
+            XCTAssertNotEqual(copy.compactDeck?.apron.corners,apron.corners)
+            XCTAssertEqual(copy.road,t.road)
+            XCTAssertEqual((0..<10).map(copy.gridBox),(0..<10).map(t.gridBox))
+            doc.layouts[0].infrastructure?.compact?.apron.b = apron.a
+            XCTAssertThrowsError(try doc.encoded())
+            doc.layouts[0].infrastructure?.compact = nil
+            XCTAssertThrowsError(try doc.encoded())
+        }
+    }
+
+    func testBarrierBoundariesChangeSidesAndBuildingFixturesAreRequired() throws {
+        func read(_ name: String) throws -> TrackDocument {
+            try TrackDocument.load(Data(contentsOf:root.appendingPathComponent(name+".json")))
+        }
+        var hall = try read("p1-hindmarsh")
+        hall.site?.scenery?.blocks?.gridEnd = 2
+        for reverse in [false,true] {
+            let track = try hall.comparisonCircuit(layout:hall.layouts[0].id,reverse:reverse)
+            let side: Float = reverse ? 1 : -1
+            XCTAssertTrue(track.usesBlock(V(1,0),side:side))
+            XCTAssertFalse(track.usesBlock(V(2,0),side:side))
+            XCTAssertFalse(track.usesBlock(V(1,0),side:-side))
+        }
+        hall.site?.scenery?.blocks = nil
+        XCTAssertThrowsError(try hall.encoded())
+        var coast = try read("port-elliot-pits")
+        coast.site?.scenery?.frontage?.ridge = 1
+        XCTAssertThrowsError(try coast.encoded())
+        coast.site?.scenery?.frontage = nil
+        XCTAssertThrowsError(try coast.encoded())
+        var club = try read("monarto")
+        club.site?.scenery?.tower?.shelterCount = 501
+        XCTAssertThrowsError(try club.encoded())
+        club.site?.scenery?.tower = nil
+        XCTAssertThrowsError(try club.encoded())
+    }
 }

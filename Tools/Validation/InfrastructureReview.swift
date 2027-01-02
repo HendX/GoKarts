@@ -10,6 +10,7 @@ extension CircuitID {
         guard ground != nil || t.venue.isIndoor else { throw TrackDocument.Issue("Missing terrain for \(name)") }
         var scenery = TrackDocument.Scenery()
         if isMonarto {
+            scenery.tower = .reference
             scenery.district = District.monarto
             let reference = TrackDocument.Paddock.reference
             let closures = Dictionary(uniqueKeysWithValues:Venue.monarto.kartLayouts.map { layout in
@@ -21,6 +22,7 @@ extension CircuitID {
             guard let town = District.town, let field = District.data, let plan = t.siteFrame else {
                 throw TrackDocument.Issue("Missing coastal district assets")
             }
+            scenery.frontage = .reference
             scenery.district = District.port
             scenery.neighbourhood = .init(town:town,north:field.north,roads:PortElliotSurvey.roads,
                 buildings:PortElliotSurvey.buildings,shop:PortElliotSurvey.shopID,yard:PortElliotSurvey.tradeYard,
@@ -29,11 +31,12 @@ extension CircuitID {
         } else if t.deckRoute != nil {
             var deck = TrackDocument.Deck.standard
             if t.venue != .stratford {
-                if t.venue != .wandsworth { deck.fascia = 0xe13943 }
+                if t.venue != .wandsworth { deck.fascia = t.hasCompactDeck ? 0xcbea38 : 0xe13943 }
                 deck.wideFascia = deck.fascia
             }
             scenery.deck = deck
         } else {
+            scenery.blocks = .reference
             scenery.charging = t.chargingIsland
         }
         var hall: TrackDocument.Hall?
@@ -54,15 +57,15 @@ extension CircuitID {
         return .init(ground:ground,roads:t.venueRoads,serviceRoad:t.kartLayout?.pitRoad ?? [],scenery:scenery)
     }
 
-    func sessionRules(_ track: Circuit,_ other: Circuit) -> TrackDocument.SessionRules {
-        .init(vehicle:recommended,pitStart:track.hasPitStart,reversePitStart:other.hasPitStart,
+    func sessionRules(_ track: Circuit,_ other: Circuit?) -> TrackDocument.SessionRules {
+        .init(vehicle:recommended,pitStart:track.hasPitStart,reversePitStart:other?.hasPitStart ?? false,
               interval:QualifyingPits.releaseInterval,minimumGrace:QualifyingPits.minimumGrace,
               graceLaps:QualifyingPits.graceLaps,missedPlaces:QualifyingPits.penalty,proPreview:track.proPreview,
               cornerReserve:track.rivalReserve,electricLimit:track.speedLimit(.electric),
               petrol:recommended == .four ? (track.rentalDrive ?? .standard) : nil,coaching:track.coaching(.electric))
     }
 
-    func infrastructure(_ t: Circuit,_ other: Circuit) -> TrackDocument.Infrastructure {
+    func infrastructure(_ t: Circuit,_ other: Circuit?) -> TrackDocument.Infrastructure {
         func faces(_ track: Circuit) -> [UInt8] {
             let mask: [UInt8] = track.road.indices.map { i in
                 (track.hasBarrier(index:i,side:1) ? 1 : 0) | (track.hasBarrier(index:i,side:-1) ? 2 : 0)
@@ -80,11 +83,11 @@ extension CircuitID {
                     east = -left(plan.mapUp)
                 }
             }
-            let lane = CircuitPitLane(track)
+            let lane = track.hasCompactDeck ? nil : CircuitPitLane(track)
             return .init(center:track.mapCenter,span:track.mapSpan,scale:track.geographicScale,plan:track.siteFrame,
                          terrainOrigin:anchor,east:east,terrainScale:scale,overpasses:track.overpasses,
                          kerbs:track.mappedKerbs,faces:faces(track),grid:(0..<10).map(track.gridBox),
-                         pit:lane.definition(obstacles:track.pitObstacles(lane)))
+                         pit:lane.map { $0.definition(obstacles:track.pitObstacles($0)) })
         }
         var fixtures: TrackDocument.HallFixtures?
         if t.venue.isIndoor {
@@ -96,8 +99,9 @@ extension CircuitID {
                                      displayClearance:2,displayAim:0.65)
         }
         return .init(kerbWidth:t.kerbWidth,rippleLift:t.rippleProfile.lift,wallOffset:t.wallOffset,
-                     forward:frame(t),rotated:other.anticlockwise ? frame(other) : nil,
-                     reverseGrid:(0..<10).map(other.gridBox),reverseFaces:faces(other),fixtures:fixtures)
+                     forward:frame(t),rotated:other.flatMap { $0.anticlockwise ? frame($0) : nil },
+                     reverseGrid:other.map { (0..<10).map($0.gridBox) } ?? [],reverseFaces:other.map(faces) ?? [],
+                     compact:t.compactDeck,fixtures:fixtures)
     }
 }
 
@@ -111,11 +115,12 @@ func checkInfrastructure(_ a: Lap,_ b: Lap) throws {
           (0...40).allSatisfy({ x.power(a.vehicle,at:Float($0)/2) == y.power(b.vehicle,at:Float($0)/2) }),
           x.hasPitStart == y.hasPitStart, x.proPreview == y.proPreview, x.rivalReserve == y.rivalReserve,
           x.coaching(a.vehicle) == y.coaching(b.vehicle), x.speedLimit(.electric) == y.speedLimit(.electric),
-          y.installation != nil, let lane = a.pitLane, let copy = b.pitLane,
+          y.installation != nil, x.compactDeck == y.compactDeck,
+          (a.pitLane != nil) == (b.pitLane != nil),
           x.terrain == y.terrain, x.venueTerrain == y.venueTerrain,
           x.siteFrame == y.siteFrame, x.overpasses == y.overpasses,
           x.mappedKerbs == y.mappedKerbs, x.monartoCells == y.monartoCells,
-          x.venueRoads == y.venueRoads, x.pitObstacles(lane) == y.installation?.frame.pit.obstacles else {
+          x.venueRoads == y.venueRoads, a.pitLane.map({ x.pitObstacles($0) }) == y.installation?.frame.pit?.obstacles else {
         throw TrackDocument.Issue("Site or pit obstacles")
     }
     for i in x.road.indices {
@@ -130,9 +135,16 @@ func checkInfrastructure(_ a: Lap,_ b: Lap) throws {
                   x.hasKerb(at:s,side:side) == y.hasKerb(at:s,side:side),
                   x.hasBarrier(index:i,side:side) == y.hasBarrier(index:i,side:side),
                   x.barrierOffset(at:s,side:side) == y.barrierOffset(at:s,side:side),
-                  lane.opensFace(start,end,track:x,station:s) == copy.opensFace(start,end,track:y,station:s)
+                  a.pitLane?.opensFace(start,end,track:x,station:s) == b.pitLane?.opensFace(start,end,track:y,station:s),
+                  !x.hasChargingHall || x.usesBlock(section.point,side:side) == y.usesBlock(section.point,side:side)
             else { throw TrackDocument.Issue("Edge at \(s), side \(side)") }
         }
+    }
+    guard let lane = a.pitLane, let copy = b.pitLane else {
+        guard x.hasCompactDeck, QualifyingPits(a) == nil, QualifyingPits(b) == nil else {
+            throw TrackDocument.Issue("Unexpected missing lane")
+        }
+        return
     }
     for p in lane.path {
         for offset in [-lane.halfWidth,0,lane.halfWidth] {
