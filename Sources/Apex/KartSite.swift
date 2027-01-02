@@ -103,6 +103,7 @@ extension Mesh {
             }
             place()
         }
+        let tower = track.scenery?.tower ?? .reference
         let yard = track.scenery?.paddock ?? .reference
         if bend {
             pad(245,580,224,104)
@@ -111,7 +112,7 @@ extension Mesh {
             shed(V(272,617),length:16,width:10,height:3.6,open:false)
         } else {
             for area in yard.pads { pad(area.x,area.y,area.z,area.w) }
-            MonartoControl.build(self,in:site,anchor:yard.control)
+            MonartoControl.build(self,in:site,anchor:yard.control,design:tower)
             for unit in yard.sheds {
                 shed(unit.point,length:unit.length,width:unit.width,height:unit.height,open:unit.open)
             }
@@ -140,10 +141,10 @@ extension Mesh {
         place()
 
         // Broken shelter belts around the paddocks, set back from the kerbs.
-        for i in 0..<70 {
+        for i in 0..<(bend ? 70 : tower.shelterCount) {
             let a = Float(i)*0.092+0.035*sinf(Float(i)*1.34)
-            let origin = bend ? V(482,444) : V(338,337)
-            let spread = bend ? V(406,299) : V(371,328)
+            let origin = bend ? V(482,444) : tower.shelterCenter
+            let spread = bend ? V(406,299) : tower.shelterSpread
             let pos = site.point(origin+unit(a)*spread*(1+0.034*sinf(Float(i))))
             let base = ground(pos), h = Float(4+(i*7)%8)
             let fork = base+up*h*0.49

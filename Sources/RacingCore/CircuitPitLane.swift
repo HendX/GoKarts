@@ -39,8 +39,7 @@ public struct CircuitPitLane {
     }
 
     init(_ track: Circuit) {
-        if let installation = track.installation {
-            let lane = installation.frame.pit
+        if let lane = track.installation?.frame.pit {
             loop = lane.loop
             monartoGrid = lane.accessGrid
             path = lane.path
@@ -57,8 +56,9 @@ public struct CircuitPitLane {
             return
         }
         if track.venue == .monarto, let site = track.siteFrame {
-            let cabin = site.point(V(283,545))
-            monartoGrid = Section(point:cabin,forward:normalize(site.point(V(284,545))-cabin))
+            let anchor = TrackDocument.Paddock.reference.control
+            let cabin = site.point(anchor)
+            monartoGrid = Section(point:cabin,forward:normalize(site.point(anchor+V(1,0))-cabin))
         } else { monartoGrid = nil }
 
         if track.venue == .hindmarsh {

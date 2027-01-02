@@ -255,7 +255,7 @@ extension ImpactSound {
         if drive.impactWasKart { surface = .kart }
         else if track.hasChargingHall && track.worldCircuit == nil {
             let point = track.section(drive.impactStation).point
-            surface = Hindmarsh.hasBlock(point,side:track.isReversed ? -drive.impactSide : drive.impactSide) ? .plastic : .tyres
+            surface = track.usesBlock(point,side:drive.impactSide) ? .plastic : .tyres
         }
     }
 }

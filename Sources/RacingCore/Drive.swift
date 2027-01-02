@@ -636,7 +636,7 @@ public struct Drive {
             let slip = dot(before,wall)+spin*tangentArm
             let material: BarrierResponse
             if track.hasChargingHall && track.worldCircuit == nil {
-                material = BarrierResponse.hindmarshBlock(section.point,side:track.isReversed ? -side : side) ? .plastic : .tyres
+                material = track.usesBlock(section.point,side:side) ? .plastic : .tyres
             } else {
                 material = .modular
             }

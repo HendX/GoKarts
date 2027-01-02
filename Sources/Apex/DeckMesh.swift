@@ -2,30 +2,6 @@ import Optics
 import RacingCore
 import simd
 
-// Non-drivable floor markings from the purple footprints in PowerPlay.md.
-// No entry or exit is implied. Endpoints are in the model's start-line frame.
-struct PitApron {
-    let a, b: V
-    let halfWidth: Float = 2.1
-
-    init?(_ route: DeckRoute?) {
-        switch route {
-        case .bibraLake: (a,b) = (V(-13,-6.3), V(5,-6.3))
-        case .joondalup: (a,b) = (V(-4,-6.3), V(5,-6.3))
-        case .malaga: (a,b) = (V(21,-1), V(21,-19))
-        case .braybrook: (a,b) = (V(-4,-6.3), V(5,-6.3))
-        case .campbellfield: (a,b) = (V(-17,6), V(-14,14))
-        case .moorabbin: (a,b) = (V(-9,-6.3), V(7,-6.3))
-        default: return nil
-        }
-    }
-
-    var corners: [V] {
-        let side = left(normalize(b-a))*halfWidth
-        return [a+side,a-side,b-side,b+side]
-    }
-}
-
 extension Mesh {
     private func pitApron(_ apron: PitApron) {
         let length = distance(apron.a,apron.b)
@@ -41,10 +17,10 @@ extension Mesh {
     func multilevelTrack(_ track: Circuit, route: DeckRoute?,groove: Lap) {
         indoorSlab(groove)
         let edgePaint = IndoorVenue.Style(track).accent
-        if let apron = PitApron(route) { pitApron(apron) }
+        if let apron = track.compactDeck?.apron { pitApron(apron) }
         // Sample the actual curved ribbon, including the 30 cm fascia.
         // The straight tangent at a crossing misses oblique and parallel runs.
-        let overhead = route?.isPowerPlay == true ? track.road.indices.filter {
+        let overhead = track.hasCompactDeck ? track.road.indices.filter {
             track.height(at:track.road[$0].point,station:track.station($0)) > 1.4
         } : []
         let dark = rgb(0x23272e), panel = rgb(0x454951)

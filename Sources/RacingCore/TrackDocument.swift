@@ -73,7 +73,10 @@ public struct TrackDocument: Codable, Equatable, Sendable {
 
     func validate() throws {
         let draft = schemaVersion == 1 && profile == "indoor.fillet.v1" && provenance == "fictional"
-        let standalone = (schemaVersion == 5 && profile == "scene.v5") || (schemaVersion == 6 && profile == "scene.v6")
+        let standalone = (5...7).contains(schemaVersion) && profile == "scene.v\(schemaVersion)"
+        guard schemaVersion >= 7 || (layouts.allSatisfy({ $0.infrastructure?.compact == nil }) &&
+              site?.scenery?.blocks == nil && site?.scenery?.tower == nil && site?.scenery?.frontage == nil)
+        else { throw Issue("Incompatible placement profile") }
         guard standalone || layouts.allSatisfy({ $0.infrastructure?.fixtures == nil }) else { throw Issue("Incompatible fixture version") }
         let features = standalone || (schemaVersion == 4 && profile == "venue.v4")
         guard standalone == (site?.scenery?.finish != nil) else { throw Issue("Incompatible scene profile") }

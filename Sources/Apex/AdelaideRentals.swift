@@ -298,9 +298,9 @@ extension Circuit {
             let s = gate+(section(gate).point.x-x)*approach
             return (s,P(x+approach*10,mapCenter.y+mapSpan.y/2-4,3.15))
         }
-        if deckRoute?.isPowerPlay == true {
+        if let deck = compactDeck {
             // Frame the climbing kart from inside the hall, below the roof.
-            let station: Float = deckRoute == .bibraLake ? 27 : 31
+            let station = deck.approachStation
             let camera = station-6.5
             let point = section(camera).across(-1.35)
             return (station,ground(point,height(at:point,station:camera)+1.85))

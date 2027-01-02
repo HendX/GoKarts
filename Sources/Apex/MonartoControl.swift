@@ -11,18 +11,19 @@ enum MonartoControl {
         mesh.place(c,normalize(site.point(anchor+V(1,0))-c))
     }
 
-    static func build(_ mesh: Mesh, in site: KartSiteFrame, anchor: V = MonartoControl.anchor) {
+    static func build(_ mesh: Mesh, in site: KartSiteFrame, anchor: V = MonartoControl.anchor,
+                      design: TrackDocument.ControlTower = .reference) {
         locate(mesh,in:site,anchor:anchor)
         defer { mesh.place() }
-        let iron = rgb(0x394144), cement = rgb(0xacaa9e), trim = rgb(0x847966)
-        let panel = rgb(0xd3c6a6), soffit = rgb(0xe2dbc9), deck: Float = 2.54
+        let iron = rgb(design.steel), cement = rgb(design.concrete), trim = rgb(design.trim)
+        let panel = rgb(design.cladding), soffit = rgb(design.soffit), deck: Float = 2.54
         // Keep the ground supports in the narrow strip between the tyre
         // wall and the tarmac even on the smallest plan fit (D track).
         let box = { (p:P,s:P,c:P) in mesh.box(p,s,c) }
         func bar(_ a: P,_ b: P,_ r: Float = 0.022) {
             mesh.tube(a,b,r,iron,6,material:12)
         }
-        for x: Float in [-1.43,0.61] {
+        for x: Float in [design.supportX.x,design.supportX.y] {
             for y: Float in [-3.85,0,3.85] {
                 box(P(x,y,0.04),P(0.39,0.39,0.34),cement)
                 box(P(x,y,0.23),P(0.28,0.28,0.045),iron)

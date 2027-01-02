@@ -328,3 +328,26 @@ extension Circuit {
         return upper
     }
 }
+
+// Non-drivable floor markings from the purple footprints in PowerPlay.md.
+// No entry or exit is implied. Endpoints are in the model's start-line frame.
+public struct PitApron: Codable, Equatable, Sendable {
+    public var a, b: V
+    public var halfWidth: Float = 2.1
+
+    public init?(_ route: DeckRoute?) {
+        switch route {
+        case .bibraLake: (a,b) = (V(-13,-6.3), V(5,-6.3))
+        case .joondalup, .braybrook: (a,b) = (V(-4,-6.3), V(5,-6.3))
+        case .malaga: (a,b) = (V(21,-1), V(21,-19))
+        case .campbellfield: (a,b) = (V(-17,6), V(-14,14))
+        case .moorabbin: (a,b) = (V(-9,-6.3), V(7,-6.3))
+        default: return nil
+        }
+    }
+
+    public var corners: [V] {
+        let side = left(normalize(b-a))*halfWidth
+        return [a+side,a-side,b-side,b+side]
+    }
+}

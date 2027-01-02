@@ -688,8 +688,7 @@
         "overpasses",
         "kerbs",
         "faces",
-        "grid",
-        "pit"
+        "grid"
       ]
     },
     "infrastructure": {
@@ -717,7 +716,7 @@
         },
         "reverseGrid": {
           "type": "array",
-          "minItems": 8,
+          "minItems": 0,
           "items": {
             "$ref": "#/$defs/box"
           },
@@ -734,6 +733,9 @@
         },
         "fixtures": {
           "$ref": "#/$defs/hallFixtures"
+        },
+        "compact": {
+          "$ref": "#/$defs/compactDeck"
         }
       },
       "required": [
@@ -1246,6 +1248,15 @@
         },
         "finish": {
           "$ref": "#/$defs/finish"
+        },
+        "blocks": {
+          "$ref": "#/$defs/blockZones"
+        },
+        "tower": {
+          "$ref": "#/$defs/controlTower"
+        },
+        "frontage": {
+          "$ref": "#/$defs/coastalFrontage"
         }
       },
       "required": []
@@ -1627,6 +1638,194 @@
         "watts",
         "torque"
       ]
+    },
+    "blockZones": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minX": {
+          "type": "number"
+        },
+        "maxX": {
+          "type": "number"
+        },
+        "maxY": {
+          "type": "number"
+        },
+        "gridEnd": {
+          "type": "number"
+        },
+        "gridHalfWidth": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "minX",
+        "maxX",
+        "maxY",
+        "gridEnd",
+        "gridHalfWidth"
+      ]
+    },
+    "controlTower": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "steel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "concrete": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "trim": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "cladding": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "soffit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "supportX": {
+          "$ref": "#/$defs/point"
+        },
+        "shelterCenter": {
+          "$ref": "#/$defs/point"
+        },
+        "shelterSpread": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5000
+          },
+          "maxItems": 2
+        },
+        "shelterCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        }
+      },
+      "required": [
+        "steel",
+        "concrete",
+        "trim",
+        "cladding",
+        "soffit",
+        "supportX",
+        "shelterCenter",
+        "shelterSpread",
+        "shelterCount"
+      ]
+    },
+    "coastalFrontage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "frame": {
+          "$ref": "#/$defs/point"
+        },
+        "extensionLength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "eaves": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ridge": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "door": {
+          "type": "number"
+        },
+        "poleHeight": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 30
+        },
+        "windows": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 32
+        },
+        "sign": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        }
+      },
+      "required": [
+        "frame",
+        "extensionLength",
+        "eaves",
+        "ridge",
+        "door",
+        "poleHeight",
+        "windows",
+        "sign"
+      ]
+    },
+    "compactDeck": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apron": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "a": {
+              "$ref": "#/$defs/point"
+            },
+            "b": {
+              "$ref": "#/$defs/point"
+            },
+            "halfWidth": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "a",
+            "b",
+            "halfWidth"
+          ]
+        },
+        "approachStation": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cornerReserve": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "apron",
+        "approachStation",
+        "cornerReserve"
+      ]
     }
   },
   "oneOf": [
@@ -1747,6 +1946,29 @@
                     }
                   }
                 }
+              },
+              {
+                "properties": {
+                  "infrastructure": {
+                    "not": {
+                      "required": [
+                        "compact"
+                      ]
+                    },
+                    "properties": {
+                      "forward": {
+                        "required": [
+                          "pit"
+                        ]
+                      },
+                      "rotated": {
+                        "required": [
+                          "pit"
+                        ]
+                      }
+                    }
+                  }
+                }
               }
             ]
           }
@@ -1756,7 +1978,38 @@
             "required": [
               "scenery"
             ]
-          }
+          },
+          "allOf": [
+            {
+              "properties": {
+                "scenery": {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "blocks"
+                        ]
+                      }
+                    },
+                    {
+                      "not": {
+                        "required": [
+                          "tower"
+                        ]
+                      }
+                    },
+                    {
+                      "not": {
+                        "required": [
+                          "frontage"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         }
       },
       "required": [
@@ -1828,6 +2081,29 @@
                     }
                   }
                 }
+              },
+              {
+                "properties": {
+                  "infrastructure": {
+                    "not": {
+                      "required": [
+                        "compact"
+                      ]
+                    },
+                    "properties": {
+                      "forward": {
+                        "required": [
+                          "pit"
+                        ]
+                      },
+                      "rotated": {
+                        "required": [
+                          "pit"
+                        ]
+                      }
+                    }
+                  }
+                }
               }
             ]
           }
@@ -1844,7 +2120,38 @@
                 ]
               }
             }
-          }
+          },
+          "allOf": [
+            {
+              "properties": {
+                "scenery": {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "blocks"
+                        ]
+                      }
+                    },
+                    {
+                      "not": {
+                        "required": [
+                          "tower"
+                        ]
+                      }
+                    },
+                    {
+                      "not": {
+                        "required": [
+                          "frontage"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         }
       },
       "required": [
@@ -1916,6 +2223,29 @@
                     }
                   }
                 }
+              },
+              {
+                "properties": {
+                  "infrastructure": {
+                    "not": {
+                      "required": [
+                        "compact"
+                      ]
+                    },
+                    "properties": {
+                      "forward": {
+                        "required": [
+                          "pit"
+                        ]
+                      },
+                      "rotated": {
+                        "required": [
+                          "pit"
+                        ]
+                      }
+                    }
+                  }
+                }
               }
             ]
           }
@@ -1930,7 +2260,38 @@
                 "finish"
               ]
             }
-          }
+          },
+          "allOf": [
+            {
+              "properties": {
+                "scenery": {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "blocks"
+                        ]
+                      }
+                    },
+                    {
+                      "not": {
+                        "required": [
+                          "tower"
+                        ]
+                      }
+                    },
+                    {
+                      "not": {
+                        "required": [
+                          "frontage"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         }
       },
       "required": [
@@ -2040,6 +2401,29 @@
                     }
                   }
                 }
+              },
+              {
+                "properties": {
+                  "infrastructure": {
+                    "not": {
+                      "required": [
+                        "compact"
+                      ]
+                    },
+                    "properties": {
+                      "forward": {
+                        "required": [
+                          "pit"
+                        ]
+                      },
+                      "rotated": {
+                        "required": [
+                          "pit"
+                        ]
+                      }
+                    }
+                  }
+                }
               }
             ]
           }
@@ -2052,6 +2436,302 @@
             "scenery": {
               "required": [
                 "finish"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "properties": {
+                "scenery": {
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "blocks"
+                        ]
+                      }
+                    },
+                    {
+                      "not": {
+                        "required": [
+                          "tower"
+                        ]
+                      }
+                    },
+                    {
+                      "not": {
+                        "required": [
+                          "frontage"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "site"
+      ]
+    },
+    {
+      "properties": {
+        "schemaVersion": {
+          "const": 7
+        },
+        "profile": {
+          "const": "scene.v7"
+        },
+        "provenance": {
+          "const": "legacy-model"
+        },
+        "layouts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/venueLayout"
+              },
+              {
+                "properties": {
+                  "infrastructure": {
+                    "properties": {
+                      "forward": {
+                        "properties": {
+                          "grid": {
+                            "minItems": 10,
+                            "maxItems": 10
+                          }
+                        }
+                      },
+                      "rotated": {
+                        "properties": {
+                          "grid": {
+                            "minItems": 10,
+                            "maxItems": 10
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "session": {
+                    "if": {
+                      "properties": {
+                        "vehicle": {
+                          "const": "4-stroke"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "petrol"
+                      ]
+                    },
+                    "else": {
+                      "not": {
+                        "required": [
+                          "petrol"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "if": {
+                  "properties": {
+                    "ribbon": {
+                      "properties": {
+                        "environment": {
+                          "const": "Indoor"
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "infrastructure": {
+                      "required": [
+                        "fixtures"
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "infrastructure": {
+                      "not": {
+                        "required": [
+                          "fixtures"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ribbon": {
+                      "properties": {
+                        "reversible": {
+                          "const": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "infrastructure": {
+                      "not": {
+                        "required": [
+                          "compact"
+                        ]
+                      },
+                      "properties": {
+                        "forward": {
+                          "required": [
+                            "pit"
+                          ]
+                        },
+                        "rotated": {
+                          "required": [
+                            "pit"
+                          ]
+                        },
+                        "reverseGrid": {
+                          "minItems": 10,
+                          "maxItems": 10
+                        }
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "infrastructure": {
+                      "required": [
+                        "compact"
+                      ],
+                      "not": {
+                        "required": [
+                          "rotated"
+                        ]
+                      },
+                      "properties": {
+                        "forward": {
+                          "not": {
+                            "required": [
+                              "pit"
+                            ]
+                          }
+                        },
+                        "reverseGrid": {
+                          "maxItems": 0
+                        },
+                        "reverseFaces": {
+                          "maxItems": 0
+                        }
+                      }
+                    },
+                    "session": {
+                      "properties": {
+                        "pitStart": {
+                          "const": false
+                        },
+                        "reversePitStart": {
+                          "const": false
+                        }
+                      }
+                    },
+                    "ribbon": {
+                      "properties": {
+                        "deck": {
+                          "minItems": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "site": {
+          "required": [
+            "scenery"
+          ],
+          "properties": {
+            "scenery": {
+              "required": [
+                "finish"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "required": [
+                      "charging"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "blocks"
+                    ]
+                  },
+                  "else": {
+                    "not": {
+                      "required": [
+                        "blocks"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "paddock"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "tower"
+                    ]
+                  },
+                  "else": {
+                    "not": {
+                      "required": [
+                        "tower"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "neighbourhood"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "frontage"
+                    ]
+                  },
+                  "else": {
+                    "not": {
+                      "required": [
+                        "frontage"
+                      ]
+                    }
+                  }
+                }
               ]
             }
           }

@@ -305,7 +305,7 @@ struct Scene {
             frame.right = Q(right,aspect); frame.above = Q(cross(right,ahead),frame.above.w)
         } else if circuitPreview, let view = course.lap.track.rentalEntrance {
             let track = course.lap.track
-            let roadZ = track.deckRoute?.isPowerPlay == true ? track.height(at:pose.point,station:pose.station) : 0
+            let roadZ = track.hasCompactDeck ? track.height(at:pose.point,station:pose.station) : 0
             let axis = normalize(ground(pose.point,roadZ+0.65)-view.eye)
             let right = normalize(cross(axis,up))
             frame.eye = Q(view.eye,1.54); frame.ahead = Q(axis,0)

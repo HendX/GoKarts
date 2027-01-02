@@ -18,7 +18,7 @@ extension SprintRace {
                              desiredSpeed: Float, dt: Float) -> (aim: V,speed: Float) {
         let track = lap.track, vehicle = lap.vehicle
         let space = vehicle.clearance*2+0.12
-        let closeHairpins = (track.worldCircuit == .pooraka && vehicle == .four) || ((track.deckRoute?.isPowerPlay == true || track.worldCircuit?.isVictorianPlan == true || track.worldCircuit?.isMoorePark == true || track.worldCircuit == .oxley || track.worldCircuit == .kingston || track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts) && vehicle == .electric)
+        let closeHairpins = (track.worldCircuit == .pooraka && vehicle == .four) || ((track.hasCompactDeck || track.worldCircuit?.isVictorianPlan == true || track.worldCircuit?.isMoorePark == true || track.worldCircuit == .oxley || track.worldCircuit == .kingston || track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts) && vehicle == .electric)
         let body: Float = vehicle == .formula ? 4.6 : 2.15
         let horizon = body + max(10,car.speed*2.0)
         let attack = track.venue.isIndoor && vehicle == .electric && difficulty == .pro ? car.aggression : 0
@@ -32,7 +32,7 @@ extension SprintRace {
         // Use more exit throttle on the guide than on a parallel line.
         // Keep the linked Dock bends at guide speed.
         let dock = track.isDockHall
-        let tight = offsetWalls || track.deckRoute?.isPowerPlay == true
+        let tight = offsetWalls || track.hasCompactDeck
         // On the open indoor profiles, carry an overlap towards the guide
         // within the reserved lane. Keep the existing hairpin policy where
         // a short centreline interval can represent a very different arc.

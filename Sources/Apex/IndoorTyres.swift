@@ -62,7 +62,7 @@ enum IndoorTyres {
                 // The deeper red modules and both pit openings replace the
                 // belt. Start a fresh belt run on the far side of each break.
                 let open = pit?.opensFace(a,b,track:site,station:site.station(i))
-                    ?? (site.opensIslandFace(a,b) || Hindmarsh.hasBlock(s.point,side:side))
+                    ?? (site.opensIslandFace(a,b) || site.usesBlock(s.point,side:side))
                 if open {
                     untilNext = pitch*0.5
                     count = 0

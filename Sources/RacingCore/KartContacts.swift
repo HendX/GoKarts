@@ -18,9 +18,7 @@ public enum BarrierResponse: CaseIterable {
     }
 
     public static func hindmarshBlock(_ point: V, side: Float) -> Bool {
-        let nearWall = point.x > 18 || point.x < -35 || point.y > 37
-        let onGrid = abs(point.y)<0.3 && point.x<0.5
-        return side < 0 && (nearWall || onGrid)
+        TrackDocument.BlockZones.reference.contains(point,side:side)
     }
 }
 

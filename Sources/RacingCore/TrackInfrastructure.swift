@@ -19,6 +19,7 @@ extension TrackDocument {
         let reverseGrid: [GridBox]
         let reverseFaces: [UInt8]
         // Some layouts use a different part of the same building.
+        public var compact: CompactDeck?
         public var fixtures: HallFixtures?
     }
 
@@ -31,7 +32,7 @@ extension TrackDocument {
         let overpasses: [Float]
         let kerbs, faces: [UInt8]
         let grid: [GridBox]
-        let pit: Lane
+        let pit: Lane?
     }
 
     public struct Lane: Codable, Equatable, Sendable {
@@ -49,12 +50,21 @@ extension TrackDocument {
         // The renderer paints two extra boxes behind the eight race slots.
         let places = schemaVersion >= 5 ? 10 : 8
         guard let site, let data = layout.infrastructure,
-              (data.rotated != nil) == ribbon.rotateReverseFrame, ribbon.reversible,
-              data.reverseGrid.count == places, data.kerbWidth >= 0, data.kerbWidth <= 3,
+              (data.rotated != nil) == ribbon.rotateReverseFrame, ribbon.reversible || data.compact != nil,
+              data.reverseGrid.count == (ribbon.reversible ? places : 0), data.kerbWidth >= 0, data.kerbWidth <= 3,
               data.wallOffset > 0, data.rippleLift > 0,
               site.roads.count <= 128, site.roads.allSatisfy({ $0.count >= 2 }),
               (ribbon.environment == "Outdoor") == (site.ground != nil),
               site.ground?.valid != false else { throw Issue("Invalid site or directional infrastructure") }
+        if let d = data.compact {
+            let delta = d.apron.b-d.apron.a
+            guard !ribbon.reversible, !ribbon.deck.isEmpty, data.rotated == nil, data.reverseFaces.isEmpty,
+                  layout.session?.pitStart == false, layout.session?.reversePitStart == false,
+                  d.approachStation >= 0, d.approachStation < ribbon.length, (0.1...1).contains(d.cornerReserve),
+                  (0.5...10).contains(d.apron.halfWidth), delta.x*delta.x+delta.y*delta.y >= 1,
+                  [d.apron.a.x,d.apron.a.y,d.apron.b.x,d.apron.b.y].allSatisfy({ abs($0) < 10000 })
+            else { throw Issue("Invalid apron or unsupported pit access") }
+        }
         let n = ribbon.centre.count
         func mask(_ a: [UInt8]) -> Bool { a.isEmpty || (a.count == n && a.allSatisfy { $0 <= 3 }) }
         func valid(_ s: Section) -> Bool {
@@ -68,14 +78,16 @@ extension TrackDocument {
             throw Issue("Invalid reverse grid or barrier mask")
         }
         for frame in [data.forward,data.rotated].compactMap({ $0 }) {
-            let p = frame.pit, loop = p.loop != nil
             guard mask(frame.kerbs), mask(frame.faces), frame.grid.count == places,
-                  frame.grid.allSatisfy(validBox), p.accessGrid.map(valid) ?? true,
+                  frame.grid.allSatisfy(validBox), (frame.pit == nil) == (data.compact != nil),
                   frame.overpasses.isEmpty == ribbon.deck.isEmpty,
                   frame.span.x > 0, frame.span.y > 0, frame.scale > 0,
                   frame.plan?.scale ?? 1 > 0, abs(frame.terrainScale) > 0,
                   frame.overpasses.allSatisfy({ $0 >= 0 && $0 < ribbon.length }),
-                  (1...10).contains(p.width), (2...8192).contains(p.path.count),
+                  frame.center.x.isFinite, frame.center.y.isFinite else { throw Issue("Invalid layout frame") }
+            guard let p = frame.pit else { continue }
+            let loop = p.loop != nil
+            guard p.accessGrid.map(valid) ?? true, (1...10).contains(p.width), (2...8192).contains(p.path.count),
                   p.stations.count == (loop ? 0 : p.path.count), p.adjacent.count == p.stations.count,
                   p.path.allSatisfy(valid), p.adjacent.allSatisfy(valid),
                   p.stations.allSatisfy({ $0 >= 0 && $0 < ribbon.length }),

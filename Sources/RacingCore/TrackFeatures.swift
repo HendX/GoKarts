@@ -9,6 +9,51 @@ extension TrackDocument {
         public var charging: Charging?
         public var deck: Deck?
         public var finish: Finish?
+        public var blocks: BlockZones?
+        public var tower: ControlTower?
+        public var frontage: CoastalFrontage?
+    }
+
+    /// Bounds are in the building frame. Reverse travel exchanges sides.
+    public struct BlockZones: Codable, Equatable, Sendable {
+        public var minX, maxX, maxY, gridEnd, gridHalfWidth: Float
+        public static let reference = Self(minX:-35,maxX:18,maxY:37,gridEnd:0.5,gridHalfWidth:0.3)
+        func contains(_ point: V,side: Float) -> Bool {
+            side < 0 && (point.x > maxX || point.x < minX || point.y > maxY ||
+                        (abs(point.y) < gridHalfWidth && point.x < gridEnd))
+        }
+    }
+
+    public struct ControlTower: Codable, Equatable, Sendable {
+        public var steel, concrete, trim, cladding, soffit: Int
+        public var supportX, shelterCenter, shelterSpread: V
+        public var shelterCount: Int
+        public static let reference = Self(steel:0x394144,concrete:0xacaa9e,trim:0x847966,
+            cladding:0xd3c6a6,soffit:0xe2dbc9,supportX:V(-1.43,0.61),shelterCenter:V(338,337),
+            shelterSpread:V(371,328),shelterCount:70)
+    }
+
+    public struct CoastalFrontage: Codable, Equatable, Sendable {
+        public var frame: V
+        public var extensionLength, eaves, ridge, door, poleHeight: Float
+        public var windows: [Float]
+        public var sign: String
+        public static let reference = Self(frame:V(826,1540),extensionLength:7,eaves:2.85,ridge:3.52,
+            door:7.5,poleHeight:8.9,windows:[-8,-4,0,4],sign:"PORT ELLIOT PITS")
+    }
+
+    /// A marked holding area beside a closed racing ribbon. There is no
+    /// surveyed pit connection, so it must never create rails or a spawn.
+    public struct CompactDeck: Codable, Equatable, Sendable {
+        public var apron: PitApron
+        public var approachStation, cornerReserve: Float
+
+        public init?(_ route: DeckRoute?) {
+            guard let footprint = PitApron(route) else { return nil }
+            apron = footprint
+            approachStation = route == .bibraLake ? 27 : 31
+            cornerReserve = 0.78
+        }
     }
 
     /// Building coordinates stay fixed in reverse. The display station and
@@ -64,6 +109,27 @@ extension TrackDocument {
                   (0.01...10).contains(f.displayAim), !(f.slopedBaffles && finish.hall?.baffles == true),
                   f.coveredApproach.map({ $0.x > $0.y && $0.y >= 0 && $0.x <= 2000 }) ?? true
             else { throw Issue("Invalid hall or lighting layout") }
+        }
+        guard (scene.blocks != nil) == (schemaVersion >= 7 && scene.charging != nil),
+              (scene.tower != nil) == (schemaVersion >= 7 && scene.paddock != nil),
+              (scene.frontage != nil) == (schemaVersion >= 7 && scene.neighbourhood != nil)
+        else { throw Issue("Incompatible building fixtures") }
+        if let b = scene.blocks {
+            guard b.minX < b.gridEnd, b.gridEnd < b.maxX, (0.01...10).contains(b.gridHalfWidth),
+                  [b.minX,b.maxX,b.maxY].allSatisfy({ abs($0) < 10000 }) else { throw Issue("Invalid barrier zones") }
+        }
+        if let t = scene.tower {
+            guard [t.steel,t.concrete,t.trim,t.cladding,t.soffit].allSatisfy({ (0...0xffffff).contains($0) }),
+                  t.supportX.x < t.supportX.y, (0...500).contains(t.shelterCount),
+                  [t.supportX.x,t.supportX.y,t.shelterCenter.x,t.shelterCenter.y].allSatisfy({ abs($0) < 10000 }),
+                  [t.shelterSpread.x,t.shelterSpread.y].allSatisfy({ (1...5000).contains($0) })
+            else { throw Issue("Invalid tower or shelter belt") }
+        }
+        if let f = scene.frontage {
+            guard (0...50).contains(f.extensionLength), f.eaves > 1, f.eaves < f.ridge, f.ridge < 25,
+                  (2...30).contains(f.poleHeight), (1...48).contains(f.sign.utf8.count),
+                  f.windows.count <= 32, (f.windows+[f.door]).allSatisfy({ abs($0) < 100 }),
+                  abs(f.frame.x) < 10000, abs(f.frame.y) < 10000 else { throw Issue("Invalid coastal frontage") }
         }
         if let h = finish.hall {
             let designs = h.prints + [h.mural].compactMap { $0 }
@@ -230,6 +296,16 @@ extension Circuit {
         guard let installation else { return nil }
         return scenery?.paddock?.closures[installation.layoutID]
     }
+    public var compactDeck: TrackDocument.CompactDeck? {
+        if let installation { return installation.data.compact }
+        return TrackDocument.CompactDeck(deckRoute)
+    }
+    public var hasCompactDeck: Bool { installation?.data.compact != nil || deckRoute?.isPowerPlay == true }
+
+    public func usesBlock(_ point: V,side: Float) -> Bool {
+        (scenery?.blocks ?? .reference).contains(point,side:isReversed ? -side : side)
+    }
+
     public var hallFixtures: TrackDocument.HallFixtures? { installation?.data.fixtures }
     public var scenery: TrackDocument.Scenery? { installation?.site.scenery }
     public var sessionRules: TrackDocument.SessionRules? { installation?.rules }
@@ -271,7 +347,7 @@ extension Circuit {
     }
 
     public func opensIslandFace(_ a: V,_ b: V) -> Bool {
-        installation?.frame.pit.loop?.opensFace(a,b) ?? HindmarshPitLane.opensFace(a,b)
+        installation?.frame.pit?.loop?.opensFace(a,b) ?? HindmarshPitLane.opensFace(a,b)
     }
 
     public func surveyPoint(_ offset: V, in frame: KartSiteFrame) -> V {

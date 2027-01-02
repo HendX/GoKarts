@@ -7,9 +7,6 @@ enum Hindmarsh {
     // Venue technique with visual landmarks from the onboards.
     static let guideURL = URL(string:"https://p1entertainment.com.au/go-karting/")!
     static let onboardURL = URL(string:"https://www.youtube.com/watch?v=iJTRRbRw_NI&t=507s")!
-    static func hasBlock(_ point: V,side: Float) -> Bool {
-        BarrierResponse.hindmarshBlock(point,side:side)
-    }
     static func columnStation(_ track: Circuit) -> Float { track.corners[11].apex }
     static func cue(_ turn: Corner) -> String {
         switch turn.number {

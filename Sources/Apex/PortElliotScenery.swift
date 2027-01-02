@@ -3,6 +3,7 @@ import simd
 
 extension Mesh {
     func portElliotSite(_ site: KartSiteFrame,pit: CircuitPitLane,track: Circuit) {
+        let frontage = track.scenery?.frontage ?? .reference
         let local = track.scenery?.neighbourhood
         let grass = rgb(0x869161), timber = rgb(0x786e57)
         let iron = rgb(0xc9c8b9), ochre = rgb(0xd4a53e)
@@ -25,10 +26,10 @@ extension Mesh {
         // bays and their signage reconstruct the period frontage from photos.
         let roof = (local?.shed ?? PortElliotSurvey.shed).map { track.surveyPoint($0,in:site) }
         let northEnd = (roof[0]+roof[3])/2, oldEnd = (roof[1]+roof[2])/2
-        let axis = normalize(northEnd-oldEnd), southEnd = oldEnd-axis*7
+        let axis = normalize(northEnd-oldEnd), southEnd = oldEnd-axis*frontage.extensionLength
         let shed = (northEnd+southEnd)/2
         let eastWall = -left(axis), length = distance(northEnd,southEnd)
-        let half = distance(roof[0],roof[3])/2, eaves: Float = 2.85, ridge: Float = 3.52
+        let half = distance(roof[0],roof[3])/2, eaves = frontage.eaves, ridge = frontage.ridge
         place(shed,axis)
         let firstWallVertex = vertices.count
         box(P(0,0,eaves/2),P(2*half,length,eaves),iron,9)
@@ -43,13 +44,13 @@ extension Mesh {
                 box(P(sign*(half+0.008),y,eaves/2),P(0.025,0.027,eaves),iron*0.87)
             }
         }
-        for y: Float in [-8,-4,0,4] {
+        for y in frontage.windows {
             box(P(half+0.03,y,1.55),P(0.10,2.46,0.92),rgb(0x516064))
             box(P(half+0.10,y,1.55),P(0.035,0.07,0.93),iron)
         }
-        box(P(half+0.05,7.5,1.12),P(0.14,1.28,2.24),rgb(0x545952))
+        box(P(half+0.05,frontage.door,1.12),P(0.14,1.28,2.24),rgb(0x545952))
         place(shed-eastWall*(half+0.05),eastWall)
-        word("PORT ELLIOT PITS",P(0,0,1.52),1.68,rgb(0x984c43))
+        word(frontage.sign,P(0,0,1.52),1.68,rgb(0x984c43))
         // The road falls across the site. Keep the eaves and painted lettering
         // level while the feet of the walls meet the draped ground.
         let floor = track.height(at:shed)
@@ -89,14 +90,14 @@ extension Mesh {
 
         for point in local?.poles ?? PortElliot.lightPoles {
             place(site.point(point),north)
-            tube(.zero,up*8.9,0.12,iron,8,end:0.078)
+            tube(.zero,up*frontage.poleHeight,0.12,iron,8,end:0.078)
             tube(up*0.32,up*1.59,0.132,ochre,8)
             for z: Float in [0.32,1.58] { tube(up*z,up*(z+0.075),0.135,graphite,8) }
             barrierTyre(up*0.16,axle:up,radius:local?.guardRadius ?? PortElliot.poleGuardRadius,halfWidth:0.16,paint:iron)
-            box(P(0.19,0,8.87),P(0.68,0.35,0.20),steel)
+            box(P(0.19,0,frontage.poleHeight-0.03),P(0.68,0.35,0.20),steel)
         }
         // The open frame in the east-facing period photograph.
-        place(site.point(V(826,1540)),north)
+        place(site.point(frontage.frame),north)
         for x: Float in [-1.6,1.6] {
             for y: Float in [-2,2] {
                 tube(P(x,y,0),P(x,y,2.05),0.037,steel,6)

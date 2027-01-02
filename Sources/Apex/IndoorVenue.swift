@@ -91,7 +91,7 @@ final class IndoorVenue {
             let dock = t.isDockHall
             center = dock ? V(0,25) : t.mapCenter
             var extent = dock ? V(64,40) : t.mapSpan/2+V(repeating:7.5)
-            if let apron = PitApron(t.deckRoute) {
+            if let apron = t.compactDeck?.apron {
                 for corner in apron.corners {
                     extent = simd_max(extent,abs(corner-center)+V(repeating:2.35))
                 }

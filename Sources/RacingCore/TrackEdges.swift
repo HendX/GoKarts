@@ -36,7 +36,7 @@ struct TrackEdges {
     init(_ track: Circuit) {
         // The Port Melbourne guide identifies a bridge but neither connection.
         // Keep the racing line closed to the synthetic flat service road.
-        pitLane = track.grandPrix == nil && track.venue != .auscarts && track.deckRoute != .driftCity && track.deckRoute?.isPowerPlay != true && track.worldCircuit?.isVictorianPlan != true && track.worldCircuit?.isMoorePark != true && track.worldCircuit != .oxley && track.worldCircuit != .kingston && track.worldCircuit != .powerKart && track.worldCircuit != .ozEkarts ? CircuitPitLane(track) : nil
+        pitLane = track.grandPrix == nil && track.venue != .auscarts && track.deckRoute != .driftCity && !track.hasCompactDeck && track.worldCircuit?.isVictorianPlan != true && track.worldCircuit?.isMoorePark != true && track.worldCircuit != .oxley && track.worldCircuit != .kingston && track.worldCircuit != .powerKart && track.worldCircuit != .ozEkarts ? CircuitPitLane(track) : nil
         for i in track.road.indices {
             let j = track.index(i+1)
             if distance(track.road[i].point,track.road[j].point) > 4*track.step { continue }
@@ -58,7 +58,7 @@ struct TrackEdges {
                     }
                 }
             }
-            let obstacles = track.installation?.frame.pit.obstacles ?? track.pitObstacles(pitLane)
+            let obstacles = track.installation?.frame.pit?.obstacles ?? track.pitObstacles(pitLane)
             for rim in obstacles { obstacle(rim) }
         }
         let tyreWalls = track.worldCircuit == .nuriootpa ? track.siteFrame.map { frame in RobinsonPark.tyreWalls.map { $0.map(frame.point) } } ?? [] : []
@@ -80,7 +80,7 @@ struct TrackEdges {
         }
         if let site = track.siteFrame, track.usesSitePlan,
            let lane = track.installation?.site.serviceRoad ?? track.kartLayout?.pitRoad,
-           let width = track.installation?.frame.pit.width ?? track.kartLayout?.pitHalfWidth {
+           let width = track.installation?.frame.pit?.width ?? track.kartLayout?.pitHalfWidth {
             let roads = track.venueRoads.map { ($0,track.width*0.49) } + [(lane,width)]
             for (road,width) in roads {
                 for (p,q) in zip(road,road.dropFirst()) {

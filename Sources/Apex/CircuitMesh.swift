@@ -106,7 +106,7 @@ extension Mesh {
                 }
                 if indoor { edgeLightProfile(width:paintWidth) }
                 if p1 {
-                    let block = Hindmarsh.hasBlock(a.point,side:track.isReversed ? -side : side)
+                    let block = track.usesBlock(a.point,side:side)
                     hindmarshBarrier(a.across(edge),b.across(edge),left(a.forward)*side,left(b.forward)*side,
                                      block:block,redCap:block && (i/3).isMultiple(of:2),side:side)
                     if a.across(edge).y > 0, abs(a.point.y)<0.05, abs(b.point.y)<0.05 {

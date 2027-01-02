@@ -46,7 +46,7 @@ public struct Lap {
     // travelled (and therefore elapsed time) differs between trajectories.
     static func path(_ track: Circuit, _ vehicle: Vehicle) -> [V] {
         let room = track.width/2 - vehicle.clearance - 0.12
-        if track.deckRoute == .driftCity || track.deckRoute?.isPowerPlay == true {
+        if track.deckRoute == .driftCity || track.hasCompactDeck {
             // Reserve correction room for the linked indoor hairpins.
             // The filmed guide already includes the driver's cut toward the
             // shutters. A second full apex offset clips the inside rail.
@@ -333,7 +333,7 @@ public struct Lap {
             // opposite steering demands. Cover both axles once, centred
             // on the kart. The backward solve handles braking in advance.
             let limitCurve: Float
-            if track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts || track.deckRoute?.isPowerPlay == true {
+            if track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts || track.hasCompactDeck {
                 let reach = Int(ceil(0.5*vehicle.wheelbase/track.step))
                 limitCurve = (-reach...reach).reduce(abs(curvature[i])) { max($0,abs(raw[track.index(i+$1)])) }
             } else {
@@ -351,7 +351,7 @@ public struct Lap {
             }
             // Teach the venue's brief lift at T1. Keep the demonstration's
             // entry pace independent of the full grip available to a player.
-            let reserve: Float = entry.map { min($0.entryReserve,$0.entryG*9.80665/baseGrip) } ?? (track.worldCircuit == .ozEkarts ? 0.70 : track.deckRoute?.isPowerPlay == true ? 0.78 : 0.92)
+            let reserve: Float = entry.map { min($0.entryReserve,$0.entryG*9.80665/baseGrip) } ?? (track.worldCircuit == .ozEkarts ? 0.70 : track.compactDeck?.cornerReserve ?? 0.92)
             speed.append(min(pace == nil ? track.speedLimit(vehicle) : 98,
                              sqrt(max(1,baseGrip*reserve+bankAssist[i])/max(limitCurve-aero*grip*reserve,0.0001))))
         }
