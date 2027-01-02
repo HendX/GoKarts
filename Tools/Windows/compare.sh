@@ -22,3 +22,8 @@ python3 Tools/Validation/compare_journeys.py "$d/native.log" "$d/portable.log"
 "$d/portable" --resume-events "$d/events.json"
 "$d/portable" --save-events "$d/return.json"
 "$d/native" --resume-events "$d/return.json"
+
+# Explicit fixtures keep a deleted venue from silently reducing coverage.
+sites=(Tracks/Venues/{p1-hindmarsh,monarto,gravity-max-stratford,port-elliot-pits}.json)
+"$d/native" --infrastructure "${sites[@]}" >"$d/infrastructure.txt"
+EMU_TRACK_REFERENCE="$d/infrastructure.txt" "$d/portable" --infrastructure "${sites[@]}" >"$d/portable-infrastructure.txt"

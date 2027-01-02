@@ -87,7 +87,53 @@ import ucrt
         report("Recovered \(checks) race meeting checkpoints")
     }
 
+    // Test document-backed circuits in both vector implementations. Never
+    // install these partial venues in the consumer route catalogue.
+    static func checkInfrastructure(_ paths: ArraySlice<String>) throws {
+        var lines = [String]()
+        for path in paths {
+            let doc = try TrackDocument.load(Data(contentsOf:URL(fileURLWithPath:path)))
+            for layout in doc.layouts {
+                guard let context = CircuitID.all.first(where:{ $0.name == layout.name }) else {
+                    throw Failure("Unknown comparison category for \(layout.id)")
+                }
+                for reverse in [false,true] {
+                    let track = try doc.comparisonCircuit(layout:layout.id,reverse:reverse,context:context)
+                    let lap = Lap(track,track.venue.isIndoor ? .electric : .two)
+                    guard let pit = lap.pitLane else { throw Failure("Missing pit lane for \(layout.id)") }
+                    let key = layout.id + (reverse ? "-reverse" : "")
+                    for (i,s) in track.road.enumerated() {
+                        let t = track.station(i)
+                        let p = track.barrierPoint(index:i,side:1)
+                        let z = track.height(at:s.point,station:t)
+                        lines.append("\(key) edge-\(i) \(p.x) \(p.y) \(z) \(track.width(at:t)) \(track.hasBarrier(index:i,side:1) ? 1 : 0)")
+                    }
+                    for (i,s) in pit.path.enumerated() {
+                        let station = pit.gridStation(s.point,track:track)
+                        lines.append("\(key) pit-\(i) \(s.point.x) \(s.point.y) \(station) \(pit.halfWidth) \(pit.speedZone(at:s.point).limitKmh)")
+                    }
+                    var drive = Drive(lap)
+                    drive.startClock()
+                    for tick in 0..<240 {
+                        drive.advance(1/120,Controls(steering:tick < 120 ? 0.05 : -0.05,gas:0.85,brake:0),digital:false)
+                        let p = drive.pose
+                        lines.append("\(key) drive-\(tick) \(p.point.x) \(p.point.y) \(p.speed) \(p.station) \(drive.impactCount)")
+                    }
+                }
+            }
+        }
+        guard !lines.isEmpty else { throw Failure("No infrastructure comparisons") }
+        if let reference = ProcessInfo.processInfo.environment["EMU_TRACK_REFERENCE"] {
+            try compare(lines,to:reference)
+        }
+        for line in lines { print(line) }
+    }
+
     static func run() throws {
+        if CommandLine.arguments.dropFirst().first == "--infrastructure" {
+            try checkInfrastructure(CommandLine.arguments.dropFirst(2))
+            return
+        }
         if CommandLine.arguments.count == 3, ["--save-events","--resume-events"].contains(CommandLine.arguments[1]) {
             try transfer(URL(fileURLWithPath:CommandLine.arguments[2]),write:CommandLine.arguments[1] == "--save-events")
             return
