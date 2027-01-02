@@ -464,21 +464,14 @@ extension CoreSmoke {
                     precondition(test.page == .venues && !test.browser.choosingLayout && test.browser.layout == test.layout)
                     try snap(test,609)
                     test.act(.up); test.act(.up)
-                    precondition(test.browser.filter == .state)
+                    precondition(test.browser.filter == nil && test.browser.choosingLayout)
                     try snap(test,610)
-                    for _ in test.browser.options(.state) where test.browser.choices[.state] != "NSW" {
-                        test.act(.confirm)
-                    }
-                    precondition(test.browser.choices[.state] == "NSW" && test.browser.layout == test.layout)
+                    test.act(.down)
+                    precondition(test.browser.choices.isEmpty && test.browser.layout == test.layout)
                     try snap(test,611)
-                    test.act(.back)
-                    precondition(test.page == .venues && test.browser.filter == nil)
                     test.act(.confirm); test.act(.back)
-                    precondition(test.page == .venues && test.browser.choices[.state] == "NSW")
+                    precondition(test.page == .venues && test.browser.layout == venue.layouts[1])
                     try snap(test,612)
-                    for _ in test.browser.options(.state) where test.browser.choices[.state] != nil {
-                        test.browser.send(.cycle(.state,1))
-                    }
                     test.browser.restore(layout:key)
                 }
                 test.act(.confirm)

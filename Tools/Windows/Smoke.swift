@@ -149,7 +149,7 @@ import ucrt
         precondition(pad.menu.layout == alternate.layouts[1])
         pad.read(XboxSample(0),at:0.4)
         pad.read(XboxSample(1),at:0.5)
-        precondition(pad.menu.filter == .state)
+        precondition(pad.menu.filter == nil && pad.menu.choosingLayout)
         precondition(pad.read(XboxSample(8192),at:0.6) == .stay)
         pad.read(XboxSample(0),at:0.7)
         precondition(pad.read(XboxSample(4096),at:0.8) == .select(alternate.layouts[1]))

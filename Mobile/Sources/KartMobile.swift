@@ -202,6 +202,95 @@ struct RaceOptionLabel: View {
     }
 }
 
+@MainActor struct MobileSetup {
+    let session: MobileSession
+    let track: EventTrack
+    let event: Bool
+    let mode: GameMode
+    @Binding var name: String
+    @Binding var preset: RaceMeeting.Preset
+    @Binding var timed: Bool
+    @Binding var laps: Int
+    @Binding var difficulty: RaceDifficulty
+    @Binding var eventGrid: QuickGrid
+    @Binding var quickGrid: QuickGrid
+    @Binding var traffic: TrialTraffic
+    @Binding var editingRules: Bool
+    let editor: MeetingEditor
+    let browse: ()->Void
+
+    struct Item {
+        let label: String
+        let symbol: String
+        let value: String
+        let change: (Int) -> Void
+        init(_ label: String,_ symbol: String,_ value: String = "", change: @escaping (Int) -> Void) {
+            self.label = label
+            self.symbol = symbol
+            self.value = value
+            self.change = change
+        }
+    }
+
+    static func cycle<T: CaseIterable & Equatable>(_ value: Binding<T>,_ delta: Int) {
+        let options = Array(T.allCases)
+        if let i = options.firstIndex(of:value.wrappedValue) {
+            value.wrappedValue = options[(i+delta+options.count)%options.count]
+        }
+    }
+
+    var rows: [Item] {
+        var list = [Item("Circuit","map",track.venueTitle) { _ in
+            browse()
+        }]
+        let options = OfflineCircuits.layouts(for:track)
+        if options.count > 1 {
+            list.append(Item("Layout","point.topleft.down.to.point.bottomright.curvepath",OfflineCircuits.layoutName(track)) { delta in
+                let index = options.firstIndex(of:track) ?? 0
+                name = options[(index+delta+options.count)%options.count].name
+            })
+        }
+        if mode == .race {
+            let format = RaceFormat.local(timed:timed,amount:laps)
+            for field in RaceSetupField.rows(event:event ? preset : nil,editingRules:editingRules) {
+                switch field {
+                case .preset:
+                    list.append(Item(field.rawValue,"trophy",preset.rawValue) { editingRules = false; Self.cycle($preset,$0) })
+                case .rules:
+                    list.append(Item(field.rawValue,"list.number",RaceSetupField.groupLabel(editingRules)) { _ in editingRules.toggle() })
+                    if editingRules {
+                        for key in RaceMeeting.Rules.Field.allCases {
+                            let row = editor.rules.choices(key)
+                            list.append(Item(key.rawValue,"list.number",row.titles[row.selected]) { editor.adjust(key,by:$0) })
+                        }
+                    }
+                case .format:
+                    list.append(Item(field.rawValue,"flag.checkered",RaceFormat.modeLabel(timed)) { _ in
+                        let next = format.selecting(timed:!timed)
+                        timed = next.timed
+                        laps = next.amount
+                    })
+                case .length:
+                    list.append(Item(field.rawValue,"timer",format.label) { delta in
+                        laps = RaceFormat.local(timed:timed,amount:laps).adjusted(by:delta).amount
+                    })
+                case .skill:
+                    list.append(Item(field.rawValue,"gauge.with.dots.needle.67percent",difficulty.rawValue) { Self.cycle($difficulty,$0) })
+                case .grid:
+                    let grid = event ? $eventGrid : $quickGrid
+                    list.append(Item(field.rawValue,"person.2.fill",grid.wrappedValue.label) { Self.cycle(grid,$0) })
+                }
+            }
+        } else {
+            list.append(Item("Traffic","person.2.fill",traffic.label) { Self.cycle($traffic,$0) })
+        }
+        list.append(Item("Lights",session.nightLighting ? "moon.stars.fill" : "sun.max.fill",
+                         session.nightLighting ? "Night" : "Standard") { _ in session.toggleLights(trial:mode == .trial) })
+        return list
+    }
+
+}
+
 #if !os(tvOS)
 private struct GridMenu: View {
     @State private var padActive = false
@@ -217,12 +306,11 @@ private struct GridMenu: View {
     @State private var studio = false
     @State private var browser = OfflineCircuits.menu(.kart(.hindmarsh))
     private static let library = OfflineCircuits.library
-    private var layouts: [EventTrack] { OfflineCircuits.layouts(for:track) }
     @AppStorage("mobile.preset") private var preset = RaceMeeting.Preset.initial
     private var editor = MeetingEditor()
     private var rules: RaceMeeting.Rules { editor.rules }
 
-    private enum Page { case home, setup, circuits, rules }
+    private enum Page { case home, setup, circuits }
     @State private var page = Page.home
     @State private var focus = 0
     @State private var editingCircuit = false
@@ -236,27 +324,8 @@ private struct GridMenu: View {
     private var title: String { event ? "Race Event" : mode == .race ? "Quick Race" : "Time Trial" }
     private var modeIndex: Int { event ? 2 : mode == .race ? 1 : 0 }
 
-    private struct Item {
-        let label: String
-        let symbol: String
-        let value: String
-        let change: (Int) -> Void
-        let stepper: Bool
-        init(_ label: String,_ symbol: String,_ value: String = "", stepper: Bool = false, change: @escaping (Int) -> Void) {
-            self.stepper = stepper
-            self.label = label
-            self.symbol = symbol
-            self.value = value
-            self.change = change
-        }
-    }
-
-    private func cycle<T: CaseIterable & Equatable>(_ value: Binding<T>,_ delta: Int) {
-        let options = Array(T.allCases)
-        if let i = options.firstIndex(of:value.wrappedValue) {
-            value.wrappedValue = options[(i+delta+options.count)%options.count]
-        }
-    }
+    private typealias Item = MobileSetup.Item
+    @State private var editingRules = false
 
     private func open(_ destination: Page, at index: Int = 0) {
         page = destination
@@ -301,65 +370,15 @@ private struct GridMenu: View {
     }
 
     private var itemsForSetup: [Item] {
-        var list = [Item("Circuit","map",track.venueTitle) { _ in
-            browse(editing:true)
-        }]
-        let options = layouts
-        if options.count > 1 {
-            list.append(Item("Layout","point.topleft.down.to.point.bottomright.curvepath",OfflineCircuits.layoutName(track)) { delta in
-                let index = options.firstIndex(of:track) ?? 0
-                name = options[(index+delta+options.count)%options.count].name
-            })
-        }
-        if mode == .race {
-            let format = RaceFormat.local(timed:timed,amount:laps)
-            for field in RaceSetupField.rows(event:event ? preset : nil) {
-                switch field {
-                case .preset:
-                    list.append(Item(field.rawValue,"trophy",preset.rawValue) { cycle($preset,$0) })
-                case .rules:
-                    list.append(Item(field.rawValue,"list.number") { _ in open(.rules) })
-                case .format:
-                    list.append(Item(field.rawValue,"flag.checkered",RaceFormat.modeLabel(timed)) { _ in
-                        let next = format.selecting(timed:!timed)
-                        timed = next.timed
-                        laps = next.amount
-                    })
-                case .length:
-                    list.append(Item(field.rawValue,"timer",format.label,stepper:true) { delta in
-                        laps = RaceFormat.local(timed:timed,amount:laps).adjusted(by:delta).amount
-                    })
-                case .skill:
-                    list.append(Item(field.rawValue,"gauge.with.dots.needle.67percent",difficulty.rawValue) { cycle($difficulty,$0) })
-                case .grid:
-                    let grid = event ? $eventGrid : $quickGrid
-                    list.append(Item(field.rawValue,"person.2.fill",grid.wrappedValue.label) { cycle(grid,$0) })
-                }
-            }
-        } else {
-            list.append(Item("Traffic","person.2.fill",traffic.label) { cycle($traffic,$0) })
-        }
-        list.append(Item("Lights",session.nightLighting ? "moon.stars.fill" : "sun.max.fill",
-                         session.nightLighting ? "Night" : "Standard") { _ in session.toggleLights(trial:mode == .trial) })
-        return list
+        MobileSetup(session:session,track:track,event:event,mode:mode,name:$name,preset:$preset,
+                    timed:$timed,laps:$laps,difficulty:$difficulty,eventGrid:$eventGrid,quickGrid:$quickGrid,
+                    traffic:$traffic,editingRules:$editingRules,editor:editor) { browse(editing:true) }.rows
     }
 
     private var items: [Item] {
         switch page {
         case .home: return home
         case .setup: return itemsForSetup
-        case .rules:
-            return RaceMeeting.Rules.Field.allCases.map { field in
-                let row = rules.choices(field)
-                let icon: String
-                switch field {
-                case .qualifier: icon = "stopwatch"
-                case .second: icon = "arrow.up.arrow.down"
-                case .scoring: icon = "list.number"
-                case .finale: icon = "flag.checkered"
-                }
-                return Item(field.rawValue,icon,row.titles[row.selected]) { editor.adjust(field,by:$0) }
-            }
         case .circuits: return []
         }
     }
@@ -371,8 +390,6 @@ private struct GridMenu: View {
         case .circuits:
             if editingCircuit { open(.setup) }
             else { open(.home,at:modeIndex) }
-        case .rules:
-            open(.setup,at:itemsForSetup.firstIndex { $0.label == RaceSetupField.rules.rawValue } ?? 0)
         }
     }
 
@@ -394,7 +411,7 @@ private struct GridMenu: View {
             case .mode: venueAction(.move(1,0))
             case .previous: venueAction(.move(0,-1))
             case .next: venueAction(.move(0,1))
-            case .shorter, .longer: venueAction(.cycle(.state,key == .shorter ? -1 : 1))
+            case .shorter, .longer: break
             case .accept: venueAction(.confirm)
             case .back: venueAction(.back)
             default: break
@@ -421,7 +438,7 @@ private struct GridMenu: View {
         case .scoring: session.settingsOpen = true
         case .shorter, .longer:
             if page == .setup && mode == .race { laps = RaceFormat.local(timed:timed,amount:laps).adjusted(by:key == .shorter ? -1 : 1).amount }
-        case .difficulty: if page == .setup && mode == .race { cycle($difficulty,1) }
+        case .difficulty: if page == .setup && mode == .race { MobileSetup.cycle($difficulty,1) }
         case .resumeEvent:
             if let site = session.checkpoint?.resumeTrack(features:.mobile) { session.continueMeeting(site) }
         default: break
@@ -434,36 +451,21 @@ private struct GridMenu: View {
             padActive = false
             item.change(step)
         }
-        return HStack(spacing:4) {
-            if item.stepper {
-                Button { activate(-1) } label: {
-                    Image(systemName:"minus").frame(width:48,height:height).background(Color.black.opacity(0.65),in:RacePlate())
-                }.disabled(laps <= RaceFormat.lengths.lowerBound).accessibilityLabel("Shorter race")
-            }
-            if item.stepper {
-                RaceLengthLabel(value:item.value,height:height,active:active)
-                    .accessibilityAdjustableAction { activate($0 == .increment ? 1 : -1) }
+        return Button { activate(1) } label: {
+            if large {
+                GridAction(name:item.label,icon:item.symbol,height:height,detail:item.value,
+                           selected:active,padConfirm:padActive && session.gamepad != nil)
+            } else if index == 0 {
+                RaceOptionLabel(title:item.label,value:item.value,icon:item.symbol,height:height,
+                                active:active,padConfirm:padActive && session.gamepad != nil)
             } else {
-                Button { activate(1) } label: {
-                    if large {
-                        GridAction(name:item.label,icon:item.symbol,height:height,detail:item.value,
-                                   selected:active,padConfirm:padActive && session.gamepad != nil)
-                    } else {
-                        RaceOptionLabel(title:item.label,value:item.value,icon:item.symbol,height:height,
-                                        active:active,padConfirm:padActive && session.gamepad != nil)
-                    }
-                }
-            }
-            if item.stepper {
-                Button { activate(1) } label: {
-                    Image(systemName:"plus").frame(width:48,height:height).background(Color.black.opacity(0.65),in:RacePlate())
-                }.disabled(laps >= RaceFormat.lengths.upperBound).accessibilityLabel("Longer race")
+                SetupValueFace(title:item.label,value:item.value,height:height,focused:active,previous:{ activate(-1) })
             }
         }.buttonStyle(.plain)
     }
 
     private func header(_ tight: Bool) -> some View {
-        MenuMasthead(title:page == .circuits ? title+" / Circuits" : page == .rules ? RaceSetupField.rules.rawValue : title,
+        MenuMasthead(title:page == .circuits ? title+" / Circuits" : title,
                      height:tight ? 44 : 60,back:back)
     }
 
@@ -495,10 +497,7 @@ private struct GridMenu: View {
             SetupBriefing(track:site,size:tight ? 30 : 50,
                           meeting:event ? RaceMeeting.make(preset,rules:rules,opponents:eventGrid.opponents) : nil,
                           preset:preset,format:mode == .race ? RaceFormat.local(timed:timed,amount:laps) : nil)
-            let done = page == .rules
-            let button = Item(done ? "Done" : RaceSetupField.launchTitle(title),done ? "checkmark" : "flag.checkered") { _ in
-                if done { back() } else { start() }
-            }
+            let button = Item(RaceSetupField.launchTitle(title),"flag.checkered") { _ in start() }
             tile(button,index:items.count,active:padActive && session.gamepad != nil && focus == items.count,height:tight ? 46 : 62,large:true)
         }
     }

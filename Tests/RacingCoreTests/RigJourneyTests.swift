@@ -55,12 +55,14 @@ final class RigJourneyTests: XCTestCase {
                 while let id = agenda.popLast() {
                     if !reached.insert(id).inserted { continue }
                     for direction in [SIMD2(-1,0),SIMD2(1,0),SIMD2(0,-1),SIMD2(0,1)] {
+                        // A horizontal press on a value edits it in place.
+                        if direction.x != 0 && id != start && id != second && id != first { continue }
                         s.nav.focus = id
                         s.moveMenuFocus(direction)
                         if let next = s.nav.focus { agenda.append(next) }
                     }
                 }
-                XCTAssertEqual(reached.count,indoor ? 12 : 21,"Garage \(width) indoor \(indoor)")
+                XCTAssertEqual(reached.count,indoor ? 8 : 11,"Garage \(width) indoor \(indoor)")
                 s.nav.focus = start
                 s.activateMenuItem()
                 XCTAssertTrue(s.playing)
@@ -297,5 +299,50 @@ extension RigJourneyTests {
         }
         tap(back:true)
         XCTAssertEqual(s.menu,[.home])
+    }
+}
+
+extension RigJourneyTests {
+    @MainActor func testCustomSettingsSwapInPlaceAndKeepRaceLength() throws {
+        _ = NSApplication.shared
+        let s = Session.mainMenu(storage:nil,features:.shipping)
+        s.chooseMeeting()
+        s.pickTrack(.kart(.hindmarsh))
+        s.enterGarage()
+        s.configureMeeting(preset:.custom,rules:.init())
+        s.raceFormat = .laps(3)
+        let view = NSHostingView(rootView:Dashboard(session:s).frame(width:1000,height:700))
+        view.frame = CGRect(x:0,y:0,width:1000,height:700)
+        func settle() {
+            view.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until:Date(timeIntervalSinceNow:0.06))
+            view.layoutSubtreeIfNeeded()
+        }
+        func move(_ x:Int,_ y:Int) {
+            s.moveMenuFocus(SIMD2(x,y))
+            settle()
+        }
+        settle()
+        let start = try XCTUnwrap(s.nav.focus)
+        for _ in 0..<4 { move(0,-1) }
+        move(1,0)
+        move(1,0)
+        XCTAssertEqual(s.raceFormat,.laps(5))
+        move(0,-1)
+        move(0,-1)
+        let edit = try XCTUnwrap(s.nav.focus)
+        move(1,0)
+        XCTAssertTrue(s.editingRules)
+        XCTAssertEqual(s.nav.focus,edit)
+        move(0,1)
+        move(1,0)
+        XCTAssertEqual(s.meeting?.customRules?.qualifier,.three)
+        move(0,-1)
+        move(-1,0)
+        XCTAssertFalse(s.editingRules)
+        for _ in 0..<6 { move(0,1) }
+        XCTAssertEqual(s.nav.focus,start)
+        XCTAssertEqual(s.raceFormat,.laps(5))
+        XCTAssertEqual(s.meeting?.customRules?.qualifier,.three)
     }
 }

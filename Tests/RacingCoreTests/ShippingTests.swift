@@ -10,7 +10,7 @@ final class ShippingTests: XCTestCase {
         XCTAssertEqual(entries,OfflineCircuits.catalogue)
         XCTAssertEqual(Set(entries.map(\.key)).count,entries.count)
         XCTAssertEqual(Set(entries.flatMap(\.layouts)).count,18)
-        var menu = VenueMenu(entries,layout:"unknown")
+        var menu = VenueMenu(entries,layout:"unknown",filtering:true)
         XCTAssertEqual(menu.filters,[.state,.setting])
         for row in entries {
             menu.send(.preview(row.key))

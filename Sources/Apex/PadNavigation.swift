@@ -29,8 +29,10 @@ struct PadTarget: Equatable {
     let press: () -> Void
     var adjust: ((Int) -> Void)? = nil
     var adjustmentName: String? = nil
+    var cycle: ((Int)->Void)? = nil
+    var cycleValue: String? = nil
     var adjustmentRange: ClosedRange<Float>? = nil
-    static func == (a: Self,b: Self) -> Bool { a.id == b.id && a.row == b.row && a.panel == b.panel && a.current == b.current && a.homeShot == b.homeShot && a.catalogue == b.catalogue && a.listIndex == b.listIndex && a.rect == b.rect && a.preferred == b.preferred && a.primary == b.primary && a.chosenVehicle == b.chosenVehicle && a.adjustmentName == b.adjustmentName && a.adjustmentRange == b.adjustmentRange }
+    static func == (a: Self,b: Self) -> Bool { a.id == b.id && a.cycleValue == b.cycleValue && a.row == b.row && a.panel == b.panel && a.current == b.current && a.homeShot == b.homeShot && a.catalogue == b.catalogue && a.listIndex == b.listIndex && a.rect == b.rect && a.preferred == b.preferred && a.primary == b.primary && a.chosenVehicle == b.chosenVehicle && a.adjustmentName == b.adjustmentName && a.adjustmentRange == b.adjustmentRange }
 }
 struct Targets: PreferenceKey {
     static let defaultValue: [PadTarget] = []
@@ -150,6 +152,11 @@ struct Targets: PreferenceKey {
             return
         }
         guard let base = targets.first(where:{ $0.id == focus }) else { return }
+        if d.x != 0, let cycle = base.cycle {
+            cycle(d.x)
+            feedback?(.browse)
+            return
+        }
         if editing == base.id, d.x != 0, let adjust = base.adjust {
             adjust(d.x)
             feedback?(.browse)
@@ -365,6 +372,14 @@ extension View {
     func padRow(_ name: String) -> some View {
         transformPreference(Targets.self) { items in
             for i in items.indices { items[i].row = name }
+        }
+    }
+    func padCycle(_ value: String, change: @escaping (Int)->Void) -> some View {
+        transformPreference(Targets.self) { items in
+            for i in items.indices {
+                items[i].cycleValue = value
+                items[i].cycle = change
+            }
         }
     }
     func padCurrent(_ selected: Bool) -> some View {

@@ -37,7 +37,6 @@ struct GameMenu: View {
         case .tracks: return "Choose a track"
         case .vehicles: return "Garage"
         case .kartPicker: return "Choose kart"
-        case .kartSetup: return s.selectedVehicle.rawValue+" setup"
         case .settings: return "Settings"
         case .audio: return SettingsCategory.audio.rawValue
         case .display: return SettingsCategory.display.rawValue
@@ -126,7 +125,7 @@ struct GameMenu: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var titledPage: Bool {
-        s.features.electricOnly && [.settings,.audio,.display,.assists,.ghosts,.kartPicker,.kartSetup,.finish].contains(page)
+        s.features.electricOnly && [.settings,.audio,.display,.assists,.ghosts,.kartPicker,.finish].contains(page)
     }
 
     private func header(_ layout: MenuLayout) -> some View {
@@ -145,8 +144,8 @@ struct GameMenu: View {
                 }.font(.system(size:16,weight:.semibold)).lineLimit(1)
             }
             Spacer()
-            if s.nav.showPadHints && !s.nav.wheelHints && s.features.electricOnly && [.tracks,.vehicles,.kartPicker,.kartSetup].contains(page) {
-                Text(page == .tracks ? "← → Circuit    ↑ Options    Ⓐ Select    Ⓑ Back" : "↕ ↔ Move    Ⓐ Select    Ⓑ Back")
+            if s.nav.showPadHints && !s.nav.wheelHints && s.features.electricOnly && [.tracks,.vehicles,.kartPicker].contains(page) {
+                Text(page == .tracks ? "← → Circuit    Ⓐ Select    Ⓑ Back" : "↕ Move    ↔ Change    Ⓐ Select    Ⓑ Back")
                     .font(.system(size:16,weight:.bold)).foregroundStyle(Color.racingCream)
                     .lineLimit(1).minimumScaleFactor(0.75).padding(.horizontal,16).padding(.vertical,8)
                     .background(.black.opacity(0.75),in:RacePlate())
@@ -200,11 +199,8 @@ struct GameMenu: View {
                 VStack(alignment:.leading,spacing:13) {
                     menuRow("Electric","Selected","checkmark.circle.fill") { s.menuBack() }
                         .padPreferred().frame(width:300)
-                    if s.features.electricOnly {
-                        modeTile("Kart setup","wrench.and.screwdriver",63) { s.menu.append(.kartSetup) }.frame(width:275)
-                    } else { machine(layout) }
+                    if !s.features.electricOnly { machine(layout) }
                 }
-            case .kartSetup: kartSettings.padPanel()
             case .pause:
                 if s.features.electricOnly { pitBoard } else { eventMenu }
             case .sessionInfo:
@@ -315,7 +311,7 @@ struct GameMenu: View {
                     let fraction: CGFloat = circuit.kartLayout == nil ? 0.50 : 0.68
                     let width = min(space.size.width,max(370,space.size.width*fraction))
                     if circuit.deckRoute != nil {
-                        DeckPreview(track:circuit,still:preview || reduceMotion)
+                        CircuitShowcase(circuit:circuit,still:preview || reduceMotion)
                     } else if circuit.venue.isIndoor && !preview && !reduceMotion {
                         SpinningCircuit(track:circuit)
                     } else {
@@ -337,18 +333,7 @@ struct GameMenu: View {
         return VStack(spacing:10) {
             HStack(spacing:12) {
                 VStack(alignment:.leading,spacing:10) {
-                    let menu = s.offlineMenu
-                    HStack(spacing:4) {
-                        ForEach(menu.filters,id:\.self) { f in
-                            Button { s.cycleOfflineFilter(f) } label: {
-                                VenueFilterLabel(filter:f,value:menu.choices[f],focused:false,size:14)
-                            }.catalogueTarget(.facet(NationalFacet(rawValue:f.rawValue.capitalized)!))
-                        }
-                    }
                     circuitDetails(circuit)
-                    if circuit.deckRoute != nil {
-                        DeckPreview.legendView.padding(.top,8)
-                    }
                 }.frame(width:335,alignment:.leading)
                 CircuitShowcase(circuit:circuit,still:preview || reduceMotion)
             }.frame(maxWidth:.infinity,maxHeight:.infinity)
@@ -597,89 +582,50 @@ struct GameMenu: View {
         }
     }
 
-    private var kartSettings: some View {
-        let kart = s.selectedVehicle
-        func adjust(_ title: String,_ key: WritableKeyPath<KartSetup,Int>,_ range: ClosedRange<Int>,_ step: Int,_ unit: String,offset: Int = 0) -> some View {
-            let value = s.selectedSetup[keyPath:key]
-            func change(_ amount: Int) {
-                var setup = s.selectedSetup
-                setup[keyPath:key] = min(range.upperBound,max(range.lowerBound,value+amount))
-                s.setKartSetup(setup)
-            }
-            return HStack {
-                Text(title).font(.headline)
-                Spacer()
-                Button { change(-step) } label: { Image(systemName:"minus").frame(width:40,height:34) }.disabled(value <= range.lowerBound)
-                    .accessibilityLabel("Decrease "+title)
-                Text("\(value+offset) "+unit).monospacedDigit().frame(width:85)
-                Button { change(step) } label: { Image(systemName:"plus").frame(width:40,height:34) }.disabled(value >= range.upperBound)
-                    .accessibilityLabel("Increase "+title)
-            }.padRow(title)
-        }
-        return VStack(alignment:.leading,spacing:12) {
-            adjust("Driver mass",\.driverKg,40...140,5,"kg")
-            adjust("Ballast",\.ballastKg,0...25,1,"kg")
-            if kart != .electric { adjust("Fuel load",\.fuelLitres,1...8,1,"L") }
-            adjust("Rear brake pressure",\.brakePercent,60...100,5,"%")
-            if kart == .two {
-                adjust("Rear sprocket",\.rearTeethChange,-6...6,1,"teeth",offset:s.previewCircuit.sprintRearTeeth)
-                Text("More teeth shorten the gearing for stronger drive and a lower rev-limited top speed.").foregroundStyle(Color.muted)
-            } else if kart == .electric {
-                options("Power",ElectricPower.allCases,selected:s.electricPower,label:{ $0.rawValue }) { s.electricPower = $0 }
-            }
-            next("Done") { s.prepareVehicle(kart); s.menuBack() }.padPrimary()
-        }.padding(20).frame(maxWidth:520).background(Color.panel,in:RoundedRectangle(cornerRadius:12))
-    }
-
-    // A stable column grid avoids moving the next D-pad target as ticks
-    // appear. Keep rows aligned even with mixed labels and race formats.
     private func garageChoices<T: Hashable>(_ title: String,_ choices: [T],_ selection: T,
                                            _ layout: MenuLayout, label: @escaping (T)->String,
                                            choose: @escaping (T)->Void) -> some View {
-        let compact = layout.compact
-        return HStack(spacing:6) {
-            Text(title).foregroundStyle(Color.muted).frame(width:compact ? 76 : 96,alignment:.leading)
-            ForEach(choices,id:\.self) { value in
-                let on = selection == value
-                Button { choose(value) } label: {
-                    SettingChoice(text:label(value),selected:on,compact:compact)
-                }.environment(\.racingTile,true)
-                .padCurrent(on)
-                .accessibilityLabel(title+", "+label(value))
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }.font(.system(size:compact ? 15 : 17,weight:.semibold))
-         .accessibilityElement(children:.contain).padRow(title)
+        setupRow(title,label(selection),layout) { step in
+            let index = choices.firstIndex(of:selection) ?? 0
+            choose(choices[MenuFocus.move(index,by:step,count:choices.count)])
+        }
+    }
+
+    private func setupRow(_ title:String,_ value:String,_ layout:MenuLayout,
+                          change:@escaping (Int)->Void) -> some View {
+        let custom = s.meeting?.preset == .custom
+        let height:CGFloat = custom ? (layout.compact ? 49 : 57) : (layout.compact ? 53 : 62)
+        return Button { change(1) } label: {
+            SetupPlate(title:title,value:value,height:height,previous:{ change(-1) })
+        }.environment(\.racingTile,true).padCycle(value,change:change).padRow(title)
+         .accessibilityLabel(title).accessibilityValue(value)
+         .accessibilityAdjustableAction { change($0 == .increment ? 1 : -1) }
     }
 
     private func startingGrid(_ layout: MenuLayout) -> some View {
-        let compact = layout.compact
-        return VStack(alignment:.leading,spacing:compact ? 8 : 11) {
-            ForEach(RaceSetupField.rows(event:s.meeting?.preset,inlineRules:true),id:\.self) { field in
+        return VStack(alignment:.leading,spacing:3) {
+            ForEach(RaceSetupField.rows(event:s.meeting?.preset,editingRules:s.editingRules),id:\.self) { field in
                 switch field {
                 case .preset:
                     garageChoices(field.rawValue,RaceMeeting.Preset.allCases,s.meeting?.preset ?? .initial,layout,label:{ $0.rawValue }) {
                         s.configureMeeting(preset:$0)
                     }
-                case .rules: EmptyView() // The adjacent meeting board owns these controls.
+                case .rules:
+                    setupRow(field.rawValue,RaceSetupField.groupLabel(s.editingRules),layout) { _ in s.editingRules.toggle() }
+                    if s.editingRules, let rules = s.meeting?.customRules {
+                        ForEach(RaceMeeting.Rules.Field.allCases,id:\.self) { key in
+                            let row = rules.choices(key)
+                            setupRow(key.rawValue,row.titles[row.selected],layout) { step in
+                                s.configureMeeting(preset:.custom,rules:row.step(step))
+                            }
+                        }
+                    }
                 case .format:
                     garageChoices(field.rawValue,[false,true],s.raceFormat.timed,layout,label:RaceFormat.modeLabel) {
                         s.raceFormat = s.raceFormat.selecting(timed:$0)
                     }
                 case .length:
-                    HStack(spacing:6) {
-                        Text(field.rawValue).foregroundStyle(Color.muted).frame(width:compact ? 76 : 96,alignment:.leading)
-                        Button { changeDistance(-1) } label: {
-                            Image(systemName:"minus").frame(width:48,height:compact ? 37 : 43).background(Color.panel)
-                        }.disabled(s.raceFormat.amount <= RaceFormat.lengths.lowerBound).accessibilityLabel("Shorter race")
-                        Text(s.raceFormat.label).monospacedDigit().frame(maxWidth:.infinity).lineLimit(1).minimumScaleFactor(0.8)
-                        Button { changeDistance(1) } label: {
-                            Image(systemName:"plus").frame(width:48,height:compact ? 37 : 43).background(Color.panel)
-                        }.disabled(s.raceFormat.amount >= RaceFormat.lengths.upperBound).accessibilityLabel("Longer race")
-                    }.font(.system(size:compact ? 15 : 17,weight:.semibold)).padRow(field.rawValue)
-                    if s.raceFormat.timed {
-                        Text(RaceFormat.timedHint).font(.system(size:compact ? 14 : 16)).foregroundStyle(Color.muted)
-                    }
+                    setupRow(field.rawValue,s.raceFormat.label,layout,change:changeDistance)
                 case .skill:
                     if s.eventMode == .race {
                         garageChoices(field.rawValue,RaceDifficulty.allCases,s.raceDifficulty,layout,label:{ $0.rawValue }) { s.raceDifficulty = $0 }
@@ -721,11 +667,6 @@ struct GameMenu: View {
                                 .font(.system(size:compact ? 30 : 38,weight:.bold).monospacedDigit())
                             Text(units.rawValue+" limit").font(.system(size:compact ? 15 : 18,weight:.semibold))
                         }.foregroundStyle(Color.acid).padding(.top,compact ? 6 : 14)
-                        Button { s.menu.append(.kartSetup) } label: {
-                            Label("Kart setup",systemImage:"wrench.and.screwdriver")
-                                .font(.system(size:compact ? 15 : 17,weight:.bold))
-                                .padding(.horizontal,16).frame(height:42).background(Color.panel)
-                        }.padding(.top,compact ? 10 : 18)
                     }
                 }.frame(width:compact ? 225 : 290,alignment:.leading).padding(.leading,compact ? 18 : 28)
             }.clipped()
@@ -735,19 +676,6 @@ struct GameMenu: View {
         let small = layout.compact
         return VStack(alignment:.leading,spacing:small ? 9 : 14) {
             EventSchedule(meeting:meeting,format:s.raceFormat,size:small ? 16 : 19)
-            if let rules = meeting.customRules {
-                ForEach(RaceMeeting.Rules.Field.allCases,id:\.self) { field in
-                    let row = rules.choices(field)
-                    // Keep long option lists readable and give each line its own focus group.
-                    let width = row.titles.count > 4 ? 3 : 4
-                    ForEach(Array(stride(from:0,to:row.titles.count,by:width)),id:\.self) { start in
-                        let indices = Array(row.titles.indices.dropFirst(start).prefix(width))
-                        garageChoices(start == 0 ? field.rawValue : "Time",indices,row.selected,layout,label:{ row.titles[$0] }) {
-                            s.configureMeeting(preset:.custom,rules:row.drafts[$0])
-                        }
-                    }
-                }
-            }
             Text(meeting.customRules?.summary ?? meeting.preset?.rule ?? "")
                 .font(.system(size:small ? 15 : 17,weight:.semibold)).fixedSize(horizontal:false,vertical:true)
             if meeting.preset != .grandPrix {
@@ -759,9 +687,8 @@ struct GameMenu: View {
 
     private func raceSetup(_ layout: MenuLayout) -> some View {
         HStack(spacing:layout.compact ? 24 : 36) {
-            VStack(alignment:.leading,spacing:s.meeting != nil ? (layout.compact ? 9 : 14) : (layout.compact ? 14 : 20)) {
-                SetupVenueHeading(track:s.eventTrack,size:layout.compact ? 30 : 38)
-                menuRow("Kart setup",s.selectedVehicle.rawValue,"wrench.and.screwdriver.fill") { s.menu.append(.kartSetup) }
+            VStack(alignment:.leading,spacing:3) {
+                SetupVenueHeading(track:s.eventTrack,size:layout.compact ? 30 : 38).padding(.bottom,8)
                 if s.eventMode == .race {
                     startingGrid(layout)
                 } else if s.eventMode == .trial {
@@ -770,7 +697,7 @@ struct GameMenu: View {
                 garageChoices("Lights",[false,true],s.nightLighting,layout,label:{ $0 ? "Night" : "Standard" }) {
                     s.nightLighting = $0
                 }
-                modeTile(RaceSetupField.launchTitle(s.modeTitle),"flag.checkered",66) { s.startEvent() }
+                modeTile(RaceSetupField.launchTitle(s.modeTitle),"flag.checkered",layout.compact ? 52 : 62) { s.startEvent() }
                     .padPrimary().padPreferred()
             }.frame(width:layout.compact ? 395 : 460).padPanel()
             Spacer()
@@ -1079,5 +1006,15 @@ struct GameMenu: View {
                 RaceClassification(session:s)
             }
         }
+    }
+}
+
+private struct SetupPlate: View {
+    @Environment(\.racingFocus) private var focused
+    let title,value:String
+    let height:CGFloat
+    let previous:()->Void
+    var body: some View {
+        SetupValueFace(title:title,value:value,height:height,focused:focused,previous:previous)
     }
 }

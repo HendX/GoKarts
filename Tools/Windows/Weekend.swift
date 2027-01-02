@@ -2,7 +2,7 @@ import Foundation
 
 /// Host-independent actions. All routes use the same SoloRun as the Apple local game.
 final class Weekend {
-    enum Page: Equatable { case home, venues, garage, setup, rules, settings, section(SettingsCategory), driving, pause, results, standings }
+    enum Page: Equatable { case home, venues, garage, setup, settings, section(SettingsCategory), driving, pause, results, standings }
     enum Mode: String, CaseIterable { case trial = "Time Trial", quick = "Quick Race", event = "Race Event" }
     enum Action { case up, down, left, right, confirm, back, camera, restart }
     enum Item: String {
@@ -90,7 +90,6 @@ final class Weekend {
             return row.action.title(in:beforeRound)
         }
         if item == .points && run.qualifying { return "Starting grid" }
-        if item == .back && page == .rules { return "Done" }
         if item == .start { return RaceSetupField.launchTitle(mode.rawValue) }
         return RaceSetupField.allCases.first { Self.item($0) == item }?.rawValue ?? item.rawValue
     }
@@ -273,6 +272,7 @@ final class Weekend {
     private(set) var response = StickResponse.low
     var timed = false, chase = false, hud = true, mph = false, volume = 8
     var preset = RaceMeeting.Preset.initial
+    var editingRules = false
     var rules = RaceMeeting.Rules()
     var plan: RaceMeeting { .make(preset,rules:rules,opponents:QuickGrid.allCases[grid].opponents) }
     var meeting: RaceMeeting?
@@ -338,7 +338,7 @@ final class Weekend {
     var mixer = EffectsMixer()
     var settingsParent = Page.home
     var previewSeconds:Float = 0
-    var preview: Bool { page == .venues || page == .home || page == .setup || page == .rules || (inSettings && settingsParent == .home) }
+    var preview: Bool { page == .venues || page == .home || page == .setup || (inSettings && settingsParent == .home) }
     var cameraMode: Int32 { page == .garage ? (cockpit ? 4:3) : preview || page == .standings || page == .results ? 2 : chase ? 1 : 0 }
     var visiblePose: Pose {
         if page == .garage {
@@ -388,9 +388,10 @@ final class Weekend {
         case .setup:
             let picker: [Item] = browser.entries.isEmpty ? [] : [.circuit]
             if mode == .trial { return picker + [.traffic,.start,.back] }
-            let rows = RaceSetupField.rows(event:mode == .event ? preset : nil).map(Self.item)
+            let rows = RaceSetupField.rows(event:mode == .event ? preset : nil,editingRules:editingRules).flatMap { field in
+                field == .rules && editingRules ? [.rules] + RaceMeeting.Rules.Field.allCases.map(Self.option) : [Self.item(field)]
+            }
             return picker + rows + [.start,.back]
-        case .rules: return RaceMeeting.Rules.Field.allCases.map(Self.option) + [.back]
         case .settings: return Self.sections.map(\.item) + [.back]
         case .section(.controls): return [.steering,.back]
         case .section(.display): return [.camera,.hud,.units,.back]
@@ -408,7 +409,6 @@ final class Weekend {
         case .venues: return mode.rawValue+"  /  Circuits"
         case .garage: return editing ? Item.details.rawValue : "Garage"
         case .setup: return mode.rawValue
-        case .rules: return RaceSetupField.rules.rawValue
         case .settings: return "Settings"
         case .section(let category): return category.rawValue
         case .pause: return "Paused"
@@ -432,6 +432,7 @@ final class Weekend {
             let values = rules.choices(field)
             return values.titles[values.selected]
         }
+        if item == .rules { return RaceSetupField.groupLabel(editingRules) }
         if item == .preset { return preset.rawValue }
         if let key = channel(item) { return String(Int((mixer.mix[keyPath:key]*100).rounded()))+"%" }
         switch item {
@@ -534,9 +535,6 @@ final class Weekend {
                 else { show(.pause,Self.pauseItems.firstIndex(of:.settings) ?? 0) }
             case .pause: show(.driving)
             case .garage: requestExit()
-            case .rules:
-                show(.setup)
-                focus = items.firstIndex(of:.rules) ?? 0
             case .setup:
                 if browser.entries.isEmpty { home() }
                 else {
@@ -614,10 +612,11 @@ final class Weekend {
             equipDraft()
         case .settings: settingsParent = page; show(.settings)
         case .preset:
+            editingRules = false
             let options = RaceMeeting.Preset.allCases
             preset = options[((options.firstIndex(of:preset) ?? 0)+options.count+step)%options.count]
             storage?.set(preset.rawValue,forKey:"event.preset.v1")
-        case .rules: show(.rules)
+        case .rules: editingRules.toggle()
         case .qualifier,.second,.scoring,.finale:
             guard let field = ruleField(item) else { return }
             rules = rules.choices(field).step(step)

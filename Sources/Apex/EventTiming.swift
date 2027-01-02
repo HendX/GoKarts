@@ -205,11 +205,8 @@ struct RaceEntry {
 /// Presentation order shared by native and portable race configuration.
 /// A new session is ready to launch. Returning from a picker keeps
 /// focus on its opener, including when the layout row has appeared.
-enum SetupFocus {
-    case circuit, launch, rules, firstRule
-    static func returning(fromRules:Bool, editing:Bool, canDrive:Bool) -> Self {
-        fromRules ? .rules : landing(editing:editing,canDrive:canDrive)
-    }
+enum SetupFocus: Hashable {
+    case circuit, launch, choice(Int)
     static func landing(editing: Bool, canDrive: Bool = true) -> Self {
         editing || !canDrive ? .circuit : .launch
     }
@@ -231,15 +228,18 @@ enum MenuFocus {
 enum RaceSetupField: String, CaseIterable {
     static func launchTitle(_ mode: String) -> String { "Start "+mode.lowercased() }
 
-    case preset = "Event", rules = "Event rules"
+    case preset = "Event type", rules = "Edit"
     case format = "Race", length = "Length", skill = "AI skill", grid = "Grid"
 
-    static func rows(event: RaceMeeting.Preset?, inlineRules: Bool = false) -> [Self] {
+    static func groupLabel(_ rules: Bool) -> String { rules ? "Event rules" : "Race settings" }
+
+    // Keep the switch in place while replacing the rows below it.
+    static func rows(event: RaceMeeting.Preset?, editingRules: Bool = false) -> [Self] {
         allCases.filter { field in
             switch field {
             case .preset: return event != nil
-            case .rules: return event == .custom && !inlineRules
-            default: return true
+            case .rules: return event == .custom
+            default: return event != .custom || !editingRules
             }
         }
     }
@@ -872,5 +872,33 @@ enum LapSelection {
     static func moving(_ index:Int, by step:Int, count:Int) -> Int {
         guard count > 0 else { return 0 }
         return (index % count + count + step % count) % count
+    }
+}
+
+/// A constant station count matches the portable outline. Keep elevation
+/// separate from sector hue and group adjacent strokes for the rotating map.
+struct MapRelief {
+    static let count = 192
+    struct Band {
+        let start, end, level: Int
+        var sector: Int { start * 3 / MapRelief.count }
+        var brightness: Float { 0.52 + 0.48 * Float(level) / 12 }
+    }
+    let bands: [Band]
+    init?(_ track: Circuit) {
+        guard track.deckRoute != nil || track.venueTerrain != nil else { return nil }
+        let heights = (0..<Self.count).map { i -> Float in
+            let s = track.length * Float(i) / Float(Self.count)
+            return track.height(at:track.section(s).point,station:s)
+        }
+        guard let low = heights.min(), let high = heights.max(), high-low > 1 else { return nil }
+        let levels = heights.map { Int((12 * ($0-low)/(high-low)).rounded()) }
+        var groups = [Band]()
+        var first = 0
+        for i in 1...Self.count where i % (Self.count/3) == 0 || levels[i] != levels[first] {
+            groups.append(Band(start:first,end:i,level:levels[first]))
+            first = i
+        }
+        bands = groups.sorted { $0.level < $1.level }
     }
 }

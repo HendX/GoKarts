@@ -72,7 +72,7 @@ enum GameMode: String, CaseIterable, Codable {
     case trial = "Time Trial", race = "Race", duel = "Two-player race", online = "Online race", practice = "Practice"
     var isRace: Bool { self == .race || self == .duel || self == .online }
 }
-enum GamePage { case home, online, tracks, clubRecords, vehicles, kartPicker, kartSetup, pause, settings, audio, display, assists, ghosts, sessionInfo, finish }
+enum GamePage { case home, online, tracks, clubRecords, vehicles, kartPicker, pause, settings, audio, display, assists, ghosts, sessionInfo, finish }
 
 extension WorldCircuit {
     var localRoutes: [WorldCircuit] {
@@ -581,7 +581,7 @@ extension Session {
                 // Back should never erase a multi-round event by itself.
                 selectedEventAction = .exit
             } else { leaveEvent() }
-        case .sessionInfo,.settings,.audio,.display,.assists,.ghosts,.tracks,.clubRecords,.vehicles,.kartPicker,.kartSetup: menu.removeLast()
+        case .sessionInfo,.settings,.audio,.display,.assists,.ghosts,.tracks,.clubRecords,.vehicles,.kartPicker: menu.removeLast()
         case .home,.none: break
         }
     }
@@ -607,6 +607,7 @@ extension Session {
     func configureMeeting(final: Bool) { configureMeeting(preset:final ? .cup : .sprint) }
 
     func configureMeeting(preset: RaceMeeting.Preset, rules: RaceMeeting.Rules? = nil) {
+        if rules == nil { editingRules = false }
         guard eventMode == .race, menu.contains(.tracks) else { return }
         let key = "apex.eventRules.v1"
         let saved = trial.storage?.data(forKey:key).flatMap { try? PropertyListDecoder().decode(RaceMeeting.Rules.self,from:$0) }

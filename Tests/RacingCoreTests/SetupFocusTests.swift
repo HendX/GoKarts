@@ -33,7 +33,7 @@ extension SetupFocusTests {
         for preset in RaceMeeting.Preset.allCases {
             let first: [RaceSetupField] = preset == .custom ? [.preset,.rules] : [.preset]
             XCTAssertEqual(RaceSetupField.rows(event:preset),first+common)
-            XCTAssertEqual(RaceSetupField.rows(event:preset,inlineRules:true),[.preset]+common)
+            XCTAssertEqual(RaceSetupField.rows(event:preset,editingRules:true),preset == .custom ? first : first+common)
         }
     }
 
@@ -58,10 +58,23 @@ extension SetupFocusTests {
         }
         for editing in [true,false] {
             for connected in [true,false] {
-                XCTAssertEqual(SetupFocus.returning(fromRules:true,editing:editing,canDrive:connected),.rules)
-                XCTAssertEqual(SetupFocus.returning(fromRules:false,editing:editing,canDrive:connected),
+                XCTAssertEqual(SetupFocus.landing(editing:editing,canDrive:connected),
                                connected && !editing ? .launch : .circuit)
             }
+        }
+    }
+}
+
+extension SetupFocusTests {
+    func testElevatedPreviewPreservesAllSectorBoundaries() throws {
+        let site = EventTrack.deck(.driftCity)
+        let relief = try XCTUnwrap(MapRelief(site.circuit(reverse:false,terrain:nil)))
+        XCTAssertEqual(relief.bands.first?.level,0)
+        XCTAssertEqual(relief.bands.last?.level,12)
+        for sector in 0..<3 {
+            let width = MapRelief.count/3
+            let samples = relief.bands.filter { $0.sector == sector }.flatMap { Array($0.start..<$0.end) }
+            XCTAssertEqual(samples.sorted(),Array((sector*width)..<((sector+1)*width)))
         }
     }
 }

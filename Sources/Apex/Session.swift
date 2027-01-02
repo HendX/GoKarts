@@ -102,6 +102,7 @@ enum Channel: String, CaseIterable {
     var raceDifficulty = RaceDifficulty.sport {
         didSet { trial.storage?.set(raceDifficulty.rawValue,forKey:"apex.raceDifficulty") }
     }
+    var editingRules = false
     var meeting: RaceMeeting?
     var flagTime: Float?
     var fieldSeed: UInt64 = 1

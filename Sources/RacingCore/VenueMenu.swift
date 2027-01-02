@@ -40,12 +40,14 @@ public struct VenueMenu {
     public private(set) var choices: [Filter:String] = [:]
     private var remembered: [String:String] = [:]
 
-    public init(_ entries: [VenueEntry], layout: String, choices: [Filter:String] = [:]) {
+    private let filtering: Bool
+    public init(_ entries: [VenueEntry], layout: String, choices: [Filter:String] = [:], filtering: Bool = false) {
+        self.filtering = filtering
         self.entries = entries
         let selected = entries.first { $0.layouts.contains(layout) }
         preview = selected?.key ?? entries.first?.key ?? ""
         if let selected { remembered[selected.key] = layout }
-        self.choices = choices
+        self.choices = filtering ? choices : [:]
         if !visible.contains(where:{ $0.key == preview }) {
             if let first = visible.first { preview = first.key }
             else { self.choices = [:] }
@@ -83,7 +85,8 @@ public struct VenueMenu {
     }
     public var visible: [VenueEntry] { entries.filter { matches($0) } }
     public var filters: [Filter] {
-        Filter.allCases.filter { f in Set(entries.flatMap { $0.values(f) }).count > 1 }
+        guard filtering else { return [] }
+        return Filter.allCases.filter { f in Set(entries.flatMap { $0.values(f) }).count > 1 }
     }
     public func options(_ f: Filter) -> [String] {
         Set(entries.filter { matches($0,except:f) }.flatMap { $0.values(f) }).sorted()
@@ -121,7 +124,7 @@ public struct VenueMenu {
                 filter = nil
             } else if y < 0 {
                 if filter == nil && !choosingLayout && layouts.count > 1 { choosingLayout = true }
-                else { filter = filter ?? filters.first; choosingLayout = false }
+                else if let first = filters.first { filter = filter ?? first; choosingLayout = false }
             } else if choosingLayout {
                 if let layout, let i = layouts.firstIndex(of:layout), layouts.indices.contains(i+x) {
                     remembered[preview] = layouts[i+x]

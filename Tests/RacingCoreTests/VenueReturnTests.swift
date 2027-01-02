@@ -3,7 +3,7 @@ import RacingCore
 @testable import Apex
 
 final class VenueReturnTests: XCTestCase {
-    func testAlternateAndFilterSurviveSetup() throws {
+    func testAlternateSurvivesSetupWithoutFilterTargets() throws {
         var menu = OfflineCircuits.menu(.kart(.hindmarsh))
         let home = try XCTUnwrap(menu.layout)
         let venue = EventTrack.world(.moorePark).siteName
@@ -13,11 +13,11 @@ final class VenueReturnTests: XCTestCase {
         let alternate = try XCTUnwrap(menu.layouts.dropFirst().first)
         XCTAssertEqual(menu.send(.confirm),.select(alternate))
         menu.send(.move(0,-1))
-        for _ in menu.options(.state) where menu.choices[.state] != "NSW" {
-            menu.send(.confirm)
-        }
+        XCTAssertTrue(menu.filters.isEmpty)
+        XCTAssertTrue(menu.choosingLayout)
+        menu.send(.cycle(.state,1))
         menu.restore(layout:alternate)
-        XCTAssertEqual(menu.choices[.state],"NSW")
+        XCTAssertTrue(menu.choices.isEmpty)
         XCTAssertNil(menu.filter)
         XCTAssertFalse(menu.choosingLayout)
         XCTAssertEqual(menu.send(.confirm),.select(alternate))
@@ -50,7 +50,7 @@ extension VenueReturnTests {
         menu.send(.move(1,0))
         XCTAssertEqual(menu.layoutOptions.map(\.title),["Main 2024","Infield","Sprint"])
         XCTAssertEqual(menu.layoutOptions.filter(\.focused).map(\.title),["Infield"])
-        menu.send(.move(0,-1))
+        menu.send(.move(0,1))
         XCTAssertFalse(menu.layoutOptions.contains(where:\.focused))
         XCTAssertEqual(menu.layoutOptions.filter(\.selected).map(\.title),["Infield"])
     }

@@ -93,13 +93,12 @@ struct GridMenu: View {
     @FocusState private var homeFocus: HomeItem?
     @FocusState private var setupFocus: SetupFocus?
     @State private var editingCircuit = false
-    private enum Screen { case home, setup, rules, circuits }
+    private enum Screen { case home, setup, circuits }
     private enum HomeItem: Hashable { case mode(Mode), resume, studio, settings }
     private enum Mode: String, CaseIterable { case trial = "Time Trial", race = "Quick Race", event = "Race Event" }
     private static let library = OfflineCircuits.library
     @State private var browser = OfflineCircuits.menu(.kart(.hindmarsh))
-    private var layouts: [EventTrack] { OfflineCircuits.layouts(for:track) }
-    private var layoutName: String { OfflineCircuits.layoutName(track) }
+    @State private var editingRules = false
     private var track: EventTrack { Self.library.first { $0.name == saved } ?? .kart(.hindmarsh) }
     private var rules: RaceMeeting.Rules { editor.rules }
     private var event: RaceMeeting { .make(preset,rules:rules,opponents:eventGrid.opponents) }
@@ -119,7 +118,6 @@ struct GridMenu: View {
         case .circuits:
             if editingCircuit { screen = .setup }
             else { screen = .home; homeFocus = .mode(selected) }
-        case .rules: screen = .setup
         case .setup: editingCircuit = false; browser.restore(layout:track.name); screen = .circuits
         }
     }
@@ -160,62 +158,32 @@ struct GridMenu: View {
     }
 
     @ViewBuilder private var actions: some View {
-        switch screen {
-        case .home, .circuits: EmptyView()
-        case .rules:
-            ForEach(RaceMeeting.Rules.Field.allCases,id:\.self) { field in
-                let row = rules.choices(field)
-                let button = TVAction(title:field.rawValue,value:row.titles[row.selected]) { editor.adjust(field,by:1) }
-                if field == RaceMeeting.Rules.Field.allCases.first {
-                    button.focused($setupFocus,equals:.firstRule)
-                } else { button }
-            }
-        case .setup:
-            TVAction(title:"Circuit",value:track.venueTitle) { editingCircuit = true; browser.restore(layout:track.name); screen = .circuits }
-                .focused($setupFocus,equals:.circuit)
-            if layouts.count > 1 {
-                TVAction(title:"Layout",value:layoutName) {
-                    let options = layouts
-                    saved = options[((options.firstIndex(of:track) ?? 0)+1)%options.count].name
+        let list = MobileSetup(session:session,track:track,event:selected == .event,mode:selected == .trial ? .trial : .race,name:$saved,preset:$preset,
+                    timed:$timed,laps:$laps,difficulty:$difficulty,eventGrid:$eventGrid,quickGrid:$quickGrid,
+                    traffic:$traffic,editingRules:$editingRules,editor:editor) {
+            editingCircuit = true
+            browser.restore(layout:track.name)
+            screen = .circuits
+        }.rows
+        ForEach(list.indices,id:\.self) { i in
+            let item = list[i]
+            let id: SetupFocus = i == 0 ? .circuit : .choice(i)
+            Button { item.change(1) } label: {
+                if i == 0 {
+                    RaceOptionLabel(title:item.label,value:item.value,icon:item.symbol,height:78,
+                                    active:setupFocus == id,padConfirm:false)
+                } else {
+                    SetupValueFace(title:item.label,value:item.value,height:78,focused:setupFocus == id)
                 }
-            }
-            if selected != .trial {
-                let format = RaceFormat.local(timed:timed,amount:laps)
-                ForEach(RaceSetupField.rows(event:selected == .event ? preset : nil),id:\.self) { field in
-                    switch field {
-                    case .preset:
-                        TVAction(title:field.rawValue,value:preset.rawValue) { preset = preset.nextOption }
-                    case .rules:
-                        TVAction(title:field.rawValue) { screen = .rules }.focused($setupFocus,equals:.rules)
-                    case .format:
-                        TVAction(title:field.rawValue,value:RaceFormat.modeLabel(timed)) {
-                            let next = format.selecting(timed:!timed)
-                            timed = next.timed
-                            laps = next.amount
-                        }
-                    case .length:
-                        HStack {
-                            TVAction(title:"Shorter race",stepIcon:"minus") { laps = format.adjusted(by:-1).amount }
-                                .frame(width:144).disabled(laps <= RaceFormat.lengths.lowerBound)
-                                .accessibilityLabel("Shorter race")
-                            RaceLengthLabel(value:format.label,height:78)
-                            TVAction(title:"Longer race",stepIcon:"plus") { laps = format.adjusted(by:1).amount }
-                                .frame(width:144).disabled(laps >= RaceFormat.lengths.upperBound)
-                                .accessibilityLabel("Longer race")
-                        }
-                    case .skill:
-                        TVAction(title:field.rawValue,value:difficulty.rawValue) { difficulty = difficulty.nextOption }
-                    case .grid:
-                        TVAction(title:field.rawValue,value:(selected == .event ? eventGrid : quickGrid).label) {
-                            if selected == .event { eventGrid = eventGrid.nextOption }
-                            else { quickGrid = quickGrid.nextOption }
-                        }
+            }.buttonStyle(TVPlateStyle()).focusEffectDisabled().focused($setupFocus,equals:id)
+                .onMoveCommand { direction in
+                    switch direction {
+                    case .left, .right: if i > 0 { item.change(direction == .left ? -1 : 1) }
+                    case .up: setupFocus = i <= 1 ? .circuit : .choice(i-1)
+                    case .down: setupFocus = i+1 < list.count ? .choice(i+1) : session.canDrive ? .launch : id
+                    default: break
                     }
                 }
-            } else {
-                TVAction(title:"Traffic",value:traffic.label) { traffic = traffic.nextOption }
-            }
-            TVAction(title:"Lights",value:session.nightLighting ? "Night" : "Standard") { session.toggleLights(trial:selected == .trial) }
         }
     }
 
@@ -223,15 +191,14 @@ struct GridMenu: View {
     private var setup: some View {
         HStack(spacing:94) {
             VStack(alignment:.leading,spacing:15) {
-                MenuMasthead(title:screen == .rules ? RaceSetupField.rules.rawValue : selected.rawValue,height:114)
+                MenuMasthead(title:selected.rawValue,height:114)
                 ScrollView(.vertical,showsIndicators:false) {
                     VStack(spacing:12) { actions }.padding(.vertical,6)
                         .onGeometryChange(for:CGFloat.self) { $0.size.height } action: { optionHeight = $0 }
                 }.scrollBounceBehavior(.basedOnSize)
                     .frame(maxHeight:optionHeight)
                 // Keep the primary action reachable while the options scroll.
-                if screen == .rules { TVAction(title:"Done",action:back) }
-                else {
+                Group {
                     TVAction(title:RaceSetupField.launchTitle(selected.rawValue)) {
                         session.start(track,mode:selected == .trial ? .trial : .race,laps:laps,difficulty:difficulty,
                                       event:selected == .event,preset:preset,rules:rules,timed:timed,eventGrid:eventGrid)
@@ -270,7 +237,7 @@ struct GridMenu: View {
                 case .circuits:
                     VenueScreen(menu:browser,mode:selected.rawValue,inset:36,safe:EdgeInsets(),direct:false,send:venueAction)
                         .remoteSurface(confirm:{ venueAction(.confirm) },move:{ venueAction(.move($0,$1)) })
-                case .setup, .rules: setup
+                case .setup: setup
                 }
             }
         }.frame(maxWidth:.infinity,maxHeight:.infinity)
@@ -285,11 +252,10 @@ struct GridMenu: View {
                 editingCircuit = true
             }
         }
-        .onChange(of:screen) { previous,current in
+        .onChange(of:screen) { _,current in
             switch current {
-            case .rules: setupFocus = .firstRule
             case .setup:
-                setupFocus = .returning(fromRules:previous == .rules,editing:editingCircuit,canDrive:session.canDrive)
+                setupFocus = .landing(editing:editingCircuit,canDrive:session.canDrive)
             default: break
             }
         }

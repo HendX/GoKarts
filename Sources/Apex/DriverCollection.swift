@@ -1866,3 +1866,29 @@ struct StudioDisplay: UIViewRepresentable {
     }
 }
 #endif
+
+struct SetupValueFace: View {
+    let title,value:String
+    let height:CGFloat
+    let focused:Bool
+    var previous:(()->Void)? = nil
+
+    var body: some View {
+        HStack(spacing:0) {
+            Text(title)
+            Spacer(minLength:4)
+            if let previous {
+                Button(action:previous) {
+                Image(systemName:"chevron.left").frame(width:44,height:height).contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityLabel("Previous "+title)
+            } else { Image(systemName:"chevron.left").frame(width:44) }
+            Text(value)
+            Image(systemName:"chevron.right").frame(width:42)
+        }
+        .font(.raceHeading(height >= 75 ? 30 : 20)).lineLimit(1).minimumScaleFactor(0.75)
+        .padding(.leading,22).padding(.trailing,5).frame(height:height)
+        .foregroundStyle(focused ? Color.paddockGreen : .racingCream)
+        .background(focused ? Color.racingCream : Color.black.opacity(0.68),in:RacePlate())
+        .contentShape(Rectangle())
+    }
+}

@@ -48,22 +48,6 @@ struct NationalSelection: Hashable {
 
 #if os(macOS)
 extension Session {
-    var offlineMenu: VenueMenu {
-        var choices = [VenueMenu.Filter:String]()
-        for filter in VenueMenu.Filter.allCases {
-            if let facet = NationalFacet(rawValue:filter.rawValue.capitalized) { choices[filter] = national.choices[facet] }
-        }
-        return VenueMenu(OfflineCircuits.catalogue,layout:eventTrack.name,choices:choices)
-    }
-    func cycleOfflineFilter(_ filter: VenueMenu.Filter) {
-        guard features.electricOnly, let facet = NationalFacet(rawValue:filter.rawValue.capitalized) else { return }
-        var browser = offlineMenu
-        browser.send(.cycle(filter,1))
-        national.choices[facet] = browser.choices[filter]
-        circuitFilter = national.choices.isEmpty ? .all : .australia
-        if let site = OfflineCircuits.sites.first(where:{ $0.siteName == browser.preview }) { browseSite(site) }
-    }
-
     var catalogueSummary: String {
         let sites = trackSites
         guard circuitFilter == .australia else { return "\(sites.count) venues" }
@@ -276,11 +260,6 @@ struct VenueScreen: View {
                         }.contentShape(Rectangle())
                     }.accessibilityHint(direct ? "Back" : "").layoutPriority(1)
                     Spacer(minLength:0)
-                    ForEach(menu.filters,id:\.self) { filter in
-                        VenueControl(direct:direct) { send(.cycle(filter,1)) } label: {
-                            VenueFilterLabel(filter:filter,value:menu.choices[filter],focused:menu.filter == filter,size:size)
-                        }
-                    }
                 }.padding(.horizontal,inset).buttonStyle(.plain)
                 VenuePicker(menu:menu,circuit:previewCircuit ?? (loaded?.0 == menu.layout ? loaded?.1 : nil),
                             inset:inset,safe:safe,still:still,direct:direct,snapshot:previewCircuit != nil,send:send)
@@ -317,7 +296,7 @@ struct VenuePicker: View {
                     HStack(spacing:12) {
                         VStack(alignment:.leading,spacing:small ? 3 : 10) {
                             VenueSummary(site:site,circuit:circuit,size:size)
-                            if circuit?.deckRoute != nil && !small { DeckPreview.legendView }
+
                             if menu.layouts.count > 1 {
                                 HStack(spacing:4) {
                                     ForEach(menu.layoutOptions,id:\.id) { option in

@@ -109,17 +109,22 @@ final class Overlay {
     var swatches = [[UInt32]]()
     var previews = [String:Routes.Preview]()
     var outlines = [String:[Int]]()
+    private var relief = [String:MapRelief]()
+    private var sampled = Set<String>()
     private func outline(_ id:String,_ x:Int,_ y:Int,_ size:Int,_ color:UInt32) {
         guard let points = outlines[id] else { return }
         let width = size > 150 ? 5 : 2
-        let upper = size>150 ? previews[id]?.elevated : nil
-        let indices = stride(from:0,to:points.count,by:2)
-        let ordered = indices.filter { upper?[$0/2] != true } + indices.filter { upper?[$0/2] == true }
-        for i in ordered {
-            let tint:UInt32
-            if size <= 150 { tint = color }
-            else if upper?.contains(true) == true { tint = upper?[i/2] == true ? orange : color }
-            else { tint = i<128 ? cream : i<256 ? orange : cyan }
+        if size > 150, sampled.insert(id).inserted, let circuit = Routes.circuit(id) {
+            relief[id] = MapRelief(circuit)
+        }
+        let bands = size > 150 ? relief[id]?.bands : nil
+        let strokes = bands?.flatMap { band in
+            (band.start..<band.end).map { ($0*2,band.brightness) }
+        } ?? stride(from:0,to:points.count,by:2).map { ($0,Float(1)) }
+        for (i,brightness) in strokes {
+            let sector = i*3/points.count
+            let hue = sector == 0 ? UInt32(0xffb5d500) : sector == 1 ? orange : cream
+            let tint = size <= 150 ? color : Self.scale(hue,UInt32(256*brightness)) | 0xff000000
             let j = (i+2)%points.count
             let px = x+points[i]*size/1000, py = y+points[i+1]*size/1000
             let dx = x+points[j]*size/1000-px, dy = y+points[j+1]*size/1000-py
@@ -128,7 +133,15 @@ final class Overlay {
                 box(px+k*dx/steps-width,py+k*dy/steps-width,width*2,width*2,tint)
             }
         }
-        if size>150 { box(x+points[0]*size/1000-6,y+points[1]*size/1000-6,12,12,cyan) }
+        if size > 150 {
+            box(x+points[0]*size/1000-5,y+points[1]*size/1000-5,10,10,0xffffffff)
+            for sector in 0..<3 {
+                let i = points.count*(2*sector+1)/6
+                let px = x+points[i]*size/1000, py = y+points[i+1]*size/1000
+                box(px-16,py-11,32,22,0xe3000000)
+                text("S"+String(sector+1),px,py-9,16,0xffffffff,center:true)
+            }
+        }
     }
     private var specs = [String:String]()
     private func venues(_ game:Weekend,pad:Bool) {
@@ -137,12 +150,6 @@ final class Overlay {
         let venue = rows[i]
         sprite(1,40,2,max(1,6500/atlas[1]!.w),cream)
         text(game.mode.rawValue.uppercased(),244,45,22,cream)
-        for (n,f) in menu.filters.reversed().enumerated() {
-            let x = 1032-205*n, active = menu.filter == f
-            box(x,36,194,54,active ? cream : 0xc010100e,cut:12)
-            let label = menu.choices[f] ?? f.allLabel
-            text(label+"  v",x+26,51,18,active ? green : menu.choices[f] == nil ? cream : cyan)
-        }
         text(venue.states.joined(separator:" / "),75,172,24,cyan)
         text(venue.title,72,211,50,cream)
         if specs[layout] == nil, let circuit = Routes.circuit(layout) {
@@ -190,56 +197,7 @@ final class Overlay {
         }
         box(44,644,460,46,0xe4111109,cut:10)
         text(pad ? "D-pad   Move     A   Select     B   Back" : "Arrows   Move     Enter   Select     Esc   Back",66,660,16,cream)
-        text("Up   Filters / layouts",1203,660,16,cream,right:true)
-    }
-    private func setupRow(_ game:Weekend,_ item:Weekend.Item,_ y:Int,_ focused:Bool) -> Bool {
-        if item == .preset {
-            let options = RaceMeeting.Preset.allCases
-            text(game.title(item),74,y+17,20,focused ? cream:0xffc9c4be)
-            let w = 390/options.count
-            for (i,preset) in options.enumerated() {
-                let x = 193+i*w, selected = game.preset == preset
-                let active = focused && selected
-                box(x,y+6,w-4,48,active ? cream:0xd5101510,cut:9)
-                text(preset.rawValue,x+w/2-2,y+20,16,active ? green:selected ? cyan:cream,center:true)
-                if selected { box(x+3,y+50,w-13,4,orange) }
-            }
-            return true
-        }
-        let options:[String]
-        switch item {
-        case .format: options = [false,true].map(RaceFormat.modeLabel)
-        case .ai: options = RaceDifficulty.allCases.map(\.rawValue)
-        case .grid: options = QuickGrid.allCases.map(\.label)
-        case .traffic: options = TrialTraffic.allCases.map(\.label)
-        case .length: options = []
-        default:
-            guard let field = game.ruleField(item) else { return false }
-            options = game.rules.choices(field).titles
-        }
-        guard let current = game.value(item), options.isEmpty || MenuAtlas.choices.contains(options.count) else { return false }
-        text(game.title(item),74,y+17,20,focused ? cream : 0xffc9c4be)
-        if options.isEmpty {
-            box(193,y+6,MenuAtlas.width,48,focused ? cream : 0xbd15110c,cut:10)
-            let ink = focused ? green : cream
-            text("-",222,y+12,24,game.length == RaceFormat.lengths.lowerBound ? 0xff898989 : ink)
-            text(current,379,y+16,20,ink,center:true)
-            text("+",528,y+12,24,game.length == RaceFormat.lengths.upperBound ? 0xff898989 : ink)
-        } else {
-            let w = MenuAtlas.optionWidth(options.count)
-            for (i,label) in options.enumerated() {
-                let x = 193+i*(w+MenuAtlas.gap)
-                let selected = label == current, active = focused && selected
-                sprite(MenuAtlas.tile(options.count,selected:selected,focused:active),x,y+6)
-                let ink = active ? green : cream
-                if selected {
-                    for j in 0..<5 { box(x+14+j,y+29+j,3,3,ink) }
-                    for j in 0..<11 { box(x+18+j,y+33-j,3,3,ink) }
-                }
-                text(label,x+w/2+(selected ? 9 : 0),y+17,options.count == 3 ? 16 : 19,ink,center:true)
-            }
-        }
-        return true
+        if venue.layouts.count > 1 { text("Up   Layouts",1203,660,16,cream,right:true) }
     }
     func draw(_ game:Weekend,pad:Bool) {
         pixels.withUnsafeMutableBufferPointer { $0.update(repeating:0) }
@@ -296,7 +254,7 @@ final class Overlay {
                 }
             }
         }
-        if eventSetup || game.page == .rules {
+        if eventSetup {
             let plan = game.plan
             let format = RaceFormat.local(timed:game.timed,amount:game.length)
             box(644,134,580,458,0xea100c08,cut:25)
@@ -438,13 +396,18 @@ final class Overlay {
                 if on { box(x,top+38,445,4,orange) }
                 continue
             }
-            if item == .circuit {
-                box(x,y+4,489,52,on ? cream : 0xd811100a,cut:11)
-                text(game.title(item),x+24,y+17,20,ink)
-                text(game.venueName+"   >",x+460,y+18,19,ink,right:true)
+            if game.page == .setup {
+                let height = setupStride-4
+                box(x,y,488,height,on ? cream : 0xd811100a,cut:10)
+                let top = y+(height-21)/2
+                text(game.title(item),x+24,top,21,ink)
+                if item == .circuit {
+                    text(game.venueName+"   >",x+462,top,18,ink,right:true)
+                } else if let value = game.value(item) {
+                    text("<   "+value+"   >",x+462,top,20,ink,right:true)
+                }
                 continue
             }
-            if (game.page == .setup || game.page == .rules) && setupRow(game,item,y,on) { continue }
             sprite(on ? 3:2,x,y)
             if item == .continueEvent, let saved = game.checkpoint {
                 text(game.title(item),x+36,y+6,22,ink)
@@ -465,7 +428,7 @@ final class Overlay {
                 text("<  "+value+"  >",x+397,y+20,20,ink,right:true)
             } else if on { text(">>",x+382,y+17,24,ink) }
         }
-        if game.page == .setup || game.page == .rules {
+        if game.page == .setup {
             box(747,28,493,42,0xd9100d09,cut:10)
             text(pad ? "D-pad   Move / adjust     A   Select     B   Back" :
                  "Arrows   Move / adjust     Enter   Select     Esc   Back",1215,40,15,cream,right:true)

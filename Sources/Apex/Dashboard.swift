@@ -383,85 +383,6 @@ struct Meter: View {
 
 #endif
 /// The silhouette and bounds stay fixed while the markers move in world coordinates.
-struct DeckPreview: View {
-    let track: Circuit
-    let still: Bool
-    var legend = true
-    @State private var start = Date()
-    var body: some View {
-        let samples = (0..<256).map { i -> SIMD3<Float> in
-            let station = track.length*Float(i)/256
-            let point = track.section(station).point
-            return SIMD3(point,track.height(at:point,station:station))
-        }
-        let center = samples.reduce(.zero,+)/Float(samples.count)
-        let radius = samples.map { distance(V($0.x,$0.y),V(center.x,center.y)) }.max() ?? 1
-        TimelineView(.animation(minimumInterval:1/24,paused:still)) { tick in
-            let angle: Float = still ? 0.48 : 0.48+Float(tick.date.timeIntervalSince(start))*0.16
-            Canvas { ctx,size in
-                let fixedScale = Float(min(size.width*0.45,size.height*0.52))/max(radius,1)
-                let right = SIMD3<Float>(cos(angle),sin(angle),0)
-                let up = SIMD3<Float>(-sin(angle),cos(angle),0)
-                // Orthographic cutaway. Exaggerate vertical separation for readability.
-                func plane(_ p: SIMD3<Float>) -> V {
-                    V(dot(p-center,right),-dot(p-center,up)*0.58-(p.z-center.z)*2.6)
-                }
-                let road = samples.map(plane)
-                let width = max(legend ? 6 : 2.6,min(size.width,size.height)*0.027)
-                // A compact landscape slot has little vertical room. Fit the
-                // projected racing surface at each angle.
-                var scale = fixedScale
-                var offset = V.zero
-                if !legend {
-                    let extent = road
-                    let low = extent.reduce(extent[0],simd_min)
-                    let high = extent.reduce(extent[0],simd_max)
-                    offset = (low+high)*0.5
-                    let inset = max(10,width*2.4)
-                    scale = max(0,min(Float(size.width-inset)/max(1,high.x-low.x),
-                                      Float(size.height-inset)/max(1,high.y-low.y)))
-                }
-                func project(_ p: V) -> CGPoint {
-                    let xy = (p-offset)*scale
-                    return CGPoint(x:size.width/2+CGFloat(xy.x),y:size.height/2+CGFloat(xy.y))
-                }
-                let points = road.map(project)
-                // Stroke continuous decks bottom-up so internal joins have no shadow seams.
-                for upper in [false,true] {
-                    var path = Path()
-                    var open = false
-                    for i in samples.indices {
-                        guard (samples[i].z > center.z) == upper else { open = false; continue }
-                        if !open { path.move(to:points[i]); open = true }
-                        path.addLine(to:points[(i+1)%points.count])
-                    }
-                    ctx.stroke(path.applying(.init(translationX:0,y:width*0.45)),with:.color(.paddockGreen),
-                               style:.init(lineWidth:width*1.2,lineCap:.round,lineJoin:.round))
-                    ctx.stroke(path,with:.color(upper ? .racingOrange : .racingCream),
-                               style:.init(lineWidth:width,lineCap:.round,lineJoin:.round))
-                }
-                let p = points[0]
-                let marker = CGRect(x:p.x-width*0.65,y:p.y-width*0.65,width:width*1.3,height:width*1.3)
-                ctx.fill(Path(ellipseIn:marker),with:.color(.cyan))
-                ctx.stroke(Path(ellipseIn:marker),with:.color(.paddockGreen),lineWidth:1.5)
-            }.shadow(color:.black,radius:3)
-        }.overlay(alignment:.bottomTrailing) {
-            if legend {
-                Self.legendView
-            }
-        }
-    }
-
-    static var legendView: some View {
-        HStack {
-            Label("Lower",systemImage:"minus").foregroundStyle(Color.racingCream)
-            Label("Upper",systemImage:"minus").foregroundStyle(Color.racingOrange)
-            Label("Start",systemImage:"circle.fill").foregroundStyle(.cyan)
-        }.font(.headline.italic()).padding(12).background(.black.opacity(0.68),in:RacePlate())
-    }
-}
-
-
 struct CircuitMapPlan {
     let north, center, span: V
     let outline: Path
@@ -903,9 +824,7 @@ struct CircuitShowcase: View {
     let circuit: Circuit
     let still: Bool
     var body: some View {
-        if circuit.deckRoute != nil {
-            DeckPreview(track:circuit,still:still,legend:false).padding(14)
-        } else if circuit.venue.isIndoor && !still {
+        if circuit.venue.isIndoor && !still {
             SpinningCircuit(track:circuit)
         } else {
             CircuitDiagram(track:circuit).shadow(color:.black,radius:3)
@@ -915,10 +834,15 @@ struct CircuitShowcase: View {
 
 struct SpinningCircuit: View {
     let track: Circuit
+    let relief: MapRelief?
+    init(track: Circuit) {
+        self.track = track
+        relief = MapRelief(track)
+    }
     @State private var start = Date()
     var body: some View {
         TimelineView(.animation(minimumInterval:1.0/24)) { tick in
-            CircuitDiagram(track:track,angle:Float(tick.date.timeIntervalSince(start))*0.16)
+            CircuitDiagram(track:track,angle:Float(tick.date.timeIntervalSince(start))*0.16,relief:relief)
                 .shadow(color:.black,radius:3)
         }
     }
@@ -927,6 +851,7 @@ struct SpinningCircuit: View {
 struct CircuitDiagram: View {
     let track: Circuit
     var angle: Float? = nil
+    var relief: MapRelief? = nil
     private static let plans: [Venue:[[V]]] = [
         .monarto: KartLayout.monartoA.siteRoads,
         .theBend: KartLayout.bendGP.siteRoads
@@ -1006,6 +931,19 @@ struct CircuitDiagram: View {
                 ctx.draw(Text("1985–95 F1").font(.caption2.bold()).foregroundColor(Color.muted),at:CGPoint(x:40,y:15),anchor:.leading)
             }
             let colours = track.venue.isIndoor ? [Color.mint,.racingOrange,.racingCream] : CircuitMapPlan.sectorColours
+            if let levels = relief ?? MapRelief(track) {
+                // Draw the lower road first, then outline each higher crossing.
+                for band in levels.bands {
+                    var path = Path()
+                    path.move(to:xy(band.start*points.count/MapRelief.count))
+                    for j in (band.start+1)...band.end {
+                        path.addLine(to:xy(j*points.count/MapRelief.count))
+                    }
+                    ctx.stroke(path,with:.color(.paddockGreen),style:.init(lineWidth:9,lineCap:.butt,lineJoin:.round))
+                    ctx.stroke(path,with:.color(colours[band.sector].opacity(Double(band.brightness))),
+                               style:.init(lineWidth:6,lineCap:.round,lineJoin:.round))
+                }
+            } else {
             for sector in 0..<3 {
                 let a = points.count*sector/3, b = points.count*(sector+1)/3
                 var line = Path(); line.move(to:xy(a))
@@ -1023,6 +961,7 @@ struct CircuitDiagram: View {
                 ctx.stroke(path,with:.color(.panel),lineWidth:10)
                 ctx.stroke(path,with:.color(colours[min(2,Int(s/track.length*3))]),lineWidth:4)
             }
+            }
             let arrowIndex = points.count/15
             let tip = xy(arrowIndex+2), tail = xy(arrowIndex-2)
             let dx = tip.x-tail.x, dy = tip.y-tail.y, length = max(0.01,hypot(dx,dy))
@@ -1039,7 +978,7 @@ struct CircuitDiagram: View {
             // pass under any upright label, so give each its own dark key.
             func mark(_ name:String,_ anchor:CGPoint,_ offset:CGFloat) {
                 let pos = CGPoint(x:anchor.x,y:anchor.y+offset)
-                if angle != nil {
+                if angle != nil || track.deckRoute != nil {
                     let width: CGFloat = name == "START" ? 44 : 21
                     let box = CGRect(x:pos.x-width/2,y:pos.y-7,width:width,height:14)
                     ctx.fill(Path(roundedRect:box,cornerRadius:4),with:.color(.black.opacity(0.87)))

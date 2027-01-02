@@ -50,12 +50,11 @@ extension CoreSmoke {
         precondition(first.preset == .cup && first.items[first.focus] == .start)
         capture(first,615)
         for _ in first.items where first.items[first.focus] != .preset { first.act(.down) }
-        first.act(.right); first.act(.right); first.act(.down); first.act(.confirm)
-        precondition(first.page == .rules)
+        first.act(.right); first.act(.right); first.act(.down); first.act(.right); first.act(.down)
+        precondition(first.page == .setup && first.items[first.focus] == .qualifier)
         capture(first,616)
-        for _ in RaceMeeting.Rules.Field.allCases { first.act(.down) }
-        first.act(.confirm)
-        precondition(first.page == .setup && first.items[first.focus] == .rules)
+        first.act(.up); first.act(.left); first.act(.down)
+        precondition(first.page == .setup && first.items[first.focus] == .format)
         capture(first,617)
         press(.up,.confirm)
         precondition(g.items == [.controls,.audio,.display,.back])
@@ -298,15 +297,14 @@ extension CoreSmoke {
             precondition(g.items[g.focus] == .preset && g.preset == preset)
             capture(g,150+i*50)
             if preset == .custom {
-                press(.down,.confirm,.right,.down,.right,.down,.right,.down,.right)
+                press(.down,.right,.down,.right,.down,.right,.down,.right,.down,.right)
                 capture(g,251)
                 precondition(g.rules.qualifier == .three && g.rules.finale == .double)
                 precondition(Weekend(prefs).rules == g.rules)
                 press(.up,.up,.up,.right)
                 precondition(g.rules.qualifier == .five)
                 capture(g,252)
-                press(.back)
-                precondition(g.items[g.focus] == .rules)
+                precondition(g.items[g.focus] == .qualifier)
             }
             let plan = g.plan
             focusSetup(.start); press(.confirm)
