@@ -2,6 +2,54 @@
 
 [Open the Mac developer host](../Tools/TrackStudio.command) from a checkout with the Apple toolchain. It builds release tests first. To reopen a different draft run `Tools/TrackStudio.command path/to/draft.json`. The game catalogue and developer host remain separate.
 
+## Migration gate • 182
+
+[Direction inventory](../Validation/TrackStudio/migration.csv) · [Batch and image signatures](../Validation/TrackStudio/reference.sha256) · [Visual comparison](../Validation/TrackStudio/comparison.jpg)
+
+51 venues, 63 existing layouts and 103 runs are partial. None are fully converted or untouched. Count one physical site for both Adelaide configurations and group shared venue layouts, including The Bend, Monarto, Stratford, Southern, X Karts and Moore Park. Reverse runs are separate evidence. The editor-only Club oval is outside the legacy inventory. The original 97 catalogue runs and six forward fixtures remain separate from release admission.
+
+[Venues](Venues) contains version 2 JSON components extracted directly from the original models. Keep [the v1 editing sample](dock-12.json) as a regression fixture. No changes to real-world evidence or geometry. Reuse of a venue model does not establish accuracy, redistribution rights or endorsement. Preserve existing estimates and unresolved issues in the circuit evidence register.
+
+### Sampled profile
+
+- The same [schema](track.schema.json) and TrackDocument loader accept sampled.v2, provenance legacy-model, up to 4 MiB. Each layout carries the nominal width, ordered coaching bends and a ribbon. No external dependencies in this profile. The source of the import remains the working Swift implementation until cutover. Do not hand-maintain two versions.
+- Each centre vector is X, Y, forward X, forward Y. Ordinal zero marks the beam. Distances are metres. Step and length retain original station arithmetic. Each cross vector holds width, centre Z and two positive offsets to the left and right barrier faces. Deck triples are the raw Z, bank and width, before interpolation. Store dry grip independently of the floor material preset.
+- compileRoad creates runtime sections, cross sections, bends, deck and emitter data without a venue lookup. Reverse runs share the original samples and exchange sides. A reversed site frame also rotates the plan 180 degrees. Its reflected Y must preserve negative zero. Reverse bends preserve original station arithmetic and names. Lights use batch plus ordinal, with position and shader kind in center, direction and span in axis. Sparse reverse vectors preserve start-line and other direction-sensitive changes. These are packed emitters, not complete lighting rigs.
+- Sampled documents support inspection and Save copy. The v1 fillet controls cannot represent these samples. Unknown fields fail before editing. Full Circuit compilation deliberately fails for partial venues. No application or server route has switched. Only the comparison host joins compiled sections, bends, bank profiles and emitter lists to a copy of the reference fixture. Width, grip, height and barrier offsets are compared separately against the original queries. Live continuous queries still depend on legacy code.
+
+### Remaining feature audit
+
+|Owner|Current evidence and required work|
+|---|---|
+|Circuit, KartLayout, DeckRoute, WorldCircuit, GrandPrix|Sampled geometry and coaching bends. Extract map frames, terrain tiles, mixed floor ranges, overpasses, continuous gradients, kerb maps and runoff. Preserve Adelaide and Monarto frames and named direction exceptions.|
+|Lap, Drive, pit and event planners|Reference guide, eight boxes, sampled pit branches and rails. Migrate timing gates, pit queues, speed zones, release and recovery poses, invalidation, session overrides and checkpoints. Exercise heat progression and penalties.|
+|Course, CircuitMesh, IndoorVenue, IndoorTyres, DeckMesh, KartSite, WorldScenery|Static batches and instance transforms. Extract building footprints, roof structure, service zones, barriers, distant terrain, vegetation, landmarks and placement rules with stable IDs. Include procedural seeds and explicit overrides.|
+|TrackDetails, TrackFitout, TrackTimingScreen, TrackBackdrop, HallLighting, OutdoorLighting and shaders|Packed vertex data includes normals, UV payloads and material codes. Identify individual sign, decal, texture, finish, light and animation resources. Compare dynamic displays, night, weather, sky, fog and exposure.|
+|HallAcoustics, ventilators, audio mix|No JSON audio coverage. Capture source placement, occlusion and reverb inputs separately.|
+
+### Reproduce after release tests, before a playtest rebuild
+
+Use a new directory. Extract to scratch and inspect differences. Never overwrite approved data to remove a failure.
+
+```sh
+out=$(mktemp -d .build/migration.XXXXXX)
+bash Tools/Validation/run.sh MigrateTracks --extract "$out/sites"
+diff -qr Tracks/Venues "$out/sites"
+bash Tools/Validation/run.sh MigrateTracks --compare "$out/check"
+python3 Tools/Validation/verify_migration.py "$out/check"
+bash Tools/Validation/compare_tracks.sh "$out/check"
+bash Tools/Validation/run.sh TrackStudio Tracks/Venues/monarto.json --review "$out/editor"
+cmp Tracks/Venues/monarto.json "$out/editor/copy.json"
+```
+
+The pinned reference was built with the preceding engine objects. Check each batch CSV by ID before accepting any change. SHA-256 covers ordered triangle streams, instance poses, emitters and flags. A changed hash requires inspection of the source channels. Counts across direction runs include repeated geometry. The 1,797 nonempty batches contain 72,626,493 vertices, 62,148 instance poses, 138 distinct packed material codes and 1,506 emitter records. Individual decal and asset identity remain unverified.
+
+The CPU preview uses the same reference pose and motion in both passes. Every run includes the approach 6 m before the first apex. Five featured runs add chase and circuit views at 43% distance. Featured captures are 768×432, others 384×216. All 113 PNG pairs matched exactly on the Mac host. The comparison sheet shows original, partial conversion and absolute difference before resizing. Same-host approval requires exact matches. PNG encoder or toolchain changes need review. No GPU or cross-device tolerance inferred.
+
+Each direction replays 960 scripted input ticks at 120 Hz through Drive, comparing position, forward, speed, station, yaw, impact and invalidation traces exactly. 148 impacts across 97 runs. Five featured runs also match two-lap seed 17 seven-rival trajectories and finishes with the player inactive. Add recorded player runs, targeted scrapes, pit and kerb strikes, night and pit views, and multi-session tests before cutover.
+
+Last pass median per-site file decode and validation 6.70 ms, maximum 32.54 ms. Median compileRoad 0.025 ms. Median legacy and hybrid course creation 13.991 and 14.057 ms. Single sequential host samples exclude file I/O, fixture construction, post-build emitter replacement and rendering. No production performance conclusion. Measure asset loading, cache invalidation, peak memory and sustained frame pacing independently.
+
 ## Edit → check → drive
 
 Start from [Dock 12](dock-12.json). Select Standard or Club, select Gantry on Standard, increase Radius four steps to 13 m. Width affects the layout. X and Y position the intersection of the two tangents, so moving one affects both adjoining straights. The plan shows actual sampled barrier faces. Invalid edits block driving and saving. Undo or repair the indicated constraint. Undo and redo retain up to 80 edits across layouts.

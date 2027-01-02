@@ -1,5 +1,9 @@
 # Programme log
 
+## 182 · Catalogue conversion
+
+[Migration evidence and gate](Tracks/README.md). All 51 sites, 63 layouts and 103 direction runs partially converted. Production remains legacy. Two extractions matched. All legacy controls unchanged. Host comparison matched 113 image pairs, 103 batch manifests, 103 drive traces and five AI fields. Release 577 tests, three skipped, zero failures. Six document tests passed in a clean local checkout. Mac signature and menu label 1.0 (182) verified. No new ScadBox limitations, venue accuracy or rights changes.
+
 ## 181 · Track Studio pilot
 
 [Workflow, results and acceptance](Tracks/README.md). No production route switched. Before/after CircuitReview matched 103 records and 46 images. Two studio runs matched including frame sequence, JSON and trial logs. Release tests 575 with three skips and zero failures. Five Apple SDK builds passed, seven resource tests passed. Portable sources 79, vector paths max delta 0.0000401, 15 journey flags identical, 21 checkpoint transfers each way. Mac playtest 1.0 (181) verified. No change to real-track evidence, admissions or ScadBox findings.

@@ -1,5 +1,9 @@
 # Engineering decisions
 
+## 182 · Component migration before production routing
+
+Version 2 of [TrackDocument](Tracks/README.md) adds sampled road and emitter inputs. The shared compiler rejects attempts to load these partial documents as playable venues. Only validation tools can combine their output with a legacy control. Keep production routes intact until the catalogue, runtime and server are independent of those controls.
+
 ## 181 · Authored tracks
 
 Use versioned JSON and RacingCore TrackDocument for new track work. Reuse Circuit construction and Lap. Keep Studio a developer host with transient editing state. [Profile boundaries and migration gates](Tracks/README.md) apply before any catalogue or server switch.

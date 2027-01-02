@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 181
+# Platform readiness · local playtest cycle 182
+
+## 182 · Catalogue controls
+
+Unsigned Release compilation succeeded on arm64 macOS and iOS/tvOS device and simulator SDKs. Seven resource tests passed. Mac host ran migration comparisons. Eighty portable inputs checked. GPU draw, second window and local UDP tests skipped. No new distribution, device, simulator execution, Windows, Linux, Android or console verification.
 
 ## 181 · Track documents
 

@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 181 · Track Studio priority
+## 182 · Migration takes priority over editor expansion
 
-1. Add empty document, direct manipulation, layout creation and recovery. Measure edit latency and verify focus, keyboard and save panel on Mac.
-2. Separate venue identity from generic indoor defaults. Add measured ribbons and profile support for a representative outdoor comparison. Extend contact, pit, asset and lighting coverage before migration.
-3. Exercise the [acceptance list](Tracks/README.md) on server and clients. Gate packages on validation and provenance.
+1. Move continuous queries, kerbs, terrain transforms and pit infrastructure out of the comparison fixture. Target Monarto, Stratford, Hindmarsh and Port Elliot first. Preserve exact geometry and replay results.
+2. Recover independent building, scenery, material, decal, audio and dynamic lighting inputs. Expand coverage to pit cameras, night, qualifying, return penalties and successive heats.
+3. Gate catalogue discovery, independent client and headless server loading on [all migration checks](Tracks/README.md), including memory, pacing and hardware. Defer creation tools and packages until cutover.
 
 ## Follow-up · 180
 

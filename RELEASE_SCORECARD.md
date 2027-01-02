@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 182 · Migration quality
+
+Zero of 51 venues passed independent loading. 63 layouts have sampled components. Exact static host comparisons and limited driving evidence are internal controls. Release quality and track accuracy ratings unchanged.
+
 ## 181 · Track tooling
 
 Measured internal reuse and regression coverage only. Dock 12 is a fictional parallel fixture. No increase in release track count, accuracy, platform or playability ratings. Live editor and collision sign-off remain open.

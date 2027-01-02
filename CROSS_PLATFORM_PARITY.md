@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (181)
+# Emu Karts parity register · local 1.0 (182)
+
+## 182 · Sampled route components
+
+One RacingCore decoder and compiler, with a developer-only comparison adapter. [Direction matrix](Validation/TrackStudio/migration.csv) records CPU preview and simulation evidence. Two host vector paths agreed across 40 runs within 0.0000401, 15 journey flags matched and 21 checkpoints transferred each way. This does not demonstrate JSON loading on Windows. No independent server or device run.
 
 ## 181 · Indoor compiler
 
