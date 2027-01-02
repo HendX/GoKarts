@@ -13,6 +13,7 @@ import simd
             try value.write(to:root.appendingPathComponent(name),atomically:true,encoding:.utf8)
         }
         var rows = "name,reverse,target_m,chord_sum_m,max_step_ratio,closure_step_m,max_heading_step_deg,min_width_m,max_width_m,min_z_m,max_z_m,max_grade_pct,kerb_L_m,kerb_R_m,turns,pit_path_samples,line_m,planned_s,terrain_tile\n"
+        var baseline = TrackBaseline()
         var aprons = "name,x,y\n"
         var sequences = "name,reverse,model_turns,apex_stations_m,model_radii_m\n"
         for event in EventTrack.all {
@@ -116,6 +117,7 @@ import simd
                 }
                 if t.deckRoute == .driftCity { try save("drift-study.csv",trace) }
                 let lap = Lap(t,event.recommended)
+                baseline.record(lap,reverse:reverse)
                 // The route summary counts samples, so a displaced loop
                 // otherwise passes review whenever its point count is stable.
                 if t.venue == .hindmarsh, let pit = lap.pitLane {
@@ -167,5 +169,15 @@ import simd
         try save("pit-aprons.csv",aprons)
         try save("sequences.csv",sequences)
         try save("routes.csv",rows)
+        // Audit non-catalogue fixtures without changing consumer admission or
+        // the evidence protocol's Australian route export.
+        let fixtures: [EventTrack] = [.kart(.indoor),.kart(.outdoor),.kart(.saltpan)]
+            + GrandPrix.allCases.map(EventTrack.gp)
+        for event in fixtures where !EventTrack.all.contains(event) {
+            let terrain = event.hasTerrain ? CircuitTerrainStore.bundledGrid(.adelaide) : nil
+            let track = event.circuit(reverse:false,terrain:terrain)
+            baseline.record(Lap(track,event.recommended),reverse:false)
+        }
+        try save("baseline.csv",baseline.csv)
     }
 }

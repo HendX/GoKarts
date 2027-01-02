@@ -1,0 +1,104 @@
+layout,reverse,source,status,geometry,visual,collision,gameplay,pits,AI,platform,remaining
+P1 Hindmarsh,false,kart,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+P1 Hindmarsh · Reverse,true,kart,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Auscarts Port Melbourne,false,kart,legacy,legacy control,legacy frames match,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Auscarts Port Melbourne · Reverse,true,kart,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Rumble in Fort Wayne,false,kart,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Rumble in Fort Wayne · Reverse,true,kart,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+The Bend Kartdrome · Grand Prix,false,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+The Bend Kartdrome · Grand Prix · Reverse,true,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+The Bend Kartdrome · Sprint,false,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+The Bend Kartdrome · Sprint · Reverse,true,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+The Bend Kartdrome · Challenge,false,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+The Bend Kartdrome · Challenge · Reverse,true,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Monarto · A Track · CW,false,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Monarto · A Track · ACW,true,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Monarto · B Track · CW,false,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Monarto · B Track · ACW,true,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Monarto · C Track · CW,false,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Monarto · C Track · ACW,true,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Monarto · D Track · CW,false,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Monarto · D Track · ACW,true,kart-layout,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Gravity MAX Wandsworth,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Gravity MAX Wandsworth · Reverse,true,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Gravity MAX Stratford · Nitro,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Gravity MAX Stratford · Nitro · Reverse,true,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Gravity MAX Stratford · SpaceKart,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Gravity MAX Stratford · SpaceKart · Reverse,true,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Gravity MAX Stratford · Super Track,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Gravity MAX Stratford · Super Track · Reverse,true,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+TeamSport Edmonton,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+TeamSport Edmonton · Reverse,true,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+TeamSport Warrington,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+TeamSport Warrington · Reverse,true,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Nuriootpa · Robinson Park,false,world,legacy,legacy control,legacy frames match,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Port Elliot Pits,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Port Elliot Pits · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Volt Raceway · Thrill Track,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Volt Raceway · Thrill Track · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Dubai Kartdrome · Indoor,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Dubai Kartdrome · Indoor · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Karting Genk · Fun Circuit,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Karting Genk · Fun Circuit · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Suzuka · South Course,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Suzuka · South Course · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Kartódromo do Algarve,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Kartódromo do Algarve · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+KF1 Kranji · Historic,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+KF1 Kranji · Historic · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+South Garda Karting,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+South Garda Karting · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Le Mans Karting International,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Le Mans Karting International · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+ProKart Raceland,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+ProKart Raceland · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Åsum Ring,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Åsum Ring · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Bahrain International Karting Circuit,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Bahrain International Karting Circuit · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Trackhouse Motorplex,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Trackhouse Motorplex · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+K1 Speed Canary Wharf,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+K1 Speed Canary Wharf · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Game Over Queenstown,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Game Over Queenstown · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Granja Viana · Traçado 110,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Granja Viana · Traçado 110 · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Killarney Kart Circuit,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Killarney Kart Circuit · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Pro Karts Pooraka,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Pro Karts Pooraka · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Kartmania · Gepps Cross,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Kartmania · Gepps Cross · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Drift City · Onboard study,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+OZ EKARTS · Holden Hill · Indoor,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Southern Go Kart Club · Championship,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Southern Go Kart Club · Championship · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Southern Go Kart Club · Classic,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Southern Go Kart Club · Classic · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+X Karts · Adult,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+X Karts · Adult · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+X Karts · Junior,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+X Karts · Junior · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Mallala Kartdrome,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Mallala Kartdrome · Reverse,true,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Power Kart Raceway · Canberra,false,world,legacy,legacy control,legacy frames match,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Kingston · Indoor Sprint,false,world,legacy,legacy control,legacy frames match,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Oxley · May 2026 · Custom clockwise,false,world,legacy,legacy control,legacy frames match,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Bibra Lake,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Joondalup,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Malaga,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Braybrook,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Campbellfield,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Moorabbin,false,deck,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Moore Park · Main 2024,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Moore Park · Infield,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Moore Park · Sprint,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Thomastown,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Bayswater · Custom anticlockwise,false,world,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Dock 12,false,kart,parallel JSON,sample match,1 driver match,legacy barrier samples,2 solo laps match,legacy samples,7 finishes match,Mac host,contact replay and wider views
+Alpine Park,false,kart,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Saltpan Kart Club,false,kart,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,legacy samples,pending,Mac host,encode and compare
+Adelaide GP,false,gp,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Adelaide MotoGP 2027,false,gp,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
+Gulf Coast Raceway,false,gp,legacy,legacy control,pending,legacy barrier samples,legacy grid and guide,no sampled lane,pending,Mac host,encode and compare
