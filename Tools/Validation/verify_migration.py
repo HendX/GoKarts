@@ -14,7 +14,7 @@ def verify(root, focused=False):
     with (fixtures / "migration.csv").open() as f:
         matrix = {r["route"]: r for r in csv.DictReader(f)}
     if focused:
-        matrix = {k: r for k, r in matrix.items() if r["profile"] in ("infrastructure.v3", "venue.v4", "scene.v5")}
+        matrix = {k: r for k, r in matrix.items() if r["profile"] in ("infrastructure.v3", "venue.v4", "scene.v5", "scene.v6")}
         if not matrix:
             raise SystemExit("No physical routes in migration matrix")
         # Only these batch manifests are pinned. The focused cameras use
@@ -26,8 +26,8 @@ def verify(root, focused=False):
     if not focused:
         actual.update(f.name for f in root.glob("*-legacy.png"))
     errors = [f"Unexpected or missing reference {name}" for name in sorted(actual ^ expected.keys())]
-    # Independent material groups and ordered print quads from the pre-v5 host.
-    materials = {k + ".csv" for k, row in matrix.items() if row["profile"] == "scene.v5"}
+    # Independent material groups and ordered print quads from the prior hosts.
+    materials = {k + ".csv" for k, row in matrix.items() if row["profile"] in ("scene.v5", "scene.v6")}
     materials.add("atlas.csv")
     folder = root / "materials"
     pinned = {}

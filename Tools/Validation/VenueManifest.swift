@@ -10,7 +10,8 @@ extension CircuitID {
     }
 
     var checksInfrastructure: Bool {
-        isMonarto || self == .kart(.hindmarsh) || self == .world(.portElliot) || migrationSite == Venue.stratford.rawValue
+        isMonarto || self == .kart(.hindmarsh) || self == .world(.portElliot) ||
+        [Venue.stratford,.wandsworth,.edmonton,.warrington].contains { migrationSite == $0.rawValue }
     }
 
     var referenceTerrain: CircuitTerrainStore.Site? {

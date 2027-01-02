@@ -162,7 +162,8 @@ final class TrackMigrationTests: XCTestCase {
     }
 
     func testSceneNeedsNoVenueLookupAndPreservesPaintedGrid() throws {
-        for site in ["gravity-max-stratford","monarto","port-elliot-pits","p1-hindmarsh"] {
+        for site in ["gravity-max-stratford","monarto","port-elliot-pits","p1-hindmarsh",
+                     "gravity-max-wandsworth","teamsport-edmonton","teamsport-warrington"] {
             let doc = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent(site+".json")))
             for layout in doc.layouts {
                 XCTAssertThrowsError(try doc.comparisonCircuit(layout:layout.id,reverse:false,context:.kart(.hindmarsh)))
@@ -171,7 +172,7 @@ final class TrackMigrationTests: XCTestCase {
                     XCTAssertNil(circuit.kartLayout)
                     XCTAssertNil(circuit.worldCircuit)
                     XCTAssertNil(circuit.deckRoute)
-                    XCTAssertEqual(circuit.usesDeck,site == "gravity-max-stratford")
+                    XCTAssertEqual(circuit.usesDeck,doc.site?.scenery?.deck != nil)
                     let data = try XCTUnwrap(layout.infrastructure)
                     let marks = reverse ? data.reverseGrid : data.forward.grid
                     XCTAssertEqual(marks.count,10)
@@ -179,6 +180,43 @@ final class TrackMigrationTests: XCTestCase {
                 }
             }
         }
+    }
+
+    func testFixturesFollowLayoutAndDriveTheActualBoardAndLightGrid() throws {
+        var doc = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent("gravity-max-stratford.json")))
+        let id = doc.layouts[0].id
+        let other = doc.layouts[1].infrastructure?.fixtures
+        let original = try XCTUnwrap(doc.layouts[0].infrastructure?.fixtures)
+        XCTAssertNotEqual(original.lightGrid,other?.lightGrid)
+        doc.layouts[0].infrastructure?.fixtures?.displayStation = 9
+        doc.layouts[0].infrastructure?.fixtures?.lightGrid.x += 1
+        doc.layouts[0].infrastructure?.fixtures?.span.x += 2
+        let edited = try TrackDocument.load(doc.encoded())
+        XCTAssertEqual(edited.layouts[1].infrastructure?.fixtures,other)
+        for reverse in [false,true] {
+            let track = try edited.comparisonCircuit(layout:id,reverse:reverse)
+            let hall = IndoorVenue(Lap(track,.electric),mesh:Mesh())
+            XCTAssertEqual(hall.span.x,original.span.x+2)
+            XCTAssertEqual(hall.grid.grid.x,original.lightGrid.x+1)
+            let screen = try XCTUnwrap(TrackTimingScreen(track:track))
+            let section = track.section(9)
+            XCTAssertEqual((screen.point-section.point).x*section.forward.x +
+                           (screen.point-section.point).y*section.forward.y,0,accuracy:0.0001)
+        }
+        doc.layouts[0].infrastructure?.fixtures?.lights.x = 0.5
+        XCTAssertThrowsError(try doc.encoded())
+        doc.layouts[0].infrastructure?.fixtures = nil
+        XCTAssertThrowsError(try doc.encoded())
+    }
+
+    func testPetrolClassSurvivesRemovalOfVenueIdentity() throws {
+        var doc = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent("teamsport-edmonton.json")))
+        let track = try doc.comparisonCircuit(layout:doc.layouts[0].id,reverse:true)
+        XCTAssertEqual(track.speedLimit(.four),45*0.44704)
+        XCTAssertEqual(track.referenceMass(.four),195)
+        XCTAssertNotEqual(track.power(.four,at:12),Vehicle.four.power(12))
+        doc.layouts[0].session?.petrol = nil
+        XCTAssertThrowsError(try doc.encoded())
     }
 
     func testHallPrintsAreResolvedAndValidated() throws {
