@@ -49,7 +49,7 @@ struct TrackEdges {
                 Self.cells(a,b,padding:4) { walls[$0,default:[]].append(segment) }
             }
         }
-        if track.worldCircuit == .portElliot, let site = track.siteFrame, let pitLane {
+        if let pitLane {
             func obstacle(_ rim: [V]) {
                 for i in rim.indices {
                     let a = rim[i], b = rim[(i+1)%rim.count]
@@ -58,14 +58,8 @@ struct TrackEdges {
                     }
                 }
             }
-            for pixel in PortElliot.lightPoles {
-                let centre = site.point(pixel)
-                obstacle((0..<12).map { centre+unit(Float($0) * .pi/6)*PortElliot.poleGuardRadius })
-            }
-            for kart in PortElliot.stagedKarts(in:pitLane,site:site) {
-                let front = kart.forward*0.88, side = left(kart.forward)*0.60
-                obstacle([kart.point+front+side,kart.point+front-side,kart.point-front-side,kart.point-front+side])
-            }
+            let obstacles = track.installation?.frame.pit.obstacles ?? track.pitObstacles(pitLane)
+            for rim in obstacles { obstacle(rim) }
         }
         let tyreWalls = track.worldCircuit == .nuriootpa ? track.siteFrame.map { frame in RobinsonPark.tyreWalls.map { $0.map(frame.point) } } ?? [] : []
         for rail in (pitLane?.rails ?? []) + tyreWalls {
@@ -85,7 +79,9 @@ struct TrackEdges {
             }
         }
         if let site = track.siteFrame, let layout = track.kartLayout {
-            let roads = layout.siteRoads.map { ($0,track.width*0.49) } + [(layout.pitRoad,layout.pitHalfWidth)]
+            let lane = track.installation?.site.serviceRoad ?? layout.pitRoad
+            let width = track.installation?.frame.pit.width ?? layout.pitHalfWidth
+            let roads = track.venueRoads.map { ($0,track.width*0.49) } + [(lane,width)]
             for (road,width) in roads {
                 for (p,q) in zip(road,road.dropFirst()) {
                     let a = site.point(p), b = site.point(q)
@@ -130,5 +126,21 @@ struct TrackEdges {
             }
         }
         return best
+    }
+}
+
+extension Circuit {
+    func pitObstacles(_ pitLane: CircuitPitLane) -> [[V]] {
+        guard worldCircuit == .portElliot, let site = siteFrame else { return [] }
+        var result = [[V]]()
+        for pixel in PortElliot.lightPoles {
+            let centre = site.point(pixel)
+            result.append((0..<12).map { centre+unit(Float($0) * .pi/6)*PortElliot.poleGuardRadius })
+        }
+        for kart in PortElliot.stagedKarts(in:pitLane,site:site) {
+            let front = kart.forward*0.88, side = left(kart.forward)*0.60
+            result.append([kart.point+front+side,kart.point+front-side,kart.point-front-side,kart.point-front+side])
+        }
+        return result
     }
 }

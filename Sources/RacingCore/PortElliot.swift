@@ -81,6 +81,10 @@ extension Circuit {
     /// Keep the grassy infield open. The perimeter fence and the outside
     /// of infield turns have a physical face in the same place in reverse.
     public func hasBarrier(index: Int, side: Float) -> Bool {
+        if let installation {
+            let faces = isReversed || anticlockwise ? installation.data.reverseFaces : installation.frame.faces
+            return faces.isEmpty || faces[self.index(index)] & (side > 0 ? 1 : 2) != 0
+        }
         if worldCircuit == .nuriootpa { return false } // Individually mapped tyre walls.
         guard worldCircuit == .portElliot else { return true }
         if side == (isReversed ? -1 : 1) { return true }

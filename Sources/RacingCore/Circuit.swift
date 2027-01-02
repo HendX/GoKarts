@@ -108,7 +108,7 @@ public struct Corner: Codable, Equatable, Sendable {
     public var code: String { String(format: "T%02d", number) }
 }
 
-public struct Section {
+public struct Section: Codable, Equatable, Sendable {
     public let point, forward: V
     public func across(_ offset: Float) -> V { point + left(forward) * offset }
 }
@@ -125,6 +125,42 @@ public enum ElectricPower: String, CaseIterable, Codable {
 }
 
 public struct Circuit {
+    var installation: TrackInstallation?
+    public var venueRoads: [[V]] { installation?.site.roads ?? kartLayout?.siteRoads ?? [] }
+
+    init(road compiled: TrackDocument.SampledRoad, width: Float, ribbon: TrackDocument.Ribbon,
+         site: TrackDocument.Site, data: TrackDocument.Infrastructure, reverse: Bool, context: CircuitID) {
+        anticlockwise = reverse && ribbon.rotateReverseFrame
+        isReversed = reverse && !anticlockwise
+        let frame = anticlockwise ? data.rotated! : data.forward
+        installation = TrackInstallation(site:site,data:data,frame:frame,profile:ribbon.cross,
+                                         surface:KartSurface(rawValue:ribbon.surface)!,grip:ribbon.grip)
+        // These categories still select legacy scenery and race rules. No
+        // constructor, plan lookup, pit generator or terrain bake runs here.
+        grandPrix = nil
+        if case .layout(let layout) = context { kartLayout = layout } else { kartLayout = nil }
+        switch context {
+        case .kart(let v): venue = v
+        case .layout(let layout): venue = layout.venue
+        case .deck(let route): venue = route.venue; deckRoute = route
+        case .world(let world): venue = ribbon.environment == "Indoor" ? .indoor : .outdoor; worldCircuit = world
+        case .gp: preconditionFailure("Unsupported comparison category")
+        }
+        self.width = width
+        length = ribbon.length
+        step = ribbon.step
+        mapCenter = frame.center
+        mapSpan = frame.span
+        geographicScale = frame.scale
+        siteFrame = frame.plan
+        if kartLayout != nil { terrain = site.ground } else { venueTerrain = site.ground }
+        road = compiled.sections
+        corners = compiled.bends
+        deckSamples = compiled.deck.map { DeckSample(z:$0.x,bank:$0.y,width:$0.z) }
+        overpasses = isReversed ? frame.overpasses.map { wrap(-$0,length) }.sorted() : frame.overpasses
+        if !frame.kerbs.isEmpty { installKerbs(frame.kerbs) }
+    }
+
     public var kartSetup = KartSetup()
     public var electricPower: ElectricPower = .full
     private var scenario = TrackConditions()
@@ -142,10 +178,16 @@ public struct Circuit {
     // The generic indoor venue is shared by different buildings. Use the
     // published ACT floor material with the existing concrete preset. Its
     // coefficient is a transfer estimate, not a Canberra measurement.
-    public var surface: KartSurface { worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true || worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? .concrete : venue.surface }
+    public var surface: KartSurface {
+        if let installation { return installation.surface }
+        return worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true || worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? .concrete : venue.surface
+    }
     // Use the Hindmarsh rental handling baseline until we have measured
     // Elizabeth tyre data. Keep the sealed floor material for rendering.
-    var dryGrip: Float { worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true || worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? surface.grip : venue.grip }
+    var dryGrip: Float {
+        if let installation { return installation.grip }
+        return worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true || worldCircuit == .oxley || worldCircuit == .kingston || worldCircuit == .powerKart || worldCircuit == .ozEkarts ? surface.grip : venue.grip
+    }
     public var grip: Float { dryGrip*scenario.surfaceGrip }
     var geographicScale: Float = 1
     public var terrain: TerrainGrid? = nil
@@ -177,7 +219,10 @@ public struct Circuit {
     private(set) var mappedKerbs: [UInt8] = []
     private(set) var monartoCells: [SIMD2<UInt16>] = []
     mutating func registerMonarto(_ layout: KartLayout, bends: [Corner], scale: Float) {
-        mappedKerbs = monartoEdges(layout,bends:bends,scale:scale)
+        installKerbs(monartoEdges(layout,bends:bends,scale:scale))
+    }
+    private mutating func installKerbs(_ mask: [UInt8]) {
+        mappedKerbs = mask
         monartoCells = .init(repeating:.zero,count:count)
         var n = SIMD2<UInt16>.zero
         for j in road.indices {
@@ -189,7 +234,10 @@ public struct Circuit {
         }
     }
     public static let rippleSpacing: Float = 0.55
-    public var kerbWidth: Float { worldCircuit == .mallala || worldCircuit == .kartmania || worldCircuit == .pooraka || worldCircuit?.evanston == true || worldCircuit?.indoor == true || deckRoute != nil || venue == .hindmarsh || venue == .auscarts || venue == .fortWayne ? 0 : 0.57 }
+    public var kerbWidth: Float {
+        if let installation { return installation.data.kerbWidth }
+        return worldCircuit == .mallala || worldCircuit == .kartmania || worldCircuit == .pooraka || worldCircuit?.evanston == true || worldCircuit?.indoor == true || deckRoute != nil || venue == .hindmarsh || venue == .auscarts || venue == .fortWayne ? 0 : 0.57
+    }
     /// Estimated tie-ins on the two straights. The 386 m / 404 m
     /// resurfacing split is published. Its position relative to the
     /// simulator's timing line is inferred from the six infield turns.
@@ -200,6 +248,7 @@ public struct Circuit {
     }
     public var kerbStart: Float { width/2 }
     public var wallOffset: Float {
+        if let installation { return installation.data.wallOffset }
         if worldCircuit == .pooraka { return width/2+0.22 }
         if worldCircuit == .kartmania || worldCircuit?.evanston == true { return width/2+0.85 }
         if kartLayout != nil { return width/2+8 }
@@ -209,6 +258,11 @@ public struct Circuit {
     /// Pull the inside boundary back before its offset curve folds over
     /// at a tight apex. Outside run-off retains the full width.
     public func barrierOffset(index i: Int, side: Float) -> Float {
+        if let installation {
+            let reverse = isReversed || anticlockwise
+            let c = installation.profile[index(reverse ? -i : i)]
+            return (side > 0) != reverse ? c.z : c.w
+        }
         if !holdenLimits.isEmpty {
             let q = holdenLimits[index(isReversed ? -i : i)]
             return (side > 0) != isReversed ? q.x : q.y

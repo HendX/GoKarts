@@ -17,11 +17,10 @@ extension Mesh {
         let floor = Hindmarsh.concrete
         quad(P(-47,-3.9,-0.028),P(28,-3.9,-0.028),P(28,50,-0.028),P(-47,50,-0.028),floor*0.87,4)
         quad(P(Hindmarsh.annexLeft,-29,-0.028),P(-17,-29,-0.028),P(-17,-3.9,-0.028),P(Hindmarsh.annexLeft,-3.9,-0.028),floor*0.87,4)
-        let entry = HindmarshPitLane.entryX, exit = HindmarshPitLane.exitX
-        let island = HindmarshPitLane.islandX
-        let pits = Hindmarsh.pits
+        guard let (entry,island,exit) = pit.islandBranches else { return }
+        let pits = pit.path
         for (a,b) in zip(pits,pits.dropFirst()) {
-            let l = left(a.forward)*HindmarshPitLane.halfWidth, r = left(b.forward)*HindmarshPitLane.halfWidth
+            let l = left(a.forward)*pit.halfWidth, r = left(b.forward)*pit.halfWidth
             quad(ground(a.point-l),ground(a.point+l),ground(b.point+r),ground(b.point-r),floor,1)
         }
         for barrier in PitBarrier.panels(pit) {

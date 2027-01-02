@@ -66,7 +66,7 @@ extension Mesh {
                 }
             }
         }
-        for road in layout.siteRoads { paved(road,halfWidth:track.width*0.49,color:rgb(0x777574)) }
+        for road in track.venueRoads { paved(road,halfWidth:track.width*0.49,color:rgb(0x777574)) }
         if bend { paved(layout.pitRoad,halfWidth:layout.pitHalfWidth,color:rgb(0x626164)) }
 
         func pad(_ x: Float,_ y: Float,_ w: Float,_ h: Float) {

@@ -164,7 +164,7 @@ struct MappedTurn {
 
 /// Converts aerial coordinates to the simulator's grid-centred, forward-X
 /// frame. Kept by the circuit so buildings and alternative links share it.
-public struct KartSiteFrame {
+public struct KartSiteFrame: Codable, Equatable, Sendable {
     let origin, direction: V
     let scale: Float
     public func point(_ p: V) -> V {

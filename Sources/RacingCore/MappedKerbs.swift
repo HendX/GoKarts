@@ -143,7 +143,7 @@ public struct RippleProfile {
 
 extension Circuit {
     public var rippleProfile: RippleProfile {
-        RippleProfile(lift:worldCircuit == .portElliot ? 0.026 : worldCircuit == .nuriootpa ? 0.036 : 0.046)
+        RippleProfile(lift:installation?.data.rippleLift ?? (worldCircuit == .portElliot ? 0.026 : worldCircuit == .nuriootpa ? 0.036 : 0.046))
     }
 }
 

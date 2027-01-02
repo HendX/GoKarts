@@ -4,7 +4,8 @@ import simd
 #endif
 
 /// A regular east/north grid in metres, centred on the venue’s geographic anchor.
-public struct TerrainGrid: Codable {
+public struct TerrainGrid: Codable, Equatable, Sendable {
+    var valid: Bool { TerrainGrid(side:side,spacing:spacing,heights:heights) != nil }
     public let side: Int
     public let spacing: Float
     public let heights: [Float]
@@ -26,6 +27,13 @@ public struct TerrainGrid: Codable {
 
 extension Circuit {
     public func height(at point: V) -> Float {
+        if let installation {
+            // A landscape pass can extend the local grid with a larger district.
+            guard let grid = venueTerrain ?? terrain else { return 0 }
+            let f = installation.frame
+            let p = (point-f.terrainOrigin)*f.terrainScale
+            return grid.height(V(p.x*f.east.x+p.y*f.east.y,p.y*f.east.x-p.x*f.east.y))
+        }
         if venue == .auscarts { return melbourneHeight(point) }
         if let venueTerrain {
             if worldCircuit == .portElliot, let siteFrame {

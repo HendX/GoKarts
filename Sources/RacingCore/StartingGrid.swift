@@ -1,7 +1,7 @@
 import Foundation
 /// Grid coordinates are relative to the direction selected for the race.
 /// Station and lateral offset locate the vehicle centre inside the painted U.
-public struct GridBox {
+public struct GridBox: Codable, Equatable, Sendable {
     public let station, lane, length, width: Float
     public let section: Section
 }
@@ -9,6 +9,10 @@ public struct GridBox {
 extension Circuit {
     public func gridBox(_ position: Int) -> GridBox {
         precondition(position >= 0)
+        if let installation, position < 8 {
+            let grid = isReversed || anticlockwise ? installation.data.reverseGrid : installation.frame.grid
+            return grid[position]
+        }
         let singleSeater = grandPrix != nil
         let length: Float = singleSeater ? 4.9 : 2.18
         let width: Float = singleSeater ? 2.4 : 1.64

@@ -92,7 +92,7 @@ extension Mesh {
                 let edge = side*w
                 if groove.pitLane?.opensFace(track.barrierPoint(index:i,side:side),track.barrierPoint(index:i+1,side:side),track:track,station:track.station(i)) == true { continue }
                 if rural { verge(track,i,side) }
-                if p1 && HindmarshPitLane.opensFace(a.across(edge),b.across(edge)) { continue }
+                if p1 && groove.pitLane?.opensFace(a.across(edge),b.across(edge),track:track,station:track.station(i)) == true { continue }
                 // Paint the running edge before any venue-specific barrier exits.
                 // Holden Hill's two wall faces vary independently of road width.
                 let paintWidth: Float = track.worldCircuit == .nuriootpa ? 0.09 : 0.12

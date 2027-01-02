@@ -31,7 +31,10 @@
     },
     "provenance": {},
     "profile": {},
-    "layouts": {}
+    "layouts": {},
+    "site": {
+      "$ref": "#/$defs/site"
+    }
   },
   "$defs": {
     "id": {
@@ -332,6 +335,448 @@
         "turns",
         "ribbon"
       ]
+    },
+    "point": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 2
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "point": {
+          "$ref": "#/$defs/point"
+        },
+        "forward": {
+          "$ref": "#/$defs/point"
+        }
+      },
+      "required": [
+        "point",
+        "forward"
+      ]
+    },
+    "ground": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "side": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 257
+        },
+        "spacing": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "heights": {
+          "type": "array",
+          "minItems": 9,
+          "items": {
+            "type": "number",
+            "minimum": -500,
+            "maximum": 8000
+          },
+          "maxItems": 66049
+        }
+      },
+      "required": [
+        "side",
+        "spacing",
+        "heights"
+      ]
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ground": {
+          "$ref": "#/$defs/ground"
+        },
+        "roads": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "#/$defs/point"
+            }
+          },
+          "maxItems": 128
+        },
+        "serviceRoad": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        }
+      },
+      "required": [
+        "roads",
+        "serviceRoad"
+      ]
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "$ref": "#/$defs/point"
+        },
+        "origin": {
+          "$ref": "#/$defs/point"
+        },
+        "mapUp": {
+          "$ref": "#/$defs/point"
+        },
+        "planCenter": {
+          "$ref": "#/$defs/point"
+        },
+        "planSpan": {
+          "$ref": "#/$defs/point"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "direction",
+        "origin",
+        "mapUp",
+        "planCenter",
+        "planSpan",
+        "scale"
+      ]
+    },
+    "box": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "section": {
+          "$ref": "#/$defs/section"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "length": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "lane": {
+          "type": "number"
+        },
+        "station": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "section",
+        "width",
+        "length",
+        "lane",
+        "station"
+      ]
+    },
+    "loop": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "approach": {
+          "$ref": "#/$defs/point"
+        },
+        "islandX": {
+          "type": "number"
+        },
+        "exitX": {
+          "type": "number"
+        },
+        "halfWidth": {
+          "type": "number"
+        },
+        "radius": {
+          "type": "number"
+        },
+        "islandY": {
+          "type": "number"
+        },
+        "bottom": {
+          "type": "number"
+        },
+        "roadEdge": {
+          "type": "number"
+        },
+        "gateFloor": {
+          "type": "number"
+        },
+        "exitCeiling": {
+          "type": "number"
+        },
+        "mouthFloor": {
+          "type": "number"
+        },
+        "mouthCeiling": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "approach",
+        "islandX",
+        "exitX",
+        "halfWidth",
+        "radius",
+        "islandY",
+        "bottom",
+        "roadEdge",
+        "gateFloor",
+        "exitCeiling",
+        "mouthFloor",
+        "mouthCeiling"
+      ]
+    },
+    "pit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "path": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/section"
+          },
+          "maxItems": 8192
+        },
+        "rails": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "#/$defs/point"
+            }
+          }
+        },
+        "stations": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "number"
+          }
+        },
+        "adjacent": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        },
+        "accessGrid": {
+          "$ref": "#/$defs/section"
+        },
+        "loop": {
+          "$ref": "#/$defs/loop"
+        },
+        "obstacles": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "$ref": "#/$defs/point"
+            }
+          }
+        }
+      },
+      "required": [
+        "width",
+        "path",
+        "rails",
+        "stations",
+        "adjacent",
+        "obstacles"
+      ]
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "center": {
+          "$ref": "#/$defs/point"
+        },
+        "span": {
+          "$ref": "#/$defs/point"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "plan": {
+          "$ref": "#/$defs/plan"
+        },
+        "terrainOrigin": {
+          "$ref": "#/$defs/point"
+        },
+        "east": {
+          "$ref": "#/$defs/point"
+        },
+        "terrainScale": {
+          "type": "number"
+        },
+        "overpasses": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "number"
+          }
+        },
+        "kerbs": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "faces": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "grid": {
+          "type": "array",
+          "minItems": 8,
+          "items": {
+            "$ref": "#/$defs/box"
+          },
+          "maxItems": 8
+        },
+        "pit": {
+          "$ref": "#/$defs/pit"
+        }
+      },
+      "required": [
+        "center",
+        "span",
+        "scale",
+        "terrainOrigin",
+        "east",
+        "terrainScale",
+        "overpasses",
+        "kerbs",
+        "faces",
+        "grid",
+        "pit"
+      ]
+    },
+    "infrastructure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kerbWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "rippleLift": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "wallOffset": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "forward": {
+          "$ref": "#/$defs/frame"
+        },
+        "rotated": {
+          "$ref": "#/$defs/frame"
+        },
+        "reverseGrid": {
+          "type": "array",
+          "minItems": 8,
+          "items": {
+            "$ref": "#/$defs/box"
+          },
+          "maxItems": 8
+        },
+        "reverseFaces": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        }
+      },
+      "required": [
+        "kerbWidth",
+        "rippleLift",
+        "wallOffset",
+        "forward",
+        "reverseGrid",
+        "reverseFaces"
+      ]
+    },
+    "physical": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "turns": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 0,
+          "items": {
+            "$ref": "#/$defs/turn"
+          }
+        },
+        "ribbon": {
+          "$ref": "#/$defs/ribbon"
+        },
+        "infrastructure": {
+          "$ref": "#/$defs/infrastructure"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "width",
+        "turns",
+        "ribbon",
+        "infrastructure"
+      ]
     }
   },
   "oneOf": [
@@ -354,6 +799,11 @@
             "$ref": "#/$defs/layout"
           }
         }
+      },
+      "not": {
+        "required": [
+          "site"
+        ]
       }
     },
     {
@@ -375,7 +825,36 @@
             "$ref": "#/$defs/sampled"
           }
         }
+      },
+      "not": {
+        "required": [
+          "site"
+        ]
       }
+    },
+    {
+      "properties": {
+        "schemaVersion": {
+          "const": 3
+        },
+        "profile": {
+          "const": "infrastructure.v3"
+        },
+        "provenance": {
+          "const": "legacy-model"
+        },
+        "layouts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/physical"
+          }
+        }
+      },
+      "required": [
+        "site"
+      ]
     }
   ]
 }

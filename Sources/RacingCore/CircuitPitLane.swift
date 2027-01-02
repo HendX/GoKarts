@@ -24,7 +24,10 @@ public struct CircuitPitLane {
     public let departure: [Section]
     public var branches: [[Section]] { departure.isEmpty ? [path] : [path,departure] }
     private let samples: [Section]
-    private let original: HindmarshPitLane?
+    let loop: PitLoop?
+    public var islandBranches: (entry: Float, island: Float, exit: Float)? {
+        loop.map { ($0.entryX, $0.islandX, $0.exitX) }
+    }
     private let stations: [Float], mainRoad: [Section], low: V, high: V
     private let roadHalf: Float
 
@@ -36,6 +39,23 @@ public struct CircuitPitLane {
     }
 
     init(_ track: Circuit) {
+        if let installation = track.installation {
+            let lane = installation.frame.pit
+            loop = lane.loop
+            monartoGrid = lane.accessGrid
+            path = lane.path
+            samples = lane.path
+            departure = []
+            halfWidth = lane.width
+            rails = lane.rails
+            roadHalf = track.width/2
+            stations = track.isReversed ? lane.stations.map { -$0 } : lane.stations
+            mainRoad = lane.adjacent
+            let points = lane.path.map(\.point)
+            low = points.reduce(V(repeating:.infinity),simd_min)-lane.width-2
+            high = points.reduce(V(repeating:-.infinity),simd_max)+lane.width+2
+            return
+        }
         if track.venue == .monarto, let site = track.siteFrame {
             let cabin = site.point(V(283,545))
             monartoGrid = Section(point:cabin,forward:normalize(site.point(V(284,545))-cabin))
@@ -43,7 +63,7 @@ public struct CircuitPitLane {
 
         if track.venue == .hindmarsh {
             let pit = HindmarshPitLane(track)
-            original = pit
+            loop = HindmarshPitLane.loop
             path = HindmarshPitLane.path
             samples = path; departure = []
             halfWidth = HindmarshPitLane.halfWidth
@@ -51,7 +71,7 @@ public struct CircuitPitLane {
             stations = []; mainRoad = []; low = .zero; high = .zero; roadHalf = track.width/2
             return
         }
-        original = nil
+        loop = nil
         let forward = track.isReversed ? track.reversed() : track
         var points: [V], launch: [V] = []
         var generatedStart: Float?, generatedSpan: Float = 0
@@ -179,6 +199,12 @@ public struct CircuitPitLane {
         rails = walls
     }
 
+    func definition(obstacles: [[V]]) -> TrackDocument.Lane {
+        precondition(departure.isEmpty, "Separate exit branches need a later profile")
+        return .init(width:halfWidth,path:path,rails:rails,stations:stations,adjacent:mainRoad,
+                     accessGrid:monartoGrid,loop:loop,obstacles:obstacles)
+    }
+
     private func sample(_ p: V, margin: Float = 0) -> (i:Int,t:Float)? {
         guard p.x >= low.x, p.y >= low.y, p.x <= high.x, p.y <= high.y else { return nil }
         var best = (halfWidth+margin)*(halfWidth+margin)
@@ -192,7 +218,7 @@ public struct CircuitPitLane {
         return found
     }
     public func opensFace(_ a: V,_ b: V, track: Circuit, station: Float) -> Bool {
-        if original != nil { return HindmarshPitLane.opensFace(a,b) }
+        if let loop { return loop.opensFace(a,b) }
         let midpoint = (a+b)/2
         guard sample(midpoint,margin:0.35) != nil else { return false }
         return sharesLevel(midpoint,track:track,station:station)
@@ -202,7 +228,7 @@ public struct CircuitPitLane {
         return abs(track.delta(station,gridStation(p,track:track))) < 10
     }
     public func contains(_ p: V) -> Bool {
-        if let original { return original.contains(p) }
+        if let loop { return loop.contains(p) }
         guard let (i,t) = sample(p,margin:0.14) else { return false }
         let a = mainRoad[i], b = mainRoad[i+1]
         let onRoad = a.point+(b.point-a.point)*t
@@ -210,11 +236,11 @@ public struct CircuitPitLane {
         return abs(dot(p-onRoad,normal)) > roadHalf+0.35
     }
     func nearMouth(_ p: V) -> Bool {
-        if let original { return original.nearMouth(p) }
+        if let loop { return loop.nearMouth(p) }
         return sample(p,margin:0.9) != nil
     }
     public func gridStation(_ p: V,track: Circuit) -> Float {
-        if let original { return original.gridStation(p,track:track) }
+        if let loop { return loop.gridStation(p,track:track) }
         guard let (i,t) = sample(p,margin:halfWidth+1) else { return 0 }
         return wrap(stations[i]+track.delta(stations[i],stations[i+1])*t,track.length)
     }
@@ -236,9 +262,9 @@ public struct QualifyingPits {
         guard let lane = lap.pitLane else { return nil }
         var points = lane.path.map(\.point)
         if track.isReversed { points.reverse() }
-        if track.venue == .hindmarsh {
-            let fork = HindmarshPitLane.approach
-            let straight = V(HindmarshPitLane.exitX,0)
+        if let loop = lane.loop {
+            let fork = loop.approach
+            let straight = V(loop.exitX,0)
             merge = track.isReversed ? fork : straight+V(2.8,0)
             entry = track.isReversed ? -straight.x : track.corners.last!.apex
             exit = track.isReversed ? track.length-track.reversed().corners.last!.apex : track.length+straight.x
@@ -292,7 +318,7 @@ public struct QualifyingPits {
 
     public func returned(_ d: Drive) -> Bool {
         guard d.inPitLane else { return false }
-        if d.lap.track.venue == .hindmarsh {
+        if d.lap.pitLane?.loop != nil {
             return distance(d.pose.point,path[0]) < 4 && d.pose.point.y < path[0].y-1
         }
         return distance(d.pose.point,returnTarget) < 3
