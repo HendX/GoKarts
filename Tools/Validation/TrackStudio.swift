@@ -66,6 +66,11 @@ private struct Trial: Equatable {
 
     func refresh() {
         image = nil
+        if let r = plan.ribbon {
+            circuit = nil
+            status = "\(r.environment)    /    \(r.centre.count) road samples    /    \(r.bends.count) bends    /    \(r.lights.count) emitters"
+            return
+        }
         do {
             let course = try document.compile(layout:plan.id)
             circuit = course
@@ -95,7 +100,10 @@ private struct Trial: Equatable {
         panel.nameFieldStringValue = document.id+"-draft.json"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            for item in document.layouts { _ = try document.compile(layout:item.id) }
+            for item in document.layouts {
+                if item.ribbon != nil { _ = try document.compileRoad(layout:item.id) }
+                else { _ = try document.compile(layout:item.id) }
+            }
             try document.encoded().write(to:url,options:.atomic)
             status = "Saved "+url.lastPathComponent
         } catch { status = String(describing:error) }
@@ -259,9 +267,43 @@ private struct StudioView: View {
         }
     }
 
+    // A sampled component has no tangent controls. Never convert it to
+    // fillets or present a different circuit as a playable fallback.
     var body: some View {
+        if let r = draft.plan.ribbon {
+            VStack(alignment:.leading,spacing:20) {
+                HStack {
+                    Text(draft.document.name).font(.raceHeading(22))
+                    Spacer()
+                    Button("Save copy…") { draft.save() }
+                }
+                Picker("Layout",selection:$draft.layout) {
+                    ForEach(draft.document.layouts.indices,id:\.self) { i in
+                        Text(draft.document.layouts[i].name).tag(i)
+                    }
+                }.onChange(of:draft.layout) { draft.refresh() }
+                Canvas { context,size in
+                    let xs = r.centre.map(\.x), ys = r.centre.map(\.y)
+                    let cx = (xs.min()!+xs.max()!)/2, cy = (ys.min()!+ys.max()!)/2
+                    let scale = min(Float(size.width)/(xs.max()!-xs.min()!+40),
+                                    Float(size.height)/(ys.max()!-ys.min()!+40))
+                    var path = Path()
+                    path.addLines(r.centre.map { CGPoint(x:size.width/2+CGFloat(($0.x-cx)*scale),
+                                                          y:size.height/2-CGFloat(($0.y-cy)*scale)) })
+                    path.closeSubpath()
+                    context.stroke(path,with:.color(.mint),lineWidth:max(1,CGFloat(scale*draft.plan.width)))
+                }
+                Text("Sampled centreline · Inspection only")
+                Text(draft.status)
+            }.padding(24).foregroundStyle(Color.racingCream).background(Color.paddockGreen)
+        } else {
+            editor
+        }
+    }
+
+    private var editor: some View {
         let selected = draft.plan.turns[draft.turn]
-        VStack(spacing:16) {
+        return VStack(spacing:16) {
             HStack(spacing:20) {
                 Text("TRACK STUDIO").font(.raceHeading(25)).foregroundStyle(Color.racingCream)
                 Spacer()
@@ -378,6 +420,18 @@ private struct StudioView: View {
             _ = try save(renderer.cgImage!,name)
         }
         let initial = draft.document
+        if draft.plan.ribbon != nil {
+            for i in draft.document.layouts.indices {
+                draft.layout = i
+                draft.refresh()
+                try capture(draft.plan.id)
+            }
+            let copy = output.appendingPathComponent("copy.json")
+            try draft.document.encoded().write(to:copy,options:.atomic)
+            let loaded = try readDraft(copy)
+            precondition(loaded == draft.document)
+            return
+        }
         draft.turn = 1
         try capture("plan")
         let old = try inspect(Circuit(.indoor),"legacy")
