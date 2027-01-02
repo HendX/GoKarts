@@ -1,21 +1,28 @@
 """Translate the shared Metal/CPU lighting functions to GLSL at asset build time."""
-import re, sys
+import re, subprocess, sys
 from pathlib import Path
 out = Path(sys.argv[1])
-src = Path('Sources/Apex/Lighting.h').read_text()
-src = src[src.index('struct OutdoorLighting'):]
-src = re.sub(r'//.*|static_assert.*','',src)
-src = src.replace('inline ','').replace('atan2','atan').replace('patch','repairPatch')
-src = re.sub(r'\(float4\)\{(.*?)\}',r'vec4(\1)',src)
-src = re.sub(r'Finish s=\{(.*?)\};',r'Finish s=Finish(\1);',src)
-src = re.sub(r'float([234])',r'vec\1',src)
-src = re.sub(r'(?<=[0-9.])f\b','',src)
 # ES does not promote integer literals to floating point in mixed expressions.
 def numbers(line):
     if 'layer==' in line or 'strip%' in line or 'strip/' in line or 'struct ' in line or 'int ' in line or 'for(' in line or 'int(' in line or 'bay%' in line or 'pattern==' in line or 'bay<' in line or 'f.glow[' in line or 'f.brakes[' in line or 'f.emitters[' in line or 'readAtlas' in line:
         return line.replace('kind>=64 ', 'kind>=64.0 ').replace('brakes[1].w>0)', 'brakes[1].w>0.0)')
     return re.sub(r'(?<![\w.])([0-9]+)(?![\w.])',r'\1.0',line)
-src='\n'.join(map(numbers,src.splitlines()))
+
+def lighting(*defines):
+    # Let the shared header select the layout or full shading path. Function
+    # names and declaration order must never delimit a shader stage.
+    src = subprocess.check_output([
+        'clang', '-E', '-P', '-x', 'c', '-DEMU_GLSL', *defines,
+        '-include', 'Sources/Apex/Lighting.h', '/dev/null'
+    ], text=True)
+    src = src.replace('inline ','').replace('atan2','atan').replace('patch','repairPatch')
+    src = re.sub(r'\(float4\)\{(.*?)\}',r'vec4(\1)',src)
+    src = re.sub(r'Finish s=\{(.*?)\};',r'Finish s=Finish(\1);',src)
+    src = re.sub(r'float([234])',r'vec\1',src)
+    src = re.sub(r'(?<=[0-9.])f\b','',src)
+    return '\n'.join(map(numbers, src.splitlines()))
+
+src = lighting()
 common = """
 #define RGB vec3
 #define UV vec2
@@ -29,7 +36,7 @@ vec4 readAtlas(ATLAS a,vec2 uv,float freq,int layer,float footprint){
 vec4 readSky(PROBE a,vec2 uv,float rough){return textureLod(a,uv,rough*7.0);}
 """
 block = 'layout(std140) uniform SceneData { ViewState scene; };\n'
-vert = src[:src.index('float hash21')] + block + """
+vert = lighting('-DEMU_LAYOUT_ONLY') + '\n' + block + """
 layout(location=0) in vec4 pointA;
 layout(location=1) in vec4 tint;
 layout(location=2) in vec4 normalA;

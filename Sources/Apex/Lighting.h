@@ -2,6 +2,8 @@
 // Inputs are camera-relative directions, world metres and sRGB artist swatches.
 // Reference exposure maps a normally lit 18% grey surface to mid-grey.
 #pragma once
+// The baked GLSL backend supplies its own resource and vector macros.
+#ifndef EMU_GLSL
 #ifdef __METAL_VERSION__
 #define VIEW constant ViewState &
 #define ATLAS texture2d_array<float>
@@ -13,10 +15,14 @@
 #endif
 #define RGB(x,y,z) ((float3){x,y,z})
 #define UV(x,y) ((float2){x,y})
+#endif
 struct OutdoorLighting { float4 sun, horizon, zenith, tint; };
 struct ViewState { float4 eye, right, above, ahead, contact, wheels, surface, grid, fixtures; OutdoorLighting lighting; float4 railLeft, railRight; float4 glow[8]; float4 brakes[8]; float4 optics, bounce; float4 emitters[8]; };
+#ifndef EMU_GLSL
 static_assert(sizeof(ViewState)==41*sizeof(float4), "Check Swift Frame layout");
+#endif
 
+#ifndef EMU_LAYOUT_ONLY
 inline float hash21(float2 p) {
     float3 v=fract(p.xyx*RGB(.1031f,.1030f,.0973f));
     v+=dot(v,v.yzx+33.33f);
@@ -668,3 +674,4 @@ inline float glareWeight(int i) {
     float x=float(i);
     return .55f*exp(-.5f*x*x)+.45f*exp(-.075f*x*x);
 }
+#endif // EMU_LAYOUT_ONLY
