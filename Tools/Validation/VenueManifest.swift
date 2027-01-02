@@ -14,8 +14,24 @@ extension CircuitID {
         return layout.venue == .theBend
     }
 
+    // Group by construction capabilities here only. No venue identity reaches
+    // the new compiler or the shared procedural builders.
+    var openGrounds: WorldCircuit? {
+        guard case .world(let w) = self else { return nil }
+        switch w {
+        case .suzuka,.asum,.lonato,.trackhouse,.algarve,.kranji,.genk,.killarney,
+             .bahrain,.leMans,.granja,.wackersdorf: return w
+        default: return nil
+        }
+    }
+    var warehouse: WorldCircuit? {
+        guard case .world(let w) = self else { return nil }
+        if w.isVictorianPlan || w.isMoorePark || [.kingston,.oxley,.canary,.volt,.dubai,.queenstown].contains(w) { return w }
+        return nil
+    }
+
     var checksInfrastructure: Bool {
-        isComplex || self == .world(.pooraka) || self == .world(.nuriootpa) || isPowerPlay || isMonarto || self == .kart(.hindmarsh) || self == .world(.portElliot) ||
+        openGrounds != nil || warehouse != nil || isComplex || self == .world(.pooraka) || self == .world(.nuriootpa) || isPowerPlay || isMonarto || self == .kart(.hindmarsh) || self == .world(.portElliot) ||
         [Venue.stratford,.wandsworth,.edmonton,.warrington].contains { migrationSite == $0.rawValue }
     }
 

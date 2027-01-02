@@ -58,7 +58,7 @@ struct TrackBaseline {
         }
         for time in lap.times { guide.add(time) }
         let family = track.usesDeck ? "deck" : track.usesSitePlan ? "kart-layout" :
-            track.grandPrix != nil ? "gp" : track.worldCircuit != nil || track.splitAccess != nil || track.hasCoastalSurvey ? "world" : "kart"
+            track.grandPrix != nil ? "gp" : track.worldCircuit != nil || track.scenery?.grounds != nil || track.scenery?.warehouse != nil || track.splitAccess != nil || track.hasCoastalSurvey ? "world" : "kart"
         let name = track.name.replacingOccurrences(of:"\"",with:"\"\"")
         let hashes = [road.digest,faces.digest,lap.pitLane == nil ? "-" : pits.digest,grid.digest,guide.digest]
         csv += "\"\(name)\",\(reverse),\(family),\(track.road.count),"+hashes.joined(separator:",")+"\n"

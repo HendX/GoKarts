@@ -23,7 +23,12 @@ python3 Tools/Validation/compare_journeys.py "$d/native.log" "$d/portable.log"
 "$d/portable" --save-events "$d/return.json"
 "$d/native" --resume-events "$d/return.json"
 
-# Explicit fixtures keep a deleted venue from silently reducing coverage.
-sites=(Tracks/Venues/{p1-hindmarsh,monarto,gravity-max-stratford,port-elliot-pits,gravity-max-wandsworth,teamsport-warrington,teamsport-edmonton,bibra-lake,joondalup,malaga,braybrook,campbellfield,moorabbin,pro-karts-pooraka,nuriootpa-robinson-park,the-bend-kartdrome}.json)
+# Keep parity coverage aligned with every independently compiled scene.
+sites=()
+while IFS= read -r document; do sites+=("Tracks/Venues/$document"); done < <(
+    python3 -c 'import csv
+with open("Validation/TrackStudio/migration.csv") as f:
+    print("\n".join(sorted({r["document"] for r in csv.DictReader(f) if r["profile"].startswith("scene.")})))'
+)
 "$d/native" --infrastructure "${sites[@]}" >"$d/infrastructure.txt"
 EMU_TRACK_REFERENCE="$d/infrastructure.txt" "$d/portable" --infrastructure "${sites[@]}" >"$d/portable-infrastructure.txt"

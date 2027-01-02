@@ -38,7 +38,7 @@ import simd
         let old = makeCourse(event.referenceCircuit(reverse),event)
         let new = makeCourse(try doc.comparisonCircuit(layout:event.layoutID,reverse:reverse),event)
         let indoor = event.environment == "Indoor"
-        let boardExpected = indoor || old.lap.track.hasRentalYard || event.isComplex
+        let boardExpected = indoor || old.lap.track.hasRentalYard || event.isComplex || (event.openGrounds != nil && event.recommended != .two)
         guard (old.timingScreen != nil) == boardExpected, (new.timingScreen != nil) == boardExpected,
               old.startPanels.count == new.startPanels.count else { throw TrackDocument.Issue(key+" signal inventory") }
         var a = Scene(course:old,pose:old.lap.pose(at:0),camera:.driver,guide:false,compare:false,motion:old.lap.motion(at:0))

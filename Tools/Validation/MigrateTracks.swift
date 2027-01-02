@@ -224,7 +224,19 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
 
     private static func run() throws {
         let args = CommandLine.arguments
-        guard args.count == 3 else { throw Document.Issue("Expected --extract, --focus, --cost or --compare and a fresh output directory") }
+        guard args.count >= 3 else { throw Document.Issue("Expected --extract, --focus, --cost or --compare and a fresh output directory") }
+        // Pin the original catalogue separately from editable JSON. Adding
+        // another hardcoded CircuitID must fail even on a scoped extraction.
+        let events = CircuitID.migrationInventory
+        let routes = events.flatMap { event in event.directions.map { event.layoutID+($0 ? "-reverse" : "")+".csv" } }
+        let reference = try String(contentsOfFile:"Validation/TrackStudio/reference.sha256",encoding:.utf8)
+        let pinned = reference.split(separator:"\n").compactMap { $0.split(separator:" ").last }
+            .filter { $0.hasSuffix(".csv") }.map(String.init)
+        guard Set(routes) == Set(pinned), routes.count == pinned.count else {
+            throw Document.Issue("Legacy inventory changed. Author new tracks in JSON.")
+        }
+        guard ["--cost","--compare","--focus","--extract"].contains(args[1]),
+              args[1] != "--cost" || args.count == 3 else { throw Document.Issue("Unknown action or cost filter") }
         let output = URL(fileURLWithPath:args[2],isDirectory:true)
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:false)
         if args[1] == "--cost" { return try measure(output) }
@@ -233,17 +245,29 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
             try FileManager.default.createDirectory(at:assets,withIntermediateDirectories:false)
             try TrackMaterials.atlasManifest().write(to:assets.appendingPathComponent("atlas.csv"),atomically:true,encoding:.utf8)
         }
-        let groups = Dictionary(grouping:CircuitID.migrationInventory,by: { $0.siteID })
+        let groups = Dictionary(grouping:events,by: { $0.siteID })
         var report = "site,route,environment,samples,emitters,impacts,ai_finished,pairs,compile_ms,legacy_scene_ms,hybrid_scene_ms\n"
+        guard Set(args.dropFirst(3)).isSubset(of:Set(groups.keys)) else { throw Document.Issue("Unknown site") }
         var failures = [String]()
         for site in groups.keys.sorted() {
             let events = groups[site]!
-            if args[1] == "--focus" && !events[0].checksInfrastructure { continue }
+            if args.count > 3 && !args.dropFirst(3).contains(site) { continue }
+            guard events.allSatisfy({ $0.checksInfrastructure == events[0].checksInfrastructure }) else {
+                throw Document.Issue("Mixed compilation paths at "+site)
+            }
+            if args[1] == "--focus" && !events[0].checksInfrastructure {
+                if args.count > 3 { throw Document.Issue("Site still requires legacy context: "+site) }
+                continue
+            }
             do {
                 if args[1] == "--extract" {
                     let layouts = try events.map { e in try autoreleasepool { try extract(e) } }
                     let physical = events[0].checksInfrastructure
-                    let version = events[0].isComplex ? 9 : physical ? (layouts[0].infrastructure?.split == nil ? 7 : 8) : 2
+                    let version: Int
+                    if !physical { version = 2 }
+                    else if events[0].openGrounds != nil || events[0].warehouse != nil { version = 10 }
+                    else if events[0].isComplex { version = 9 }
+                    else { version = layouts[0].infrastructure?.split == nil ? 7 : 8 }
                     let doc = Document(schemaVersion:version,contentVersion:physical ? version-1 : 1,id:site,
                                        profile:physical ? "scene.v\(version)" : "sampled.v2",
                                        units:"metres",provenance:"legacy-model",name:events[0].migrationSite,layouts:layouts,
@@ -257,7 +281,9 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
                     let before = CFAbsoluteTimeGetCurrent()
                     let doc = try Document.load(bytes)
                     print(site,bytes.count,(CFAbsoluteTimeGetCurrent()-before)*1000)
-                    guard doc.id == site, try doc.encoded() == bytes else { throw Document.Issue("Round trip") }
+                    guard (doc.schemaVersion >= 5) == events[0].checksInfrastructure,
+                          Set(doc.layouts.map(\.id)) == Set(events.map(\.layoutID)),
+                          doc.id == site, try doc.encoded() == bytes else { throw Document.Issue("Round trip") }
                     for e in events {
                         for reverse in e.directions {
                             do { report += try autoreleasepool { try compare(doc,e,reverse,output) } }

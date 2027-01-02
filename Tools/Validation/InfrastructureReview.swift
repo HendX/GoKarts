@@ -7,9 +7,23 @@ extension CircuitID {
     func extractSite() throws -> TrackDocument.Site {
         let t = referenceCircuit(false)
         let ground = t.terrain ?? t.venueTerrain
-        guard ground != nil || t.venue.isIndoor || t.hasRentalYard else { throw TrackDocument.Issue("Missing terrain for \(name)") }
+        guard ground != nil || t.venue.isIndoor || t.hasRentalYard || openGrounds != nil else { throw TrackDocument.Issue("Missing terrain for \(name)") }
         var scenery = TrackDocument.Scenery()
-        if isComplex {
+        if let w = openGrounds {
+            let palette = VenueScenery(t)
+            scenery.grounds = .init(banner:w.sign,turf:palette?.turf ?? (w == .kranji ? 0x59784b : w == .algarve ? 0xb79a62 : 0x9b985e),
+                palms:w == .kranji,timingBoard:w.kart != .two,reverseApex:w == .killarney ? -0.4 : 0,garage:palette?.garage)
+        } else if let w = warehouse {
+            let pattern: Int
+            switch w {
+            case .bayswater,.kingston: pattern = 0
+            case .thomastown: pattern = 1
+            case .moorePark,.mooreInfield,.mooreSprint,.oxley: pattern = 2
+            default: pattern = IndoorVenue.Style(t).seed % 3
+            }
+            scenery.warehouse = .init(graphic:t.featureGraphic,pattern:pattern,closed:t.closedWarehouse,
+                darkRail:w == .canary,serviceBay:!t.closedWarehouse && w != .dubai,depth:t.flatRailDepth)
+        } else if isComplex {
             scenery.complex = t.rentalComplex
         } else if t.hasSprintPark {
             scenery.park = .reference
@@ -59,17 +73,22 @@ extension CircuitID {
                          prints:island ? [0,1,2,3,4,6,7] : [6,7,0,1,2,3,4,5],mural:island ? 5 : nil,
                          rails:[rails.0,rails.1,rails.2,rails.3],baffles:t.venue == .stratford)
         }
-        scenery.finish = .init(road:t.hasChargingHall ? 0xa49f96 : t.usesDeck ? ([.wandsworth,.stratford].contains(t.venue) ? 0x44444c : 0x515156) :
+        scenery.finish = .init(road:warehouse != nil ? 0x444658 : t.hasChargingHall ? 0xa49f96 : t.usesDeck ? ([.wandsworth,.stratford].contains(t.venue) ? 0x44444c : 0x515156) :
                               t.hasCoastalSurvey ? 0x696967 : 0x595c64,hall:hall)
         return .init(ground:ground,roads:t.venueRoads,serviceRoad:t.kartLayout?.pitRoad ?? [],scenery:scenery)
     }
 
     func sessionRules(_ track: Circuit,_ other: Circuit?) -> TrackDocument.SessionRules {
-        .init(vehicle:recommended,pitStart:track.hasPitStart,reversePitStart:other?.hasPitStart ?? false,
+        var drive = track.rentalDrive ?? .standard
+        if openGrounds != nil && recommended == .four {
+            drive = .init(limit:track.speedLimit(.four),mass:drive.mass,watts:drive.watts,torque:drive.torque,
+                          gearing:openGrounds == .kranji ? Vehicle.four.topSpeed : nil)
+        }
+        return .init(vehicle:recommended,pitStart:track.hasPitStart,reversePitStart:other?.hasPitStart ?? false,
               interval:QualifyingPits.releaseInterval,minimumGrace:QualifyingPits.minimumGrace,
               graceLaps:QualifyingPits.graceLaps,missedPlaces:QualifyingPits.penalty,proPreview:track.proPreview,
               cornerReserve:track.rivalReserve,electricLimit:track.speedLimit(.electric),
-              petrol:recommended == .four ? (track.rentalDrive ?? .standard) : nil,coaching:track.coaching(.electric))
+              petrol:recommended == .four ? drive : nil,coaching:track.coaching(.electric))
     }
 
     func infrastructure(_ t: Circuit,_ other: Circuit?) -> TrackDocument.Infrastructure {
@@ -81,7 +100,8 @@ extension CircuitID {
         }
         func frame(_ track: Circuit) -> TrackDocument.Frame {
             var anchor = V.zero, east = V(1,0), scale: Float = 1
-            if let plan = track.siteFrame {
+            if openGrounds != nil { anchor = track.mapCenter }
+            else if let plan = track.siteFrame, warehouse == nil {
                 if track.hasSprintPark {
                     anchor = track.mapCenter
                 } else if track.rentalComplex != nil {
@@ -96,7 +116,7 @@ extension CircuitID {
                     east = -left(plan.mapUp)
                 }
             }
-            let lane = track.hasCompactDeck || track.splitAccess != nil ? nil : CircuitPitLane(track)
+            let lane = track.closedWarehouse || track.hasCompactDeck || track.splitAccess != nil ? nil : CircuitPitLane(track)
             return .init(center:track.mapCenter,span:track.mapSpan,scale:track.geographicScale,plan:track.siteFrame,
                          terrainOrigin:anchor,east:east,terrainScale:scale,overpasses:track.overpasses,
                          kerbs:track.mappedKerbs,faces:faces(track),grid:(0..<10).map(track.gridBox),
@@ -159,7 +179,7 @@ func checkInfrastructure(_ a: Lap,_ b: Lap) throws {
         }
     }
     guard let lane = a.pitLane, let copy = b.pitLane else {
-        guard x.hasCompactDeck, QualifyingPits(a) == nil, QualifyingPits(b) == nil else {
+        guard x.hasCompactDeck || x.closedWarehouse, b.pitLane == nil, QualifyingPits(a) == nil, QualifyingPits(b) == nil else {
             throw TrackDocument.Issue("Unexpected missing lane")
         }
         return
