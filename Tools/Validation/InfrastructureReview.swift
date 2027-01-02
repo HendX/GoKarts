@@ -7,9 +7,14 @@ extension CircuitID {
     func extractSite() throws -> TrackDocument.Site {
         let t = referenceCircuit(false)
         let ground = t.terrain ?? t.venueTerrain
-        guard ground != nil || t.venue.isIndoor else { throw TrackDocument.Issue("Missing terrain for \(name)") }
+        guard ground != nil || t.venue.isIndoor || t.hasRentalYard else { throw TrackDocument.Issue("Missing terrain for \(name)") }
         var scenery = TrackDocument.Scenery()
-        if isMonarto {
+        if t.hasSprintPark {
+            scenery.park = .reference
+            scenery.district = District.park
+        } else if t.hasRentalYard {
+            scenery.yard = .reference
+        } else if isMonarto {
             scenery.tower = .reference
             scenery.district = District.monarto
             let reference = TrackDocument.Paddock.reference
@@ -75,7 +80,11 @@ extension CircuitID {
         func frame(_ track: Circuit) -> TrackDocument.Frame {
             var anchor = V.zero, east = V(1,0), scale: Float = 1
             if let plan = track.siteFrame {
-                if isMonarto {
+                if track.hasSprintPark {
+                    anchor = track.mapCenter
+                } else if track.hasRentalYard {
+                    // Flat yard, no terrain registration.
+                } else if isMonarto {
                     scale = Circuit(kartLayout:.monartoA).siteFrame!.scale/plan.scale * (track.anticlockwise ? -1 : 1)
                     east = V(-0.045,-0.999)
                 } else {
@@ -83,7 +92,7 @@ extension CircuitID {
                     east = -left(plan.mapUp)
                 }
             }
-            let lane = track.hasCompactDeck ? nil : CircuitPitLane(track)
+            let lane = track.hasCompactDeck || track.splitAccess != nil ? nil : CircuitPitLane(track)
             return .init(center:track.mapCenter,span:track.mapSpan,scale:track.geographicScale,plan:track.siteFrame,
                          terrainOrigin:anchor,east:east,terrainScale:scale,overpasses:track.overpasses,
                          kerbs:track.mappedKerbs,faces:faces(track),grid:(0..<10).map(track.gridBox),
@@ -101,7 +110,7 @@ extension CircuitID {
         return .init(kerbWidth:t.kerbWidth,rippleLift:t.rippleProfile.lift,wallOffset:t.wallOffset,
                      forward:frame(t),rotated:other.flatMap { $0.anticlockwise ? frame($0) : nil },
                      reverseGrid:other.map { (0..<10).map($0.gridBox) } ?? [],reverseFaces:other.map(faces) ?? [],
-                     compact:t.compactDeck,fixtures:fixtures)
+                     split:t.splitAccess,compact:t.compactDeck,fixtures:fixtures)
     }
 }
 
@@ -115,12 +124,12 @@ func checkInfrastructure(_ a: Lap,_ b: Lap) throws {
           (0...40).allSatisfy({ x.power(a.vehicle,at:Float($0)/2) == y.power(b.vehicle,at:Float($0)/2) }),
           x.hasPitStart == y.hasPitStart, x.proPreview == y.proPreview, x.rivalReserve == y.rivalReserve,
           x.coaching(a.vehicle) == y.coaching(b.vehicle), x.speedLimit(.electric) == y.speedLimit(.electric),
-          y.installation != nil, x.compactDeck == y.compactDeck,
+          y.installation != nil, x.compactDeck == y.compactDeck, x.splitAccess == y.splitAccess, x.tyreChains == y.tyreChains,
           (a.pitLane != nil) == (b.pitLane != nil),
           x.terrain == y.terrain, x.venueTerrain == y.venueTerrain,
           x.siteFrame == y.siteFrame, x.overpasses == y.overpasses,
           x.mappedKerbs == y.mappedKerbs, x.monartoCells == y.monartoCells,
-          x.venueRoads == y.venueRoads, a.pitLane.map({ x.pitObstacles($0) }) == y.installation?.frame.pit?.obstacles else {
+          x.venueRoads == y.venueRoads, (a.pitLane.map({ x.pitObstacles($0) }) ?? []) == (y.installation?.frame.pit?.obstacles ?? []) else {
         throw TrackDocument.Issue("Site or pit obstacles")
     }
     for i in x.road.indices {
@@ -146,7 +155,11 @@ func checkInfrastructure(_ a: Lap,_ b: Lap) throws {
         }
         return
     }
-    for p in lane.path {
+    guard lane.branches == copy.branches, lane.halfWidth == copy.halfWidth, lane.rails == copy.rails
+    else { throw TrackDocument.Issue("Branch tangent, width or rail drift") }
+    // Sample within each branch only. A fictitious edge across the transfer
+    // gap would give false pavement and incorrect longitudinal stations.
+    for p in lane.branches.joined() {
         for offset in [-lane.halfWidth,0,lane.halfWidth] {
             let point = p.across(offset)
             guard lane.contains(point) == copy.contains(point), lane.nearMouth(point) == copy.nearMouth(point),

@@ -231,7 +231,7 @@ import simd
                                     expectPits:reference.lap.track.hasPitStart,pace:retry ? 0.65 : 0.70)
                     }
                     // Retain no-time classifications and check the actual starting order.
-                    let noTime = event == .deck(.malaga) || event == .deck(.combined) || (event == .deck(.warrington) && !reverse)
+                    let noTime = event == .world(.pooraka) && reverse || event == .deck(.malaga) || event == .deck(.combined) || (event == .deck(.warrington) && !reverse)
                         || (reverse && [CircuitID.deck(.space),.deck(.edmonton)].contains(event))
                     precondition((control.best == nil) == noTime)
                     if noTime { precondition(control.score.grid.last == 27) }

@@ -38,7 +38,8 @@ import simd
         let old = makeCourse(event.referenceCircuit(reverse),event)
         let new = makeCourse(try doc.comparisonCircuit(layout:event.layoutID,reverse:reverse),event)
         let indoor = event.environment == "Indoor"
-        guard (old.timingScreen != nil) == indoor, (new.timingScreen != nil) == indoor,
+        let boardExpected = indoor || old.lap.track.hasRentalYard
+        guard (old.timingScreen != nil) == boardExpected, (new.timingScreen != nil) == boardExpected,
               old.startPanels.count == new.startPanels.count else { throw TrackDocument.Issue(key+" signal inventory") }
         var a = Scene(course:old,pose:old.lap.pose(at:0),camera:.driver,guide:false,compare:false,motion:old.lap.motion(at:0))
         var b = Scene(course:new,pose:a.pose,camera:.driver,guide:false,compare:false,motion:a.motion)
@@ -98,12 +99,12 @@ import simd
             if images && ["trial","grid","qualify","race","invalid","final","finish"].contains(name) {
                 try autoreleasepool {
                     let before = try capture(a,old.timingScreen,out.appendingPathComponent(label+"-legacy.png"))
-                    let after = try capture(b,old.timingScreen,out.appendingPathComponent(label+"-candidate.png"))
+                    let after = try capture(b,new.timingScreen,out.appendingPathComponent(label+"-candidate.png"))
                     guard before == after else { throw TrackDocument.Issue(label+" image drift") }
                 }
             }
         }
-        guard (!indoor || faces.count == states.count), frames.count == states.count else {
+        guard (!boardExpected || faces.count == states.count), frames.count == states.count else {
             throw TrackDocument.Issue(key+" static display or lighting")
         }
         print(key,faces.count,"faces",frames.count,"frames",old.startPanels.count,"panels")

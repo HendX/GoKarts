@@ -250,6 +250,63 @@ final class TrackMigrationTests: XCTestCase {
         XCTAssertEqual(original.sorted(),edited.sorted())
     }
 
+    func testSplitAccessTravelsIndependentlyAndStopFollowsTheReturn() throws {
+        for world in [WorldCircuit.pooraka,.nuriootpa] {
+            let name = world == .pooraka ? "pro-karts-pooraka" : "nuriootpa-robinson-park"
+            let doc = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent(name+".json")))
+            let id = doc.layouts[0].id
+            for reverse in [false,true] {
+                if world == .nuriootpa && reverse {
+                    XCTAssertThrowsError(try doc.comparisonCircuit(layout:id,reverse:true))
+                    continue
+                }
+                let t = try doc.comparisonCircuit(layout:id,reverse:reverse)
+                let original = CircuitID.world(world).circuit(reverse:reverse,terrain:nil)
+                XCTAssertNil(t.worldCircuit)
+                XCTAssertEqual(t.width(at:0),original.width(at:0))
+                XCTAssertEqual(t.tyreChains,original.tyreChains)
+                let lane = CircuitPitLane(t), expected = CircuitPitLane(original)
+                XCTAssertEqual(lane.branches.count,2)
+                XCTAssertEqual(lane.branches,expected.branches)
+                XCTAssertEqual(lane.rails,expected.rails)
+                let end = try XCTUnwrap(lane.path.last)
+                var edited = doc
+                edited.layouts[0].infrastructure?.split?.stopOffset += 0.25
+                let copy = try TrackDocument.load(edited.encoded()).comparisonCircuit(layout:id,reverse:reverse)
+                let moved = CircuitPitLane(copy)
+                XCTAssertEqual(moved.branches,lane.branches)
+                XCTAssertEqual(moved.rails.count,1)
+                for (a,b) in zip(lane.rails[0],moved.rails[0]) {
+                    XCTAssertEqual((b.x-a.x)*end.forward.x + (b.y-a.y)*end.forward.y,0.25,accuracy:0.00002)
+                }
+                edited.layouts[0].infrastructure?.split?.halfWidth = 2
+                let wider = CircuitPitLane(try edited.comparisonCircuit(layout:id,reverse:reverse))
+                let span = wider.rails[0][0] - wider.rails[0][1]
+                XCTAssertEqual(hypot(span.x,span.y),4,accuracy:0.00002)
+                XCTAssertEqual(wider.branches,lane.branches)
+            }
+        }
+    }
+
+    func testSplitAccessRejectsIncompleteAndDegenerateFixtures() throws {
+        let doc = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent("nuriootpa-robinson-park.json")))
+        var broken = doc
+        broken.layouts[0].infrastructure?.split?.departure = [.zero,.zero]
+        XCTAssertThrowsError(try broken.encoded())
+        broken = doc
+        broken.layouts[0].infrastructure?.split = nil
+        XCTAssertThrowsError(try broken.encoded())
+        broken = doc
+        broken.site?.scenery?.park?.tyreWalls = []
+        XCTAssertThrowsError(try broken.encoded())
+        broken = doc
+        broken.site?.scenery?.park = nil
+        XCTAssertThrowsError(try broken.encoded())
+        var yard = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent("pro-karts-pooraka.json")))
+        yard.site?.scenery?.yard?.workshops = []
+        XCTAssertThrowsError(try yard.encoded())
+    }
+
     func testApronIsPaintOnlyAndCannotInventAPitOrReverseGrid() throws {
         for name in ["bibra-lake","joondalup","malaga","braybrook","campbellfield","moorabbin"] {
             var doc = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent(name+".json")))

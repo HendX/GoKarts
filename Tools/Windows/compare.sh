@@ -24,6 +24,6 @@ python3 Tools/Validation/compare_journeys.py "$d/native.log" "$d/portable.log"
 "$d/native" --resume-events "$d/return.json"
 
 # Explicit fixtures keep a deleted venue from silently reducing coverage.
-sites=(Tracks/Venues/{p1-hindmarsh,monarto,gravity-max-stratford,port-elliot-pits,gravity-max-wandsworth,teamsport-warrington,teamsport-edmonton,bibra-lake,joondalup,malaga,braybrook,campbellfield,moorabbin}.json)
+sites=(Tracks/Venues/{p1-hindmarsh,monarto,gravity-max-stratford,port-elliot-pits,gravity-max-wandsworth,teamsport-warrington,teamsport-edmonton,bibra-lake,joondalup,malaga,braybrook,campbellfield,moorabbin,pro-karts-pooraka,nuriootpa-robinson-park}.json)
 "$d/native" --infrastructure "${sites[@]}" >"$d/infrastructure.txt"
 EMU_TRACK_REFERENCE="$d/infrastructure.txt" "$d/portable" --infrastructure "${sites[@]}" >"$d/portable-infrastructure.txt"

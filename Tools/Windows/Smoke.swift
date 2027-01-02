@@ -114,10 +114,14 @@ import ucrt
                     for (i,p) in (track.compactDeck?.apron.corners ?? []).enumerated() {
                         lines.append("\(key) apron-\(i) \(p.x) \(p.y) 0 0 0")
                     }
-                    for (i,s) in (lap.pitLane?.path ?? []).enumerated() {
-                        guard let pit = lap.pitLane else { throw Failure("Lost pit") }
-                        let station = pit.gridStation(s.point,track:track)
-                        lines.append("\(key) pit-\(i) \(s.point.x) \(s.point.y) \(station) \(pit.halfWidth) \(pit.speedZone(at:s.point).limitKmh)")
+                    if let pit = lap.pitLane {
+                        for (branch,path) in pit.branches.enumerated() {
+                            let label = branch == 0 ? "pit" : "departure"
+                            for (i,s) in path.enumerated() {
+                                let station = pit.gridStation(s.point,track:track)
+                                lines.append("\(key) \(label)-\(i) \(s.point.x) \(s.point.y) \(station) \(pit.halfWidth) \(pit.speedZone(at:s.point).limitKmh)")
+                            }
+                        }
                     }
                     var drive = Drive(lap)
                     drive.startClock()
