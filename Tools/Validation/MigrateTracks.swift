@@ -79,7 +79,7 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
           road.bends == original.corners, road.sections.count == original.count else { throw Document.Issue("Dimensions") }
     let candidate: Circuit
     if e.checksInfrastructure {
-        candidate = try doc.comparisonCircuit(layout:e.layoutID,reverse:reverse,context:e)
+        candidate = try doc.comparisonCircuit(layout:e.layoutID,reverse:reverse)
     } else {
         // Older sampled components still require the controlled legacy fixture.
         var partial = original
@@ -108,6 +108,20 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
     let end = CFAbsoluteTimeGetCurrent()
     if e.checksInfrastructure {
         try checkInfrastructure(old.lap,new.lap)
+        let assets = root.appendingPathComponent("materials")
+        let source = try TrackMaterials.manifest(old), actual = try TrackMaterials.manifest(new)
+        try actual.write(to:assets.appendingPathComponent(key+".csv"),atomically:true,encoding:.utf8)
+        guard source == actual else {
+            try source.write(to:assets.appendingPathComponent(key+"-legacy.csv"),atomically:true,encoding:.utf8)
+            throw Document.Issue("\(key) material or decal drift")
+        }
+        // Check generated placement before overriding emitters with the
+        // document payload. A matching replacement can conceal a moved fixture.
+        for ((name,a),(_,b)) in zip(batches(old),batches(new)) {
+            guard signature(a.emitters) == signature(b.emitters) else {
+                throw Document.Issue("\(key) emitter placement in "+name)
+            }
+        }
         guard old.ventilators == new.ventilators, old.acoustics?.walls == new.acoustics?.walls,
               old.acoustics?.feedback == new.acoustics?.feedback,
               old.acoustics?.decaySeconds == new.acoustics?.decaySeconds else {
@@ -180,6 +194,11 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
         guard args.count == 3 else { throw Document.Issue("Expected --extract, --focus or --compare and a fresh output directory") }
         let output = URL(fileURLWithPath:args[2],isDirectory:true)
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:false)
+        if args[1] != "--extract" {
+            let assets = output.appendingPathComponent("materials")
+            try FileManager.default.createDirectory(at:assets,withIntermediateDirectories:false)
+            try TrackMaterials.atlasManifest().write(to:assets.appendingPathComponent("atlas.csv"),atomically:true,encoding:.utf8)
+        }
         let groups = Dictionary(grouping:CircuitID.migrationInventory,by: { $0.siteID })
         var report = "site,route,environment,samples,emitters,impacts,ai_finished,pairs,compile_ms,legacy_scene_ms,hybrid_scene_ms\n"
         var failures = [String]()
@@ -190,8 +209,8 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
                 if args[1] == "--extract" {
                     let layouts = try events.map { e in try autoreleasepool { try extract(e) } }
                     let physical = events[0].checksInfrastructure
-                    let doc = Document(schemaVersion:physical ? 4 : 2,contentVersion:physical ? 3 : 1,id:site,
-                                       profile:physical ? "venue.v4" : "sampled.v2",
+                    let doc = Document(schemaVersion:physical ? 5 : 2,contentVersion:physical ? 4 : 1,id:site,
+                                       profile:physical ? "scene.v5" : "sampled.v2",
                                        units:"metres",provenance:"legacy-model",name:events[0].migrationSite,layouts:layouts,
                                        site:physical ? try events[0].extractSite() : nil)
                     let bytes = try doc.encoded()

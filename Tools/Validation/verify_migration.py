@@ -14,7 +14,7 @@ def verify(root, focused=False):
     with (fixtures / "migration.csv").open() as f:
         matrix = {r["route"]: r for r in csv.DictReader(f)}
     if focused:
-        matrix = {k: r for k, r in matrix.items() if r["profile"] in ("infrastructure.v3", "venue.v4")}
+        matrix = {k: r for k, r in matrix.items() if r["profile"] in ("infrastructure.v3", "venue.v4", "scene.v5")}
         if not matrix:
             raise SystemExit("No physical routes in migration matrix")
         # Only these batch manifests are pinned. The focused cameras use
@@ -26,6 +26,20 @@ def verify(root, focused=False):
     if not focused:
         actual.update(f.name for f in root.glob("*-legacy.png"))
     errors = [f"Unexpected or missing reference {name}" for name in sorted(actual ^ expected.keys())]
+    # Independent material groups and ordered print quads from the pre-v5 host.
+    materials = {k + ".csv" for k, row in matrix.items() if row["profile"] == "scene.v5"}
+    materials.add("atlas.csv")
+    folder = root / "materials"
+    pinned = {}
+    for line in (fixtures / "materials.sha256").read_text().splitlines():
+        digest, name = line.split("  ", 1)
+        pinned[name] = digest
+    if materials != pinned.keys() or materials != {p.name for p in folder.glob("*.csv")}:
+        errors.append("Missing or unexpected material manifest")
+    for name, digest in pinned.items():
+        item = folder / name
+        if not item.is_file() or hashlib.sha256(item.read_bytes()).hexdigest() != digest:
+            errors.append(f"Inspect {item}")
     for name in actual & expected.keys():
         for variant in {name, name.replace("-legacy.png", "-candidate.png")}:
             item = root / variant

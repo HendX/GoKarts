@@ -79,8 +79,8 @@ final class TrackMigrationTests: XCTestCase {
         object["layouts"] = layouts
         let doc = try TrackDocument.load(JSONSerialization.data(withJSONObject:object))
         let id = doc.layouts[0].id
-        let forward = try doc.comparisonCircuit(layout:id,reverse:false,context:.kart(.hindmarsh))
-        let reverse = try doc.comparisonCircuit(layout:id,reverse:true,context:.kart(.hindmarsh))
+        let forward = try doc.comparisonCircuit(layout:id,reverse:false)
+        let reverse = try doc.comparisonCircuit(layout:id,reverse:true)
         XCTAssertEqual(reverse.gridBox(0).lane,0.875)
         XCTAssertEqual(forward.gridBox(0),Circuit(.hindmarsh).gridBox(0))
         data["reverseGrid"] = Array(boxes.dropLast())
@@ -92,7 +92,7 @@ final class TrackMigrationTests: XCTestCase {
     func testSiteDataIsRequiredAndLandscapeCanExtendLocalTerrain() throws {
         let bytes = try Data(contentsOf:root.appendingPathComponent("monarto.json"))
         var doc = try TrackDocument.load(bytes)
-        var track = try doc.comparisonCircuit(layout:doc.layouts[0].id,reverse:false,context:.layout(.monartoA))
+        var track = try doc.comparisonCircuit(layout:doc.layouts[0].id,reverse:false)
         let field = try XCTUnwrap(TerrainGrid(side:3,spacing:20,heights:[0,0,0, 0,0,0, 0,0,12]))
         track.terrain = field
         var original = Circuit(kartLayout:.monartoA)
@@ -103,7 +103,7 @@ final class TrackMigrationTests: XCTestCase {
         doc.site = .init(ground:nil,roads:[],serviceRoad:[])
         XCTAssertThrowsError(try doc.encoded())
         doc.layouts[0].infrastructure = nil
-        XCTAssertThrowsError(try doc.comparisonCircuit(layout:doc.layouts[0].id,reverse:false,context:.layout(.monartoA)))
+        XCTAssertThrowsError(try doc.comparisonCircuit(layout:doc.layouts[0].id,reverse:false))
     }
 
     func testVenueRulesAndFixturesAreConsumedWithoutChangingTheControl() throws {
@@ -133,8 +133,8 @@ final class TrackMigrationTests: XCTestCase {
         XCTAssertThrowsError(try edited([99]))
         let doc = try edited([1])
         let id = doc.layouts[0].id
-        let t = try doc.comparisonCircuit(layout:id,reverse:false,context:.kart(.hindmarsh))
-        let reversed = try doc.comparisonCircuit(layout:id,reverse:true,context:.kart(.hindmarsh))
+        let t = try doc.comparisonCircuit(layout:id,reverse:false)
+        let reversed = try doc.comparisonCircuit(layout:id,reverse:true)
         let pits = try XCTUnwrap(QualifyingPits(Lap(t,.electric)))
         XCTAssertEqual(pits.missedReturnPlaces,1)
         XCTAssertEqual(pits.interval,2.25)
@@ -159,5 +159,56 @@ final class TrackMigrationTests: XCTestCase {
         let source = String(decoding:bytes,as:UTF8.self)
         let invalid = source.replacingOccurrences(of:"\"beamPitch\":8",with:"\"beamPitch\":0")
         XCTAssertThrowsError(try TrackDocument.load(Data(invalid.utf8)))
+    }
+
+    func testSceneNeedsNoVenueLookupAndPreservesPaintedGrid() throws {
+        for site in ["gravity-max-stratford","monarto","port-elliot-pits","p1-hindmarsh"] {
+            let doc = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent(site+".json")))
+            for layout in doc.layouts {
+                XCTAssertThrowsError(try doc.comparisonCircuit(layout:layout.id,reverse:false,context:.kart(.hindmarsh)))
+                for reverse in [false,true] {
+                    let circuit = try doc.comparisonCircuit(layout:layout.id,reverse:reverse)
+                    XCTAssertNil(circuit.kartLayout)
+                    XCTAssertNil(circuit.worldCircuit)
+                    XCTAssertNil(circuit.deckRoute)
+                    XCTAssertEqual(circuit.usesDeck,site == "gravity-max-stratford")
+                    let data = try XCTUnwrap(layout.infrastructure)
+                    let marks = reverse ? data.reverseGrid : data.forward.grid
+                    XCTAssertEqual(marks.count,10)
+                    XCTAssertEqual((0..<10).map(circuit.gridBox),marks)
+                }
+            }
+        }
+    }
+
+    func testHallPrintsAreResolvedAndValidated() throws {
+        let data = try Data(contentsOf:root.appendingPathComponent("p1-hindmarsh.json"))
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with:data) as? [String:Any])
+        var site = try XCTUnwrap(object["site"] as? [String:Any])
+        var scene = try XCTUnwrap(site["scenery"] as? [String:Any])
+        var finish = try XCTUnwrap(scene["finish"] as? [String:Any])
+        var hall = try XCTUnwrap(finish["hall"] as? [String:Any])
+        func read(_ prints: [Int]) throws -> TrackDocument {
+            hall["prints"] = prints
+            finish["hall"] = hall
+            scene["finish"] = finish
+            site["scenery"] = scene
+            object["site"] = site
+            return try TrackDocument.load(JSONSerialization.data(withJSONObject:object))
+        }
+        var prints = try XCTUnwrap(hall["prints"] as? [Int])
+        XCTAssertThrowsError(try read(Array(prints.dropLast())))
+        XCTAssertThrowsError(try read(prints+[8]))
+        XCTAssertThrowsError(try read(Array(repeating:0,count:prints.count)))
+        func walls(_ doc: TrackDocument) throws -> [Float] {
+            let t = try doc.comparisonCircuit(layout:doc.layouts[0].id,reverse:false)
+            let scene = Course(track:t,.electric,versus:.electric)
+            return scene.roof.vertices.map { $0.color.w }.filter { (32..<64).contains($0) }
+        }
+        let original = try walls(read(prints))
+        prints.swapAt(0,1)
+        let edited = try walls(read(prints))
+        XCTAssertNotEqual(original,edited)
+        XCTAssertEqual(original.sorted(),edited.sorted())
     }
 }

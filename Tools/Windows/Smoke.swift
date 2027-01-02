@@ -94,11 +94,8 @@ import ucrt
         for path in paths {
             let doc = try TrackDocument.load(Data(contentsOf:URL(fileURLWithPath:path)))
             for layout in doc.layouts {
-                guard let context = CircuitID.all.first(where:{ $0.name == layout.name }) else {
-                    throw Failure("Unknown comparison category for \(layout.id)")
-                }
                 for reverse in [false,true] {
-                    let track = try doc.comparisonCircuit(layout:layout.id,reverse:reverse,context:context)
+                    let track = try doc.comparisonCircuit(layout:layout.id,reverse:reverse)
                     guard let rules = track.sessionRules else { throw Failure("Missing session rules") }
                     let lap = Lap(track,rules.vehicle)
                     guard let pit = lap.pitLane else { throw Failure("Missing pit lane for \(layout.id)") }

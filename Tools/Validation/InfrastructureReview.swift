@@ -31,6 +31,21 @@ extension CircuitID {
         } else {
             scenery.charging = t.chargingIsland
         }
+        var hall: TrackDocument.Hall?
+        if t.venue.isIndoor {
+            let style = IndoorVenue.Style(t), rails = t.railPalette
+            func colour(_ c: P) -> Int {
+                let bytes = c * Float(255)
+                return Int(bytes.x.rounded())<<16 | Int(bytes.y.rounded())<<8 | Int(bytes.z.rounded())
+            }
+            let island = scenery.charging != nil
+            hall = .init(label:style.name,paint:colour(style.paint),accent:colour(style.accent),
+                         wall:colour(style.wall),steelwork:colour(style.steelwork),seed:style.seed,
+                         prints:island ? [0,1,2,3,4,6,7] : [6,7,0,1,2,3,4,5],mural:island ? 5 : nil,
+                         rails:[rails.0,rails.1,rails.2,rails.3],baffles:scenery.deck != nil)
+        }
+        scenery.finish = .init(road:t.hasChargingHall ? 0xa49f96 : t.usesDeck ? 0x44444c :
+                              t.hasCoastalSurvey ? 0x696967 : 0x595c64,hall:hall)
         return .init(ground:ground,roads:t.venueRoads,serviceRoad:t.kartLayout?.pitRoad ?? [],scenery:scenery)
     }
 
@@ -62,12 +77,12 @@ extension CircuitID {
             let lane = CircuitPitLane(track)
             return .init(center:track.mapCenter,span:track.mapSpan,scale:track.geographicScale,plan:track.siteFrame,
                          terrainOrigin:anchor,east:east,terrainScale:scale,overpasses:track.overpasses,
-                         kerbs:track.mappedKerbs,faces:faces(track),grid:(0..<8).map(track.gridBox),
+                         kerbs:track.mappedKerbs,faces:faces(track),grid:(0..<10).map(track.gridBox),
                          pit:lane.definition(obstacles:track.pitObstacles(lane)))
         }
         return .init(kerbWidth:t.kerbWidth,rippleLift:t.rippleProfile.lift,wallOffset:t.wallOffset,
                      forward:frame(t),rotated:other.anticlockwise ? frame(other) : nil,
-                     reverseGrid:(0..<8).map(other.gridBox),reverseFaces:faces(other))
+                     reverseGrid:(0..<10).map(other.gridBox),reverseFaces:faces(other))
     }
 }
 
@@ -75,7 +90,9 @@ extension CircuitID {
 /// misses branch cuts, terrain transforms and interpolation discrepancies.
 func checkInfrastructure(_ a: Lap,_ b: Lap) throws {
     let x = a.track, y = b.track
-    guard y.sessionRules != nil, a.vehicle == b.vehicle,
+    guard y.deckRoute == nil, y.worldCircuit == nil, y.kartLayout == nil,
+          (0..<10).allSatisfy({ x.gridBox($0) == y.gridBox($0) }),
+          y.sessionRules != nil, a.vehicle == b.vehicle,
           x.hasPitStart == y.hasPitStart, x.proPreview == y.proPreview, x.rivalReserve == y.rivalReserve,
           x.coaching(a.vehicle) == y.coaching(b.vehicle), x.speedLimit(.electric) == y.speedLimit(.electric),
           y.installation != nil, let lane = a.pitLane, let copy = b.pitLane,
