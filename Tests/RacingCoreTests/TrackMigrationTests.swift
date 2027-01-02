@@ -1,5 +1,5 @@
 import XCTest
-import RacingCore
+@testable import RacingCore
 @testable import Apex
 
 final class TrackMigrationTests: XCTestCase {
@@ -64,5 +64,45 @@ final class TrackMigrationTests: XCTestCase {
         }
         let unknown = source.replacingOccurrences(of:"\"lights\":",with:"\"futureFeature\":1,\"lights\":")
         XCTAssertThrowsError(try TrackDocument.load(Data(unknown.utf8)))
+    }
+
+    func testInfrastructureDoesNotInheritTheReferenceGrid() throws {
+        let bytes = try Data(contentsOf:root.appendingPathComponent("p1-hindmarsh.json"))
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with:bytes) as? [String:Any])
+        var layouts = try XCTUnwrap(object["layouts"] as? [[String:Any]])
+        var data = try XCTUnwrap(layouts[0]["infrastructure"] as? [String:Any])
+        var boxes = try XCTUnwrap(data["reverseGrid"] as? [[String:Any]])
+        // A deliberately different box must reach only the reverse circuit.
+        boxes[0]["lane"] = 0.875
+        data["reverseGrid"] = boxes
+        layouts[0]["infrastructure"] = data
+        object["layouts"] = layouts
+        let doc = try TrackDocument.load(JSONSerialization.data(withJSONObject:object))
+        let id = doc.layouts[0].id
+        let forward = try doc.comparisonCircuit(layout:id,reverse:false,context:.kart(.hindmarsh))
+        let reverse = try doc.comparisonCircuit(layout:id,reverse:true,context:.kart(.hindmarsh))
+        XCTAssertEqual(reverse.gridBox(0).lane,0.875)
+        XCTAssertEqual(forward.gridBox(0),Circuit(.hindmarsh).gridBox(0))
+        data["reverseGrid"] = Array(boxes.dropLast())
+        layouts[0]["infrastructure"] = data
+        object["layouts"] = layouts
+        XCTAssertThrowsError(try TrackDocument.load(JSONSerialization.data(withJSONObject:object)))
+    }
+
+    func testSiteDataIsRequiredAndLandscapeCanExtendLocalTerrain() throws {
+        let bytes = try Data(contentsOf:root.appendingPathComponent("monarto.json"))
+        var doc = try TrackDocument.load(bytes)
+        var track = try doc.comparisonCircuit(layout:doc.layouts[0].id,reverse:false,context:.layout(.monartoA))
+        let field = try XCTUnwrap(TerrainGrid(side:3,spacing:20,heights:[0,0,0, 0,0,0, 0,0,12]))
+        track.terrain = field
+        var original = Circuit(kartLayout:.monartoA)
+        original.terrain = field
+        let corner = V(1680,-1680)
+        XCTAssertEqual(track.height(at:corner),12)
+        XCTAssertEqual(track.height(at:corner),original.height(at:corner))
+        doc.site = .init(ground:nil,roads:[],serviceRoad:[])
+        XCTAssertThrowsError(try doc.encoded())
+        doc.layouts[0].infrastructure = nil
+        XCTAssertThrowsError(try doc.comparisonCircuit(layout:doc.layouts[0].id,reverse:false,context:.layout(.monartoA)))
     }
 }

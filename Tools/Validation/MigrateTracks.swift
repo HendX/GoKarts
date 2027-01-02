@@ -34,7 +34,8 @@ private func extract(_ event: CircuitID) throws -> Document.Layout {
         cross:cross,deck:track.deckSamples.map { P($0.z,$0.bank,$0.width) },
         bends:track.corners,reverseBends:opposite?.corners ?? [],lights:lights)
     try r.validate()
-    return .init(id:event.layoutID,name:event.name,width:track.width,turns:[],ribbon:r)
+    return .init(id:event.layoutID,name:event.name,width:track.width,turns:[],ribbon:r,
+                 infrastructure:event.checksInfrastructure ? event.infrastructure(track,opposite!) : nil)
 }
 
 private func replay(_ lap: Lap) -> (String,Int) {
@@ -75,12 +76,17 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
           layout.width == original.width, original.step == ribbon.step, original.length == ribbon.length,
           original.grip == ribbon.grip, original.surface.rawValue == ribbon.surface,
           road.bends == original.corners, road.sections.count == original.count else { throw Document.Issue("Dimensions") }
-    // This splice belongs ONLY in the comparison host. Non-migrated systems
-    // (terrain queries, pits, buildings etc.) are controlled legacy inputs.
-    var candidate = original
-    candidate.road = road.sections
-    candidate.corners = road.bends
-    candidate.deckSamples = road.deck.map { DeckSample(z:$0.x,bank:$0.y,width:$0.z) }
+    let candidate: Circuit
+    if e.checksInfrastructure {
+        candidate = try doc.comparisonCircuit(layout:e.layoutID,reverse:reverse,context:e)
+    } else {
+        // Older sampled components still require the controlled legacy fixture.
+        var partial = original
+        partial.road = road.sections
+        partial.corners = road.bends
+        partial.deckSamples = road.deck.map { DeckSample(z:$0.x,bank:$0.y,width:$0.z) }
+        candidate = partial
+    }
     for i in original.road.indices {
         let s = original.road[i], c = road.cross[i], t = original.station(i)
         guard s.point == road.sections[i].point, s.forward == road.sections[i].forward else {
@@ -99,6 +105,7 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
     let b = CFAbsoluteTimeGetCurrent()
     let new = makeCourse(candidate,e)
     let end = CFAbsoluteTimeGetCurrent()
+    if e.checksInfrastructure { try checkInfrastructure(old.lap,new.lap) }
     let lights = Dictionary(grouping:road.lights,by: { $0.batch })
     let targets = batches(new)
     guard Set(lights.keys).isSubset(of:Set(targets.map { $0.0 })) else {
@@ -125,7 +132,7 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
     let contact = replay(old.lap)
     guard contact == replay(new.lap) else { throw Document.Issue("\(key) contact trace") }
     var finishes = "-", frames = 0
-    let featured = (!reverse && [.kart(.hindmarsh),.world(.nuriootpa),.deck(.combined),.world(.portElliot)].contains(e))
+    let featured = CommandLine.arguments[1] == "--focus" || (!reverse && [.kart(.hindmarsh),.world(.nuriootpa),.deck(.combined),.world(.portElliot)].contains(e))
         || (reverse && e == .layout(.monartoA))
     if featured {
         let ai = field(old.lap)
@@ -170,16 +177,20 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
         var failures = [String]()
         for site in groups.keys.sorted() {
             let events = groups[site]!
+            if args[1] == "--focus" && !events[0].checksInfrastructure { continue }
             do {
                 if args[1] == "--extract" {
                     let layouts = try events.map { e in try autoreleasepool { try extract(e) } }
-                    let doc = Document(schemaVersion:2,contentVersion:1,id:site,profile:"sampled.v2",
-                                       units:"metres",provenance:"legacy-model",name:events[0].migrationSite,layouts:layouts)
+                    let physical = events[0].checksInfrastructure
+                    let doc = Document(schemaVersion:physical ? 3 : 2,contentVersion:physical ? 2 : 1,id:site,
+                                       profile:physical ? "infrastructure.v3" : "sampled.v2",
+                                       units:"metres",provenance:"legacy-model",name:events[0].migrationSite,layouts:layouts,
+                                       site:physical ? try events[0].extractSite() : nil)
                     let bytes = try doc.encoded()
                     let copy = try Document.load(bytes)
                     guard doc == copy else { throw Document.Issue("Round trip") }
                     try bytes.write(to:output.appendingPathComponent(site+".json"),options:.atomic)
-                } else if args[1] == "--compare" {
+                } else if ["--compare","--focus"].contains(args[1]) {
                     let bytes = try Data(contentsOf:URL(fileURLWithPath:"Tracks/Venues/"+site+".json"))
                     let before = CFAbsoluteTimeGetCurrent()
                     let doc = try Document.load(bytes)
@@ -194,7 +205,7 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
                 } else { throw Document.Issue("Unknown action") }
             } catch { throw Document.Issue("\(site) · \(error)") }
         }
-        if args[1] == "--compare" {
+        if ["--compare","--focus"].contains(args[1]) {
             try report.write(to:output.appendingPathComponent("report.csv"),atomically:true,encoding:.utf8)
             if !failures.isEmpty { throw Document.Issue(failures.joined(separator:"\n")) }
         }

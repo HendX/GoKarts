@@ -1,0 +1,91 @@
+// Extraction only. Never register a venue in the document compiler.
+import Foundation
+@testable import RacingCore
+@testable import Apex
+
+extension CircuitID {
+    var checksInfrastructure: Bool {
+        isMonarto || self == .kart(.hindmarsh) || self == .world(.portElliot) || migrationSite == Venue.stratford.rawValue
+    }
+
+    func extractSite() throws -> TrackDocument.Site {
+        let t = referenceCircuit(false)
+        let ground = t.terrain ?? t.venueTerrain
+        guard ground != nil || t.venue.isIndoor else { throw TrackDocument.Issue("Missing terrain for \(name)") }
+        return .init(ground:ground,roads:t.venueRoads,serviceRoad:t.kartLayout?.pitRoad ?? [])
+    }
+
+    func infrastructure(_ t: Circuit,_ other: Circuit) -> TrackDocument.Infrastructure {
+        func faces(_ track: Circuit) -> [UInt8] {
+            let mask: [UInt8] = track.road.indices.map { i in
+                (track.hasBarrier(index:i,side:1) ? 1 : 0) | (track.hasBarrier(index:i,side:-1) ? 2 : 0)
+            }
+            return mask.allSatisfy { $0 == 3 } ? [] : mask
+        }
+        func frame(_ track: Circuit) -> TrackDocument.Frame {
+            var anchor = V.zero, east = V(1,0), scale: Float = 1
+            if let plan = track.siteFrame {
+                if isMonarto {
+                    scale = Circuit(kartLayout:.monartoA).siteFrame!.scale/plan.scale * (track.anticlockwise ? -1 : 1)
+                    east = V(-0.045,-0.999)
+                } else {
+                    anchor = plan.point(PortElliotSurvey.shedAnchor)
+                    east = -left(plan.mapUp)
+                }
+            }
+            let lane = CircuitPitLane(track)
+            return .init(center:track.mapCenter,span:track.mapSpan,scale:track.geographicScale,plan:track.siteFrame,
+                         terrainOrigin:anchor,east:east,terrainScale:scale,overpasses:track.overpasses,
+                         kerbs:track.mappedKerbs,faces:faces(track),grid:(0..<8).map(track.gridBox),
+                         pit:lane.definition(obstacles:track.pitObstacles(lane)))
+        }
+        return .init(kerbWidth:t.kerbWidth,rippleLift:t.rippleProfile.lift,wallOffset:t.wallOffset,
+                     forward:frame(t),rotated:other.anticlockwise ? frame(other) : nil,
+                     reverseGrid:(0..<8).map(other.gridBox),reverseFaces:faces(other))
+    }
+}
+
+/// Probe between samples and beyond both road edges. Comparing only stations
+/// misses branch cuts, terrain transforms and interpolation discrepancies.
+func checkInfrastructure(_ a: Lap,_ b: Lap) throws {
+    let x = a.track, y = b.track
+    guard y.installation != nil, let lane = a.pitLane, let copy = b.pitLane,
+          x.terrain == y.terrain, x.venueTerrain == y.venueTerrain,
+          x.siteFrame == y.siteFrame, x.overpasses == y.overpasses,
+          x.mappedKerbs == y.mappedKerbs, x.monartoCells == y.monartoCells,
+          x.venueRoads == y.venueRoads, x.pitObstacles(lane) == y.installation?.frame.pit.obstacles else {
+        throw TrackDocument.Issue("Site or pit obstacles")
+    }
+    for i in x.road.indices {
+        let s = x.station(i)+x.step*0.371
+        let section = x.section(s)
+        guard x.width(at:s) == y.width(at:s) else { throw TrackDocument.Issue("Width at \(s)") }
+        for side: Float in [-1,1] {
+            let p = section.across(side*(x.width(at:s)/2+0.08))
+            let start = x.barrierPoint(index:i,side:side), end = x.barrierPoint(index:i+1,side:side)
+            guard x.height(at:p,station:s) == y.height(at:p,station:s),
+                  x.gradient(at:p,station:s) == y.gradient(at:p,station:s),
+                  x.hasKerb(at:s,side:side) == y.hasKerb(at:s,side:side),
+                  x.hasBarrier(index:i,side:side) == y.hasBarrier(index:i,side:side),
+                  x.barrierOffset(at:s,side:side) == y.barrierOffset(at:s,side:side),
+                  lane.opensFace(start,end,track:x,station:s) == copy.opensFace(start,end,track:y,station:s)
+            else { throw TrackDocument.Issue("Edge at \(s), side \(side)") }
+        }
+    }
+    for p in lane.path {
+        for offset in [-lane.halfWidth,0,lane.halfWidth] {
+            let point = p.across(offset)
+            guard lane.contains(point) == copy.contains(point), lane.nearMouth(point) == copy.nearMouth(point),
+                  lane.speedZone(at:point) == copy.speedZone(at:point),
+                  lane.gridStation(point,track:x) == copy.gridStation(point,track:y)
+            else { throw TrackDocument.Issue("Pit at \(point)") }
+        }
+    }
+    switch (QualifyingPits(a),QualifyingPits(b)) {
+    case (.some(let old),.some(let new)):
+        guard old.entry == new.entry, old.exit == new.exit, old.instruction == new.instruction,
+              (0..<8).map(old.slot) == (0..<8).map(new.slot) else { throw TrackDocument.Issue("Pit queue") }
+    case (.none,.none): break
+    default: throw TrackDocument.Issue("Pit eligibility")
+    }
+}
