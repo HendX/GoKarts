@@ -3,8 +3,7 @@ import Foundation
 import simd
 #endif
 
-/// The initial profile accepts local fictional, flat indoor drafts only.
-/// Geometry is a cyclic list of tangent intersections, in travel order.
+/// Version 1 edits tangent intersections. Version 2 imports sampled components.
 public struct TrackDocument: Codable, Equatable, Sendable {
     public struct Turn: Codable, Equatable, Sendable {
         public let id: String
@@ -18,6 +17,7 @@ public struct TrackDocument: Codable, Equatable, Sendable {
         public var name: String
         public var width: Float
         public var turns: [Turn]
+        public var ribbon: Ribbon?
     }
 
     public struct Issue: Error, CustomStringConvertible {
@@ -30,16 +30,17 @@ public struct TrackDocument: Codable, Equatable, Sendable {
     public let id, profile, units, provenance: String
     public var name: String
     public var layouts: [Layout]
-    public static let maximumBytes = 131072
+    public static let maximumBytes = 4194304
 
     public static func load(_ data: Data) throws -> Self {
-        guard data.count <= maximumBytes else { throw Issue("Document exceeds 128 KiB") }
+        guard data.count <= maximumBytes else { throw Issue("Document exceeds 4 MiB") }
         let document = try JSONDecoder().decode(Self.self,from:data)
         // Codable normally ignores unknown keys. A draft editor must not erase
         // a property it cannot round-trip when the user saves an edit.
         let source = try JSONSerialization.jsonObject(with:data)
         let known = try JSONSerialization.jsonObject(with:JSONEncoder().encode(document))
         try checkKeys(source,known,path:"track")
+        if document.schemaVersion == 1 && data.count > 131072 { throw Issue("Draft exceeds 128 KiB") }
         try document.validate()
         return document
     }
@@ -51,6 +52,7 @@ public struct TrackDocument: Codable, Equatable, Sendable {
                 try checkKeys(value,field,path:path+"."+key)
             }
         } else if let input = source as? [Any], let values = known as? [Any] {
+            guard values.count == input.count else { throw Issue("Unexpected array length at \(path)") }
             for i in input.indices { try checkKeys(input[i],values[i],path:"\(path)[\(i)]") }
         }
     }
@@ -58,22 +60,35 @@ public struct TrackDocument: Codable, Equatable, Sendable {
     public func encoded() throws -> Data {
         try validate()
         let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted,.sortedKeys,.withoutEscapingSlashes]
+        encoder.outputFormatting = [.sortedKeys,.withoutEscapingSlashes]
+        if schemaVersion == 1 { encoder.outputFormatting.insert(.prettyPrinted) }
         let data = try encoder.encode(self)
-        guard data.count <= Self.maximumBytes else { throw Issue("Encoded draft exceeds 128 KiB") }
+        guard data.count <= (schemaVersion == 1 ? 131072 : Self.maximumBytes) else { throw Issue("Encoded document exceeds profile size limit") }
         return data
     }
 
-    private func validate() throws {
-        guard schemaVersion == 1, (1...2147483647).contains(contentVersion),
-              profile == "indoor.fillet.v1", units == "metres", provenance == "fictional" else {
+    func validate() throws {
+        let draft = schemaVersion == 1 && profile == "indoor.fillet.v1" && provenance == "fictional"
+        let sampled = schemaVersion == 2 && profile == "sampled.v2" && provenance == "legacy-model"
+        guard (draft || sampled), units == "metres", (1...2147483647).contains(contentVersion) else {
             throw Issue("Unsupported track version, profile, units or provenance")
         }
         try Self.identity(id,name)
         guard (1...8).contains(layouts.count), Set(layouts.map(\.id)).count == layouts.count else {
             throw Issue("Provide 1–8 uniquely identified layouts")
         }
-        for layout in layouts { try Self.validate(layout) }
+        for layout in layouts {
+            if sampled {
+                try Self.identity(layout.id,layout.name)
+                guard let ribbon = layout.ribbon, layout.turns.isEmpty, (1...100).contains(layout.width) else {
+                    throw Issue("Expected sampled geometry")
+                }
+                try ribbon.validate()
+            } else {
+                guard layout.ribbon == nil else { throw Issue("Unexpected sampled geometry") }
+                try Self.validate(layout)
+            }
+        }
     }
 
     private static func identity(_ id: String,_ name: String) throws {
@@ -124,6 +139,7 @@ public struct TrackDocument: Codable, Equatable, Sendable {
     /// runtime course. Never dispatch by a real venue name supplied in JSON.
     public func compile(layout id: String) throws -> Circuit {
         try validate()
+        guard schemaVersion == 1 else { throw Issue("Sampled roads require remaining venue components") }
         guard let layout = layouts.first(where: { $0.id == id }) else { throw Issue("Unknown layout \(id)") }
         let circuit = Circuit(studio:layout)
         // Bounded sampled corridor check, valid only for this flat profile.

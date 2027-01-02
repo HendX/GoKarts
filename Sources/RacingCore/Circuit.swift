@@ -100,7 +100,7 @@ public enum Venue: String, CaseIterable, Sendable {
     }
 }
 
-public struct Corner {
+public struct Corner: Codable, Equatable, Sendable {
     public let name: String
     public let number: Int
     public let start, apex, end, sign, radius: Float
