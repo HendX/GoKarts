@@ -8,6 +8,47 @@ final class TrackMigrationTests: XCTestCase {
             .deletingLastPathComponent().appendingPathComponent("Tracks/Venues")
     }
 
+    func testRentalComponentsRequireValidLocalGeometry() throws {
+        func load(_ id: String) throws -> TrackDocument {
+            try TrackDocument.load(Data(contentsOf:root.appendingPathComponent(id+".json")))
+        }
+        var narrow = try load("oz-ekarts-holden-hill-indoor")
+        narrow.site?.scenery?.warehouse?.offsetTurn = 0
+        XCTAssertThrowsError(try narrow.validate())
+        var staged = try load("power-kart-raceway-canberra")
+        staged.site?.scenery?.warehouse?.stagingStation = 5000
+        XCTAssertThrowsError(try staged.validate())
+        var covered = try load("drift-city-onboard-study")
+        covered.site?.scenery?.deck?.underpass = V(0.9,0.6)
+        XCTAssertThrowsError(try covered.validate())
+        var banked = try load("auscarts-port-melbourne")
+        banked.site?.scenery?.warehouse?.bowl?.z = 0
+        XCTAssertThrowsError(try banked.validate())
+        var hybrid = try load("kartmania-gepps-cross")
+        hybrid.site?.scenery?.grounds?.enclosure = .init(bounds:SIMD4(-50,0,-10,50),height:7,
+                                                        doors:[V(-4,7),V(5,12)])
+        XCTAssertThrowsError(try hybrid.validate())
+    }
+
+    func testFormulaFramesAndFacilityBoundaries() throws {
+        var doc = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent("adelaide.json")))
+        for layout in doc.layouts {
+            let track = try doc.comparisonCircuit(layout:layout.id,reverse:false)
+            XCTAssertNil(track.grandPrix)
+            XCTAssertTrue(track.isStreetCircuit)
+            XCTAssertEqual(layout.infrastructure?.forward.grid.count,18)
+            let reference = Circuit(grandPrix:try XCTUnwrap(GrandPrix(rawValue:layout.name)))
+            for point in [V.zero,track.mapCenter,track.section(200).point] {
+                XCTAssertEqual(track.adelaideDiagramPoint(point),reference.adelaideDiagramPoint(point))
+            }
+        }
+        doc.layouts[0].infrastructure?.formula?.street?.forward = .zero
+        XCTAssertThrowsError(try doc.validate())
+        var coast = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent("gulf-coast-raceway.json")))
+        coast.layouts[0].infrastructure?.formula?.shore = nil
+        XCTAssertThrowsError(try coast.validate())
+    }
+
     func testEveryRouteHasAReproducibleDocumentAndNoImplicitFallback() throws {
         let files = try FileManager.default.contentsOfDirectory(at:root,includingPropertiesForKeys:nil)
             .filter { $0.pathExtension == "json" }
@@ -18,6 +59,7 @@ final class TrackMigrationTests: XCTestCase {
         for file in files {
             let bytes = try Data(contentsOf:file)
             let document = try TrackDocument.load(bytes)
+            XCTAssertGreaterThanOrEqual(document.schemaVersion,5)
             XCTAssertEqual(document.id,file.deletingPathExtension().lastPathComponent)
             XCTAssertEqual(try document.encoded(),bytes)
             for layout in document.layouts {

@@ -98,7 +98,7 @@ import ucrt
                     let track = try doc.comparisonCircuit(layout:layout.id,reverse:reverse)
                     guard let rules = track.sessionRules else { throw Failure("Missing session rules") }
                     let lap = Lap(track,rules.vehicle)
-                    guard (lap.pitLane == nil) == (track.hasCompactDeck || track.closedWarehouse) else { throw Failure("Pit access drift") }
+                    guard (lap.pitLane == nil) == (layout.infrastructure?.forward.pit == nil && track.splitAccess == nil) else { throw Failure("Pit access drift") }
                     let key = layout.id + (reverse ? "-reverse" : "")
                     if let pits = QualifyingPits(lap) {
                         lines.append("\(key) qualifying \(pits.entry) \(pits.exit) \(pits.interval) \(pits.grace) \(pits.missedReturnPlaces)")

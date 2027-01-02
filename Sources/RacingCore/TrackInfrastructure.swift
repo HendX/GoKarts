@@ -31,6 +31,7 @@ extension TrackDocument {
         public var split: SplitAccess?
         public var compact: CompactDeck?
         public var fixtures: HallFixtures?
+        public var formula: FormulaFacilities?
     }
 
     public struct Frame: Codable, Equatable, Sendable {
@@ -79,7 +80,7 @@ extension TrackDocument {
 
     func checkInfrastructure(_ layout: Layout, _ ribbon: Ribbon) throws {
         // The renderer paints two extra boxes behind the eight race slots.
-        let places = schemaVersion >= 5 ? 10 : 8
+        let places = schemaVersion == 13 ? 18 : schemaVersion >= 5 ? 10 : 8
         guard let site, let data = layout.infrastructure,
               (data.rotated != nil) == ribbon.rotateReverseFrame, schemaVersion >= 10 || ribbon.reversible || data.compact != nil || data.split != nil,
               data.reverseGrid.count == (ribbon.reversible ? places : 0), data.kerbWidth >= 0, data.kerbWidth <= 3,
@@ -166,6 +167,28 @@ extension TrackDocument {
                   [d.apron.a.x,d.apron.a.y,d.apron.b.x,d.apron.b.y].allSatisfy({ abs($0) < 10000 })
             else { throw Issue("Invalid apron or unsupported pit access") }
         }
+        guard (data.formula != nil) == (schemaVersion == 13) else { throw Issue("Missing or incompatible formula facilities") }
+        if let f = data.formula {
+            func local(_ v: V) -> Bool { abs(v.x) < 10000 && abs(v.y) < 10000 }
+            guard !ribbon.reversible, ribbon.environment == "Outdoor", ribbon.deck.isEmpty,
+                  data.forward.plan == nil, data.forward.scale >= 0.001, data.forward.scale <= 10,
+                  layout.session?.pitStart == false, layout.session?.reversePitStart == false,
+                  (1...48).contains(f.lettering.utf8.count), (1...32).contains(f.bays), abs(f.bridge) < ribbon.length,
+                  (f.street != nil) == (site.ground != nil), (f.street == nil) == (f.shore != nil),
+                  site.scenery?.grounds?.timingBoard == false, site.scenery?.grounds?.edging == nil,
+                  site.scenery?.grounds?.garage == nil, site.scenery?.grounds?.mountains == nil,
+                  site.scenery?.grounds?.windmillTurn == nil
+            else { throw Issue("Invalid formula facilities") }
+            if let city = f.street {
+                guard local(city.origin), local(city.translation), abs(dot(city.forward,city.forward)-1) < 0.001,
+                      city.frontage.x >= 0, city.frontage.x < city.frontage.y, city.frontage.y <= ribbon.length,
+                      (1...128).contains(city.skyline.count), city.skyline.allSatisfy(local), f.turbines.isEmpty
+                else { throw Issue("Invalid street frame or skyline") }
+            } else {
+                guard let shore = f.shore, abs(shore) < 10000, (1...64).contains(f.turbines.count), f.turbines.allSatisfy(local)
+                else { throw Issue("Invalid coastline") }
+            }
+        }
         let n = ribbon.centre.count
         func mask(_ a: [UInt8]) -> Bool { a.isEmpty || (a.count == n && a.allSatisfy { $0 <= 3 }) }
         func valid(_ s: Section) -> Bool {
@@ -180,7 +203,7 @@ extension TrackDocument {
         }
         for frame in [data.forward,data.rotated].compactMap({ $0 }) {
             guard mask(frame.kerbs), mask(frame.faces), frame.grid.count == places,
-                  frame.grid.allSatisfy(validBox), (frame.pit == nil) == (data.compact != nil || data.split != nil || site.scenery?.warehouse?.closed == true),
+                  frame.grid.allSatisfy(validBox), (frame.pit == nil) == (data.formula != nil || data.compact != nil || data.split != nil || site.scenery?.warehouse?.closed == true || site.scenery?.deck?.underpass != nil),
                   frame.overpasses.isEmpty == ribbon.deck.isEmpty,
                   frame.span.x > 0, frame.span.y > 0, frame.scale > 0,
                   frame.plan?.scale ?? 1 > 0, abs(frame.terrainScale) > 0,
@@ -218,11 +241,13 @@ extension TrackDocument {
 // immutable installation instead of retaining every collection on each copy.
 final class TrackInstallation {
     let unused: TrackDocument.Layout?
+    let bowl: SIMD4<Float>?
     let centeredGrid: Bool
     let planGrid: PlanGrid?
     init(site: TrackDocument.Site, unused: TrackDocument.Layout?, layoutID: String, layoutName: String, rules: TrackDocument.SessionRules?,
          data: TrackDocument.Infrastructure, frame: TrackDocument.Frame, profile: [SIMD4<Float>],
          surface: KartSurface, grip: Float) {
+        bowl = site.scenery?.warehouse?.bowl
         self.unused = unused
         planGrid = site.scenery?.complex.map(PlanGrid.init)
         centeredGrid = site.scenery?.complex == nil && frame.terrainOrigin == frame.center &&

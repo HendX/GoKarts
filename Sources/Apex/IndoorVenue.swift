@@ -150,7 +150,7 @@ final class IndoorVenue {
             }
         }
         m.place()
-        if site.worldCircuit == .powerKart { canberraStaging() }
+        if let station = site.stagingStation { loadingWalk(at:station) }
         services()
         m.ceilingLights(grid)
         trackFurniture(track)
@@ -218,9 +218,9 @@ final class IndoorVenue {
         if p1 {
             gallery = side == 2 ? 0 : side == 6 ? 2 : nil
         } else {
-            let target = site.worldCircuit == .powerKart ? site.section(285).point : site.section(0).point
+            let target = site.section(site.stagingStation ?? 0).point
             let bay = Int((dot(target-mid,V(outward.y,-outward.x))+width/2)/pitch)
-            gallery = site.worldCircuit == .powerKart && side == 1 ? max(0,min(bays-3,bay-1)) : side == 3 ? max(0,min(bays-3,bay-1)) : side == 2 && site.worldCircuit != .powerKart && !site.hasOvalSeating ? bays/2-1 : nil
+            gallery = site.stagingStation != nil && side == 1 ? max(0,min(bays-3,bay-1)) : side == 3 ? max(0,min(bays-3,bay-1)) : side == 2 && site.stagingStation == nil && !site.hasOvalSeating ? bays/2-1 : nil
         }
         m.place(mid,outward)
         if outward.y == 0 {
@@ -280,16 +280,15 @@ final class IndoorVenue {
                 emergency()
             } else if phase==4 || phase==6 || (p1 && side==1) {
                 technicalBay(phase==4)
-            } else if ((site.scenery?.warehouse != nil && !site.hasOvalSeating && !site.isDockHall) || site.worldCircuit != nil) && phase==0 {
+            } else if ((site.scenery?.warehouse != nil && site.camberedIsland == nil && !site.hasOvalSeating && !site.isDockHall) || site.worldCircuit != nil) && phase==0 {
                 featureBay(pitch)
             } else if phase==0 || phase==5 {
                 wallBrand(pitch,number:side+1)
             } else if i-lastPrint >= 2 && nextDecal < (p1 ? 7 : 8) && pitch >= 5 {
                 // Only blank bays. Keep the venue lettering, exits and sight lines intact.
-                let offset = p1 ? 0 : site.venue == .driftCity ? 4 : site.worldCircuit == .powerKart ? 2 : 6
                 // The Hindmarsh mural already carries print 5.
                 let design = site.scenery?.finish?.hall?.prints[nextDecal]
-                    ?? (p1 && nextDecal >= 5 ? nextDecal+1 : (nextDecal+offset)%8)
+                    ?? site.wallPrint(nextDecal)
                 emuDecal(pitch,design:design)
                 nextDecal += 1
                 lastPrint = i
@@ -341,9 +340,9 @@ final class IndoorVenue {
 extension IndoorVenue {
     /// Garran 96–110 s and onboard 33–35 s. Local +Y follows the final
     /// straight. Only the side and ordering are known. No access path.
-    private func canberraStaging() {
+    private func loadingWalk(at station: Float) {
         let m = mesh
-        let straight = site.section(285)
+        let straight = site.section(station)
         m.place(straight.across(-site.wallOffset),straight.forward)
         defer { m.place() }
         m.box(P(3.45,0,-0.052),P(5.85,25,0.08),rgb(0x98958d),4)
@@ -383,5 +382,13 @@ extension IndoorVenue {
                 b.tube(P(0,0.33,0.55),P(0,0.21,0.63),0.164,ink,14)
             }
         }
+    }
+}
+
+extension Circuit {
+    func wallPrint(_ index: Int) -> Int {
+        // The charging hall reserves design five for the mural.
+        if hasChargingHall { return index >= 5 ? index+1 : index }
+        return (index + (underpass != nil ? 4 : stagingStation != nil ? 2 : 6)) % 8
     }
 }

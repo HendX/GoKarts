@@ -6,8 +6,9 @@ extension Mesh {
     /// Build the scenery in circuit metres so passing objects give the driver
     /// consistent distance and speed references on the long straights.
     func raceScenery(_ track: Circuit) {
-        let city = track.grandPrix?.isStreet == true
-        let coast = track.grandPrix == .gulf
+        let facilities = track.formulaFacilities
+        let city = facilities?.street != nil
+        let coast = facilities?.shore != nil
         let venue = VenueScenery(track)
         let turf = (track.scenery?.grounds?.turf ?? track.scenery?.park?.turf ?? track.scenery?.yard?.turf).map(rgb) ?? venue?.groundColor ?? (track.worldCircuit == .kranji ? rgb(0x59784b) : track.worldCircuit == .algarve ? rgb(0xb79a62) : city ? rgb(0x8b9367) : coast ? rgb(0x98986c) : rgb(0x9b985e))
         let center = track.mapCenter
@@ -54,7 +55,7 @@ extension Mesh {
             return
         }
         if track.worldCircuit == .mallala || track.scenery?.grounds?.tieIns != nil { mallalaGrounds(track); return }
-        if track.hasRentalYard || track.worldCircuit == .kartmania { rentalDistrict(track); return }
+        if track.hasRentalYard || track.hasEnclosure { rentalDistrict(track); return }
         if let venue {
             internationalSite(track,venue)
             return
@@ -83,12 +84,11 @@ extension Mesh {
             oval(ground(basin,-0.09),P(71,15,0.043),rgb(0xdad0ae),20,rings:3)
             oval(ground(basin,-0.06),P(63,11,0.035),rgb(0x91adb0),20,rings:3)
         }
-        if coast {
-            let shore = center.y-track.mapSpan.y/2-27
+        if let facilities, let shore = facilities.shore {
             let sea = rgb(0x508493)
             quad(P(-2400,shore,-0.07),P(2400,shore,-0.07),P(2400,shore-1600,-0.07),P(-2400,shore-1600,-0.07),sea)
-            for i in 0..<9 {
-                let pos = P(Float(i)*98-450,shore-75-Float(i%3)*39,0)
+            for (i,p) in facilities.turbines.enumerated() {
+                let pos = P(p.x,p.y,0)
                 tube(pos,pos+up*45,1.25,white,8,end:0.69)
                 let hub = pos+up*45
                 for blade in 0..<3 {
@@ -98,11 +98,8 @@ extension Mesh {
                 }
             }
         }
-        if city {
-            // The city lies west of the parklands, beyond the street grid.
-            let edge = center+V(0.62,0.78)*max(track.mapSpan.x,track.mapSpan.y)*0.75
-            for i in 0..<28 {
-                let p = edge+V(0.78,-0.62)*Float(i-14)*31
+        if let street = facilities?.street {
+            for (i,p) in street.skyline.enumerated() {
                 let floors = 3+(i*13)%11, height = Float(floors)*3.4
                 let shade = [rgb(0x91897e),rgb(0x717f88),rgb(0x8e9799)][i%3]
                 let base = ground(p)
@@ -117,7 +114,7 @@ extension Mesh {
             let space = track.wallOffset+radius+2
             return !track.road.contains { distance_squared($0.point,p) < space*space }
         }
-        let step: Float = track.grandPrix == nil ? 13 : 21
+        let step: Float = facilities == nil ? 13 : 21
         for i in 0..<Int(track.length/step) {
             let s = Float(i)*step
             let q = track.section(s), side: Float = i%3 == 0 ? -1 : 1
@@ -125,7 +122,7 @@ extension Mesh {
             let p = q.across(side*offset)
             if !clear(p,radius:7) || min(s,track.length-s)<100 { continue }
             place(p,q.forward)
-            if city && s > track.corners[3].start && s < track.corners[9].start && i%3 != 0 {
+            if let range = facilities?.street?.frontage, s > range.x && s < range.y && i%3 != 0 {
                 let h = Float(2+i%4)*3.1, span = Float(9+i%6)
                 let toward: Float = side  // local x is right of the road
                 box(P(0,0,h/2),P(10,span,h),[rgb(0x9e7764),rgb(0xc6ad92),rgb(0xb4b6ac)][i%3])
@@ -155,9 +152,12 @@ extension Mesh {
                 leafyBough(crown,P(height*0.26,height*0.30,height*0.22),[rgb(0x4f6751),rgb(0x637958),rgb(0x748466)][(i+j)%3],seed:i*3+j)
             }
         }
-        place(.zero,track.worldCircuit == nil && track.scenery?.grounds == nil ? V(1,0) : track.road[0].forward*track.corners[0].sign)
+        // Formula garages align with the survey axis. The sampled tangent
+        // can differ slightly even on a straight timing line.
+        let aligned = facilities != nil || (track.worldCircuit == nil && track.scenery?.grounds == nil)
+        place(.zero,aligned ? V(1,0) : track.road[0].forward*track.corners[0].sign)
         let side = track.wallOffset+7
-        let bays = track.grandPrix == nil ? 3 : 9
+        let bays = facilities?.bays ?? 3
         for i in 0..<bays {
             let y = Float(i-bays/2)*9
             box(P(side,y,2.35),P(7.5,8.95,4.7),rgb(0xc5c2b7),9)
@@ -184,7 +184,7 @@ extension Mesh {
             for shutter in 1...9 {
                 box(P(side-3.89,y,Float(shutter)*0.28),P(0.08,7.4,0.034),graphite,12)
             }
-            if track.grandPrix != nil {
+            if facilities != nil {
                 for row in 0..<5 {
                     let x = -side-Float(row)*1.1
                     box(P(x,y,0.4+Float(row)*0.34),P(1.1,8.95,0.68+Float(row)*0.68),rgb(0x969da1))
@@ -197,8 +197,8 @@ extension Mesh {
                 box(P(-side-2,y,8.96),P(9.2,9,0.24),rgb(0xd2d6cb))
             }
         }
-        if track.grandPrix != nil {
-            let straight = city ? track.corners[10].start-235 : track.corners[0].start-140
+        if let facilities {
+            let straight = facilities.bridge
             let q = track.section(straight)
             place(q.point,q.forward)
             let half = track.wallOffset+0.7
@@ -207,7 +207,7 @@ extension Mesh {
             }
             let paint = city ? rgb(0x623a32) : rgb(0x21576a)
             box(P(0,0,6.99),P(half*2+0.5,1.95,1.75),paint)
-            word(city ? "BRABHAM STRAIGHT" : "GULF COAST",P(0,-0.99,6.94),1.02,white)
+            word(facilities.lettering,P(0,-0.99,6.94),1.02,white)
             box(P(0,-0.985,6.28),P(half*2+0.5,0.04,0.1),rgb(0xe5c387))
         }
         place()

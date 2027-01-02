@@ -226,7 +226,7 @@ import simd
     // The candidate must reach the next grid without inheriting a control lap.
     @MainActor static func compareSessions() throws {
         let requested = Set(CommandLine.arguments.dropFirst(2).filter { $0 != "--rounds" })
-        let events = CircuitID.migrationInventory.filter(\.checksInfrastructure)
+        let events = CircuitID.migrationInventory.filter { !$0.isGP }
         guard !events.isEmpty, requested.isSubset(of:Set(events.map(\.siteID))) else {
             throw TrackDocument.Issue("Unknown migration site or empty manifest")
         }
@@ -254,7 +254,8 @@ import simd
                                     expectPits:reference.lap.track.hasPitStart,pace:retry || !late.isEmpty ? 0.65 : 0.70)
                     }
                     // Retain no-time classifications and check the actual starting order.
-                    let noTime = event == .layout(.bendGP) || event == .layout(.bendChallenge)
+                    let noTime = event == .world(.powerKart) || event == .world(.kartmania)
+                        || event == .layout(.bendGP) || event == .layout(.bendChallenge)
                         || (event == .world(.pooraka) && reverse) || event == .deck(.malaga) || event == .deck(.combined) || (event == .deck(.warrington) && !reverse)
                         || (reverse && [CircuitID.deck(.space),.deck(.edmonton)].contains(event))
                         || ["asum-ring-reverse","bahrain-international-karting-circuit",

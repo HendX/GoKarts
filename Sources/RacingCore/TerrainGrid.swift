@@ -50,7 +50,12 @@ extension Circuit {
     public func height(at point: V) -> Float {
         // Centred grids need only a translation. Avoid copying the frame
         // (including grids, pit data and masks) for every landscape vertex.
+        if let b = camberedIsland {
+            let bowl = max(0,1-simd_distance_squared(point,V(b.x,b.y))/(b.z*b.z))
+            return -b.w*bowl*bowl*bowl
+        }
         if let installation {
+            if let terrain, let p = streetMetres(point) { return terrain.height(p) }
             if let registration = installation.planGrid, let terrain, let frame = siteFrame {
                 return terrain.height(registration.metres(point,in:frame))
             }
@@ -64,7 +69,6 @@ extension Circuit {
         if let terrain, let frame = siteFrame, let complex = rentalComplex {
             return terrain.height(PlanGrid(complex).metres(point,in:frame))
         }
-        if venue == .auscarts { return melbourneHeight(point) }
         if let venueTerrain {
             if worldCircuit == .portElliot, let siteFrame {
                 return venueTerrain.height(siteFrame.portElliotOffset(point))

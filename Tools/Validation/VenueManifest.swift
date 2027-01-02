@@ -32,17 +32,18 @@ extension CircuitID {
 
     var localGrounds: Bool {
         switch self {
-        case .world(let w): w.southern || w.evanston || w == .mallala
+        case .world(let w): w.southern || w.evanston || w == .mallala || w == .kartmania
         case .kart(.outdoor), .kart(.saltpan): true
         default: false
         }
     }
     var hasFitout: Bool { self == .kart(.indoor) || self == .kart(.fortWayne) }
 
-    var checksInfrastructure: Bool {
-        localGrounds || hasFitout ||
-        openGrounds != nil || warehouse != nil || isComplex || self == .world(.pooraka) || self == .world(.nuriootpa) || isPowerPlay || isMonarto || self == .kart(.hindmarsh) || self == .world(.portElliot) ||
-        [Venue.stratford,.wandsworth,.edmonton,.warrington].contains { migrationSite == $0.rawValue }
+    var rentalFeatures: Bool {
+        switch self {
+        case .kart(.auscarts), .world(.powerKart), .world(.ozEkarts), .deck(.driftCity), .world(.kartmania): true
+        default: false
+        }
     }
 
     var referenceTerrain: CircuitTerrainStore.Site? {
@@ -74,7 +75,7 @@ extension CircuitID {
 }
 
 func makeCourse(_ t: Circuit,_ event: CircuitID) -> Course {
-    if t.grandPrix != nil { return Course(formula:t,setup:FormulaSetup()) }
+    if t.isFormulaCircuit { return Course(formula:t,setup:FormulaSetup()) }
     let vehicle = t.sessionRules?.vehicle ?? event.recommended
     return Course(track:t,vehicle,versus:vehicle)
 }
@@ -103,4 +104,13 @@ func manifest(_ course: Course) -> String {
         result += "\(key),\(m.vertices.count),\(poses.count),\(m.emitters.count),\(codes),\(signature(m.vertices)),\(signature(poses)),\(signature(m.emitters)),\(flags)\n"
     }
     return result
+}
+
+// The rental benchmark overshoots Formula braking zones. Use the preview
+// controller with a speed margin for repeatable inspection, never race AI.
+extension P1Benchmark {
+    func authoringLaps(count: Int, observe: ((Drive) -> Void)? = nil) -> [DrivenLap] {
+        let formula = lap.vehicle == .formula
+        return drivenLaps(count:count,previewPilot:formula,targetScale:formula ? 0.65 : nil,observe:observe)
+    }
 }

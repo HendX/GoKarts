@@ -56,7 +56,7 @@ struct TrackTimingScreen {
     let overhead: Bool
 
     init?(track: Circuit) {
-        guard track.grandPrix == nil, !track.hasClubPaddock,
+        guard !track.isFormulaCircuit, !track.hasClubPaddock,
               !track.hasOvalSeating, !track.hasCoastalSurvey, !track.hasSprintPark, track.scenery?.grounds?.timingBoard ?? (track.worldCircuit?.kart != .two) else { return nil }
         let layout = track.hallFixtures
         overhead = track.hasChargingHall

@@ -60,7 +60,7 @@ struct TrackBaseline {
         // The source family is catalogue metadata. Standalone plans do not
         // carry the old constructor, and display text must never identify it.
         let family = kartFixture ? "kart" : track.usesDeck ? "deck" : track.usesSitePlan ? "kart-layout" :
-            track.grandPrix != nil ? "gp" : track.worldCircuit != nil || track.scenery?.grounds != nil || track.scenery?.warehouse != nil || track.splitAccess != nil || track.hasCoastalSurvey ? "world" : "kart"
+            track.isFormulaCircuit ? "gp" : track.worldCircuit != nil || track.scenery?.grounds != nil || track.scenery?.warehouse != nil || track.splitAccess != nil || track.hasCoastalSurvey ? "world" : "kart"
         let name = track.name.replacingOccurrences(of:"\"",with:"\"\"")
         let hashes = [road.digest,faces.digest,lap.pitLane == nil ? "-" : pits.digest,grid.digest,guide.digest]
         csv += "\"\(name)\",\(reverse),\(family),\(track.road.count),"+hashes.joined(separator:",")+"\n"

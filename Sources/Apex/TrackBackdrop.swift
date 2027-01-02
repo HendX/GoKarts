@@ -21,7 +21,7 @@ struct TrackBackdrop: View {
         if let entrance = lap.track.rentalEntrance {
             station = entrance.station
         }
-        var scene = Scene(course:course,pose:lap.pose(at:station),camera:!lap.track.usesDeck || lap.track.deckRoute == .driftCity || lap.track.hasCompactDeck ? .chase : .high,guide:false,compare:false,motion:Motion())
+        var scene = Scene(course:course,pose:lap.pose(at:station),camera:!lap.track.usesDeck || lap.track.underpass != nil || lap.track.hasCompactDeck ? .chase : .high,guide:false,compare:false,motion:Motion())
         scene.circuitPreview = true
         scene.nightLighting = s.nightLighting
         if let identity = s.identity { scene.wear(identity) }

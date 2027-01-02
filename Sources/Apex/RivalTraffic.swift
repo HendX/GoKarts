@@ -18,12 +18,12 @@ extension SprintRace {
                              desiredSpeed: Float, dt: Float) -> (aim: V,speed: Float) {
         let track = lap.track, vehicle = lap.vehicle
         let space = vehicle.clearance*2+0.12
-        let closeHairpins = (track.hasRentalYard && vehicle == .four) || ((track.hasCompactDeck || track.closedWarehouse || track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts) && vehicle == .electric)
+        let closeHairpins = (track.hasRentalYard && vehicle == .four) || ((track.hasCompactDeck || track.closedWarehouse || track.stagingStation != nil || track.offsetTurn != nil) && vehicle == .electric)
         let body: Float = vehicle == .formula ? 4.6 : 2.15
         let horizon = body + max(10,car.speed*2.0)
         let attack = track.venue.isIndoor && vehicle == .electric && difficulty == .pro ? car.aggression : 0
         // On the offset Holden Hill barriers keep the normal follow gap.
-        let offsetWalls = track.worldCircuit == .ozEkarts
+        let offsetWalls = track.offsetTurn != nil
         let margin = lerp(0.90,0.46,car.aggression)-(offsetWalls ? 0 : 0.13)*attack
         let braking = max(1,vehicle.braking(car.speed)*track.grip*0.66)
         // Preview the tightest part of a linked sequence even when the

@@ -672,7 +672,7 @@
           "items": {
             "$ref": "#/$defs/box"
           },
-          "maxItems": 10
+          "maxItems": 18
         },
         "pit": {
           "$ref": "#/$defs/pit"
@@ -742,6 +742,9 @@
         },
         "route": {
           "$ref": "#/$defs/routeMarkings"
+        },
+        "formula": {
+          "$ref": "#/$defs/facilities"
         }
       },
       "required": [
@@ -903,6 +906,9 @@
         "clearance": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "underpass": {
+          "$ref": "#/$defs/point"
         }
       },
       "required": [
@@ -1341,7 +1347,8 @@
             "Electric",
             "2-stroke",
             "4-stroke",
-            "Sodi RT8"
+            "Sodi RT8",
+            "Formula"
           ]
         },
         "pitStart": {
@@ -1656,6 +1663,11 @@
           "type": "number",
           "minimum": 1,
           "maximum": 100
+        },
+        "powerGearing": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
         }
       },
       "required": [
@@ -1663,7 +1675,13 @@
         "mass",
         "watts",
         "torque"
-      ]
+      ],
+      "not": {
+        "required": [
+          "powerGearing",
+          "gearing"
+        ]
+      }
     },
     "blockZones": {
       "type": "object",
@@ -2332,6 +2350,33 @@
             "minLength": 1,
             "maxLength": 48
           }
+        },
+        "enclosure": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bounds": {
+              "$ref": "#/$defs/vector"
+            },
+            "height": {
+              "type": "number",
+              "minimum": 3,
+              "maximum": 30
+            },
+            "doors": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/point"
+              },
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "bounds",
+            "height",
+            "doors"
+          ]
         }
       },
       "required": [
@@ -2378,6 +2423,17 @@
             "linked",
             "grandstand"
           ]
+        },
+        "offsetTurn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stagingStation": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bowl": {
+          "$ref": "#/$defs/vector"
         }
       },
       "required": [
@@ -2426,6 +2482,90 @@
         "sign",
         "bays",
         "trim"
+      ]
+    },
+    "streetFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/point"
+        },
+        "forward": {
+          "$ref": "#/$defs/point"
+        },
+        "translation": {
+          "$ref": "#/$defs/point"
+        },
+        "frontage": {
+          "$ref": "#/$defs/point"
+        },
+        "skyline": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "origin",
+        "forward",
+        "translation",
+        "frontage",
+        "skyline"
+      ]
+    },
+    "facilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bridge": {
+          "type": "number"
+        },
+        "lettering": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "bays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "street": {
+          "$ref": "#/$defs/streetFrame"
+        },
+        "shore": {
+          "type": "number"
+        },
+        "turbines": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "bridge",
+        "lettering",
+        "bays",
+        "turbines"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "street"
+          ]
+        },
+        {
+          "required": [
+            "shore"
+          ]
+        }
       ]
     }
   },
@@ -3173,6 +3313,27 @@
       },
       "required": [
         "site"
+      ],
+      "allOf": [
+        {
+          "properties": {
+            "site": {
+              "properties": {
+                "scenery": {
+                  "properties": {
+                    "deck": {
+                      "not": {
+                        "required": [
+                          "underpass"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       ]
     },
     {
@@ -3338,6 +3499,21 @@
                     }
                   }
                 }
+              },
+              {
+                "properties": {
+                  "session": {
+                    "properties": {
+                      "petrol": {
+                        "not": {
+                          "required": [
+                            "powerGearing"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
               }
             ]
           }
@@ -3443,6 +3619,27 @@
       },
       "required": [
         "site"
+      ],
+      "allOf": [
+        {
+          "properties": {
+            "site": {
+              "properties": {
+                "scenery": {
+                  "properties": {
+                    "deck": {
+                      "not": {
+                        "required": [
+                          "underpass"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       ]
     },
     {
@@ -3667,6 +3864,21 @@
                     }
                   }
                 }
+              },
+              {
+                "properties": {
+                  "session": {
+                    "properties": {
+                      "petrol": {
+                        "not": {
+                          "required": [
+                            "powerGearing"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
               }
             ]
           }
@@ -3802,6 +4014,27 @@
       },
       "required": [
         "site"
+      ],
+      "allOf": [
+        {
+          "properties": {
+            "site": {
+              "properties": {
+                "scenery": {
+                  "properties": {
+                    "deck": {
+                      "not": {
+                        "required": [
+                          "underpass"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       ]
     },
     {
@@ -3977,6 +4210,21 @@
                         "not": {
                           "required": [
                             "gearing"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "session": {
+                    "properties": {
+                      "petrol": {
+                        "not": {
+                          "required": [
+                            "powerGearing"
                           ]
                         }
                       }
@@ -4434,6 +4682,21 @@
                     }
                   }
                 }
+              },
+              {
+                "properties": {
+                  "session": {
+                    "properties": {
+                      "petrol": {
+                        "not": {
+                          "required": [
+                            "powerGearing"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
               }
             ]
           }
@@ -4774,6 +5037,21 @@
                     }
                   }
                 }
+              },
+              {
+                "properties": {
+                  "session": {
+                    "properties": {
+                      "petrol": {
+                        "not": {
+                          "required": [
+                            "powerGearing"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
               }
             ]
           }
@@ -5078,6 +5356,50 @@
               }
             }
           }
+        },
+        {
+          "properties": {
+            "site": {
+              "properties": {
+                "scenery": {
+                  "properties": {
+                    "grounds": {
+                      "not": {
+                        "required": [
+                          "enclosure"
+                        ]
+                      }
+                    },
+                    "warehouse": {
+                      "allOf": [
+                        {
+                          "not": {
+                            "required": [
+                              "offsetTurn"
+                            ]
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "stagingStation"
+                            ]
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "bowl"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -5254,6 +5576,21 @@
                       "properties": {
                         "reverseGrid": {
                           "maxItems": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "session": {
+                    "properties": {
+                      "petrol": {
+                        "not": {
+                          "required": [
+                            "powerGearing"
+                          ]
                         }
                       }
                     }
@@ -5498,8 +5835,850 @@
               }
             }
           }
+        },
+        {
+          "properties": {
+            "site": {
+              "properties": {
+                "scenery": {
+                  "properties": {
+                    "grounds": {
+                      "not": {
+                        "required": [
+                          "enclosure"
+                        ]
+                      }
+                    },
+                    "warehouse": {
+                      "allOf": [
+                        {
+                          "not": {
+                            "required": [
+                              "offsetTurn"
+                            ]
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "stagingStation"
+                            ]
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "bowl"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       ]
+    },
+    {
+      "properties": {
+        "schemaVersion": {
+          "const": 12
+        },
+        "profile": {
+          "const": "scene.v12"
+        },
+        "provenance": {
+          "const": "legacy-model"
+        },
+        "layouts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/venueLayout"
+              },
+              {
+                "properties": {
+                  "infrastructure": {
+                    "properties": {
+                      "forward": {
+                        "properties": {
+                          "grid": {
+                            "minItems": 10,
+                            "maxItems": 10
+                          }
+                        }
+                      },
+                      "rotated": {
+                        "properties": {
+                          "grid": {
+                            "minItems": 10,
+                            "maxItems": 10
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "session": {
+                    "if": {
+                      "properties": {
+                        "vehicle": {
+                          "const": "4-stroke"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "petrol"
+                      ]
+                    },
+                    "else": {
+                      "not": {
+                        "required": [
+                          "petrol"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "if": {
+                  "properties": {
+                    "ribbon": {
+                      "properties": {
+                        "environment": {
+                          "const": "Indoor"
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "infrastructure": {
+                      "required": [
+                        "fixtures"
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "infrastructure": {
+                      "not": {
+                        "required": [
+                          "fixtures"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "infrastructure": {
+                    "allOf": [
+                      {
+                        "not": {
+                          "required": [
+                            "compact"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": [
+                            "split"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": [
+                            "rotated"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": [
+                            "route"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ribbon": {
+                      "properties": {
+                        "reversible": {
+                          "const": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "infrastructure": {
+                      "properties": {
+                        "reverseGrid": {
+                          "minItems": 10,
+                          "maxItems": 10
+                        }
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "infrastructure": {
+                      "properties": {
+                        "reverseGrid": {
+                          "maxItems": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "site": {
+          "required": [
+            "scenery"
+          ],
+          "properties": {
+            "scenery": {
+              "required": [
+                "finish"
+              ],
+              "oneOf": [
+                {
+                  "required": [
+                    "warehouse"
+                  ]
+                },
+                {
+                  "required": [
+                    "grounds"
+                  ]
+                },
+                {
+                  "required": [
+                    "deck"
+                  ]
+                }
+              ],
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "paddock"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "charging"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "district"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "neighbourhood"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "blocks"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "tower"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "frontage"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "park"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "yard"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "complex"
+                    ]
+                  }
+                }
+              ],
+              "properties": {
+                "warehouse": {
+                  "oneOf": [
+                    {
+                      "required": [
+                        "offsetTurn"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "stagingStation"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "bowl"
+                      ]
+                    }
+                  ],
+                  "properties": {
+                    "closed": {
+                      "const": true
+                    }
+                  },
+                  "not": {
+                    "required": [
+                      "fitout"
+                    ]
+                  }
+                },
+                "grounds": {
+                  "required": [
+                    "enclosure",
+                    "edging"
+                  ]
+                },
+                "deck": {
+                  "required": [
+                    "underpass"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "site": {
+                  "properties": {
+                    "scenery": {
+                      "required": [
+                        "grounds"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "site": {
+                    "not": {
+                      "required": [
+                        "ground"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "layouts": {
+                    "items": {
+                      "properties": {
+                        "ribbon": {
+                          "properties": {
+                            "environment": {
+                              "const": "Indoor"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "else": {
+            "allOf": [
+              {
+                "properties": {
+                  "site": {
+                    "required": [
+                      "ground"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "layouts": {
+                    "items": {
+                      "properties": {
+                        "ribbon": {
+                          "properties": {
+                            "environment": {
+                              "const": "Hybrid"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "site": {
+                  "properties": {
+                    "scenery": {
+                      "required": [
+                        "grounds"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "layouts": {
+                "items": {
+                  "properties": {
+                    "infrastructure": {
+                      "properties": {
+                        "forward": {
+                          "not": {
+                            "required": [
+                              "pit"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "layouts": {
+                "items": {
+                  "properties": {
+                    "infrastructure": {
+                      "properties": {
+                        "forward": {
+                          "required": [
+                            "pit"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "site": {
+                "properties": {
+                  "scenery": {
+                    "required": [
+                      "deck"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "layouts": {
+                "items": {
+                  "properties": {
+                    "ribbon": {
+                      "properties": {
+                        "deck": {
+                          "minItems": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "layouts": {
+                "items": {
+                  "properties": {
+                    "ribbon": {
+                      "properties": {
+                        "deck": {
+                          "maxItems": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "properties": {
+        "schemaVersion": {
+          "const": 13
+        },
+        "profile": {
+          "const": "scene.v13"
+        },
+        "provenance": {
+          "const": "legacy-model"
+        },
+        "layouts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/venueLayout"
+              },
+              {
+                "properties": {
+                  "infrastructure": {
+                    "required": [
+                      "formula"
+                    ],
+                    "allOf": [
+                      {
+                        "not": {
+                          "required": [
+                            "compact"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": [
+                            "split"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": [
+                            "rotated"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": [
+                            "route"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": [
+                            "fixtures"
+                          ]
+                        }
+                      }
+                    ],
+                    "properties": {
+                      "forward": {
+                        "properties": {
+                          "grid": {
+                            "minItems": 18,
+                            "maxItems": 18
+                          }
+                        },
+                        "allOf": [
+                          {
+                            "not": {
+                              "required": [
+                                "pit"
+                              ]
+                            }
+                          },
+                          {
+                            "not": {
+                              "required": [
+                                "plan"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "reverseGrid": {
+                        "maxItems": 0
+                      }
+                    }
+                  },
+                  "ribbon": {
+                    "properties": {
+                      "environment": {
+                        "const": "Outdoor"
+                      },
+                      "deck": {
+                        "maxItems": 0
+                      },
+                      "reversible": {
+                        "const": false
+                      }
+                    }
+                  },
+                  "session": {
+                    "properties": {
+                      "vehicle": {
+                        "const": "Formula"
+                      },
+                      "pitStart": {
+                        "const": false
+                      },
+                      "reversePitStart": {
+                        "const": false
+                      }
+                    },
+                    "not": {
+                      "required": [
+                        "petrol"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "site": {
+          "required": [
+            "scenery"
+          ],
+          "properties": {
+            "scenery": {
+              "required": [
+                "finish",
+                "grounds"
+              ],
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "paddock"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "charging"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "deck"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "district"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "neighbourhood"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "blocks"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "tower"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "frontage"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "park"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "yard"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "complex"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "warehouse"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "site"
+      ]
     }
-  ]
+  ],
+  "if": {
+    "properties": {
+      "schemaVersion": {
+        "maximum": 12
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "layouts": {
+        "items": {
+          "properties": {
+            "infrastructure": {
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "formula"
+                    ]
+                  }
+                },
+                {
+                  "properties": {
+                    "forward": {
+                      "properties": {
+                        "grid": {
+                          "maxItems": 10
+                        }
+                      }
+                    },
+                    "rotated": {
+                      "properties": {
+                        "grid": {
+                          "maxItems": 10
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "session": {
+              "properties": {
+                "vehicle": {
+                  "not": {
+                    "const": "Formula"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }

@@ -214,7 +214,7 @@ extension Circuit {
         return DeckSample(z:lerp(a.z,b.z,f),bank:lerp(a.bank,b.bank,f),width:lerp(a.width,b.width,f))
     }
     public func width(at station: Float) -> Float {
-        if worldCircuit == .ozEkarts {
+        if offsetTurn != nil {
             return barrierOffset(at:station,side:1)+barrierOffset(at:station,side:-1)
         }
         if hasSprintPark {

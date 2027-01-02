@@ -46,7 +46,7 @@ public struct Lap {
     // travelled (and therefore elapsed time) differs between trajectories.
     static func path(_ track: Circuit, _ vehicle: Vehicle) -> [V] {
         let room = track.width/2 - vehicle.clearance - 0.12
-        if track.deckRoute == .driftCity || track.hasCompactDeck {
+        if track.underpass != nil || track.hasCompactDeck {
             // Reserve correction room for the linked indoor hairpins.
             // The filmed guide already includes the driver's cut toward the
             // shutters. A second full apex offset clips the inside rail.
@@ -55,24 +55,24 @@ public struct Lap {
             fairKartLine(&path,track,room-vehicle.clearance)
             return path
         }
-        if track.worldCircuit == .ozEkarts {
+        if let turn = track.offsetTurn {
             // The narrowest return only has room for one kart.
             var path = track.road.map(\.point)
             fairKartLine(&path,track,min(room,0.35))
             // Hold a wider arc through the tight return to clear the island.
             for i in path.indices {
-                let d = abs(track.station(i)-track.corners[7].apex)
+                let d = abs(track.station(i)-track.corners[turn-1].apex)
                 let q = clamp((7-d)/3)
                 path[i] += (track.road[i].across(-0.30)-path[i])*(q*q*(3-2*q))
             }
             return path
         }
-        if track.hasRentalYard || track.worldCircuit == .powerKart {
+        if track.hasRentalYard || track.stagingStation != nil {
             // Room already accounts for the kart and edge buffer. Reserve
             // additional space for traffic corrections. The full extra
             // clearance pinched the ACT esses, none increased pack contacts.
             var path = track.road.map(\.point)
-            let recovery = track.worldCircuit == .powerKart ? vehicle.clearance*0.75 : vehicle.clearance
+            let recovery = track.stagingStation != nil ? vehicle.clearance*0.75 : vehicle.clearance
             fairKartLine(&path,track,room-recovery)
             return path
         }
@@ -153,9 +153,9 @@ public struct Lap {
         if coaching != nil {
             roundFirstLeft(&p,track,room)
         }
-        if track.rentalComplex != nil || track.venue == .auscarts {
+        if track.rentalComplex != nil || track.camberedIsland != nil {
             fairKartLine(&p,track,room)
-            if track.venue == .auscarts && vehicle == .electric {
+            if track.camberedIsland != nil && vehicle == .electric {
                 // In the linked Melbourne hairpins the electric kart runs
                 // outwards by ~0.42 m under power. Keep the first pass's
                 // arc, then refit it with exit clearance in both directions.
@@ -219,7 +219,7 @@ public struct Lap {
     }
 
     public init(_ track: Circuit, _ vehicle: Vehicle, setup: FormulaSetup = FormulaSetup()) {
-        let pace = track.grandPrix != nil && vehicle == .formula ? FormulaPace(setup,track:track) : nil
+        let pace = track.isFormulaCircuit && vehicle == .formula ? FormulaPace(setup,track:track) : nil
         let dry = Self.path(track,vehicle)
         let guide = Lap(track,vehicle,path:dry,pace:pace)
         // The reverse sprint replay brushes the barrier in the opening
@@ -308,7 +308,7 @@ public struct Lap {
         }
         // Smooth the curvature estimate used for grip and steering.
         let bankAssist: [Float] = p.indices.map { i in
-            guard track.venue == .auscarts || track.usesDeck, abs(curvature[i]) > 0.0001 else { return 0 }
+            guard track.camberedIsland != nil || track.usesDeck, abs(curvature[i]) > 0.0001 else { return 0 }
             let tangent = planarUnit(p[track.index(i+1)]-p[track.index(i-1)])
             return -9.80665*dot(track.gradient(at:p[i],station:track.station(i)),left(tangent))*(curvature[i] < 0 ? -1 : 1)
         }
@@ -334,7 +334,7 @@ public struct Lap {
             // opposite steering demands. Cover both axles once, centred
             // on the kart. The backward solve handles braking in advance.
             let limitCurve: Float
-            if track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts || track.hasCompactDeck {
+            if track.stagingStation != nil || track.offsetTurn != nil || track.hasCompactDeck {
                 let reach = Int(ceil(0.5*vehicle.wheelbase/track.step))
                 limitCurve = (-reach...reach).reduce(abs(curvature[i])) { max($0,abs(raw[track.index(i+$1)])) }
             } else {
@@ -352,7 +352,7 @@ public struct Lap {
             }
             // Teach the venue's brief lift at T1. Keep the demonstration's
             // entry pace independent of the full grip available to a player.
-            let reserve: Float = entry.map { min($0.entryReserve,$0.entryG*9.80665/baseGrip) } ?? (track.worldCircuit == .ozEkarts ? 0.70 : track.compactDeck?.cornerReserve ?? 0.92)
+            let reserve: Float = entry.map { min($0.entryReserve,$0.entryG*9.80665/baseGrip) } ?? (track.offsetTurn != nil ? 0.70 : track.compactDeck?.cornerReserve ?? 0.92)
             speed.append(min(pace == nil ? track.speedLimit(vehicle) : 98,
                              sqrt(max(1,baseGrip*reserve+bankAssist[i])/max(limitCurve-aero*grip*reserve,0.0001))))
         }

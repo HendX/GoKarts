@@ -145,7 +145,7 @@ public struct Drive {
 
     public init(_ lap: Lap, setup: FormulaSetup = FormulaSetup()) {
         self.init(lap, start:lap.samples[0], speed:0, used:lap.vehicle == .formula && setup.worn)
-        if lap.track.grandPrix != nil && lap.vehicle == .formula {
+        if lap.track.isFormulaCircuit && lap.vehicle == .formula {
             formula = FormulaSystem(setup,lap.track.corners[0],standing:true,tyreTemperature:frontTread.temperature)
         }
     }
@@ -453,7 +453,7 @@ public struct Drive {
                 let point = axle+left(pose.forward)*((fourContact ? halfTrack : width)*side)
                 let lateral = dot(point-road.point,n)
                 let sideOfRoad: Float = lateral >= 0 ? 1 : -1
-                let edge = abs(lateral)-(track.worldCircuit == .ozEkarts ? track.barrierOffset(at:station,side:sideOfRoad) : track.width(at:station)/2)
+                let edge = abs(lateral)-(track.offsetTurn != nil ? track.barrierOffset(at:station,side:sideOfRoad) : track.width(at:station)/2)
                 // Strip placement is independent of tyre response. Only
                 // Robinson Park uses the finite-width patch at the seam.
                 // Other venues retain their established wheel-centre ramp.
@@ -469,7 +469,7 @@ public struct Drive {
                 }
                 let painted = edge > 0 && track.hasKerb(at:station,side:sideOfRoad)
                 let shoulder = !track.usesSitePlan || painted ? track.kerbWidth : 0
-                var loose = !track.venue.isIndoor && track.grandPrix?.isStreet != true ? clamp((edge-shoulder)/0.36) : 0
+                var loose = !track.venue.isIndoor && !track.isStreetCircuit ? clamp((edge-shoulder)/0.36) : 0
                 if loose > 0 && lap.edges.onPavement(point) { loose = 0 }
                 let paint = painted ? clamp(edge/0.18)*clamp((track.kerbWidth+0.12-edge)/0.12) : 0
                 let offLine = TrackConditions.cleanAsphalt(at:lateral-groove,halfTrack:halfTrack)
@@ -490,7 +490,7 @@ public struct Drive {
         let grip = track.grip
         let power: Powertrain
         var straightZone: Bool?
-        if track.grandPrix != nil {
+        if track.isFormulaCircuit {
             let corner = track.corner(at:old)
             let previous = track.corners[(corner.number+track.corners.count-2)%track.corners.count]
             straightZone = track.delta(old,corner.start) > 25 && wrap(old-previous.end,track.length) > 26

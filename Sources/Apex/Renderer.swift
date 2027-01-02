@@ -224,7 +224,7 @@ struct Scene {
     }
     var rider: Driver { Driver(motion,model,posture,seatOffset:seatOffset,steering:column(pose,motion)) }
     func castsShadow(_ mesh: Mesh,kart: Mesh) -> Bool {
-        mesh.hallCaster || mesh === kart || mesh === course.landscape || (mesh === course.roof && (course.lap.track.venue.isIndoor || course.lap.track.worldCircuit == .kartmania))
+        mesh.hallCaster || mesh === kart || mesh === course.landscape || (mesh === course.roof && (course.lap.track.venue.isIndoor || course.lap.track.hasEnclosure))
     }
     func frame(_ aspect: Float) -> Frame {
         var frame = Frame(camera,pose,model,course.lap.track,aspect,motion,rider,framing:course.circuitFraming,conditions:previewConditions,weatherTime:weatherTime,lens:driverLens ?? .original)
@@ -472,7 +472,7 @@ struct Scene {
         mesh.vertices.removeAll(keepingCapacity:true)
         mesh.resetTransform()
         let protection = studioProtection ?? WheelProtection.fitment(for:model,at:course.lap.track)
-        let defaultPaint = course.lap.track.worldCircuit == .powerKart ? rgb(0x09ad54) : course.lap.track.hasCoastalSurvey && model == .four ? rgb(0xbd5640) : (protection == .integrated ? rgb(0xc92c35) : lime)
+        let defaultPaint = course.lap.track.stagingStation != nil ? rgb(0x09ad54) : course.lap.track.hasCoastalSurvey && model == .four ? rgb(0xbd5640) : (protection == .integrated ? rgb(0xc92c35) : lime)
         if !lookingBack {
             var displayed = pose
             if showroom { displayed.speed = 0 }

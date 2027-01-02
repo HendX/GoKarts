@@ -9,7 +9,7 @@ import simd
         let directory = URL(fileURLWithPath:CommandLine.arguments[1])
         try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true)
         if CommandLine.arguments.contains("--migration") {
-            for event in CircuitID.migrationInventory where event.checksInfrastructure && event.environment == "Indoor" {
+            for event in CircuitID.migrationInventory where event.environment == "Indoor" {
                 let path = "Tracks/Venues/"+event.siteID+".json"
                 let doc = try TrackDocument.load(Data(contentsOf:URL(fileURLWithPath:path)))
                 let old = makeCourse(event.referenceCircuit(false),event)

@@ -64,14 +64,14 @@ extension Venue {
 }
 
 extension Circuit {
-    public var hasElevation: Bool { usesDeck || terrain != nil || venueTerrain != nil || venue == .auscarts }
+    public var hasElevation: Bool { usesDeck || terrain != nil || venueTerrain != nil || camberedIsland != nil }
     // Auscarts describes its first hairpin as cambered. Approximate a smooth
     // dished corner. The centre and scale follow the tangent plan above.
-    func melbourneHeight(_ point: V) -> Float {
-        let island = Auscarts.plan(V(831,266))*geographicScale
-        let radius = 73*geographicScale
-        let bowl = max(0,1-simd_distance_squared(point,island)/(radius*radius))
-        return -0.60*bowl*bowl*bowl
+    public var camberedIsland: SIMD4<Float>? {
+        if let installation { return installation.bowl }
+        guard venue == .auscarts else { return nil }
+        let p = Auscarts.plan(V(831,266))*geographicScale
+        return SIMD4(p.x,p.y,73*geographicScale,0.60)
     }
     // Estimated gearing setup for a visiting senior sprint kart. Short circuits
     // use up to six extra rear teeth relative to a 72-tooth long-track setup.

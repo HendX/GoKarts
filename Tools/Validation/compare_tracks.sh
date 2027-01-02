@@ -8,6 +8,8 @@ width=1440
 if [[ "${2:-}" == --displays ]]; then
     width=1200
     views=(p1-hindmarsh-grid p1-hindmarsh-race teamsport-edmonton-qualify teamsport-warrington-final gravity-max-wandsworth-finish monarto-c-track-trial port-elliot-pits-race)
+elif [[ "${2:-}" == --remaining ]]; then
+    views=(power-kart-raceway-canberra-Driver oz-ekarts-holden-hill-indoor-Chase auscarts-port-melbourne-reverse-Driver drift-city-onboard-study-Circuit kartmania-gepps-cross-Chase adelaide-gp-Driver adelaide-motogp-2027-Chase gulf-coast-raceway-Circuit)
 elif [[ "${2:-}" == --twins ]]; then
     views=(alpine-park-Chase southern-go-kart-club-championship-Circuit x-karts-junior-reverse-Driver rumble-in-fort-wayne-Driver mallala-kartdrome-Chase)
 elif [[ "${2:-}" == --grounds ]]; then

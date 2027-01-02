@@ -154,7 +154,7 @@ public struct Circuit {
         mapSpan = frame.span
         geographicScale = frame.scale
         siteFrame = frame.plan
-        if kartLayout != nil || ribbon.rotateReverseFrame || site.scenery?.park != nil || site.scenery?.complex != nil { terrain = site.ground } else { venueTerrain = site.ground }
+        if data.formula != nil || kartLayout != nil || ribbon.rotateReverseFrame || site.scenery?.park != nil || site.scenery?.complex != nil { terrain = site.ground } else { venueTerrain = site.ground }
         road = compiled.sections
         corners = compiled.bends
         deckSamples = compiled.deck.map { DeckSample(z:$0.x,bank:$0.y,width:$0.z) }
@@ -167,7 +167,7 @@ public struct Circuit {
     public var electricPower: ElectricPower = .full
     private var scenario = TrackConditions()
     /// The mixed route closes in rain. No verified wet bypass is available.
-    public var dryOnly: Bool { venue.isIndoor || worldCircuit == .kartmania }
+    public var dryOnly: Bool { venue.isIndoor || hasEnclosure }
     public var conditions: TrackConditions {
         get { scenario }
         set { scenario = sessionConditions(newValue) }
@@ -285,7 +285,7 @@ public struct Circuit {
     }
     public func barrierOffset(at station: Float, side: Float) -> Float {
         if usesDeck { return width(at:station)/2 }
-        guard usesSitePlan || worldCircuit == .ozEkarts else { return wallOffset }
+        guard usesSitePlan || offsetTurn != nil else { return wallOffset }
         let u = wrap(station,length)/step, i = Int(u)
         return lerp(barrierOffset(index:i,side:side),barrierOffset(index:i+1,side:side),u-Float(i))
     }
@@ -297,7 +297,7 @@ public struct Circuit {
             return station >= c.start && station <= c.end
         }
         if worldCircuit?.southern == true || installation?.site.scenery?.grounds?.paddock?.shared == true { return southernKerb(station,side:nil) }
-        guard grandPrix != nil else { return true }
+        guard isFormulaCircuit else { return true }
         return corners.contains { station >= $0.start-9 && station <= $0.end+9 }
     }
     // Only the opening complex and fast chicane have kerb evidence.

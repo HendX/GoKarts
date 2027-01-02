@@ -125,6 +125,13 @@ extension TrackDocument {
         }
     }
 
+    /// Wall extents in the local map frame and openings along the front wall.
+    public struct Enclosure: Codable, Equatable, Sendable {
+        public let bounds: SIMD4<Float>
+        public let height: Float
+        public let doors: [V]
+    }
+
     public struct Grounds: Codable, Equatable, Sendable {
         public let banner: String
         public let turf: Int
@@ -134,6 +141,7 @@ extension TrackDocument {
         public var edging: [Int]?
         public var paddock: TwinPaddock?
         public var tieIns: V?
+        public var enclosure: Enclosure?
         public var windmillTurn: Int?
         public var mountains: Bool?
         public var layoutBanners: [String:String]?
@@ -176,15 +184,21 @@ extension TrackDocument {
         public var depth: Float
         public enum Fitout: String, Codable, Sendable { case linked, grandstand }
         public var fitout: Fitout?
+        public var stagingStation: Float?
+        public var offsetTurn: Int?
+        /// Local centre, radius and depth of a smoothly cambered island.
+        public var bowl: SIMD4<Float>?
     }
 
     public struct PetrolDrive: Codable, Equatable, Sendable {
         public let limit, mass, watts, torque: Float
         public var gearing: Float?
+        /// A governor can cap the indicated RPM below the mechanical drive ratio.
+        public var powerGearing: Float?
         static let standard = PetrolDrive(limit:Vehicle.four.topSpeed,mass:210,watts:6300,torque:19.1)
 
         func acceleration(at speed: Float) -> Float {
-            Vehicle.petrolDrive(speed:speed,top:gearing ?? limit,watts:watts,torque:torque,loadedMass:mass)
+            Vehicle.petrolDrive(speed:speed,top:powerGearing ?? gearing ?? limit,watts:watts,torque:torque,loadedMass:mass)
         }
     }
 
@@ -308,6 +322,7 @@ extension TrackDocument {
 
     public struct Deck: Codable, Equatable, Sendable {
         public var fascia, wideFascia: Int
+        public var underpass: V?
         public let wideThreshold: Float
         public let beamPitch, lampPitch, fencePitch, columnPitch: Int
         public let columnWidth, clearance: Float
@@ -362,13 +377,13 @@ extension TrackDocument {
         guard (0.1...30).contains(rules.interval), (1...600).contains(rules.minimumGrace),
               (1...10).contains(rules.graceLaps), (0...7).contains(rules.missedPlaces),
               (0...1).contains(rules.proPreview), (0...1).contains(rules.cornerReserve ?? 0),
-              (1...100).contains(rules.electricLimit), rules.vehicle != .formula,
+              (1...100).contains(rules.electricLimit), (rules.vehicle == .formula) == (schemaVersion == 13),
               (scenery.district != nil) == (ribbon.environment == "Outdoor" && scenery.yard == nil && scenery.complex == nil && scenery.grounds == nil),
               (scenery.deck != nil) == !ribbon.deck.isEmpty,
               (scenery.charging != nil) == (ribbon.environment == "Indoor" && ribbon.deck.isEmpty && scenery.warehouse == nil)
         else { throw Issue("Invalid scenery or session profile") }
         if let g = scenery.grounds {
-            guard ribbon.environment == "Outdoor", ribbon.deck.isEmpty,
+            guard ribbon.environment == (g.enclosure == nil ? "Outdoor" : "Hybrid"), ribbon.deck.isEmpty,
                   (1...48).contains(g.banner.utf8.count), (0...0xffffff).contains(g.turf),
                   (-1...1).contains(g.reverseApex) else { throw Issue("Invalid outdoor grounds") }
             if let labels = g.layoutBanners {
@@ -380,8 +395,17 @@ extension TrackDocument {
             }
             if let colours = g.edging {
                 guard colours.count == 5, colours.allSatisfy({ (0...0xffffff).contains($0) }),
-                      g.garage == nil, (g.paddock != nil) != (g.tieIns != nil) else { throw Issue("Invalid track edging") }
-            } else if g.paddock != nil || g.tieIns != nil { throw Issue("Missing track edging") }
+                      g.garage == nil, [g.paddock != nil,g.tieIns != nil,g.enclosure != nil].filter({ $0 }).count == 1 else { throw Issue("Invalid track edging") }
+            } else if g.paddock != nil || g.tieIns != nil || g.enclosure != nil { throw Issue("Missing track edging") }
+            if let h = g.enclosure {
+                let b = h.bounds
+                guard (5...500).contains(b.y-b.x), (10...500).contains(b.w-b.z),
+                      abs(b.x) < 10000, abs(b.z) < 10000, (3...30).contains(h.height),
+                      h.doors.count == 2, h.doors[0].y < h.doors[1].x,
+                      h.doors.allSatisfy({ $0.x > b.z && $0.y < b.w && $0.y-$0.x >= 2 }),
+                      site?.ground != nil, rules.vehicle == .four
+                else { throw Issue("Invalid enclosure or door clearance") }
+            }
             if let t = g.tieIns {
                 guard t.x >= 0, t.x < t.y, t.y <= ribbon.length else { throw Issue("Invalid connection stations") }
             }
@@ -404,6 +428,16 @@ extension TrackDocument {
             }
         }
         if let w = scenery.warehouse {
+            if let t = w.offsetTurn {
+                guard (1...ribbon.bends.count).contains(t), !ribbon.reversible else { throw Issue("Invalid offset turn") }
+            }
+            if let s = w.stagingStation {
+                guard s >= 0, s < ribbon.length, !ribbon.reversible else { throw Issue("Invalid staging station") }
+            }
+            if let b = w.bowl {
+                guard abs(b.x) < 10000, abs(b.y) < 10000, (1...100).contains(b.z), (0.01...3).contains(b.w)
+                else { throw Issue("Invalid cambered island") }
+            }
             guard ribbon.environment == "Indoor", ribbon.deck.isEmpty,
                   (0...2).contains(w.pattern), (0.05...1).contains(w.depth),
                   !w.closed || (!rules.pitStart && !rules.reversePitStart && !w.serviceBay)
@@ -413,7 +447,8 @@ extension TrackDocument {
             throw Issue("Missing or incompatible petrol class")
         }
         if let p = rules.petrol {
-            guard p.gearing.map({ schemaVersion >= 10 && (1...100).contains($0) }) ?? true, (1...100).contains(p.limit), (50...500).contains(p.mass),
+            guard p.powerGearing.map({ schemaVersion == 12 && p.gearing == nil && (1...100).contains($0) }) ?? true,
+                  p.gearing.map({ schemaVersion >= 10 && (1...100).contains($0) }) ?? true, (1...100).contains(p.limit), (50...500).contains(p.mass),
                   (100...50000).contains(p.watts), (1...100).contains(p.torque) else { throw Issue("Invalid petrol class") }
         }
         if let c = rules.coaching {
@@ -428,6 +463,10 @@ extension TrackDocument {
             else { throw Issue("Invalid charging island or signal anchor") }
         }
         if let d = scenery.deck {
+            if let span = d.underpass {
+                guard span.x >= 0, span.y <= 1, span.y-span.x >= 0.01, !ribbon.reversible,
+                      !rules.pitStart, !rules.reversePitStart else { throw Issue("Invalid covered interval") }
+            }
             guard [d.beamPitch,d.lampPitch,d.fencePitch,d.columnPitch].allSatisfy({ $0 > 0 }),
                   d.lampPitch.isMultiple(of:d.beamPitch), d.columnWidth > 0, d.clearance > 0,
                   (0...0xffffff).contains(d.fascia), (0...0xffffff).contains(d.wideFascia)
@@ -461,6 +500,10 @@ extension TrackDocument {
 extension Circuit {
     // A document has no legacy venue identity. Branch on the installed
     // components, including when the renderer reverses the circuit.
+    public var offsetTurn: Int? { installation?.site.scenery?.warehouse?.offsetTurn ?? (worldCircuit == .ozEkarts ? 8 : nil) }
+    public var stagingStation: Float? { installation?.site.scenery?.warehouse?.stagingStation ?? (worldCircuit == .powerKart ? 285 : nil) }
+    public var underpass: V? { installation?.site.scenery?.deck?.underpass ?? (deckRoute == .driftCity ? V(0.81,0.93) : nil) }
+    public var hasEnclosure: Bool { installation?.site.scenery?.grounds?.enclosure != nil || worldCircuit == .kartmania }
     public var closedWarehouse: Bool {
         if let installation { return installation.site.scenery?.warehouse?.closed ?? false }
         return worldCircuit?.isVictorianPlan == true || worldCircuit?.isMoorePark == true ||

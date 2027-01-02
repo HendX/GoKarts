@@ -105,10 +105,10 @@ extension Mesh {
                 quad(edge-up*0.24,next-up*0.24,next,edge,dark,7)
                 quad(back-up*0.24,nextBack-up*0.24,nextBack,back,panel,7)
                 barrierRail(a.across(aa),b.across(bb),left(a.forward)*side,left(b.forward)*side,
-                            height:0.52,depth:0.28,face:route == .driftCity ? dark : (i/6%2 == 0 ? panel : dark),foot:dark,
+                            height:0.52,depth:0.28,face:track.underpass != nil ? dark : (i/6%2 == 0 ? panel : dark),foot:dark,
                             baseA:edge.z,baseB:next.z,lightSide:side)
                 let rail = end(a,s,aa-0.012*side,0.34), nextRail = end(b,t,bb-0.012*side,0.34)
-                if route == .driftCity {
+                if track.underpass != nil {
                     let band = i/4%2 == 0 ? rgb(0x42d1bd) : warm
                     quad(rail-up*0.15,nextRail-up*0.15,nextRail+up*0.10,rail+up*0.10,band)
                     railProfile(side,0.19/0.52,0.44/0.52)

@@ -27,7 +27,7 @@ extension Circuit {
     var indoorRailHeight: Float {
         if hasChargingHall { return 0.49 }
         if usesDeck { return 0.52 }
-        return worldCircuit == .powerKart ? 0.40 : 0.61
+        return stagingStation != nil ? 0.40 : 0.61
     }
 }
 
@@ -48,7 +48,7 @@ extension Mesh {
         let site = track.isReversed ? track.reversed() : track
         if track.usesDeck { multilevelTrack(site,route:track.deckRoute,groove:groove); return }
         let indoor = track.venue.isIndoor, p1 = track.hasChargingHall, w = track.width(at:0)/2
-        let gp = track.grandPrix != nil, city = track.grandPrix?.isStreet == true
+        let gp = track.isFormulaCircuit, city = track.isStreetCircuit
         if site.hasCoastalSurvey, let frame = site.siteFrame, let pit = groove.pitLane {
             portElliotSite(frame,pit:pit,track:site)
         } else if track.usesSitePlan {
@@ -69,8 +69,8 @@ extension Mesh {
         if rural { ruralBackdrop(track) }
         if track.usesSitePlan { brakingBoards(track,groove.pitLane) }
         let venue = VenueScenery(track)
-        let canberra = track.worldCircuit == .powerKart
-        let asphalt = track.scenery?.finish.map { rgb($0.road) } ?? (canberra ? rgb(0xa09c93) : track.hasCoastalSurvey ? rgb(0x696967) : p1 ? Hindmarsh.concrete : track.venue == .fortWayne ? rgb(0x85817e) : track.venue == .auscarts ? rgb(0x48474a) : indoor ? rgb(0x444658) : rgb(0x595c64))
+        let staged = track.stagingStation != nil
+        let asphalt = track.scenery?.finish.map { rgb($0.road) } ?? (staged ? rgb(0xa09c93) : track.hasCoastalSurvey ? rgb(0x696967) : p1 ? Hindmarsh.concrete : track.venue == .fortWayne ? rgb(0x85817e) : track.camberedIsland != nil ? rgb(0x48474a) : indoor ? rgb(0x444658) : rgb(0x595c64))
         let house = indoor ? IndoorVenue.Style(track) : nil
         for i in track.road.indices {
             let a = track.road[i], b = track.road[(i+1)%track.count]
@@ -84,8 +84,8 @@ extension Mesh {
             }
             let link = track.onMallalaLink(at:track.station(i)+track.step*0.5)
             let paving = track.worldCircuit == .mallala || track.scenery?.grounds?.tieIns != nil ? rgb(link ? 0x505257 : 0x686866) : asphalt
-            let holden = track.worldCircuit == .ozEkarts
-            if holden {
+            let asymmetric = track.offsetTurn != nil
+            if asymmetric {
                 quad(ground(track.barrierPoint(index:i,side:-1)),ground(track.barrierPoint(index:i,side:1)),
                      ground(track.barrierPoint(index:i+1,side:1)),ground(track.barrierPoint(index:i+1,side:-1)),paving,1)
             } else { strip(-w,w,0,paving,1) }
@@ -99,10 +99,10 @@ extension Mesh {
                 let next = (2...4).contains(j)
                 let half = next ? nextWidth : w
                 let side: Float = j == 0 || j >= 4 ? -1 : 1
-                let across = side*(holden ? track.barrierOffset(index:i+(next ? 1 : 0),side:side) : half)
+                let across = side*(asymmetric ? track.barrierOffset(index:i+(next ? 1 : 0),side:side) : half)
                 let s = Float(i+(next ? 1 : 0))*track.step
                 vertices[index+j].position.w = Float(bitPattern:UInt32(halfBits(s)) | UInt32(halfBits(half))<<16)
-                vertices[index+j].normal = Q(holden ? across-(next ? shiftB : shiftA) : lanes[j],across,indoor ? groove.samples[track.index(i+(next ? 1 : 0))].input.brake : curvature,-1)
+                vertices[index+j].normal = Q(asymmetric ? across-(next ? shiftB : shiftA) : lanes[j],across,indoor ? groove.samples[track.index(i+(next ? 1 : 0))].input.brake : curvature,-1)
             }
             for side: Float in [-1,1] {
                 let edge = side*w
@@ -112,7 +112,7 @@ extension Mesh {
                 // Paint the running edge before any venue-specific barrier exits.
                 // Holden Hill's two wall faces vary independently of road width.
                 let paintWidth: Float = track.hasSprintPark ? 0.09 : 0.12
-                if holden {
+                if asymmetric {
                     let u = side*track.barrierOffset(index:i,side:side)
                     let v = side*track.barrierOffset(index:i+1,side:side)
                     quad(ground(a.across(u),0.008),ground(a.across(u-side*paintWidth),0.008),
@@ -170,11 +170,11 @@ extension Mesh {
                 let onBend = track.hasKerb(at:track.station(i),side:side)
                 let kerbColor = (i/2)%2 == 0 ? venue?.kerbB ?? white : venue?.kerbA ?? (indoor ? rgb(0x5353f4) : red)
                 if onBend && !indoor { ripple(track,i,side,kerbColor) }
-                else if !holden { strip(edge,edge+side*track.kerbWidth,0.003,(gp || venue != nil) && !onBend ? (venue?.shoulder ?? asphalt) : kerbColor) }
+                else if !asymmetric { strip(edge,edge+side*track.kerbWidth,0.003,(gp || venue != nil) && !onBend ? (venue?.shoulder ?? asphalt) : kerbColor) }
                 let wall = side*track.wallOffset
-                if !holden { strip(edge+side*track.kerbWidth,wall,0,indoor ? rubber : city ? rgb(0x777976) : venue?.shoulder ?? rgb(0x89a454),indoor || city ? 1 : 2) }
-                let q = track.worldCircuit == .ozEkarts ? track.barrierPoint(index:i,side:side) : a.across(wall)
-                let r = track.worldCircuit == .ozEkarts ? track.barrierPoint(index:i+1,side:side) : b.across(wall)
+                if !asymmetric { strip(edge+side*track.kerbWidth,wall,0,indoor ? rubber : city ? rgb(0x777976) : venue?.shoulder ?? rgb(0x89a454),indoor || city ? 1 : 2) }
+                let q = track.offsetTurn != nil ? track.barrierPoint(index:i,side:side) : a.across(wall)
+                let r = track.offsetTurn != nil ? track.barrierPoint(index:i+1,side:side) : b.across(wall)
                 let back = wall+side*0.48
                 if gp {
                     let concrete = (i/2)%2 == 0 ? rgb(0xb8b6a9) : rgb(0xc4c1b4)
@@ -185,22 +185,22 @@ extension Mesh {
                     continue
                 }
                 let color: P
-                if canberra {
+                if staged {
                     // Longer runs of coupled rails. Exact panel changes unknown.
                     let run = Int(track.station(i)/4.8) + (side < 0 ? 1 : 0)
                     color = run%9 == 4 ? graphite : run%2 == 0 ? rgb(0xd83224) : rgb(0xecebe6)
-                } else if holden { color = graphite }
+                } else if asymmetric { color = graphite }
                 else if let house {
                     let module = i/max(1,Int(round(1.55/track.step)))
-                    let dark = track.scenery?.warehouse?.darkRail == true || track.venue == .auscarts || track.worldCircuit == .canary || track.worldCircuit == .ozEkarts
+                    let dark = track.scenery?.warehouse?.darkRail == true || track.camberedIsland != nil || track.worldCircuit == .canary || track.offsetTurn != nil
                     let main = dark ? graphite : house.paint
                     color = (module%4==0 ? white : main)*(0.93+0.018*Float(module%5))
                 } else {
                     color = (i/5)%2 == 0 ? venue?.barrierA ?? red : venue?.barrierB ?? white
                 }
                 barrierRail(q,r,left(a.forward)*side,left(b.forward)*side,height:track.indoorRailHeight,depth:track.flatRailDepth,
-                            face:color,foot:canberra ? graphite : color*0.67,lightSide:indoor ? side : 0)
-                if track.worldCircuit == .ozEkarts {
+                            face:color,foot:staged ? graphite : color*0.67,lightSide:indoor ? side : 0)
+                if track.offsetTurn != nil {
                     // Recessed diffusers on the upper rail.
                     let stops = [0xfc4453,0xff9437,0xffda4a,0x39ee8a,0x2dcdec,0x5393ff,0x9a58fc,0xf353d8]
                     let n = track.isReversed ? track.index(-i-1) : i
@@ -245,8 +245,8 @@ extension Mesh {
         // Timing stripe, start lights and distance boards
         place(track.road[0].point,track.road[0].forward)
         // Canberra far row has nine dark centres, with a complementary near row.
-        let tiles = p1 ? 14 : canberra ? 17 : 24
-        let rows = p1 || canberra ? 2 : 3
+        let tiles = p1 ? 14 : staged ? 17 : 24
+        let rows = p1 || staged ? 2 : 3
         let dx = 2*w/Float(tiles)
         for i in 0..<tiles {
             for j in 0..<rows {
@@ -267,7 +267,7 @@ extension Mesh {
             place()
             return
         }
-        if track.venue == .auscarts {
+        if track.camberedIsland != nil {
             melbournePitBridge(site)
             place()
             return
@@ -451,7 +451,7 @@ extension Mesh {
 
     func indoorSlab(_ lap: Lap) {
         let plan = IndoorVenue(lap,mesh:self)
-        if lap.track.venue == .auscarts || lap.track.worldCircuit == .ozEkarts {
+        if lap.track.camberedIsland != nil || lap.track.offsetTurn != nil {
             // The cambered hairpin drops into the slab. Subdivide it before
             // followGround so the floor remains under the track and fittings.
             let corner = plan.center-plan.span/2
@@ -478,21 +478,21 @@ extension Mesh {
                     }
                 }
             }
-            box(ground(plan.center,z-0.10),P(plan.span.x,plan.span.y,0.20),lap.track.worldCircuit == .powerKart ? rgb(0x098363) : rgb(0x898984),4)
+            box(ground(plan.center,z-0.10),P(plan.span.x,plan.span.y,0.20),lap.track.stagingStation != nil ? rgb(0x098363) : rgb(0x898984),4)
         }
     }
 }
 
 extension Mesh {
     func startingBoxes(_ track: Circuit) {
-        let places = track.deckRoute == .driftCity ? 8 : track.grandPrix == nil ? 10 : 18
+        let places = track.underpass != nil ? 8 : !track.isFormulaCircuit ? 10 : 18
         for position in 0..<places {
             let slot = track.gridBox(position)
             place(slot.section.point,slot.section.forward)
             let from = vertices.count
             let z: Float = 0.012
             let half = slot.width/2, nose = slot.length/2, stroke: Float = 0.09
-            if track.worldCircuit == .ozEkarts {
+            if track.offsetTurn != nil {
                 box(P(0,nose,z),P(slot.width,0.14,0.006),white)
                 for side: Float in [-1,1] {
                     box(P(side*(half-0.06),nose-0.16,z),P(0.12,0.20,0.006),white)

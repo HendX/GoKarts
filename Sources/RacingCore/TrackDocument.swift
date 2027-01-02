@@ -73,11 +73,17 @@ public struct TrackDocument: Codable, Equatable, Sendable {
 
     func validate() throws {
         let draft = schemaVersion == 1 && profile == "indoor.fillet.v1" && provenance == "fictional"
-        let standalone = (5...11).contains(schemaVersion) && profile == "scene.v\(schemaVersion)"
+        let standalone = (5...13).contains(schemaVersion) && profile == "scene.v\(schemaVersion)"
         let outdoor = site?.scenery?.grounds != nil, indoor = site?.scenery?.warehouse != nil
         let grounds = site?.scenery?.grounds
         let extended = grounds?.layoutBanners != nil || grounds?.mountains != nil || grounds?.edging != nil || grounds?.windmillTurn != nil || site?.scenery?.warehouse?.fitout != nil
-        guard !extended || schemaVersion == 11, !(outdoor && indoor), (schemaVersion >= 10) == (outdoor || indoor),
+        let warehouse = site?.scenery?.warehouse
+        let covered = site?.scenery?.deck?.underpass != nil
+        let special = [warehouse?.offsetTurn != nil,warehouse?.stagingStation != nil,warehouse?.bowl != nil,
+                       grounds?.enclosure != nil,covered].filter { $0 }.count
+        guard special == (schemaVersion == 12 ? 1 : 0),
+              schemaVersion != 12 || (warehouse == nil || warehouse?.closed == true && warehouse?.fitout == nil),
+              !extended || schemaVersion >= 11, !(outdoor && indoor), (schemaVersion >= 10) == (outdoor || indoor || covered),
               schemaVersion < 10 || (site?.scenery?.yard == nil && site?.scenery?.park == nil &&
                   site?.scenery?.paddock == nil && layouts.allSatisfy({ $0.infrastructure?.compact == nil }))
         else { throw Issue("Incompatible site components") }

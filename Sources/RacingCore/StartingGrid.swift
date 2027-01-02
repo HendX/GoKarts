@@ -13,7 +13,7 @@ extension Circuit {
             let grid = isReversed || anticlockwise ? installation.data.reverseGrid : installation.frame.grid
             if grid.indices.contains(position) { return grid[position] }
         }
-        let singleSeater = grandPrix != nil
+        let singleSeater = isFormulaCircuit
         let length: Float = singleSeater ? 4.9 : 2.18
         let width: Float = singleSeater ? 2.4 : 1.64
         let right = !position.isMultiple(of:2)

@@ -8,6 +8,12 @@ struct RentalHall {
     let doors: [ClosedRange<Float>]
     var walls: [V] { [V(rear,low),V(front,low),V(front,high),V(rear,high)] }
     init?(_ track: Circuit) {
+        if let h = track.scenery?.grounds?.enclosure {
+            (rear,front,low,high) = (h.bounds.x,h.bounds.y,h.bounds.z,h.bounds.w)
+            height = h.height
+            doors = h.doors.map { $0.x...$0.y }
+            return
+        }
         guard track.worldCircuit == .kartmania else { return nil }
         let top = track.mapCenter.y + track.mapSpan.y/2
         rear = track.mapCenter.x-track.mapSpan.x/2-8
@@ -129,7 +135,7 @@ extension Mesh {
     /// building types, not surveyed shed footprints or road bearings.
     func rentalDistrict(_ site: Circuit) {
         let lo = site.mapCenter-site.mapSpan/2, hi = site.mapCenter+site.mapSpan/2
-        let mixed = site.worldCircuit == .kartmania
+        let mixed = site.hasEnclosure
         let trim = mixed ? rgb(0xebb527) : rgb(0xc94132)
         let fascia = rgb(0x343d44), zinc = rgb(0xb2b6b4)
         func workshop(_ p: V,_ dir: V,_ bays: Int,_ tint: P,_ sign: String = "", solar: Bool = false) {
@@ -251,10 +257,10 @@ extension Mesh {
     /// Model the covered interval along the lower ribbon. All beam positions,
     /// clearances and post spacing are illustrative.
     func driftUnderpass(_ site: Circuit) {
-        guard site.deckRoute == .driftCity, let station = site.overpasses.first else { return }
+        guard let span = site.underpass, let station = site.overpasses.first else { return }
         let top = site.height(at:site.section(station).point,station:station)-0.30
         let half = site.width/2+0.53
-        let a = site.length*0.81, b = site.length*0.93
+        let a = site.length*span.x, b = site.length*span.y
         let bays = 8
         let dark = rgb(0x242a2a), mint = rgb(0x36c8b1), fascia = rgb(0xbad83c)
         for i in 0...bays {
@@ -306,7 +312,7 @@ extension Circuit {
             let point = section(camera).across(-1.35)
             return (station,ground(point,height(at:point,station:camera)+1.85))
         }
-        if deckRoute == .driftCity {
+        if underpass != nil {
             let station = isReversed ? length*0.14 : length*0.85
             let road = section(station)
             return (station,ground(road.point-road.forward*6.2,1.65))

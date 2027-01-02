@@ -18,7 +18,7 @@ public enum GrandPrix: String, CaseIterable, Sendable {
     public var isStreet: Bool { self != .gulf }
     var length: Float { self == .adelaideMoto ? 4130 : self == .adelaide ? 3780 : 2640 }
     var width: Float { isStreet ? 12 : 14 }
-    private var grid: (origin: V,forward: V) {
+    var grid: (origin: V,forward: V) {
         let first = self == .adelaideMoto ? V(262,-584) : V(-118,156)
         let final = self == .adelaideMoto ? V(249,-44) : V(220,-290)
         let forward = normalize(first-final)
@@ -78,8 +78,57 @@ extension Circuit {
     /// Both Adelaide layouts use one venue frame. The proposed pit straight
     /// runs towards the right on the published circuit diagram (south).
     public func adelaideDiagramPoint(_ point: V) -> V? {
-        guard let gp = grandPrix, gp.isStreet else { return nil }
-        let metres = gp.terrainPoint(point/geographicScale)
+        guard let metres = streetMetres(point) else { return nil }
         return V(-metres.y,-metres.x)
+    }
+}
+
+extension TrackDocument {
+    /// Both street layouts share one height grid. Preserve each stripe's
+    /// transform separately, including the final translation after rotation.
+    public struct StreetFrame: Codable, Equatable, Sendable {
+        public var origin, forward, translation: V
+        public var frontage: V
+        public var skyline: [V]
+
+        func metres(_ p: V) -> V {
+            origin + p.x*forward + p.y*left(forward) + translation
+        }
+    }
+
+    public struct FormulaFacilities: Codable, Equatable, Sendable {
+        public var bridge: Float
+        public var lettering: String
+        public var bays: Int
+        public var street: StreetFrame?
+        public var shore: Float?
+        public var turbines: [V]
+    }
+}
+
+extension Circuit {
+    public var isFormulaCircuit: Bool { grandPrix != nil || installation?.data.formula != nil }
+    public var isStreetCircuit: Bool { grandPrix?.isStreet == true || installation?.data.formula?.street != nil }
+
+    func streetMetres(_ point: V) -> V? {
+        if let installation { return installation.data.formula?.street?.metres(point/geographicScale) }
+        guard let gp = grandPrix, gp.isStreet else { return nil }
+        return gp.terrainPoint(point/geographicScale)
+    }
+
+    // Resolve once per scene. Imported routes never consult the catalogue.
+    public var formulaFacilities: TrackDocument.FormulaFacilities? {
+        if let installation { return installation.data.formula }
+        guard let gp = grandPrix else { return nil }
+        if gp.isStreet {
+            let edge = mapCenter+V(0.62,0.78)*max(mapSpan.x,mapSpan.y)*0.75
+            let skyline = (0..<28).map { edge+V(0.78,-0.62)*Float($0-14)*31 }
+            let street = TrackDocument.StreetFrame(origin:gp.grid.origin,forward:gp.grid.forward,translation:V(233,-303),
+                frontage:V(corners[3].start,corners[9].start),skyline:skyline)
+            return .init(bridge:corners[10].start-235,lettering:"BRABHAM STRAIGHT",bays:9,street:street,turbines:[])
+        }
+        let shore = mapCenter.y-mapSpan.y/2-27
+        let turbines = (0..<9).map { V(Float($0)*98-450,shore-75-Float($0%3)*39) }
+        return .init(bridge:corners[0].start-140,lettering:"GULF COAST",bays:9,shore:shore,turbines:turbines)
     }
 }

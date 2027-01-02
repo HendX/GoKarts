@@ -116,7 +116,7 @@ import simd
         try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:false)
         let images = !CommandLine.arguments.contains("--signals-only")
         var rows = [String]()
-        for event in CircuitID.migrationInventory where event.checksInfrastructure {
+        for event in CircuitID.migrationInventory {
             for reverse in event.directions {
                 rows.append(try autoreleasepool { try check(event,reverse,directory,images:images) })
             }
