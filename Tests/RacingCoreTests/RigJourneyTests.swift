@@ -258,6 +258,15 @@ extension RigJourneyTests {
             RunLoop.main.run(until:Date(timeIntervalSinceNow:0.05))
             host.layoutSubtreeIfNeeded()
         }
+        func focusedTile() throws -> CGRect {
+            // The replacement preference tree can arrive after the release
+            // event on a busy host. Wait for presence only, never a match.
+            let deadline = ProcessInfo.processInfo.systemUptime + 1
+            while s.nav.focusedFrame == nil && ProcessInfo.processInfo.systemUptime < deadline {
+                layout()
+            }
+            return try XCTUnwrap(s.nav.focusedFrame)
+        }
         func tap(down: Bool = false,back: Bool = false) {
             var p = PadState()
             p.y = down ? -1 : 0
@@ -270,21 +279,21 @@ extension RigJourneyTests {
             }
         }
         layout()
-        let controls = try XCTUnwrap(s.nav.focusedFrame)
+        let controls = try focusedTile()
         tap()
         XCTAssertTrue(s.settings)
         tap(back:true)
         XCTAssertFalse(s.settings)
-        XCTAssertEqual(s.nav.focusedFrame,controls)
+        XCTAssertEqual(try focusedTile(),controls)
         for page in [GamePage.audio,.assists,.display] {
             tap(down:true)
-            let tile = try XCTUnwrap(s.nav.focusedFrame)
+            let tile = try focusedTile()
             tap()
             XCTAssertEqual(s.menu,[.home,.settings,page])
             XCTAssertNil(s.panel)
             tap(back:true)
             XCTAssertEqual(s.menu,[.home,.settings])
-            XCTAssertEqual(s.nav.focusedFrame,tile)
+            XCTAssertEqual(try focusedTile(),tile)
         }
         tap(back:true)
         XCTAssertEqual(s.menu,[.home])
