@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 185 · Scene and full event coverage
+
+All 51 sites and 63 layouts remain partial. Four sites and nine layouts now build independent comparison circuits. The 54 focused CPU pairs, 113 catalogue pairs and 52 close-up pairs matched exactly. No hardware fidelity, subjective or release score change. Focused scene build median was 44.637 ms against 40.708 ms during concurrent checks. Re-measure in isolation before drawing performance conclusions.
+
 ## 184 · Scenery and session fidelity
 
 Four sites now match host scenery batches, acoustic inputs and eight-kart qualifying through the next grid. Three Stratford scripts exercise no-time classification. Clean-lap coverage on those runs, dynamic rendering and real device measurements remain open. All 51 venues and 63 layouts remain partial. No release, realism or subjective score movement.

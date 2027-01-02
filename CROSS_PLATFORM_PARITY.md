@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (184)
+# Emu Karts parity register · local 1.0 (185)
+
+## 185 · Scene features and rounds
+
+No lookup by venue name in the portable scene.v5 smoke test. 20,560 physical vector rows matched exactly. Existing 40 scenarios differed by at most 0.0000401, 15 flag times agreed, 21 checkpoints crossed each way. Host comparison covered the full eight-kart field and next grids. Day and night CPU print checks use shared atlas data. Fresh GLSL translation only. No Windows or GPU runtime evidence.
 
 ## 184 · Venue inputs and qualifying
 

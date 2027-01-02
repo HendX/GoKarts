@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 184
+# Platform readiness · local playtest cycle 185
+
+## 185 · Independent scene comparisons
+
+Unsigned macOS, iOS and tvOS builds passed including both simulator SDKs. Mac host release, scene, event and portable vector checks passed. Signed local playtest 1.0 (185). Simulator execution, devices, Windows, other platforms and storefront status unchanged. Client and server production loading remains legacy.
 
 ## 184 · Venue data
 

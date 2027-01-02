@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 184 · Independent venue loading
+## 185 · Next migration gates
 
-1. Remove remaining event-based scene dispatch and material, collision and guide overrides on the four venue.v4 sites. Verify individual decals and asset IDs, dynamic signs, night lighting, audio and physical camera renders. Preserve separate reference inputs and fail closed on unresolved assets.
-2. Extend matching qualifying reports through consecutive heats, checkpoint restore and finals. Add clean laps alongside the no-time scripts on reverse SpaceKart and both Super Track directions. Profile caching and memory for the 1 MB Monarto file before runtime use.
-3. Migrate the other 47 sites including disconnected branches. Keep client and server on legacy loading until the [acceptance checks](Tracks/README.md) pass independently. Defer editor expansion.
+1. Remove residual fixture constants inside the shared builders. Prioritise charging hall structural bounds and barrier material zones, deck clearances, control buildings and coastal landmarks. Audit digital signs, active start lamps, non-atlas assets, day/night cockpit visibility and audio output. Profile decode, memory and caching in isolation.
+2. Migrate additional sites from the 47 sampled profiles. Cover mixed-surface halls, disconnected branches and shared sites with multiple layouts. Keep existing controls and reject unresolved inputs.
+3. Extend to cold checkpoint restart, timed and double finals and clean laps alongside the no-time Stratford cases. Investigate the review pilot stall in Monarto C traffic independently. Keep production catalogue loading and editor scope gated by the [migration guide](Tracks/README.md).
 
 ## Follow-up · 180
 

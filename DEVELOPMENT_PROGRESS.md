@@ -1,5 +1,11 @@
 # Programme log
 
+## 185 · Independent scene and event comparisons
+
+Four sites compile in the host without catalogue context. Removing that dependency exposed missing painted boxes 9 and 10 at Hindmarsh and implicit elevation and gearing assumptions at Stratford and Monarto. Preserved all pinned batches and CPU views. Added [individual material and mural checks](Tracks/README.md), checkpoint continuation and 76 scored race pairs after 20 qualifying comparisons. The two-stroke pilot now follows the guide through traffic after a control timeout on Monarto C. A close camera keeps overhead decks out of the print inspection.
+
+Release suite 583 tests, three skips (UDP, Metal draw, second window), zero failures. CircuitReview unchanged, all four copies byte-identical. Pit, stage and repeat views within tolerance (24, 28, 69). No track geometry, accuracy, rights or ScadBox changes. Mac playtest 1.0 (185) signature and menu verified.
+
 ## 184 · Venue scenery and qualifying
 
 - [Venue profile](Tracks/README.md) across four sites, nine layouts and 18 directions. Extracted charging, hall and signal anchors, deck structure, paddock closures, district terrain, coastal survey features and per-layout session policy. Reverse Hindmarsh showed why signals need active turn frames. Corrected placement without changing any pinned signature.

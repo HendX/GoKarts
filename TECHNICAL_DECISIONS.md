@@ -1,5 +1,9 @@
 # Engineering decisions
 
+## 185 · Scene features over venue identity
+
+Select behaviour from installed scenery, geometry and session data. Retain legacy adapter predicates for the control and earlier document versions. Reject catalogue identities for scene.v5. Keep display labels independent of behaviour. Compare material-specific vertex streams and placed print UVs against an earlier host. Audit generated emitters before applying document replacements. Use a continuous race control against resumed candidates.
+
 ## 184 · Shared placement and race rules
 
 Store site-space placements once and use the active layout and direction for turn-relative signals, closures and pit eligibility. Validate district overlap with local terrain. Keep a single implementation of geometry generation, qualifying and AI, with immutable extracted parameters on the comparison circuit. Test deliberate edits separately from exact comparisons. Retain v3 reading and the production catalogue until the remaining event context and asset dependencies have independent evidence.
