@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 188 · Pit and fixture parity
+
+Independent scene comparisons increased from 13 to 15 sites, 18 to 20 layouts and 30 to 33 directions. All 51 sites and 63 layouts remain partial. The original and migrated paths match at 18 pit cameras. Nuriootpa scene construction remains slower by 14.65 ms in the repeat test. No change to handling, visual quality, real venue accuracy or release ratings.
+
 ## 187 · Scene and editor coverage
 
 Independent comparison coverage moved from 7 sites / 12 layouts to 13 / 18. All 51 sites and 63 layouts remain partial. Studio now exercises 30 directions with the authored vehicle. All seven AI finished every trial. Six no-time qualifying cases, two pilot stalls and slower Monarto D construction remain open. No change to subjective graphics, handling, track accuracy or shipping ratings.

@@ -1,5 +1,11 @@
 # Programme log
 
+## 188 · Split pit lanes and outdoor fixtures
+
+- Pooraka and Nuriootpa join the [independent scene comparisons](Tracks/README.md). All 51 documents re-extracted exactly. A straight-width mismatch shifted one Nuriootpa AI return by 33 ms. Restoring widening and mapped kerb semantics removed the drift. All seven rivals returned and the player recorded 41.26991 s in both controls. Pooraka reverse retained a no-time grid.
+- 99 focused, 113 catalogue, 231 display, 158 print and 18 pit cockpit CPU pairs matched. Compared 35 qualifying runs, 70 heats and 66 finals. Studio reopened all 15 scene copies and tested edits, rejection, undo and redo. Seven rivals finished all 33 trials. See [editor](Validation/TrackStudio/pits.jpg) and [comparison](Validation/TrackStudio/split.jpg).
+- 589 release tests with 3 skips and zero failures. Loopback, live Metal and window server unavailable. Local Mac 1.0 (188) signature and menu verified. Production catalogue, real venue evidence, release rights and ScadBox findings unchanged.
+
 ## 187 · Shared aprons, fixtures and scene editing
 
 - [Scene v7](Tracks/README.md) adds six Australian compact decks, Hindmarsh barrier zones, Monarto tower and shelter belt inputs, Port Elliot frontage and landmarks. Re-extraction matched all 51 files. The live catalogue stays on existing sources. No change to real-world geometry, admission, permissions or ScadBox findings.

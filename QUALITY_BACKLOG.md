@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 187 · Next migration gates
+## 188 · Next migration gates
 
-1. Investigate the ~5 ms warmed construction gap on Monarto D and two matched pilot stalls (reverse Warrington qualifying and Edmonton Cup final). Check clean laps for six no-time cases including Malaga. Preserve the failing traces and Monarto C traffic case.
-2. Extend the shared pit model for separate exit branches at Pooraka and Nuriootpa. Verify stations, openings and collision islands. Keep six compact aprons closed. Continue extracting tower details, barrier modules, spectator areas and coastal landmarks across the remaining 38 sampled sites.
-3. Add Studio pit and landmark close-ups and checks for edits that could move fixtures into traffic. Compare live Metal lighting, non-atlas signs, audio and cold checkpoint restart before changing production loading. See [migration guide](Tracks/README.md).
+1. Profile terrain sampling and scenery construction at Nuriootpa (+14.65 ms warmed) and Monarto D (+3.89 to 4.51 ms). Keep construction, decode and frame cost separate. Diagnose reverse Warrington qualifying and Edmonton Cup final stalls plus seven no-time grids, including reverse Pooraka. Preserve the original traces.
+2. Extend independent loading to the remaining 36 sampled sites and 43 layouts. Prioritise The Bend shared plan, service roads and distinct short-course rejoin. Extract industrial lots, parking slabs and park boundary landmarks. Keep the six paint-only aprons closed.
+3. Add Studio fixture selection, branch point editing and traffic clearance warnings. Verify live Metal lighting, non-atlas signs, audio and cold checkpoint restart before changing production loading. See [migration guide](Tracks/README.md).
 
 ## Follow-up · 180
 

@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 187
+# Platform readiness · local playtest cycle 188
+
+## 188 · Outdoor scene validation
+
+Unsigned macOS, iOS and tvOS device and both mobile simulator SDK builds passed. Verified Mac playtest 1.0 (188). Exercised Studio, CPU rendering and both vector paths on Mac. Metal compiled and GLSL translated. No simulator launch, native Windows or Android run, console test, live GPU, physical device, distribution or certification evidence added.
 
 ## 187 · Shared scene and editor checks
 

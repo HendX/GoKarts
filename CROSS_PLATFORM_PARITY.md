@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (187)
+# Emu Karts parity register · local 1.0 (188)
+
+## 188 · Split access
+
+Shared pit branches, stop geometry, tyre chains and outdoor placements. Both vector paths matched 36,739 physical rows on Mac. Other 40 scenarios differed by at most 0.0000401 with identical flag times across 15 journeys. Both paths restored 21 event checkpoints across 12 fields. Pit tour 24 views, repeated stage tour 69 and approved stage subset 28 within tolerance. Pose, shoulder, attention and CircuitReview outputs unchanged. [Evidence](Tracks/README.md) covers Mac host rendering only.
 
 ## 187 · Shared barrier, building and pit inputs
 

@@ -1,5 +1,9 @@
 # Engineering decisions
 
+## 188 · Keep pit geometry separate from session eligibility
+
+Use two plan-space paths where karts transfer across a staging area. Resolve travel order before sampling the return and constructing its stop. A combined polyline invents a road between aprons. Only session rules grant pit starts. Share compiled branches and tyre chains with the [Studio inspector](Tracks/README.md). Legacy reference lookup is restricted to explicit comparisons. Production stays on existing models pending the remaining gates.
+
 ## 187 · Painted aprons and active circuits
 
 A closed deck stores a shared PitApron and has no lane, pit start or reverse grid. Keep the renderer and Studio on the same footprint, and take the access decision from Lap. Barrier material queries use the physical building coordinates and travel-relative side once. Keep site-wide scenery separate from layout measurements. Studio compiles the same validated document for the plan, driver view, trial and test drive. Fit plans to rails and landmarks as well as the racing line. Never approximate sampled bends with editable fillets.
