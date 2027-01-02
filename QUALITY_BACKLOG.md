@@ -1,5 +1,11 @@
 # Player experience priorities
 
+## 181 · Track Studio priority
+
+1. Add empty document, direct manipulation, layout creation and recovery. Measure edit latency and verify focus, keyboard and save panel on Mac.
+2. Separate venue identity from generic indoor defaults. Add measured ribbons and profile support for a representative outdoor comparison. Extend contact, pit, asset and lighting coverage before migration.
+3. Exercise the [acceptance list](Tracks/README.md) on server and clients. Gate packages on validation and provenance.
+
 ## Follow-up · 180
 
 - P0 release. Confirm the latest uploaded build separately for iOS and tvOS before signing, archiving and validating. Unsigned compilation passed. Check cold launch and bundled TV artwork on devices.

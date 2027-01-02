@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 180
+# Platform readiness · local playtest cycle 181
+
+## 181 · Track documents
+
+RacingCore compiled in unsigned Release for macOS, iOS and tvOS device and simulator SDKs. Only the Mac developer host exercised JSON, simulation and renderer previews. Windows input membership and vector comparisons are host checks. No new mobile runtime, server, Windows, Android, console, hardware or store evidence.
 
 ## 180 · Reorganised project and shared menus
 

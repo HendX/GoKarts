@@ -1,5 +1,9 @@
 # Engineering decisions
 
+## 181 · Authored tracks
+
+Use versioned JSON and RacingCore TrackDocument for new track work. Reuse Circuit construction and Lap. Keep Studio a developer host with transient editing state. [Profile boundaries and migration gates](Tracks/README.md) apply before any catalogue or server switch.
+
 ## 180 · Project layout and race setup
 
 Physical parent groups keep target-specific synchronized folders at their true relative paths. The native project owns membership, including Bundle.swift on Mac and TV artwork only on KartTV. Preserve Brand, Terrain and Paddock as opaque bundle directories. The [Apple guide](Mobile/README.md) covers regeneration and checks. Keep renderer resource filenames stable across SwiftPM, Xcode, standalone and portable staging.

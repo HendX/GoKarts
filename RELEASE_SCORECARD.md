@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 181 · Track tooling
+
+Measured internal reuse and regression coverage only. Dock 12 is a fictional parallel fixture. No increase in release track count, accuracy, platform or playability ratings. Live editor and collision sign-off remain open.
+
 ## 180 · Setup, catalogue and build evidence
 
 571 release tests, three skipped (loopback bind, Metal device and window server), zero failures. Twelve Mac setup, nineteen portable setup and 29 browser references passed after visual review. Fifty-one repeat and density checks passed. Keep subjective grades unchanged pending hardware testing.

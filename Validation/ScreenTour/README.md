@@ -1,4 +1,8 @@
-# Screen tour · 1.0 (180) with 158–177 comparisons
+# Screen tour · 1.0 (181) with 158–177 comparisons
+
+## 181 · Developer host
+
+[Track Studio plan, inspection and drive](../../Tracks/README.md) are separate Mac host captures using scripted state and the game preview renderer. Consumer menu references remain at 180.
 
 ## 180 · Circuit and setup review
 

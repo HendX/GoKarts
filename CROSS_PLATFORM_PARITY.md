@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (180)
+# Emu Karts parity register · local 1.0 (181)
+
+## 181 · Indoor compiler
+
+[Migration matrix](Validation/TrackStudio/migration.csv) separates legacy controls from the Dock 12 JSON pilot. The same Circuit feeds driving and previews. Mac-only editing is intentional. Verify document hashes, contact replays and finishes through server and native clients before rollout.
 
 ## 180 · Custom rule groups, circuit browser and target membership
 

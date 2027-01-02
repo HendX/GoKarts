@@ -1,5 +1,9 @@
 # Programme log
 
+## 181 · Track Studio pilot
+
+[Workflow, results and acceptance](Tracks/README.md). No production route switched. Before/after CircuitReview matched 103 records and 46 images. Two studio runs matched including frame sequence, JSON and trial logs. Release tests 575 with three skips and zero failures. Five Apple SDK builds passed, seven resource tests passed. Portable sources 79, vector paths max delta 0.0000401, 15 journey flags identical, 21 checkpoint transfers each way. Mac playtest 1.0 (181) verified. No change to real-track evidence, admissions or ScadBox findings.
+
 ## 180 · Simpler race setup and physical Xcode folders
 
 Removed consumer filter stops and kart tuning. Custom switches four race settings for four event rules without moving Start. Elizabeth South uses elevation shading within sectors. Shared navigation, preview and build evidence is in the [tour](Validation/ScreenTour/README.md) and parity register. Retained catalogue, geometry, saved setups and purchase policy. No new ScadBox issue.
