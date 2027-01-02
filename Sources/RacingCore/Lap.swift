@@ -153,7 +153,7 @@ public struct Lap {
         if coaching != nil {
             roundFirstLeft(&p,track,room)
         }
-        if track.venue == .theBend || track.venue == .auscarts {
+        if track.rentalComplex != nil || track.venue == .auscarts {
             fairKartLine(&p,track,room)
             if track.venue == .auscarts && vehicle == .electric {
                 // In the linked Melbourne hairpins the electric kart runs

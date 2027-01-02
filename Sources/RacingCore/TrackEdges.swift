@@ -79,8 +79,8 @@ struct TrackEdges {
             }
         }
         if let site = track.siteFrame, track.usesSitePlan,
-           let lane = track.installation?.site.serviceRoad ?? track.kartLayout?.pitRoad,
-           let width = track.installation?.frame.pit?.width ?? track.kartLayout?.pitHalfWidth {
+           let lane = track.serviceLane,
+           let width = track.serviceHalfWidth {
             let roads = track.venueRoads.map { ($0,track.width*0.49) } + [(lane,width)]
             for (road,width) in roads {
                 for (p,q) in zip(road,road.dropFirst()) {

@@ -3,6 +3,7 @@ import Foundation
 extension TrackDocument {
     /// Site-space placements are shared by every layout and direction.
     public struct Scenery: Codable, Equatable, Sendable {
+        public var complex: RentalComplex?
         public var paddock: Paddock?
         public var district: TerrainGrid?
         public var neighbourhood: Neighbourhood?
@@ -185,6 +186,28 @@ extension TrackDocument {
         public let open: Bool
     }
 
+    /// The shared drawing, terrain and service compound outlive any one
+    /// layout. Each road still owns its registration, closures and pit path.
+    public struct RentalComplex: Codable, Equatable, Sendable {
+        public let referencePlan: KartSiteFrame
+        public let anchor, along: V
+        public let pads: [SIMD4<Float>]
+        public let sheds: [Shed]
+        public let service: [V]
+        public var shelterCenter, shelterSpread: V
+        public var shelterCount: Int
+        public let soil, roof, belt: Int
+
+        public static let reference = Self(referencePlan:Circuit(kartLayout:.bendGP).siteFrame!,
+            anchor:V(495,433),along:V(-0.745,0.667),pads:[.init(245,580,224,104)],
+            sheds:[.init(point:V(324,687),length:85,width:6,height:3.6,open:true),
+                   .init(point:V(432,594),length:20,width:8,height:4.6,open:false),
+                   .init(point:V(272,617),length:16,width:10,height:3.6,open:false)],
+            service:[V(299,612),V(311,612),V(359,612),V(402,612)],
+            shelterCenter:V(482,444),shelterSpread:V(406,299),shelterCount:70,
+            soil:0xb69b75,roof:0x697985,belt:0x384657)
+    }
+
     public struct Paddock: Codable, Equatable, Sendable {
         public let pads: [SIMD4<Float>]
         public let control: V
@@ -267,7 +290,7 @@ extension TrackDocument {
               (1...10).contains(rules.graceLaps), (0...7).contains(rules.missedPlaces),
               (0...1).contains(rules.proPreview), (0...1).contains(rules.cornerReserve ?? 0),
               (1...100).contains(rules.electricLimit), rules.vehicle != .formula,
-              (scenery.district != nil) == (ribbon.environment == "Outdoor" && scenery.yard == nil),
+              (scenery.district != nil) == (ribbon.environment == "Outdoor" && scenery.yard == nil && scenery.complex == nil),
               (scenery.deck != nil) == !ribbon.deck.isEmpty,
               (scenery.charging != nil) == (ribbon.environment == "Indoor" && ribbon.deck.isEmpty)
         else { throw Issue("Invalid scenery or session profile") }
@@ -336,12 +359,26 @@ extension Circuit {
     public var hasChargingHall: Bool { scenery?.charging != nil || venue == .hindmarsh }
     public var hasCoastalSurvey: Bool { scenery?.neighbourhood != nil || worldCircuit == .portElliot }
     public var hasClubPaddock: Bool { scenery?.paddock != nil || venue == .monarto }
-    public var usesSitePlan: Bool { kartLayout != nil || scenery?.paddock != nil }
+    public var usesSitePlan: Bool { kartLayout != nil || scenery?.paddock != nil || scenery?.complex != nil }
+    public var rentalComplex: TrackDocument.RentalComplex? {
+        if let installation { return installation.site.scenery?.complex }
+        return venue == .theBend ? .reference : nil
+    }
+    public var serviceLane: [V]? { installation?.site.serviceRoad ?? kartLayout?.pitRoad }
+    public var serviceHalfWidth: Float? { installation?.frame.pit?.width ?? kartLayout?.pitHalfWidth }
+    public var mapTint: Int {
+        if let route = installation?.data.route { return route.tint }
+        switch kartLayout {
+        case .bendSprint: return 0x8bca6d
+        case .bendChallenge: return 0xffbd58
+        default: return 0xff7363
+        }
+    }
     public var isDockHall: Bool { venue == .indoor && worldCircuit == nil && scenery == nil }
 
     public var routeClosures: [SIMD4<Float>]? {
         guard let installation else { return nil }
-        return scenery?.paddock?.closures[installation.layoutID]
+        return installation.data.route?.closures ?? scenery?.paddock?.closures[installation.layoutID]
     }
     public var compactDeck: TrackDocument.CompactDeck? {
         if let installation { return installation.data.compact }

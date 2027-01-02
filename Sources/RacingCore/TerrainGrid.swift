@@ -27,6 +27,16 @@ public struct TerrainGrid: Codable, Equatable, Sendable {
 
 extension Circuit {
     public func height(at point: V) -> Float {
+        if let complex = rentalComplex, let terrain, let frame = siteFrame {
+            // Undo this layout's timing frame before registering the site in
+            // the common terrain grid. Keep Float operation order stable.
+            let local = point/frame.scale
+            let site = frame.origin + local.x*frame.direction - local.y*left(frame.direction)
+            let gp = complex.referencePlan
+            let fromAnchor = gp.point(site)-gp.point(complex.anchor)
+            let along = complex.along
+            return terrain.height(fromAnchor.x*along+fromAnchor.y*left(along))
+        }
         if let installation {
             // A landscape pass can extend the local grid with a larger district.
             guard let grid = venueTerrain ?? terrain else { return 0 }
@@ -45,22 +55,11 @@ extension Circuit {
         if worldCircuit == .nuriootpa { return terrain.height(point-mapCenter) }
         if let gp = grandPrix, gp.isStreet { return terrain.height(gp.terrainPoint(point/geographicScale)) }
         guard let frame = siteFrame else { return 0 }
-        if venue == .theBend {
-            // Invert each layout’s timing-line transform before placing the
-            // shared site in ENU. The paddock straight heads NW in the aerial.
-            let local = point/frame.scale
-            let site = frame.origin + local.x*frame.direction - local.y*left(frame.direction)
-            let gp = Self.bendFrame
-            let fromAnchor = gp.point(site)-gp.point(V(495,433))
-            let along = V(Float(-0.745),Float(0.667))
-            return terrain.height(fromAnchor.x*along+fromAnchor.y*left(along))
-        }
         // The clockwise timing straight runs slightly west of true north in
         // the aerial. Undo the selected route's scale and direction first.
         let p = point*(Self.monartoScale/frame.scale)*(anticlockwise ? -1 : 1)
         return terrain.height(V(-0.045*p.x-0.999*p.y,0.999*p.x-0.045*p.y))
     }
-    private static let bendFrame = Circuit(kartLayout:.bendGP).siteFrame!
     private static let monartoScale = Circuit(kartLayout:.monartoA).siteFrame!.scale
     public func gradient(at point: V) -> V {
         guard hasElevation else { return .zero }

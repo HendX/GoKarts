@@ -154,7 +154,7 @@ public struct Circuit {
         mapSpan = frame.span
         geographicScale = frame.scale
         siteFrame = frame.plan
-        if kartLayout != nil || ribbon.rotateReverseFrame || site.scenery?.park != nil { terrain = site.ground } else { venueTerrain = site.ground }
+        if kartLayout != nil || ribbon.rotateReverseFrame || site.scenery?.park != nil || site.scenery?.complex != nil { terrain = site.ground } else { venueTerrain = site.ground }
         road = compiled.sections
         corners = compiled.bends
         deckSamples = compiled.deck.map { DeckSample(z:$0.x,bank:$0.y,width:$0.z) }
@@ -206,7 +206,7 @@ public struct Circuit {
     public var name: String { forwardName + (isReversed ? " · Reverse" : "") }
     private var forwardName: String {
         if let installation, installation.site.scenery?.finish != nil {
-            return installation.layoutName + (usesSitePlan ? (anticlockwise ? " · ACW" : " · CW") : "")
+            return installation.layoutName + (hasClubPaddock ? (anticlockwise ? " · ACW" : " · CW") : "")
         }
         if let worldCircuit { return worldCircuit.rawValue }
         if let deckRoute { return deckRoute.name }

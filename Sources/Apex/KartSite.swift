@@ -5,12 +5,7 @@ extension Mesh {
     // Highlight only the selected route when the roof-off circuit camera is
     // showing the entire complex. The arrows point in the timed direction.
     func kartMapEdges(_ track: Circuit) {
-        let tint: P
-        switch track.kartLayout {
-        case .bendSprint: tint = rgb(0x8bca6d)
-        case .bendChallenge: tint = rgb(0xffbd58)
-        default: tint = rgb(0xff7363)
-        }
+        let tint = rgb(track.mapTint)
         for i in track.road.indices {
             let a = track.road[i], b = track.road[track.index(i+1)]
             for side: Float in [-1,1] {
@@ -31,8 +26,8 @@ extension Mesh {
 
     func kartSite(_ track: Circuit) {
         guard let site = track.siteFrame, track.usesSitePlan else { return }
-        let bend = track.venue == .theBend
-        let soil = bend ? rgb(0xb69b75) : rgb(0x9f8564)
+        let complex = track.rentalComplex
+        let soil = rgb(complex?.soil ?? 0x9f8564)
         let earth: Float = -0.1
         // Short tiles keep the foreground and distant paddocks lit at their
         // own depth in the offscreen renderer as well as in Metal.
@@ -67,7 +62,9 @@ extension Mesh {
             }
         }
         for road in track.venueRoads { paved(road,halfWidth:track.width*0.49,color:rgb(0x777574)) }
-        if bend, let layout = track.kartLayout { paved(layout.pitRoad,halfWidth:layout.pitHalfWidth,color:rgb(0x626164)) }
+        if complex != nil, let road = track.serviceLane, let width = track.serviceHalfWidth {
+            paved(road,halfWidth:width,color:rgb(0x626164))
+        }
 
         func pad(_ x: Float,_ y: Float,_ w: Float,_ h: Float) {
             // Follow the surveyed terrain between the sheds and the lane.
@@ -85,7 +82,7 @@ extension Mesh {
         }
         func shed(_ p: V, length: Float,width: Float,height: Float,open: Bool) {
             place(site.point(p),normalize(site.point(p+V(1,0))-site.point(p)))
-            let roof = bend ? rgb(0x697985) : rgb(0xc4bcab)
+            let roof = rgb(complex?.roof ?? 0xc4bcab)
             for side: Float in [-1,1] {
                 let e = width*0.5*side
                 box(P(e,length*0.48,height*0.49),P(0.14,0.17,height),steel,13)
@@ -105,20 +102,12 @@ extension Mesh {
         }
         let tower = track.scenery?.tower ?? .reference
         let yard = track.scenery?.paddock ?? .reference
-        if bend {
-            pad(245,580,224,104)
-            shed(V(324,687),length:85,width:6,height:3.6,open:true)
-            shed(V(432,594),length:20,width:8,height:4.6,open:false)
-            shed(V(272,617),length:16,width:10,height:3.6,open:false)
-        } else {
-            for area in yard.pads { pad(area.x,area.y,area.z,area.w) }
-            MonartoControl.build(self,in:site,anchor:yard.control,design:tower)
-            for unit in yard.sheds {
-                shed(unit.point,length:unit.length,width:unit.width,height:unit.height,open:unit.open)
-            }
+        for area in complex?.pads ?? yard.pads { pad(area.x,area.y,area.z,area.w) }
+        if complex == nil { MonartoControl.build(self,in:site,anchor:yard.control,design:tower) }
+        for unit in complex?.sheds ?? yard.sheds {
+            shed(unit.point,length:unit.length,width:unit.width,height:unit.height,open:unit.open)
         }
-        let serviceRow = bend ? [V(299,612),V(311,612),V(359,612),V(402,612)] :
-                                yard.service
+        let serviceRow = complex?.service ?? yard.service
         for (i,p) in serviceRow.enumerated() {
             let axis = normalize(site.point(p+V(0,1))-site.point(p))
             let shade = [rgb(0xebebe4),rgb(0x345378),rgb(0xb23724),rgb(0xe1e2d5)][i%4]
@@ -141,10 +130,10 @@ extension Mesh {
         place()
 
         // Broken shelter belts around the paddocks, set back from the kerbs.
-        for i in 0..<(bend ? 70 : tower.shelterCount) {
+        for i in 0..<(complex?.shelterCount ?? tower.shelterCount) {
             let a = Float(i)*0.092+0.035*sinf(Float(i)*1.34)
-            let origin = bend ? V(482,444) : tower.shelterCenter
-            let spread = bend ? V(406,299) : tower.shelterSpread
+            let origin = complex?.shelterCenter ?? tower.shelterCenter
+            let spread = complex?.shelterSpread ?? tower.shelterSpread
             let pos = site.point(origin+unit(a)*spread*(1+0.034*sinf(Float(i))))
             let base = ground(pos), h = Float(4+(i*7)%8)
             let fork = base+up*h*0.49
@@ -181,7 +170,7 @@ extension Mesh {
         let straight = abs(a.point.y) < 1 && side == (track.anticlockwise ? -1 : 1)
         let painted = track.hasClubPaddock && straight
         let belt = painted ? (Int(a.point.x/3.2).isMultiple(of:2) ? rgb(0xe4e1d6) : rgb(0x478caf)) :
-            (track.venue == .theBend ? rgb(0x384657) : rgb(0x383b38))
+            rgb(track.rentalComplex?.belt ?? 0x383b38)
         if painted {
             let out = left(a.forward)*side, end = left(b.forward)*side
             let start = p+out*0.57, finish = q+end*0.57

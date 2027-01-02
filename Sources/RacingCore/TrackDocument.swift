@@ -73,7 +73,10 @@ public struct TrackDocument: Codable, Equatable, Sendable {
 
     func validate() throws {
         let draft = schemaVersion == 1 && profile == "indoor.fillet.v1" && provenance == "fictional"
-        let standalone = (5...8).contains(schemaVersion) && profile == "scene.v\(schemaVersion)"
+        let standalone = (5...9).contains(schemaVersion) && profile == "scene.v\(schemaVersion)"
+        guard (schemaVersion == 9) == (site?.scenery?.complex != nil),
+              layouts.allSatisfy({ ($0.infrastructure?.route != nil) == (schemaVersion == 9) })
+        else { throw Issue("Incompatible shared complex or route markings") }
         guard schemaVersion != 8 || layouts.allSatisfy({ $0.infrastructure?.split != nil }) else { throw Issue("Missing split pit branches") }
         guard schemaVersion >= 8 || (site?.scenery?.yard == nil && site?.scenery?.park == nil &&
               layouts.allSatisfy({ $0.infrastructure?.split == nil })) else { throw Issue("Unexpected split access") }
@@ -115,7 +118,7 @@ public struct TrackDocument: Codable, Equatable, Sendable {
                 if physical { try checkInfrastructure(layout,ribbon) }
                 if let scenery = site?.scenery, let rules = layout.session {
                     guard (scenery.paddock != nil) == ribbon.rotateReverseFrame,
-                          (scenery.neighbourhood != nil) == (ribbon.environment == "Outdoor" && !ribbon.rotateReverseFrame && layout.infrastructure?.split == nil)
+                          (scenery.neighbourhood != nil) == (ribbon.environment == "Outdoor" && !ribbon.rotateReverseFrame && layout.infrastructure?.split == nil && scenery.complex == nil)
                     else { throw Issue("Missing or incompatible neighbourhood") }
                     if standalone { try checkFinish(scenery,ribbon,layout.infrastructure?.fixtures) }
                     try checkFeatures(scenery,rules,ribbon)

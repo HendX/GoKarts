@@ -13,6 +13,11 @@ extension TrackDocument {
         var scenery: Scenery?
     }
 
+    public struct RouteMarkings: Codable, Equatable, Sendable {
+        public var tint: Int
+        public var closures: [SIMD4<Float>]
+    }
+
     public struct Infrastructure: Codable, Equatable, Sendable {
         let kerbWidth, rippleLift, wallOffset: Float
         let forward: Frame
@@ -21,7 +26,7 @@ extension TrackDocument {
         let rotated: Frame?
         let reverseGrid: [GridBox]
         let reverseFaces: [UInt8]
-        // Some layouts use a different part of the same building.
+        public var route: RouteMarkings?
         public var split: SplitAccess?
         public var compact: CompactDeck?
         public var fixtures: HallFixtures?
@@ -109,6 +114,35 @@ extension TrackDocument {
                 else { throw Issue("Invalid sprint park fixtures") }
             }
         }
+        if let c = site.scenery?.complex, let route = data.route {
+            func point(_ v: V) -> Bool { abs(v.x) <= 10000 && abs(v.y) <= 10000 }
+            func registration(_ p: KartSiteFrame) -> Bool {
+                point(p.origin) && (0.001...2).contains(p.scale) &&
+                    abs(dot(p.direction,p.direction)-1) < 0.001 && abs(dot(p.mapUp,p.mapUp)-1) < 0.001
+            }
+            guard let plan = data.forward.plan, registration(plan), registration(c.referencePlan),
+                  ribbon.environment == "Outdoor", ribbon.deck.isEmpty, ribbon.reversible,
+                  data.rotated == nil, data.split == nil, data.compact == nil, site.scenery?.paddock == nil,
+                  point(c.anchor), abs(dot(c.along,c.along)-1) < 0.002,
+                  [c.soil,c.roof,c.belt,route.tint].allSatisfy({ (0...0xffffff).contains($0) }),
+                  point(c.shelterCenter), (1...5000).contains(c.shelterSpread.x), (1...5000).contains(c.shelterSpread.y),
+                  (0...500).contains(c.shelterCount), c.service.count <= 128, c.service.allSatisfy(point),
+                  c.sheds.count <= 64, c.sheds.allSatisfy({ point($0.point) && (1...250).contains($0.length)
+                    && (1...100).contains($0.width) && (1...50).contains($0.height) }),
+                  c.pads.count <= 32, c.pads.allSatisfy({ point(V($0.x,$0.y)) && (1...500).contains($0.z) && (1...500).contains($0.w) }),
+                  route.closures.count <= 128, route.closures.allSatisfy({
+                      let a = V($0.x,$0.y), b = V($0.z,$0.w)
+                      return point(a) && point(b) && distance(plan.point(a),plan.point(b)) > 0.01
+                  }),
+                  (2...2048).contains(site.serviceRoad.count), !site.roads.isEmpty,
+                  site.roads.allSatisfy({ $0.count <= 4096 }),
+                  (site.roads+[site.serviceRoad]).allSatisfy({ path in
+                      path.allSatisfy(point) && zip(path,path.dropFirst()).reduce(Float(0)) {
+                          $0 + distance($1.0,$1.1)*plan.scale
+                      } < 5000
+                  })
+            else { throw Issue("Invalid plan, service road or route markings for \(layout.id)") }
+        }
         if let d = data.compact {
             let delta = d.apron.b-d.apron.a
             guard !ribbon.reversible, !ribbon.deck.isEmpty, data.rotated == nil, data.reverseFaces.isEmpty,
@@ -165,7 +199,23 @@ extension TrackDocument {
 
 /// The physical state for a migrated layout. Direction changes may happen
 /// inside the renderer, so retain both grid orders and both face masks.
-struct TrackInstallation {
+// Circuit is copied frequently during terrain and scene queries. Share the
+// immutable installation instead of retaining every collection on each copy.
+final class TrackInstallation {
+    init(site: TrackDocument.Site, layoutID: String, layoutName: String, rules: TrackDocument.SessionRules?,
+         data: TrackDocument.Infrastructure, frame: TrackDocument.Frame, profile: [SIMD4<Float>],
+         surface: KartSurface, grip: Float) {
+        self.site = site
+        self.layoutID = layoutID
+        self.layoutName = layoutName
+        self.rules = rules
+        self.data = data
+        self.frame = frame
+        self.profile = profile
+        self.surface = surface
+        self.grip = grip
+    }
+
     let site: TrackDocument.Site
     let layoutID: String
     let layoutName: String
