@@ -2,10 +2,54 @@
 import argparse
 import csv
 import hashlib
+import json
+from collections import Counter
 from pathlib import Path
 
 
-def verify(root, focused=False):
+def dashboard(matrix):
+    """Count a venue only once and require agreement across its directions."""
+    venues = Path(__file__).resolve().parents[2] / "Tracks" / "Venues"
+    rows = list(matrix.values())
+    if {r["document"] for r in rows} != {f.name for f in venues.glob("*.json")}:
+        raise SystemExit("Venue inventory changed")
+    for path in sorted(venues.glob("*.json")):
+        doc = json.loads(path.read_bytes())
+        entries = [r for r in rows if r["document"] == path.name]
+        expected = {layout["id"]: 1 + int(layout["ribbon"]["reversible"]) for layout in doc["layouts"]}
+        if (Counter(r["layout_id"] for r in entries) != expected or
+                any(r["site"] != doc["id"] or r["profile"] != doc["profile"] for r in entries)):
+            raise SystemExit(f"Inspect migration inventory for {path.name}")
+
+    def counts(group):
+        result = Counter()
+        for key in {group(row) for row in rows}:
+            items = [r for r in rows if group(r) == key]
+            statuses = {r["status"] for r in items}
+            if not statuses <= {"partial", "awaiting", "full", "verified"}:
+                raise SystemExit(f"Unknown status for {key}")
+            result["total"] += 1
+            if statuses <= {"full", "verified"}:
+                result["full"] += 1
+            elif statuses == {"awaiting"}:
+                result["awaiting"] += 1
+            else:
+                result["partial"] += 1
+            result["verified"] += statuses == {"verified"}
+            result["production"] += all(r["production"] == "canonical" for r in items)
+            result["independent"] += all(r["profile"].startswith("scene.") for r in items)
+        return result
+
+    columns = ("total", "full", "partial", "awaiting", "verified", "production", "independent")
+    print("Unit," + ",".join(columns))
+    for name, group in (("venues", lambda r: r["site"]),
+                        ("layouts", lambda r: (r["site"], r["layout_id"])),
+                        ("directions", lambda r: r["route"])):
+        summary = counts(group)
+        print(name + "," + ",".join(str(summary[key]) for key in columns))
+
+
+def verify(root, focused=False, report=False):
     fixtures = Path(__file__).resolve().parents[2] / "Validation" / "TrackStudio"
     expected = {}
     for line in (fixtures / "reference.sha256").read_text().splitlines():
@@ -13,8 +57,9 @@ def verify(root, focused=False):
         expected[name] = digest
     with (fixtures / "migration.csv").open() as f:
         matrix = {r["route"]: r for r in csv.DictReader(f)}
+    inventory = matrix
     if focused:
-        matrix = {k: r for k, r in matrix.items() if r["profile"] in ("infrastructure.v3", "venue.v4", "scene.v5", "scene.v6", "scene.v7", "scene.v8")}
+        matrix = {k: r for k, r in matrix.items() if r["profile"] in ("infrastructure.v3", "venue.v4", "scene.v5", "scene.v6", "scene.v7", "scene.v8", "scene.v9")}
         if not matrix:
             raise SystemExit("No physical routes in migration matrix")
         # Only these batch manifests are pinned. The focused cameras use
@@ -27,7 +72,7 @@ def verify(root, focused=False):
         actual.update(f.name for f in root.glob("*-legacy.png"))
     errors = [f"Unexpected or missing reference {name}" for name in sorted(actual ^ expected.keys())]
     # Independent material groups and ordered print quads from the prior hosts.
-    materials = {k + ".csv" for k, row in matrix.items() if row["profile"] in ("scene.v5", "scene.v6", "scene.v7", "scene.v8")}
+    materials = {k + ".csv" for k, row in matrix.items() if row["profile"] in ("scene.v5", "scene.v6", "scene.v7", "scene.v8", "scene.v9")}
     materials.add("atlas.csv")
     folder = root / "materials"
     pinned = {}
@@ -66,11 +111,14 @@ def verify(root, focused=False):
         raise SystemExit("\n".join(errors))
     count = sum(int(row["pairs"]) for row in results)
     print(f"Matched {len(results)} directions and {count} image pairs")
+    if report:
+        dashboard(inventory)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--focus", action="store_true", help="Check physical routes and three live camera pairs per direction")
+    parser.add_argument("--dashboard", action="store_true", help="Audit the whole catalogue inventory and summarise recorded gates")
     args = parser.parse_args()
-    verify(args.root, args.focus)
+    verify(args.root, args.focus, args.dashboard)

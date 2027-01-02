@@ -307,6 +307,65 @@ final class TrackMigrationTests: XCTestCase {
         XCTAssertThrowsError(try yard.encoded())
     }
 
+    func testSharedRentalComplexUsesEachRoadFrameAndServiceLane() throws {
+        let url = root.appendingPathComponent("the-bend-kartdrome.json")
+        let doc = try TrackDocument.load(Data(contentsOf:url))
+        XCTAssertEqual(doc.layouts.count,3)
+        let layouts: [KartLayout] = [.bendGP,.bendSprint,.bendChallenge]
+        for (i,layout) in doc.layouts.enumerated() {
+            for reverse in [false,true] {
+                let t = try doc.comparisonCircuit(layout:layout.id,reverse:reverse)
+                let legacy = CircuitID.layout(layouts[i]).circuit(reverse:reverse,terrain:doc.site?.ground)
+                XCTAssertNil(t.kartLayout)
+                XCTAssertEqual(t.mapTint,legacy.mapTint)
+                XCTAssertEqual(t.venueRoads,legacy.venueRoads)
+                XCTAssertEqual(t.serviceLane,legacy.serviceLane)
+                let lane = CircuitPitLane(t), old = CircuitPitLane(legacy)
+                XCTAssertEqual(lane.branches,old.branches)
+                XCTAssertEqual(lane.rails,old.rails)
+                for section in lane.path {
+                    XCTAssertEqual(t.height(at:section.point),legacy.height(at:section.point))
+                }
+            }
+        }
+        var copy = doc
+        copy.layouts[1].infrastructure?.route?.tint = 0x123456
+        let roundTrip = try TrackDocument.load(copy.encoded())
+        XCTAssertEqual(roundTrip.site,doc.site)
+        XCTAssertEqual(roundTrip.layouts[0],doc.layouts[0])
+        XCTAssertEqual(roundTrip.layouts[2],doc.layouts[2])
+        XCTAssertEqual(try roundTrip.comparisonCircuit(layout:doc.layouts[1].id,reverse:true).mapTint,0x123456)
+        copy.layouts[1].infrastructure?.route?.closures = [.zero]
+        XCTAssertThrowsError(try copy.encoded())
+        copy = doc
+        copy.site?.scenery?.complex?.shelterCount = 501
+        XCTAssertThrowsError(try copy.encoded())
+        copy.site?.scenery?.complex = nil
+        XCTAssertThrowsError(try copy.encoded())
+    }
+
+    func testFictionalAuthoringExamplesCompileAndDrive() throws {
+        let examples = root.deletingLastPathComponent().appendingPathComponent("Examples")
+        let files = try FileManager.default.contentsOfDirectory(at:examples,includingPropertiesForKeys:nil)
+            .filter { $0.pathExtension == "json" }
+        XCTAssertTrue(Set(files.map(\.lastPathComponent)).isSuperset(of:["lantern.json","shed-four.json"]))
+        for file in files {
+            let doc = try TrackDocument.load(Data(contentsOf:file))
+            XCTAssertEqual(try TrackDocument.load(doc.encoded()),doc)
+            for layout in doc.layouts {
+                let lap = Lap(try doc.compile(layout:layout.id),.electric)
+                var race = SprintRace(lap,format:.laps(2),difficulty:.pro,seed:17,opponents:7)
+                var player = Drive(lap)
+                for _ in 0..<20000 {
+                    race.advance(1/120)
+                    race.resolveContacts(with:&player,playerActive:false)
+                    if race.entrants.allSatisfy({ $0.finish != nil }) { break }
+                }
+                XCTAssertEqual(race.entrants.compactMap(\.finish).count,7,layout.id)
+            }
+        }
+    }
+
     func testApronIsPaintOnlyAndCannotInventAPitOrReverseGrid() throws {
         for name in ["bibra-lake","joondalup","malaga","braybrook","campbellfield","moorabbin"] {
             var doc = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent(name+".json")))

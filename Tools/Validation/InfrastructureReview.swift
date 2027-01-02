@@ -9,7 +9,9 @@ extension CircuitID {
         let ground = t.terrain ?? t.venueTerrain
         guard ground != nil || t.venue.isIndoor || t.hasRentalYard else { throw TrackDocument.Issue("Missing terrain for \(name)") }
         var scenery = TrackDocument.Scenery()
-        if t.hasSprintPark {
+        if isComplex {
+            scenery.complex = t.rentalComplex
+        } else if t.hasSprintPark {
             scenery.park = .reference
             scenery.district = District.park
         } else if t.hasRentalYard {
@@ -82,6 +84,8 @@ extension CircuitID {
             if let plan = track.siteFrame {
                 if track.hasSprintPark {
                     anchor = track.mapCenter
+                } else if track.rentalComplex != nil {
+                    // Two-stage registration lives in the common site drawing.
                 } else if track.hasRentalYard {
                     // Flat yard, no terrain registration.
                 } else if isMonarto {
@@ -107,10 +111,14 @@ extension CircuitID {
                                      coveredApproach:t.coveredApproach,displayStation:t.hasChargingHall ? 12 : 0,
                                      displayClearance:2,displayAim:0.65)
         }
+        var markings: TrackDocument.RouteMarkings?
+        if isComplex, let layout = t.kartLayout {
+            markings = .init(tint:t.mapTint,closures:layout.coneRows.map { Q($0.0.x,$0.0.y,$0.1.x,$0.1.y) })
+        }
         return .init(kerbWidth:t.kerbWidth,rippleLift:t.rippleProfile.lift,wallOffset:t.wallOffset,
                      forward:frame(t),rotated:other.flatMap { $0.anticlockwise ? frame($0) : nil },
                      reverseGrid:other.map { (0..<10).map($0.gridBox) } ?? [],reverseFaces:other.map(faces) ?? [],
-                     split:t.splitAccess,compact:t.compactDeck,fixtures:fixtures)
+                     route:markings,split:t.splitAccess,compact:t.compactDeck,fixtures:fixtures)
     }
 }
 
@@ -126,6 +134,7 @@ func checkInfrastructure(_ a: Lap,_ b: Lap) throws {
           x.coaching(a.vehicle) == y.coaching(b.vehicle), x.speedLimit(.electric) == y.speedLimit(.electric),
           y.installation != nil, x.compactDeck == y.compactDeck, x.splitAccess == y.splitAccess, x.tyreChains == y.tyreChains,
           (a.pitLane != nil) == (b.pitLane != nil),
+          x.rentalComplex == y.rentalComplex, x.mapTint == y.mapTint, (x.serviceLane ?? []) == (y.serviceLane ?? []),
           x.terrain == y.terrain, x.venueTerrain == y.venueTerrain,
           x.siteFrame == y.siteFrame, x.overpasses == y.overpasses,
           x.mappedKerbs == y.mappedKerbs, x.monartoCells == y.monartoCells,

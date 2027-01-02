@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": 1,
+  "id": "shed-four",
+  "name": "Shed Four",
+  "profile": "indoor.fillet.v1",
+  "units": "metres",
+  "provenance": "fictional",
+  "layouts": [
+    {
+      "id": "rectangle",
+      "name": "Rectangle",
+      "width": 7,
+      "turns": [
+        {
+          "id": "east",
+          "name": "East",
+          "x": 39,
+          "y": 0,
+          "radius": 13
+        },
+        {
+          "id": "north",
+          "name": "North",
+          "x": 39,
+          "y": 38,
+          "radius": 13
+        },
+        {
+          "id": "west",
+          "name": "West",
+          "x": -39,
+          "y": 38,
+          "radius": 13
+        },
+        {
+          "id": "south",
+          "name": "South",
+          "x": -39,
+          "y": 0,
+          "radius": 13
+        }
+      ]
+    }
+  ]
+}

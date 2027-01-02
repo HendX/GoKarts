@@ -9,8 +9,13 @@ extension CircuitID {
         return all + fixtures.filter { !all.contains($0) }
     }
 
+    var isComplex: Bool {
+        guard case .layout(let layout) = self else { return false }
+        return layout.venue == .theBend
+    }
+
     var checksInfrastructure: Bool {
-        self == .world(.pooraka) || self == .world(.nuriootpa) || isPowerPlay || isMonarto || self == .kart(.hindmarsh) || self == .world(.portElliot) ||
+        isComplex || self == .world(.pooraka) || self == .world(.nuriootpa) || isPowerPlay || isMonarto || self == .kart(.hindmarsh) || self == .world(.portElliot) ||
         [Venue.stratford,.wandsworth,.edmonton,.warrington].contains { migrationSite == $0.rawValue }
     }
 

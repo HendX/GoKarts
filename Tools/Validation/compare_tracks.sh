@@ -8,6 +8,8 @@ width=1440
 if [[ "${2:-}" == --displays ]]; then
     width=1200
     views=(p1-hindmarsh-grid p1-hindmarsh-race teamsport-edmonton-qualify teamsport-warrington-final gravity-max-wandsworth-finish monarto-c-track-trial port-elliot-pits-race)
+elif [[ "${2:-}" == --complex ]]; then
+    views=(the-bend-kartdrome-grand-prix-Circuit the-bend-kartdrome-sprint-Driver the-bend-kartdrome-challenge-reverse-Chase)
 elif [[ "${2:-}" == --split ]]; then
     width=1440
     views=(pro-karts-pooraka-Driver pro-karts-pooraka-reverse-Chase nuriootpa-robinson-park-Circuit nuriootpa-robinson-park-Driver)

@@ -243,7 +243,7 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
                 if args[1] == "--extract" {
                     let layouts = try events.map { e in try autoreleasepool { try extract(e) } }
                     let physical = events[0].checksInfrastructure
-                    let version = physical ? (layouts[0].infrastructure?.split == nil ? 7 : 8) : 2
+                    let version = events[0].isComplex ? 9 : physical ? (layouts[0].infrastructure?.split == nil ? 7 : 8) : 2
                     let doc = Document(schemaVersion:version,contentVersion:physical ? version-1 : 1,id:site,
                                        profile:physical ? "scene.v\(version)" : "sampled.v2",
                                        units:"metres",provenance:"legacy-model",name:events[0].migrationSite,layouts:layouts,
