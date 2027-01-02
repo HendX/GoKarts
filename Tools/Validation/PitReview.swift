@@ -120,10 +120,70 @@ import simd
                       rivalTimes:field.entrants.map(\.finish),trace:signature(trace))
     }
 
+    // Drive each scoring round independently. Restore only the document side
+    // between races so a checkpoint bug cannot cancel out in both controls.
+    @MainActor static func race(_ course: Course, _ meeting: RaceMeeting) throws -> Result {
+        let run = SoloRun(course:course,racing:true,laps:2,difficulty:.club,storage:nil,grid:meeting.grid)
+        run.drive.thumbstickSteering = false
+        guard run.field?.startingOrder == meeting.grid else { throw TrackDocument.Issue("Starting grid drift") }
+        var trace = [Float]()
+        for tick in 0..<32400 {
+            guard let field = run.field, field.playerFinish == nil else { break }
+            let d = run.drive
+            if tick.isMultiple(of:6) {
+                trace += [d.pose.point.x,d.pose.point.y,d.pose.speed,d.elapsed,Float(d.laps),Float(d.impactCount)]
+                for rival in field.entrants {
+                    trace += [rival.pose.point.x,rival.pose.point.y,rival.speed,rival.finish ?? -1]
+                }
+            }
+            // Keep the pilot on the guide. The gap follower can yield forever
+            // to a stopped car. Contact resolution and rival AI remain active.
+            run.advance(1/60,input:ReviewPilot.command(d,field,traffic:d.lap.vehicle != .two,pace:0.84))
+        }
+        guard let flag = run.field?.playerFinish else { throw TrackDocument.Issue("Pilot timeout in round \(meeting.index)") }
+        for _ in 0..<run.field!.settlementBatches {
+            if let scored = run.resolveMeeting(meeting) {
+                guard scored.index == meeting.index+1, scored.results.last?.contains(27) == true else {
+                    throw TrackDocument.Issue("Incomplete classification")
+                }
+                return Result(score:scored,finish:flag,best:run.drive.best,deadline:nil,
+                              rivalTimes:run.field!.entrants.map(\.finish),trace:signature(trace))
+            }
+        }
+        throw TrackDocument.Issue("Field did not settle")
+    }
+
+    @MainActor static func compareRounds(_ a: Course, _ b: Course, after qualifying: RaceMeeting, key: String) throws {
+        // GP has a single final. Also exercise the full reverse-grid Cup
+        // on these layouts. Custom carries the real qualifying penalty through.
+        var events = [qualifying]
+        if qualifying.preset == .grandPrix { events.append(.make(.cup,opponents:7)) }
+        for var event in events {
+            while !event.complete {
+                var restored = event
+                if event.index > 0 {
+                    guard let checkpoint = RaceMeeting.resume(event.preset!,rules:event.customRules,opponents:7,
+                          results:event.results,times:event.qualifyingTimes,pitDrop:event.pitDrop), checkpoint == event else {
+                        throw TrackDocument.Issue("Checkpoint drift at "+key)
+                    }
+                    restored = checkpoint
+                }
+                let control = try race(a,event)
+                let candidate = try race(b,restored)
+                guard control == candidate, control.score.report == candidate.score.report else {
+                    throw TrackDocument.Issue("Round drift at "+key)
+                }
+                print("Round",key,event.rounds[event.index].title,control.finish,control.score.standings)
+                event = control.score
+            }
+            guard event.grid.isEmpty, event.winner != nil else { throw TrackDocument.Issue("Missing winner") }
+        }
+    }
+
     // The same player, input policy, deadline and penalty checks as the tour.
     // The candidate must reach the next grid without inheriting a control lap.
     @MainActor static func compareSessions() throws {
-        let requested = Set(CommandLine.arguments.dropFirst(2))
+        let requested = Set(CommandLine.arguments.dropFirst(2).filter { $0 != "--rounds" })
         let events = CircuitID.migrationInventory.filter(\.checksInfrastructure)
         guard !events.isEmpty, requested.isSubset(of:Set(events.map(\.siteID))) else {
             throw TrackDocument.Issue("Unknown migration site or empty manifest")
@@ -135,7 +195,7 @@ import simd
             let timed = event == .kart(.hindmarsh)
             for reverse in [false,true] {
                 let reference = makeCourse(event.referenceCircuit(reverse),event)
-                let track = try doc.comparisonCircuit(layout:event.layoutID,reverse:reverse,context:event)
+                let track = try doc.comparisonCircuit(layout:event.layoutID,reverse:reverse)
                 let candidate = makeCourse(track,event)
                 for miss in timed ? [false,true] : [false] {
                     let control = try session(reference,timed:timed,miss:miss,expectPits:expectPits)
@@ -146,6 +206,9 @@ import simd
                     if noTime { precondition(control.score.grid.last == 27) }
                     let imported = try session(candidate,timed:timed,miss:miss,expectPits:expectPits)
                     guard control == imported else { throw TrackDocument.Issue("Session drift at "+event.layoutID) }
+                    if CommandLine.arguments.contains("--rounds") {
+                        try compareRounds(reference,candidate,after:imported.score,key:event.layoutID+(reverse ? "-reverse" : ""))
+                    }
                     print("Matched",event.layoutID,"reverse",reverse,"miss",miss,"grid",imported.score.grid)
                 }
             }

@@ -2,18 +2,30 @@
 # Convert only after verifying the PNG inputs. A black difference tile means zero error.
 set -eu
 cd "$(dirname "$0")/../.."
-out="${1:?Pass the MigrateTracks comparison directory relative to the repository}"
+out="${1:?Pass the review directory relative to the repository}"
 mkdir -p "$out/pairs"
-views=(p1-hindmarsh-Driver gravity-max-stratford-super-track-Chase)
-if [[ "${2:-}" != "--focus" ]]; then views+=(nuriootpa-robinson-park-Chase); fi
-views+=(monarto-a-track-reverse-Circuit port-elliot-pits-Driver)
+width=1440
+if [[ "${2:-}" == --prints ]]; then
+    width=1200
+    views=(p1-hindmarsh-day-5 p1-hindmarsh-night-5 gravity-max-stratford-super-track-day-1 gravity-max-stratford-super-track-night-1)
+else
+    views=(p1-hindmarsh-Driver gravity-max-stratford-super-track-Chase)
+    if [[ "${2:-}" != "--focus" ]]; then views+=(nuriootpa-robinson-park-Chase); fi
+    views+=(monarto-a-track-reverse-Circuit port-elliot-pits-Driver)
+fi
 rows=()
 for view in "${views[@]}"; do
-    before="$out/$view-legacy.png"
-    after="$out/$view-candidate.png"
+    prefix=$view
+    suffix=
+    if [[ "${2:-}" == --prints ]]; then
+        prefix=${view%-*}
+        suffix=-${view##*-}
+    fi
+    before="$out/$prefix-legacy$suffix.png"
+    after="$out/$prefix-candidate$suffix.png"
     magick "$before" "$after" -compose difference -composite "$out/pairs/$view-difference.png"
     magick "$before" "$after" "$out/pairs/$view-difference.png" +append "$out/pairs/$view.png"
     cmp "$before" "$after"
     rows+=("$out/pairs/$view.png")
 done
-magick "${rows[@]}" -append -resize 1440x -quality 91 "$out/pairs/comparison.jpg"
+magick "${rows[@]}" -append -resize "${width}x" -quality 91 "$out/pairs/comparison.jpg"
