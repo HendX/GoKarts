@@ -9,7 +9,10 @@ struct HallLighting {
     var alongX: Bool { fixtures.w < 0 }
     init(_ track: Circuit) {
         guard track.venue.isIndoor else { return }
-        if track.hasChargingHall {
+        if let layout = track.hallFixtures {
+            grid = layout.lightGrid
+            fixtures = layout.lights
+        } else if track.hasChargingHall {
             grid = Q(-39,-20,8,9)
             fixtures = Q(8,6,6.43,0.99)
         } else if track.usesDeck || track.venue.reconstruction != nil || track.worldCircuit != nil {

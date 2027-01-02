@@ -18,6 +18,8 @@ extension TrackDocument {
         let rotated: Frame?
         let reverseGrid: [GridBox]
         let reverseFaces: [UInt8]
+        // Some layouts use a different part of the same building.
+        public var fixtures: HallFixtures?
     }
 
     public struct Frame: Codable, Equatable, Sendable {
@@ -45,7 +47,7 @@ extension TrackDocument {
 
     func checkInfrastructure(_ layout: Layout, _ ribbon: Ribbon) throws {
         // The renderer paints two extra boxes behind the eight race slots.
-        let places = schemaVersion == 5 ? 10 : 8
+        let places = schemaVersion >= 5 ? 10 : 8
         guard let site, let data = layout.infrastructure,
               (data.rotated != nil) == ribbon.rotateReverseFrame, ribbon.reversible,
               data.reverseGrid.count == places, data.kerbWidth >= 0, data.kerbWidth <= 3,
@@ -87,7 +89,7 @@ extension TrackDocument {
     /// Earlier physical profiles require a catalogue identity. Refuse it on
     /// standalone comparisons so missing components cannot use its defaults.
     func comparisonCircuit(layout id: String, reverse: Bool, context: CircuitID? = nil) throws -> Circuit {
-        guard (schemaVersion == 5) == (context == nil) else { throw Issue("Invalid comparison context") }
+        guard (schemaVersion >= 5) == (context == nil) else { throw Issue("Invalid comparison context") }
         if case .gp? = context { throw Issue("Unsupported circuit category") }
         let road = try compileRoad(layout:id,reverse:reverse)
         guard let layout = layouts.first(where: { $0.id == id }), let ribbon = layout.ribbon,

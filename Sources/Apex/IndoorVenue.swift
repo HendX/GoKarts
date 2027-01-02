@@ -79,7 +79,11 @@ final class IndoorVenue {
         style = Style(t)
         grid = HallLighting(t)
         p1 = t.hasChargingHall
-        if p1 {
+        if let layout = t.hallFixtures {
+            center = layout.center
+            span = layout.span
+            height = layout.height
+        } else if p1 {
             center = V(-9.5,10.5)
             span = V(75,79)
             height = 6.6

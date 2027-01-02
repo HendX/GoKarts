@@ -162,7 +162,7 @@ extension Mesh {
                     }
                 }
             }
-            if route == .warrington && s > track.length-83 && s < track.length-15 {
+            if let cover = track.coveredApproach, s > track.length-cover.x && s < track.length-cover.y {
                 let l = end(a,s,-w-0.34,0), r = end(a,s,w+0.34,0)
                 let nl = end(b,t,-v-0.34,0), nr = end(b,t,v+0.34,0)
                 let ceiling = up*2.55

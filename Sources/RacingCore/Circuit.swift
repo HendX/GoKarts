@@ -323,7 +323,7 @@ public struct Circuit {
     }
     public func speedLimit(_ vehicle: Vehicle) -> Float {
         if vehicle == .two { return vehicle.topSpeed/sprintFinalDriveScale }
-        if venue == .edmonton && vehicle == .four { return 45*0.44704 }
+        if vehicle == .four, let drive = rentalDrive { return drive.limit }
         if worldCircuit == .kranji && vehicle == .four { return 50/3.6 }
         if worldCircuit == .kartmania && vehicle == .four { return min(vehicle.topSpeed,65/3.6) }
         if worldCircuit == .genk && vehicle == .four { return 60/3.6 }

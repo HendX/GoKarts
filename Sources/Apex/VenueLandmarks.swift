@@ -2,17 +2,25 @@ import RacingCore
 import simd
 import Foundation
 
+extension Circuit {
+    var thirdLevel: Bool { hallFixtures?.thirdLevel ?? (deckRoute == .warrington) }
+    var coveredApproach: V? {
+        if let layout = hallFixtures { return layout.coveredApproach }
+        return deckRoute == .warrington ? V(83,15) : nil
+    }
+}
+
 extension IndoorVenue {
     /// Each treatment occupies a structural bay. Restrict the graphic language
     /// to the drivers' level. No directions or sector counts are implied.
     func wallBrand(_ pitch: Float,number: Int) {
         let m = mesh, w = pitch*0.89
-        let high = site.deckRoute == .warrington
+        let high = site.thirdLevel
         let name = style.name
         if number.isMultiple(of:2) || p1 {
             m.box(P(0,-0.205,2.25),P(w,0.105,1.56),ink)
             m.box(P(0,-0.26,1.51),P(w,0.02,0.083),style.paint)
-            m.word(p1 ? "HINDMARSH" : name,P(0,-0.27,2.26),min(0.94,w/Float(p1 ? 12 : name.count)),white)
+            m.word(name,P(0,-0.27,2.26),min(0.94,w/Float(p1 ? 12 : name.count)),white)
         } else {
             // An inlaid checker ribbon, warped very slightly across the bay.
             for j in 0..<14 {
@@ -37,11 +45,11 @@ extension IndoorVenue {
 
     func upperTier(_ pitch: Float,index: Int,side: Int) {
         let m = mesh, t = site.venue, w = pitch-0.42
-        let high = t == .warrington
+        let high = site.thirdLevel
         let z: Float = high ? 8.55 : 4.96
         let accent = style.accent
         let curved = site.scenery?.finish?.hall?.baffles ?? (t == .stratford)
-        if t == .wandsworth || curved {
+        if (site.hallFixtures?.slopedBaffles ?? (t == .wandsworth)) || curved {
             // Folded coloured baffles. The two halls have different profiles.
             for i in 0..<7 {
                 let u = Float(i)/7, x = w*(u-0.476)
@@ -113,7 +121,7 @@ extension IndoorVenue {
             let next = track.corners[(i+1)%track.corners.count].start
             let gap = wrap(next-end,track.length), mid = wrap(end+gap*0.5,track.length)
             let p = track.section(mid).point
-            let target: Float = track.deckRoute == .warrington ? 6.9 : 3
+            let target: Float = track.thirdLevel ? 6.9 : 3
             if gap>best && track.height(at:p,station:mid)>target { station = mid; best = gap }
         }
         guard best>9 else { return }

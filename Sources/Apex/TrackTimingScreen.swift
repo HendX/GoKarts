@@ -58,21 +58,23 @@ struct TrackTimingScreen {
     init?(track: Circuit) {
         guard track.grandPrix == nil, !track.hasClubPaddock,
               track.venue != .fortWayne, !track.hasCoastalSurvey, track.worldCircuit?.kart != .two else { return nil }
+        let layout = track.hallFixtures
         overhead = track.hasChargingHall
         if overhead {
             // The onboard shows the display facing the grid straight. Suspend
             // this version downstream so the lap can update while still in view.
-            let road = track.section(12)
+            let road = track.section(layout?.displayStation ?? 12)
             point = road.point
             forward = road.forward
             groundHeight = 0
         } else {
-            let road = track.section(0)
+            let station = layout?.displayStation ?? 0
+            let road = track.section(station)
             let outside: Float = dot(track.mapCenter-road.point,left(road.forward)) < 0 ? 1 : -1
-            let offset = track.barrierOffset(at:0,side:outside)+2
+            let offset = track.barrierOffset(at:station,side:outside)+(layout?.displayClearance ?? 2)
             point = road.across(outside*offset)
-            forward = normalize(road.forward*0.65+left(road.forward)*outside)
-            groundHeight = track.height(at:point,station:0)
+            forward = normalize(road.forward*(layout?.displayAim ?? 0.65)+left(road.forward)*outside)
+            groundHeight = track.height(at:point,station:station)
         }
     }
 

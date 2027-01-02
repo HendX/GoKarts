@@ -11,6 +11,26 @@ extension TrackDocument {
         public var finish: Finish?
     }
 
+    /// Building coordinates stay fixed in reverse. The display station and
+    /// covered approach are measured in the direction of travel.
+    public struct HallFixtures: Codable, Equatable, Sendable {
+        public var center, span: V
+        public var height: Float
+        public var lightGrid, lights: SIMD4<Float>
+        public var thirdLevel, slopedBaffles: Bool
+        public var coveredApproach: V?
+        public var displayStation, displayClearance, displayAim: Float
+    }
+
+    public struct PetrolDrive: Codable, Equatable, Sendable {
+        public let limit, mass, watts, torque: Float
+        static let standard = PetrolDrive(limit:Vehicle.four.topSpeed,mass:210,watts:6300,torque:19.1)
+
+        func acceleration(at speed: Float) -> Float {
+            Vehicle.petrolDrive(speed:speed,top:limit,watts:watts,torque:torque,loadedMass:mass)
+        }
+    }
+
     /// RGB values use the same sRGB byte order as Mesh.rgb. A print refers
     /// to all four adjacent slices of one mural, never to a loose file.
     public struct Finish: Codable, Equatable, Sendable {
@@ -27,9 +47,24 @@ extension TrackDocument {
         public let baffles: Bool
     }
 
-    func checkFinish(_ scene: Scenery, _ ribbon: Ribbon) throws {
+    func checkFinish(_ scene: Scenery, _ ribbon: Ribbon, _ fixtures: HallFixtures?) throws {
         guard let finish = scene.finish, (0...0xffffff).contains(finish.road),
               (finish.hall != nil) == (ribbon.environment == "Indoor") else { throw Issue("Missing or invalid scene finish") }
+        guard (fixtures != nil) == (schemaVersion >= 6 && finish.hall != nil) else {
+            throw Issue("Incompatible hall fixtures")
+        }
+        if let f = fixtures {
+            let g = f.lightGrid, l = f.lights
+            guard [f.center.x,f.center.y,g.x,g.y].allSatisfy({ abs($0) < 100000 }),
+                  [f.span.x,f.span.y].allSatisfy({ (5...2000).contains($0) }),
+                  (3...50).contains(f.height), [g.z,g.w].allSatisfy({ (1...50).contains($0) }),
+                  [l.x,l.y].allSatisfy({ (0...127).contains($0) && $0.rounded() == $0 }),
+                  (2...f.height).contains(l.z), (0.1...10).contains(abs(l.w)),
+                  (0...100).contains(f.displayStation), (0...20).contains(f.displayClearance),
+                  (0.01...10).contains(f.displayAim), !(f.slopedBaffles && finish.hall?.baffles == true),
+                  f.coveredApproach.map({ $0.x > $0.y && $0.y >= 0 && $0.x <= 2000 }) ?? true
+            else { throw Issue("Invalid hall or lighting layout") }
+        }
         if let h = finish.hall {
             let designs = h.prints + [h.mural].compactMap { $0 }
             guard !h.label.isEmpty, h.label.utf8.count <= 48, (0...65535).contains(h.seed),
@@ -72,7 +107,7 @@ extension TrackDocument {
     }
 
     public struct Deck: Codable, Equatable, Sendable {
-        public let fascia, wideFascia: Int
+        public var fascia, wideFascia: Int
         public let wideThreshold: Float
         public let beamPitch, lampPitch, fencePitch, columnPitch: Int
         public let columnWidth, clearance: Float
@@ -111,6 +146,7 @@ extension TrackDocument {
         public let proPreview: Float
         public let cornerReserve: Float?
         public let electricLimit: Float
+        public var petrol: PetrolDrive?
         public let coaching: Coaching?
     }
 
@@ -131,6 +167,13 @@ extension TrackDocument {
               (scenery.deck != nil) == !ribbon.deck.isEmpty,
               (scenery.charging != nil) == (ribbon.environment == "Indoor" && ribbon.deck.isEmpty)
         else { throw Issue("Invalid scenery or session profile") }
+        guard (rules.petrol != nil) == (schemaVersion >= 6 && rules.vehicle == .four) else {
+            throw Issue("Missing or incompatible petrol class")
+        }
+        if let p = rules.petrol {
+            guard (1...100).contains(p.limit), (50...500).contains(p.mass),
+                  (100...50000).contains(p.watts), (1...100).contains(p.torque) else { throw Issue("Invalid petrol class") }
+        }
         if let c = rules.coaching {
             guard (c.linked + [c.lateTurn,c.liftFrom,c.liftTo]).allSatisfy({ (1...ribbon.bends.count).contains($0) }),
                   c.liftFrom < c.liftTo, (0...1).contains(c.delay), (0...1).contains(c.entryReserve),
@@ -187,6 +230,7 @@ extension Circuit {
         guard let installation else { return nil }
         return scenery?.paddock?.closures[installation.layoutID]
     }
+    public var hallFixtures: TrackDocument.HallFixtures? { installation?.data.fixtures }
     public var scenery: TrackDocument.Scenery? { installation?.site.scenery }
     public var sessionRules: TrackDocument.SessionRules? { installation?.rules }
     public var proPreview: Float { sessionRules?.proPreview ?? (venue == .hindmarsh ? 0.35 : 0.30) }

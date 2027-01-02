@@ -93,15 +93,21 @@ extension Circuit {
     // Kranji's hire-speed programme caps the kart independently of gearing.
     private var petrolGearingSpeed: Float { worldCircuit == .kranji ? Vehicle.four.topSpeed : speedLimit(.four) }
 
+    public var rentalDrive: TrackDocument.PetrolDrive? {
+        if let sessionRules { return sessionRules.petrol }
+        // The 200 cc class uses GX200 output as a proxy.
+        guard venue == .edmonton else { return nil }
+        return .init(limit:45*0.44704,mass:195,watts:4300,torque:12.4)
+    }
+
     func referenceMass(_ vehicle: Vehicle) -> Float {
         let reference: Float
         switch vehicle {
         case .four:
             switch venue {
             case .auscarts: reference = 205 // Estimated 130 kg ready to run, plus the reference driver.
-            case .edmonton: reference = 195
             case .fortWayne: reference = 163.3
-            default: reference = 210
+            default: reference = (rentalDrive ?? .standard).mass
             }
         case .rt8: reference = 225
         case .electric: reference = 247
@@ -124,9 +130,8 @@ extension Circuit {
             return Vehicle.petrolDrive(speed:speed,top:petrolGearingSpeed,watts:6300,torque:19.1,loadedMass:210)
         }
         if vehicle == .electric { return vehicle.power(speed)*electricPower.torqueFraction }
-        if venue == .edmonton && vehicle == .four {
-            // TeamSport specifies a 200 cc Biz. GX200 output is a class proxy.
-            return Vehicle.petrolDrive(speed:speed,top:speedLimit(vehicle),watts:4300,torque:12.4,loadedMass:195)
+        if vehicle == .four, let drive = rentalDrive {
+            return drive.acceleration(at:speed)
         }
         if venue == .fortWayne && vehicle == .four {
             // 360 lb clone class including driver. Engine and gearing are estimated.

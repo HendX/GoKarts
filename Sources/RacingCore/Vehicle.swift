@@ -86,7 +86,7 @@ public enum Vehicle: String, CaseIterable, Codable, Sendable {
         let drive: Float
         switch self {
         case .rt8: return Self.petrolDrive(speed:speed,top:topSpeed,watts:8700,torque:26.5,loadedMass:225)
-        case .four: return Self.petrolDrive(speed:speed,top:topSpeed,watts:6300,torque:19.1,loadedMass:210)
+        case .four: return TrackDocument.PetrolDrive.standard.acceleration(at:speed)
         case .electric:
             // Rental controller envelope reconstructed from the timing runs.
             // Current limits launch torque, then the inverter limits power.

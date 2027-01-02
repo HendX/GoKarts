@@ -69,7 +69,7 @@ extension IndoorVenue {
                 }
             }
         } else if let pit, track.worldCircuit != .dubai, track.venue != .fortWayne {
-            let electric = track.venue != .auscarts && track.venue != .edmonton
+            let electric = track.venue != .auscarts && track.rentalDrive == nil
             let q = pit.path[pit.path.count/2]
             let road = track.section(pit.gridStation(q.point,track:track))
             let out = left(road.forward)*(dot(left(road.forward),q.point-road.point)>0 ? Float(1) : -1)
