@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 191 · Measured migration scope
+
+[Track evidence](Tracks/README.md) grew from 37 to 44 independent sites. All 51 remain partial. Late qualifier completion improved on four controls. Paired stalls and no-time cases remain. Terrain query timing is a host microbenchmark. No change to gameplay, visual, commercial, hardware or release ratings. Local SDK smoke tests do not establish community readiness.
+
 ## 190 · Measured scope only
 
 Independent comparison rose from 16 to 37 sites and 23 to 46 layouts. None meet the full cutover gate. Warmed Nuriootpa improved but Monarto D and several other scenes still lag. Studio now supports blank indoor drafts through closure, drive, save and reopen. Keep player-facing, commercial and individual platform grades unchanged. See [measured results](Tracks/README.md) and [platform evidence](PLATFORM_COMPATIBILITY.md).

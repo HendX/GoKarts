@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 190 · Next migration gates
+## 191 · Next migration gates
 
-1. Finish 14 sampled sites and 17 layouts. Start with Southern, X Karts, Mallala and the remaining indoor group. Resolve elevation and deck transitions separately from street and formula scenery. Preserve [cutover gates](Tracks/README.md#production-cutover-checklist) and test the installed catalogue before removal.
-2. Profile the general terrain transform and residual construction deltas at Monarto D, The Bend and Nuriootpa. Investigate eight paired stalls, 23 no-time cases and the qualifying deadline on Algarve and Le Mans. Keep exact controls. Verify GPU lighting, sound, licensed assets, cold restart and target costs.
-3. Extend blank drafting to insert and reconnect arbitrary segments, edit pit connections and place fixtures. Check real keyboard handoff and save panel. Extend the fictional kit once equivalent terrain, deck and warehouse authoring works through the shared compiler.
+1. Finish seven sampled sites and eight layouts. Resolve Holden Hill and Canberra walls, closed service access and timing first. Then handle Kartmania, Drift City, Port Melbourne and separate GP terrain and street fixtures at Adelaide and Gulf Coast. Preserve all 103 direction keys.
+2. Reproduce the eight paired pilot stalls and 30 no-time controls. Separate invalid player laps from field timeouts. Recheck residual Nuriootpa construction cost, cold decode, GPU, sound, assets and device gates before production cutover.
+3. Extend the fictional profile to explicit pit connections, editable timing and warehouse presets. Validate packages under resource limits in staging before game import. Test a source-free Astra workflow and cross-machine compatibility. Keep 1.0 unfrozen.
 
 ## Follow-up · 180
 

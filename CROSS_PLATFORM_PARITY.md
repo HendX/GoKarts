@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (190)
+# Emu Karts parity register · local 1.0 (191)
+
+## 191 · Shared route and timing checks
+
+The shared compiler, terrain registration, pit orientation and race clock feed the Mac host and Apple builds. Native and portable Mac vector paths agree on 117,100 rows. [Migration matrix](Validation/TrackStudio/migration.csv) retains 103 catalogue directions and 93 independent scenes. 279 fixed, 651 signal and 340 close print CPU image pairs matched. The kit links the same Swift modules and Optics with an adjacent resource bundle. Store clients still use their existing catalogue. Hardware render and input parity remain unverified.
 
 ## 190 · Indoor and outdoor migration
 

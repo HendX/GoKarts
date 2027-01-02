@@ -1,5 +1,12 @@
 # Engineering decisions
 
+## 191 · Reuse forward ribbons and authoring semantics
+
+- Keep the other layout's forward ribbon for scenery. Resolve exchanges and offsets by layout ID, with no recursive circuit construction. Cache terrain registration once per installed layout. Preserve the arithmetic ordering for height samples.
+- In qualifying without physical returns, allow one guide lap bounded to 25–120 seconds after the player finish. Preserve the ordinary race and physical return deadlines. Compare the old deadline as an intermediate state.
+- Both pit editing and runtime access use SplitAccess in travel order. Persist only the original control points. Regenerate the lane after a validated gesture.
+- The offline SDK reuses Studio, RacingCore, Apex and Optics. Substitute a relocatable resources bundle for the SwiftPM checkout fallback. Restrict private .emutrack revision 1 to an inline fictional fillet document with exact producer version and recomputed manifest. Content hashes detect differences. They grant no trust or rights.
+
 ## 190 · Bind behaviour to document components
 
 Keep legacy venue classification at extraction and reference boundaries. The standalone scene.v10 compiler consumes grounds or warehouse data, with optional local terrain, garage and drive gearing. The site defines closed pit access independently of race start policy. Skip the general height transform only for identity axes, unit scale and a centred non-complex grid. Keep incomplete Studio strokes transient. A complete loop enters history only through successful shared compilation.

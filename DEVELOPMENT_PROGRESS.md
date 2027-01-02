@@ -1,5 +1,11 @@
 # Programme log
 
+## 191 · Linked layouts, qualifying and local authoring
+
+- Continued from 51d3796 on main. Added seven sites, nine layouts and 15 directions to independent comparisons. [Evidence and gates](Tracks/README.md) cover 44/51, 55/63 and 93/103. All catalogue documents re-extracted identically. No production switch, new venue claim, rights change or schema freeze.
+- Five previously late qualifiers across four controls finished. Eight paired pilot stalls and 30 matched no-time classifications remain. Terrain queries accelerated at Monarto D and Bend GP. 594 Mac release tests with three sandbox skips passed after targeted native reruns. Unchanged 78 circuit exports, 24 pit comparisons, 69 repeated and 28 reference stage views.
+- Studio edits independent pit branches. [SDK 0.1.0](Tracks/SDK.md) packages trusted fictional indoor drafts and renders four CPU views. Two concurrent scripted Mac workspaces ran offline with checkout and sibling access denied. Game package admission, independent human or Astra authoring and clean-machine installation remain open. Local Mac 1.0 (191) signature and menu verified.
+
 ## 190 · Warehouse and outdoor groups
 
 - Integrated the four outstanding 189 commits through f6d8d5d on main after matching the checkout. The write restriction was sandboxed Git metadata. Use authorised Git commands on main. An older chain of 33 archived prototype tips ends at 8a67f285 outside main. Of 143 paths changed since its base, 138 were also changed by the consolidated 155 snapshot and five were policy or roadmap files. This overlap does not prove exact equivalence. Preserve the archives for archaeology and avoid replay over current work.

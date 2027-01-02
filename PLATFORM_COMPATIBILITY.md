@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 190
+# Platform readiness · local playtest cycle 191
+
+## 191 · Authoring host boundary
+
+Unsigned macOS, iOS and tvOS device and simulator SDK builds passed. Mac playtest 1.0 (191) signature and host menu checked. Mac arm64 authoring kit tested locally with two sandboxed processes. No second-machine, distribution, notarisation, physical mobile, simulator runtime, Windows, Linux, Android or console claims. Portable Swift results below are host comparisons only.
 
 ## 190 · Shared scene components
 
