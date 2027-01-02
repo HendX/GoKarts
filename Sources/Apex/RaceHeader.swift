@@ -147,46 +147,6 @@ struct SoloHeader<Clock: ObservableObject>: View {
     }
 }
 
-extension SprintRace {
-    struct TowerRow: Identifiable {
-        let id: Int, name: String, distance: Float, finish: Float?, passages: PassageTimes
-        var rank = 0
-        var interval = "—"
-        var retired = false
-    }
-
-    func tower(playerDistance: Float, playerRetired: Bool = false) -> [TowerRow] {
-        var rows = entrants.map {
-            TowerRow(id:$0.number,name:$0.name,distance:$0.distance,finish:$0.finish,passages:$0.passages,retired:$0.dynamics?.retired == true)
-        }
-        rows.append(TowerRow(id:27,name:"You",distance:playerDistance,finish:playerFinish,passages:playerPassages,retired:playerRetired))
-        rows.sort { a,b in
-            if a.retired != b.retired { return b.retired }
-            if time == 0 || (abs(a.distance-b.distance) <= 0.01 && a.finish == b.finish) {
-                return (startingOrder.firstIndex(of:a.id) ?? 0) < (startingOrder.firstIndex(of:b.id) ?? 0)
-            }
-            return Self.ahead(distance:a.distance,finish:a.finish,of:b.distance,finish:b.finish)
-        }
-        let player = rows.firstIndex { $0.id == 27 } ?? 0
-        let first = max(0,min(player-2,rows.count-5))
-        let window = first..<min(rows.count,first+5)
-        for i in window {
-            rows[i].rank = i+1
-            if rows[i].retired { rows[i].interval = "DNF"; continue }
-            guard i > 0, time > 0 else { continue }
-            let front = rows[i-1], current = rows[i]
-            let deficit = Int((front.distance-current.distance)/lap.track.length)
-            if deficit > 0 { rows[i].interval = "+\(deficit)L" }
-            else if let a = front.finish, let b = current.finish {
-                rows[i].interval = String(format:"+%.2f",max(0,b-a))
-            } else if let gap = current.passages.interval(behind:front.passages) {
-                rows[i].interval = String(format:"+%.2f",gap)
-            }
-        }
-        return Array(rows[window])
-    }
-}
-
 private struct TimingTower: View {
     let race: SprintRace
     let drive: Drive

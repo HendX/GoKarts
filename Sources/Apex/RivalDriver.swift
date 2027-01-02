@@ -1,5 +1,10 @@
+import Foundation
+#if !BAKED_SCENE
 import RacingCore
+#endif
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 enum RaceDifficulty: String, CaseIterable, Codable {
     case club = "Club", sport = "Sport", pro = "Pro"

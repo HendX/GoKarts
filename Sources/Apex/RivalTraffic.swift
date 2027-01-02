@@ -1,6 +1,10 @@
 import Foundation
-import simd
+#if !BAKED_SCENE
 import RacingCore
+#endif
+#if canImport(simd) && !PORTABLE_VECTORS
+import simd
+#endif
 
 extension SprintRace {
     struct TrafficKart {

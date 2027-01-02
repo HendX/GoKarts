@@ -1,13 +1,13 @@
 param([string]$Reference, [switch]$Controller, [switch]$Play)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path "$PSScriptRoot/../.."
-$files = (Get-ChildItem "$root/Sources/RacingCore/*.swift").FullName
+$files = (Get-ChildItem "$PSScriptRoot/Shared/*.swift").FullName
 $exe = Join-Path ([System.IO.Path]::GetTempPath()) ("ApexCore-" + [guid]::NewGuid() + ".exe")
 $events = "$exe.events.json"
 try {
     & swiftc --version
     if ($LASTEXITCODE -ne 0) { throw 'Swift unavailable' }
-    & swiftc -I "$PSScriptRoot/XInput" -DBAKED_SCENE -module-name RacingCore -package-name Apex -DPORTABLE_VECTORS -O -parse-as-library @files "$root/Sources/Apex/ControllerInput.swift" "$PSScriptRoot/Routes.swift" "$PSScriptRoot/Journeys.swift" "$PSScriptRoot/Spatial.swift" "$PSScriptRoot/Weekend.swift" "$PSScriptRoot/Overlay.swift" "$PSScriptRoot/SharedEngine.swift" "$PSScriptRoot/Xbox.swift" "$PSScriptRoot/VenueProof.swift" "$PSScriptRoot/Playable.swift" "$root/Sources/Apex/IndexedMesh.swift" "$PSScriptRoot/Smoke.swift" -o $exe
+    & swiftc -I "$PSScriptRoot/XInput" -DBAKED_SCENE -module-name RacingCore -package-name Apex -DPORTABLE_VECTORS -O -parse-as-library @files -o $exe
     if ($LASTEXITCODE -ne 0) { throw 'Core build failed' }
     if ($Play) {
         & $exe --play "$root/Scene"

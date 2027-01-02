@@ -1,6 +1,10 @@
 import Foundation
+#if !BAKED_SCENE
 import RacingCore
+#endif
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 enum SoundCue: Int, CaseIterable {
     case browse, confirm, back, pause, equip, shift, impact, countdown, green, sector, splitGain, lap, bestLap, finish

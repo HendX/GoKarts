@@ -293,6 +293,55 @@
                 "KartTV/compile-sources",
               ],
             }, {
+              "path": "Sources/Apex/DriverAttention.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/EngineVoice.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/DiffuseReturn.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/HindmarshGuide.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/MeetingCheckpoint.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/MenuActions.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
+              "path": "Sources/Apex/RaceOrder.swift",
+              "target-membership": [
+                "KartMac/compile-sources",
+                "KartMobile/compile-sources",
+                "KartTV/compile-sources",
+              ],
+            }, {
               "path": "Sources/Apex/SideTraffic.swift",
               "target-membership": [
                 "KartMac/compile-sources",

@@ -4,6 +4,8 @@ Copy the whole Windows-Check folder to a writable local directory. Open
 Play.cmd on a Windows PC with Swift, matching Visual Studio C++ tools and
 Windows SDK, local PowerShell scripts enabled and OpenGL 3.3 graphics.
 This is a source kit. The launcher builds a temporary executable.
+Keep Tools/Windows/Shared intact. It contains the game and adapter Swift
+inputs compiled by both launchers. Re-stage the kit when updating.
 The console logs the driver and swap cadence. Close the window to exit.
 
                             Keyboard              Xbox

@@ -13,7 +13,7 @@ fi
 bin="$scratch/release"
 printf 'module Optics { umbrella header "%s/Sources/Optics/include/Optics.h" export * }\n' "$PWD" > .build/scene-tools/module.modulemap
 swiftc -O -DAUTHOR_PACK Tools/Windows/Routes.swift -Xfrontend -disable-sandbox -Xcc -fmodule-map-file=.build/scene-tools/module.modulemap -lc++ \
-    -I "$bin/Modules" -module-cache-path "$cache" -parse-as-library Tools/Validation/ParityReview.swift Tools/Windows/Scene/{Export,Interface,Wardrobe}.swift \
+    -I "$bin/Modules" -module-cache-path "$cache" -parse-as-library Tools/Validation/ParityReview.swift Tools/Windows/Scene/{Export,Interface,Wardrobe,PaintCatalogue}.swift \
     @"$bin/Apex.product/Objects.LinkFileList" -o .build/scene-tools/export
 .build/scene-tools/export "$out/track.ek3" garage
 .build/scene-tools/export "$out/track.ek3"

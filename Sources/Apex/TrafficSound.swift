@@ -1,6 +1,10 @@
 import Foundation
+#if !BAKED_SCENE
 import RacingCore
+#endif
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 struct RivalSound {
     var strength: Float = 0, pan: Float = 0, frequency: Float = 0, throttle: Float = 0

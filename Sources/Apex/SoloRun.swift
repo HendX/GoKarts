@@ -1,5 +1,7 @@
-import RacingCore
 import Foundation
+#if !BAKED_SCENE
+import RacingCore
+#endif
 
 /// A single local driver on the shared race clock. No room or seat state.
 final class SoloRun {

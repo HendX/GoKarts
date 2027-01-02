@@ -1,6 +1,10 @@
 import Foundation
+#if !BAKED_SCENE
 import RacingCore
+#endif
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Retain the most urgent overlap on each side and track rear bearings. Project both bumpers onto all four
 /// separating axes so the front and rear have to overlap at the SAME time.

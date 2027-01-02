@@ -1,5 +1,7 @@
 import Foundation
+#if !BAKED_SCENE
 import RacingCore
+#endif
 
 /// One exhaust-port opening per crank revolution. The two returning pressure
 /// waves are delayed in seconds, so the pipe colours different harmonics as RPM rises.

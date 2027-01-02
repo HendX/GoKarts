@@ -1,5 +1,10 @@
+import Foundation
+#if !BAKED_SCENE
 import RacingCore
+#endif
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// A three-point turn uses the same stop, release, reverse and forward
 /// pedal sequence as a player. Keep yielding if a kart crosses behind us.

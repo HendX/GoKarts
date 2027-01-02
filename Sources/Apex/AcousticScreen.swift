@@ -1,5 +1,10 @@
+import Foundation
+#if !BAKED_SCENE
 import RacingCore
+#endif
+#if canImport(simd) && !PORTABLE_VECTORS
 import simd
+#endif
 
 /// Direct sound paths use the same two triangles as Mesh.quad. Cache
 /// high parts of the floor at course build time, outside the audio thread.

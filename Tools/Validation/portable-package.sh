@@ -8,10 +8,8 @@ root="$PWD/.build/portable-package"
 src="$root/Sources/RacingCore"
 mkdir -p "$src" "$CLANG_MODULE_CACHE_PATH"
 # Stage only current inputs, including deletions, without touching source files.
-rsync -a --delete --include='*.swift' --exclude='*' Sources/RacingCore/ "$src/"
-cp Sources/Apex/{ControllerInput,IndexedMesh}.swift "$src/"
-cp Tools/Windows/{Routes,Journeys,Spatial,Weekend,Overlay,Xbox,VenueProof,Playable,Smoke}.swift "$src/"
-python3 Tools/Windows/shared.py "$src"
+source Tools/Windows/shared.sh
+stage_check_sources "$src"
 cat > "$root/Package.swift" <<'MANIFEST'
 // swift-tools-version: 5.10
 import PackageDescription
