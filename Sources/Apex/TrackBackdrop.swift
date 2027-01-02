@@ -15,7 +15,7 @@ struct TrackBackdrop: View {
     private func backdrop(_ course: Course) -> Scene {
         let lap = course.lap
         let turn = lap.track.corners.first { $0.radius > lap.track.width } ?? lap.track.corners[0]
-        let atGrid = lap.track.venue.isIndoor && !lap.track.usesDeck || VenueScenery(lap.track.worldCircuit) != nil || lap.track.hasCoastalSurvey
+        let atGrid = lap.track.venue.isIndoor && !lap.track.usesDeck || lap.track.splitAccess != nil || VenueScenery(lap.track.worldCircuit) != nil || lap.track.hasCoastalSurvey
         var station: Float = atGrid ? 0 : turn.apex
         // Use the ground-level approach, never the deck above the same XY.
         if let entrance = lap.track.rentalEntrance {

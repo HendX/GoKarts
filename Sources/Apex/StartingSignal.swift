@@ -48,12 +48,10 @@ struct GridBoard {
     /// and pit access. Keep the historic Port Elliot scenery unchanged.
     init?(_ lap: Lap) {
         let t = lap.track
-        guard t.usesSitePlan || t.worldCircuit == .nuriootpa || t.worldCircuit == .pooraka else { return nil }
+        guard t.usesSitePlan || t.hasSprintPark || t.hasRentalYard else { return nil }
         let line = t.section(0), pit = lap.pitLane
-        let mapped = t.worldCircuit == .nuriootpa
-        let walls = mapped ? t.siteFrame.map { frame in
-            RobinsonPark.tyreWalls.map { $0.map(frame.point) }
-        } ?? [] : []
+        let mapped = t.hasSprintPark
+        let walls = t.tyreChains
         func wallDistance(_ road: Section, station: Float, side: Float) -> Float? {
             if !mapped { return t.barrierOffset(at:station,side:side) }
             // Intersect a lateral ray with the same traced polylines used
@@ -74,7 +72,7 @@ struct GridBoard {
         func pitClearance(_ point: V) -> Float {
             pit?.branches.flatMap { $0 }.map { distance($0.point,point) }.min() ?? .infinity
         }
-        let candidates: [Float] = t.worldCircuit == .pooraka ? [8,7,6] : [15,18,21,24]
+        let candidates: [Float] = t.hasRentalYard ? [8,7,6] : [15,18,21,24]
         for s in candidates {
             let road = t.section(s)
             guard dot(road.forward,line.forward) > 0.97 else { continue }

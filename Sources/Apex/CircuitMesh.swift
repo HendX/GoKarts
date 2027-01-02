@@ -48,8 +48,8 @@ extension Mesh {
         if track.usesDeck { multilevelTrack(site,route:track.deckRoute,groove:groove); return }
         let indoor = track.venue.isIndoor, p1 = track.hasChargingHall, w = track.width(at:0)/2
         let gp = track.grandPrix != nil, city = track.grandPrix?.isStreet == true
-        if site.hasCoastalSurvey, let frame = site.siteFrame, let pit = groove.pitLane { portElliotSite(frame,pit:pit,track:site) } else if track.usesSitePlan { kartSite(track) } else if gp || track.venue == .saltpan || (track.worldCircuit != nil && !indoor) { raceScenery(site) } else if p1, let pit = groove.pitLane { hindmarshFloor(site,pit:pit,reversed:track.isReversed) } else if indoor { indoorSlab(groove) } else { park(site) }
-        let rural = track.hasCoastalSurvey || track.worldCircuit == .nuriootpa || track.usesSitePlan
+        if site.hasCoastalSurvey, let frame = site.siteFrame, let pit = groove.pitLane { portElliotSite(frame,pit:pit,track:site) } else if track.usesSitePlan { kartSite(track) } else if gp || track.venue == .saltpan || track.splitAccess != nil || (track.worldCircuit != nil && !indoor) { raceScenery(site) } else if p1, let pit = groove.pitLane { hindmarshFloor(site,pit:pit,reversed:track.isReversed) } else if indoor { indoorSlab(groove) } else { park(site) }
+        let rural = track.hasCoastalSurvey || track.hasSprintPark || track.usesSitePlan
         if rural { ruralBackdrop(track) }
         if track.usesSitePlan { brakingBoards(track,groove.pitLane) }
         let venue = VenueScenery(track.worldCircuit)
@@ -95,7 +95,7 @@ extension Mesh {
                 if p1 && groove.pitLane?.opensFace(a.across(edge),b.across(edge),track:track,station:track.station(i)) == true { continue }
                 // Paint the running edge before any venue-specific barrier exits.
                 // Holden Hill's two wall faces vary independently of road width.
-                let paintWidth: Float = track.worldCircuit == .nuriootpa ? 0.09 : 0.12
+                let paintWidth: Float = track.hasSprintPark ? 0.09 : 0.12
                 if holden {
                     let u = side*track.barrierOffset(index:i,side:side)
                     let v = side*track.barrierOffset(index:i+1,side:side)
@@ -121,7 +121,7 @@ extension Mesh {
                     }
                     continue
                 }
-                if track.worldCircuit == .nuriootpa {
+                if track.hasSprintPark {
                     if track.hasKerb(at:track.station(i),side:side) {
                         let color = (i/2).isMultiple(of:2) ? rgb(0x788b9a) : rgb(0xd9d7c9)
                         ripple(track,i,side,color)
@@ -138,7 +138,7 @@ extension Mesh {
                     if track.hasBarrier(index:i,side:side) { portElliotBoundary(track,i,side) }
                     continue
                 }
-                if track.worldCircuit == .pooraka {
+                if track.hasRentalYard {
                     // Render and collision use the same wall face and pit cuts.
                     // The tyre crowns rise above the thin belting.
                     let offset = side*track.wallOffset
@@ -218,7 +218,7 @@ extension Mesh {
                 }
             }
         }
-        if track.worldCircuit == .nuriootpa {
+        if track.hasSprintPark {
             // Split-strip locations are estimates at the simulator's sector gates.
             for gate in 1...2 {
                 let s = track.length*Float(gate)/3, section = track.section(s)

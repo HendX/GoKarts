@@ -190,9 +190,10 @@ extension Mesh {
             // Use the same image anchors as the driving surface. The foreground
             // roof edges, apron and screening trees constrain the composition.
             let north = frame.mapUp, east = -left(north)
-            workshop(frame.point(V(82,582)),-north,5,zinc,"PRO KARTS")
-            workshop(frame.point(V(77,839)),-north,6,rgb(0xa5aba6),solar:true)
-            workshop(frame.point(V(22,451)),-north,3,rgb(0xc6cbc7))
+            let yard = site.scenery?.yard ?? TrackDocument.RentalYard.reference
+            for w in yard.workshops {
+                workshop(frame.point(w.point),-north,w.bays,rgb(w.paint),w.sign,solar:w.solar)
+            }
             // Distant industrial lots are contextual. Keep the open ground
             // beyond the long straight and the yard west of the hairpin.
             for i in -1...3 {
@@ -200,7 +201,7 @@ extension Mesh {
                 workshop(frame.point(V(230,-60))+north*x,-east,6+abs(i)%2,rgb(0x9b9e9e))
                 workshop(frame.point(V(820,600))+east*x,north,5+abs(i)%3,rgb(0xb9b5a9))
             }
-            poorakaYard(frame)
+            rentalYard(frame,yard)
             return
         }
         let roadY = hi.y+26, centre = site.mapCenter.x
@@ -317,7 +318,7 @@ extension Circuit {
 extension Mesh {
     /// The view across the low walls should stay open. Only the lot perimeter
     /// has a tall fence. Heights, colours and furnishings are estimates.
-    private func poorakaYard(_ frame: KartSiteFrame) {
+    private func rentalYard(_ frame: KartSiteFrame,_ yard: TrackDocument.RentalYard) {
         let north = frame.mapUp, east = -left(north)
         func point(_ x: Float,_ y: Float) -> V { frame.point(V(x,y)) }
         func slab(_ a: V,_ b: V,_ shade: P, height: Float = -0.04) {
@@ -331,7 +332,7 @@ extension Mesh {
         slab(V(90,624),V(191,699),rgb(0x696863),height:-0.028)
         slab(V(91,973),V(551,1024),rgb(0xb49d79))
         // Concrete wheel stops and a small island break up the parking apron.
-        place(point(228,161),east)
+        place(frame.point(yard.island),east)
         box(P(0,0,0.045),P(7,22,0.19),faded,13)
         box(P(0,0,0.124),P(6.51,21.56,0.083),rgb(0x745f49),2)
         for k in -3...3 {
@@ -344,22 +345,20 @@ extension Mesh {
                 box(P(spot+1.33,5.81,-0.022),P(0.068,5.28,0.011),faded,16)
             }
         }
-        let fence = [point(16,311),point(555,311),point(557,968),point(86,968),point(86,702)]
+        let fence = yard.fence.map(frame.point)
         place()
         for (a,b) in zip(fence,fence.dropFirst()) {
             let len = distance(a,b), bays = Int(ceil(len/3.4))
             let start = vertices.count
-            quad(ground(a,0),ground(b,0),ground(b,1.94),ground(a,1.94),rgb(0x525454),3)
+            quad(ground(a,0),ground(b,0),ground(b,yard.fenceHeight),ground(a,yard.fenceHeight),rgb(0x525454),3)
             for (j,u) in [0,len,len,len,0,0].enumerated() { vertices[start+j].normal.x = u }
-            tube(ground(a,1.94),ground(b,1.94),0.037,steel,6,material:12)
+            tube(ground(a,yard.fenceHeight),ground(b,yard.fenceHeight),0.037,steel,6,material:12)
             for j in 0..<bays {
                 let p = a+(b-a)*(Float(j)/Float(bays))
-                tube(ground(p,-0.12),ground(p,2),0.053,graphite,6,material:12)
+                tube(ground(p,-0.12),ground(p,yard.fenceHeight+0.06),0.053,graphite,6,material:12)
             }
         }
-        let trees: [V] = [V(222,95),V(229,218),V(565,262),V(566,323),V(579,414),
-                          V(563,457),V(566,508),V(583,577),V(573,904),V(584,938)]
-        for (i,pixel) in trees.enumerated() {
+        for (i,pixel) in yard.trees.enumerated() {
             let p = frame.point(pixel), h = 5.4+2.4*ParkTrees.noise(i+17)
             let fork = ground(p,h*0.42)
             tube(ground(p,-0.12),fork,0.22,rgb(0x736252),7,end:0.135)

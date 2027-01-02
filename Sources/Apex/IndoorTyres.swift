@@ -23,7 +23,7 @@ enum IndoorTyres {
     }
 
     static func placements(_ site: Circuit, pit: CircuitPitLane? = nil) -> [[HallPose]] {
-        let outside = site.worldCircuit == .pooraka
+        let outside = site.hasRentalYard
         var sets = Array(repeating:[HallPose](),count:outside ? 4 : 3)
         var centres = [V]()
         let edge = site.wallOffset

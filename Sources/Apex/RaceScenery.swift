@@ -9,12 +9,12 @@ extension Mesh {
         let city = track.grandPrix?.isStreet == true
         let coast = track.grandPrix == .gulf
         let venue = VenueScenery(track.worldCircuit)
-        let turf = venue?.groundColor ?? (track.worldCircuit == .kranji ? rgb(0x59784b) : track.worldCircuit == .algarve ? rgb(0xb79a62) : city ? rgb(0x8b9367) : coast ? rgb(0x98986c) : rgb(0x9b985e))
+        let turf = (track.scenery?.park?.turf ?? track.scenery?.yard?.turf).map(rgb) ?? venue?.groundColor ?? (track.worldCircuit == .kranji ? rgb(0x59784b) : track.worldCircuit == .algarve ? rgb(0xb79a62) : city ? rgb(0x8b9367) : coast ? rgb(0x98986c) : rgb(0x9b985e))
         let center = track.mapCenter
         let size = track.mapSpan+V(repeating:1500)
         place(center)
         let x = size.x*0.5, y = size.y*0.5
-        if track.worldCircuit == .nuriootpa, districtGround(track,tint:turf,recess:-0.18) {
+        if track.hasSprintPark, districtGround(track,tint:turf,recess:-0.18) {
             // The district covers the whole site, including the racing surface.
         } else if let grid = track.venueTerrain {
             // Match the native grid spacing near the track and extend its
@@ -39,13 +39,13 @@ extension Mesh {
             }
         } else { quad(P(-x,-y,-0.09),P(x,-y,-0.09),P(x,y,-0.09),P(-x,y,-0.09),turf,2) }
         place()
-        if track.worldCircuit == .nuriootpa, let frame = track.siteFrame { robinsonPark(frame); return }
+        if track.hasSprintPark, let frame = track.siteFrame { robinsonPark(frame,track.scenery?.park ?? .reference,chains:track.tyreChains); return }
         if let world = track.worldCircuit, world.southern || world.evanston {
             northernGrounds(track,world)
             return
         }
         if track.worldCircuit == .mallala { mallalaGrounds(track); return }
-        if track.worldCircuit == .pooraka || track.worldCircuit == .kartmania { rentalDistrict(track); return }
+        if track.hasRentalYard || track.worldCircuit == .kartmania { rentalDistrict(track); return }
         if let venue {
             internationalSite(track,venue)
             return

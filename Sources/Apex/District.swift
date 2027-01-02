@@ -52,7 +52,7 @@ extension Mesh {
     /// mid-edge. Keep the near site's original vertex pitch and offsets.
     func districtGround(_ track: Circuit, tint: P, recess: Float) -> Bool {
         let coast = track.hasCoastalSurvey
-        let park = track.worldCircuit == .nuriootpa
+        let park = track.hasSprintPark
         guard coast || park || track.hasClubPaddock, let frame = track.siteFrame else { return false }
         let local = track.scenery?.neighbourhood
         let source = track.scenery?.district ?? (coast ? District.port : park ? District.park : District.monarto)

@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
+import simd
+#endif
 
 extension TrackDocument {
     /// Local coordinate inputs shared by all layouts. Terrain is stored once,
@@ -19,6 +22,7 @@ extension TrackDocument {
         let reverseGrid: [GridBox]
         let reverseFaces: [UInt8]
         // Some layouts use a different part of the same building.
+        public var split: SplitAccess?
         public var compact: CompactDeck?
         public var fixtures: HallFixtures?
     }
@@ -33,6 +37,14 @@ extension TrackDocument {
         let kerbs, faces: [UInt8]
         let grid: [GridBox]
         let pit: Lane?
+    }
+
+    /// Preserve independent source paths. Resample only the arrival branch
+    /// after direction selection, just as for the original mapped circuits.
+    public struct SplitAccess: Codable, Equatable, Sendable {
+        public var arrival, departure: [V]
+        public var halfWidth: Float = 1.85
+        public var stopOffset: Float = 1.45
     }
 
     public struct Lane: Codable, Equatable, Sendable {
@@ -50,12 +62,53 @@ extension TrackDocument {
         // The renderer paints two extra boxes behind the eight race slots.
         let places = schemaVersion >= 5 ? 10 : 8
         guard let site, let data = layout.infrastructure,
-              (data.rotated != nil) == ribbon.rotateReverseFrame, ribbon.reversible || data.compact != nil,
+              (data.rotated != nil) == ribbon.rotateReverseFrame, ribbon.reversible || data.compact != nil || data.split != nil,
               data.reverseGrid.count == (ribbon.reversible ? places : 0), data.kerbWidth >= 0, data.kerbWidth <= 3,
               data.wallOffset > 0, data.rippleLift > 0,
               site.roads.count <= 128, site.roads.allSatisfy({ $0.count >= 2 }),
-              (ribbon.environment == "Outdoor") == (site.ground != nil),
+              (ribbon.environment == "Outdoor" && site.scenery?.yard == nil) == (site.ground != nil),
               site.ground?.valid != false else { throw Issue("Invalid site or directional infrastructure") }
+        let yard = site.scenery?.yard, park = site.scenery?.park
+        guard (data.split != nil) == (yard != nil || park != nil) else { throw Issue("Missing split pit inputs") }
+        if let split = data.split {
+            guard let plan = data.forward.plan, data.rotated == nil, data.compact == nil,
+                  ribbon.environment == "Outdoor", ribbon.deck.isEmpty,
+                  (yard != nil) != (park != nil), ribbon.reversible == (yard != nil),
+                  ribbon.reversible || data.reverseFaces.isEmpty,
+                  (1...6).contains(split.halfWidth), (0.5...6).contains(split.stopOffset),
+                  layout.session?.reversePitStart == false, layout.session?.pitStart == (park != nil),
+                  abs(dot(plan.direction,plan.direction)-1) < 0.001,
+                  abs(dot(plan.mapUp,plan.mapUp)-1) < 0.001, abs(plan.origin.x) < 10000, abs(plan.origin.y) < 10000,
+                  (0.001...10).contains(plan.scale) else { throw Issue("Incompatible split pit layout") }
+            func validPoint(_ p: V) -> Bool { abs(p.x) < 10000 && abs(p.y) < 10000 }
+            func chain(_ points: [V]) -> Bool {
+                guard (2...2048).contains(points.count), points.allSatisfy(validPoint) else { return false }
+                let world = points.map(plan.point)
+                var length: Float = 0
+                for i in 1..<world.count {
+                    let span = distance(world[i-1],world[i])
+                    if span < 0.03 || (i > 1 && distance(world[i-2],world[i]) < 0.001) { return false }
+                    length += span
+                }
+                return length < 2000
+            }
+            guard chain(split.arrival), chain(split.departure) else { throw Issue("Invalid pit branch") }
+            if let y = yard {
+                guard (0...0xffffff).contains(y.turf), chain(y.fence), validPoint(y.island),
+                      (1...5).contains(y.fenceHeight), y.trees.count <= 256, y.trees.allSatisfy(validPoint),
+                      (1...32).contains(y.workshops.count), y.workshops.allSatisfy({
+                          validPoint($0.point) && (1...24).contains($0.bays) && (0...0xffffff).contains($0.paint) && $0.sign.utf8.count <= 48
+                      }) else { throw Issue("Invalid rental yard") }
+            }
+            if let p = park {
+                guard (0...0xffffff).contains(p.turf), (1...64).contains(p.tyreWalls.count),
+                      p.tyreWalls.allSatisfy(chain), (2...30).contains(p.poleHeight),
+                      [p.trees,p.poles,p.bays,p.sheds].allSatisfy({ $0.count <= 256 && $0.allSatisfy(validPoint) }),
+                      p.bays.allSatisfy({ $0.y != 1000 }), p.posts.count <= 32,
+                      p.posts.allSatisfy({ chain([V($0.x,$0.y),V($0.z,$0.w)]) })
+                else { throw Issue("Invalid sprint park fixtures") }
+            }
+        }
         if let d = data.compact {
             let delta = d.apron.b-d.apron.a
             guard !ribbon.reversible, !ribbon.deck.isEmpty, data.rotated == nil, data.reverseFaces.isEmpty,
@@ -79,7 +132,7 @@ extension TrackDocument {
         }
         for frame in [data.forward,data.rotated].compactMap({ $0 }) {
             guard mask(frame.kerbs), mask(frame.faces), frame.grid.count == places,
-                  frame.grid.allSatisfy(validBox), (frame.pit == nil) == (data.compact != nil),
+                  frame.grid.allSatisfy(validBox), (frame.pit == nil) == (data.compact != nil || data.split != nil),
                   frame.overpasses.isEmpty == ribbon.deck.isEmpty,
                   frame.span.x > 0, frame.span.y > 0, frame.scale > 0,
                   frame.plan?.scale ?? 1 > 0, abs(frame.terrainScale) > 0,

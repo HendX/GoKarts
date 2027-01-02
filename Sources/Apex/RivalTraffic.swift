@@ -18,7 +18,7 @@ extension SprintRace {
                              desiredSpeed: Float, dt: Float) -> (aim: V,speed: Float) {
         let track = lap.track, vehicle = lap.vehicle
         let space = vehicle.clearance*2+0.12
-        let closeHairpins = (track.worldCircuit == .pooraka && vehicle == .four) || ((track.hasCompactDeck || track.worldCircuit?.isVictorianPlan == true || track.worldCircuit?.isMoorePark == true || track.worldCircuit == .oxley || track.worldCircuit == .kingston || track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts) && vehicle == .electric)
+        let closeHairpins = (track.hasRentalYard && vehicle == .four) || ((track.hasCompactDeck || track.worldCircuit?.isVictorianPlan == true || track.worldCircuit?.isMoorePark == true || track.worldCircuit == .oxley || track.worldCircuit == .kingston || track.worldCircuit == .powerKart || track.worldCircuit == .ozEkarts) && vehicle == .electric)
         let body: Float = vehicle == .formula ? 4.6 : 2.15
         let horizon = body + max(10,car.speed*2.0)
         let attack = track.venue.isIndoor && vehicle == .electric && difficulty == .pro ? car.aggression : 0
@@ -430,7 +430,7 @@ extension SprintRace {
         let safe = safeSpeed(lineOffset:lane)
         // The racing line can accelerate before a rental kart has finished
         // turning. Check the arc from actual velocity to our chosen lane.
-        if vehicle == .four, track.worldCircuit == .pooraka, along > 3 {
+        if vehicle == .four, track.hasRentalYard, along > 3 {
             let delta = target-car.pose.point
             let bend = 2*dot(delta,left(velocity/car.speed))/max(1,length_squared(delta))
             let curvature = abs(bend)

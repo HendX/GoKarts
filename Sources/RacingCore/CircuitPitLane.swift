@@ -75,20 +75,18 @@ public struct CircuitPitLane {
         let forward = track.isReversed ? track.reversed() : track
         var points: [V], launch: [V] = []
         var generatedStart: Float?, generatedSpan: Float = 0
-        let w = track.worldCircuit == .portElliot ? PortElliot.pitHalfWidth : track.kartLayout?.pitHalfWidth ?? 1.85
+        let split = track.splitAccess
+        let w = split?.halfWidth ?? (track.worldCircuit == .portElliot ? PortElliot.pitHalfWidth : track.kartLayout?.pitHalfWidth ?? 1.85)
         halfWidth = w
         roadHalf = track.width/2
         func nearest(_ point: V) -> Int {
             forward.road.indices.min { distance_squared(forward.road[$0].point,point) < distance_squared(forward.road[$1].point,point) }!
         }
-        if forward.worldCircuit == .pooraka, let site = forward.siteFrame {
+        if let split, let site = forward.siteFrame {
             // In the custom reverse, swap mouths AND reverse their tangents.
-            let a = Pooraka.arrival.map(site.point), b = Pooraka.departure.map(site.point)
+            let a = split.arrival.map(site.point), b = split.departure.map(site.point)
             points = track.isReversed ? Array(b.reversed()) : a
             launch = track.isReversed ? Array(a.reversed()) : b
-        } else if forward.worldCircuit == .nuriootpa, let site = forward.siteFrame {
-            points = RobinsonPark.pitRoad.map(site.point)
-            launch = RobinsonPark.departure.map(site.point)
         } else if forward.worldCircuit == .portElliot, let site = forward.siteFrame {
             points = PortElliot.pitRoad.map(site.point)
         } else if let site = forward.siteFrame, let layout = forward.kartLayout, layout != .bendChallenge {
@@ -171,9 +169,9 @@ public struct CircuitPitLane {
         low = route.reduce(V(repeating:.infinity),simd_min)-w-2
         high = route.reduce(V(repeating:-.infinity),simd_max)+w+2
         // Separate staging aprons have a hard stop at the return bay.
-        if !departure.isEmpty {
+        if let split, !departure.isEmpty {
             let end = path.last!
-            let stop = end.point+end.forward*1.45
+            let stop = end.point+end.forward*split.stopOffset
             rails = [[stop-left(end.forward)*w,stop+left(end.forward)*w]]
             return
         }
@@ -200,7 +198,7 @@ public struct CircuitPitLane {
     }
 
     func definition(obstacles: [[V]]) -> TrackDocument.Lane {
-        precondition(departure.isEmpty, "Separate exit branches need a later profile")
+        precondition(departure.isEmpty, "Export split access in the original site frame")
         return .init(width:halfWidth,path:path,rails:rails,stations:stations,adjacent:mainRoad,
                      accessGrid:monartoGrid,loop:loop,obstacles:obstacles)
     }
@@ -400,5 +398,16 @@ public struct QualifyingPits {
         let target = gap > 2.5 && !d.inPitLane ? track.section(min(entry,d.pose.station+2.8)).point : returnTarget
         let speed: Float = gap > 8 ? 5 : 3
         return Controls(steering:steering(d,target),gas:clamp(speed-d.pose.speed+0.2),brake:clamp(d.pose.speed-speed))
+    }
+}
+
+extension Circuit {
+    public var splitAccess: TrackDocument.SplitAccess? {
+        if let installation { return installation.data.split }
+        switch worldCircuit {
+        case .pooraka: return .init(arrival:Pooraka.arrival,departure:Pooraka.departure)
+        case .nuriootpa: return .init(arrival:RobinsonPark.pitRoad,departure:RobinsonPark.departure)
+        default: return nil
+        }
     }
 }

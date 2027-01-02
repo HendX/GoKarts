@@ -132,8 +132,8 @@ final class Course {
         reference = previewOnly ? lap : Lap(track,versus)
         landscape.buildTrack(track,groove:lap)
         let site = track.isReversed ? track.reversed() : track
-        if track.hasChargingHall || site.worldCircuit == .pooraka {
-            floorAssets = IndoorTyres.assets(site,pit:site.worldCircuit == .pooraka ? lap.pitLane : nil)
+        if track.hasChargingHall || site.hasRentalYard {
+            floorAssets = IndoorTyres.assets(site,pit:site.hasRentalYard ? lap.pitLane : nil)
         }
         if track.hasChargingHall {
             runningLights.hindmarshSignals(site,running:true)
@@ -150,7 +150,7 @@ final class Course {
             startPanels = building.startPanels
             acoustics = HallAcoustics(building)
         } else {
-            roof.turnMarkers(track,keepingClearOf:site.worldCircuit == .pooraka ? lap.pitLane : nil)
+            roof.turnMarkers(track,keepingClearOf:site.hasRentalYard ? lap.pitLane : nil)
             if let hall = RentalHall(site) {
                 roof.mixedHall(hall,site:site)
                 acoustics = HallAcoustics(site:site,hall:hall)
@@ -319,8 +319,8 @@ struct Scene {
             let forward = normalize(aim-eye), right = normalize(cross(forward,up))
             frame.eye = Q(eye,1.55); frame.ahead = Q(forward,0)
             frame.right = Q(right,aspect); frame.above = Q(cross(right,forward),frame.above.w)
-        } else if circuitPreview, let site = course.lap.track.worldCircuit,
-                  VenueScenery(site) != nil {
+        } else if circuitPreview, course.lap.track.splitAccess != nil || VenueScenery(course.lap.track.worldCircuit) != nil {
+            let site = course.lap.track.worldCircuit
             let track = course.lap.track
             let q = track.section(0)
             let inside: Float = dot(track.mapCenter-q.point,left(q.forward))>=0 ? 1 : -1

@@ -67,7 +67,7 @@ public struct Lap {
             }
             return path
         }
-        if track.worldCircuit == .pooraka || track.worldCircuit == .powerKart {
+        if track.hasRentalYard || track.worldCircuit == .powerKart {
             // Room already accounts for the kart and edge buffer. Reserve
             // additional space for traffic corrections. The full extra
             // clearance pinched the ACT esses, none increased pack contacts.
@@ -76,7 +76,7 @@ public struct Lap {
             fairKartLine(&path,track,room-recovery)
             return path
         }
-        if track.worldCircuit == .nuriootpa && vehicle == .two {
+        if track.hasSprintPark && vehicle == .two {
             // The regular apex targets pinch the T5 hairpin to a 2.7 m
             // radius. Start at the road centre and share the bend between
             // entry, apex and exit using the actual distances along the arc.
@@ -316,7 +316,7 @@ public struct Lap {
         // straight. Excess exit speed from the first apex costs the next
         // apex before a driver can unwind. Plan over the linked sequence.
         let closingPair: ClosedRange<Float>?
-        if track.worldCircuit == .nuriootpa, vehicle == .two,
+        if track.hasSprintPark, vehicle == .two,
            let first = track.corners.suffix(2).first, let last = track.corners.last {
             closingPair = first.start...last.end
         } else {

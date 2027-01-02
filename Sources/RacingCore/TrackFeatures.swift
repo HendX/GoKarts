@@ -10,8 +10,46 @@ extension TrackDocument {
         public var deck: Deck?
         public var finish: Finish?
         public var blocks: BlockZones?
+        public var yard: RentalYard?
+        public var park: SprintPark?
         public var tower: ControlTower?
         public var frontage: CoastalFrontage?
+    }
+
+    // Locations use the original site frame. Heights and physical lengths use metres.
+    public struct RentalYard: Codable, Equatable, Sendable {
+        public struct Workshop: Codable, Equatable, Sendable {
+            public var point: V
+            public var bays, paint: Int
+            public var sign: String
+            public var solar: Bool
+        }
+        public var turf: Int
+        public var workshops: [Workshop]
+        public var trees, fence: [V]
+        public var island: V
+        public var fenceHeight: Float
+
+        public static let reference = Self(turf:0x827b67,workshops:[
+            .init(point:V(82,582),bays:5,paint:0xb2b6b4,sign:"PRO KARTS",solar:false),
+            .init(point:V(77,839),bays:6,paint:0xa5aba6,sign:"",solar:true),
+            .init(point:V(22,451),bays:3,paint:0xc6cbc7,sign:"",solar:false)],
+            trees:[V(222,95),V(229,218),V(565,262),V(566,323),V(579,414),V(563,457),
+                   V(566,508),V(583,577),V(573,904),V(584,938)],
+            fence:[V(16,311),V(555,311),V(557,968),V(86,968),V(86,702)],
+            island:V(228,161),fenceHeight:1.94)
+    }
+
+    public struct SprintPark: Codable, Equatable, Sendable {
+        public var turf: Int
+        public var tyreWalls: [[V]]
+        public var poles, trees, bays, sheds: [V]
+        public var posts: [SIMD4<Float>]
+        public var poleHeight: Float
+        public static let reference = Self(turf:0xa58d68,tyreWalls:RobinsonPark.tyreWalls,
+            poles:RobinsonPark.poles,trees:RobinsonPark.trees,
+            bays:[V(336,456),V(412,458),V(518,471),V(741,307)],sheds:[V(132,1340),V(646,258)],
+            posts:[.init(155,1110,395,1060),.init(2291,595,2165,896)],poleHeight:10.2)
     }
 
     /// Bounds are in the building frame. Reverse travel exchanges sides.
@@ -229,7 +267,7 @@ extension TrackDocument {
               (1...10).contains(rules.graceLaps), (0...7).contains(rules.missedPlaces),
               (0...1).contains(rules.proPreview), (0...1).contains(rules.cornerReserve ?? 0),
               (1...100).contains(rules.electricLimit), rules.vehicle != .formula,
-              (scenery.district != nil) == (ribbon.environment == "Outdoor"),
+              (scenery.district != nil) == (ribbon.environment == "Outdoor" && scenery.yard == nil),
               (scenery.deck != nil) == !ribbon.deck.isEmpty,
               (scenery.charging != nil) == (ribbon.environment == "Indoor" && ribbon.deck.isEmpty)
         else { throw Issue("Invalid scenery or session profile") }
@@ -285,6 +323,15 @@ extension TrackDocument {
 extension Circuit {
     // A document has no legacy venue identity. Branch on the installed
     // components, including when the renderer reverses the circuit.
+    public var hasSprintPark: Bool { scenery?.park != nil || worldCircuit == .nuriootpa }
+    public var hasRentalYard: Bool { scenery?.yard != nil || worldCircuit == .pooraka }
+
+    /// The mesh, contacts, start panel clearance and editor use the same chains.
+    public var tyreChains: [[V]] {
+        guard hasSprintPark, let frame = siteFrame else { return [] }
+        return (scenery?.park ?? .reference).tyreWalls.map { $0.map(frame.point) }
+    }
+
     public var usesDeck: Bool { !deckSamples.isEmpty || deckRoute != nil }
     public var hasChargingHall: Bool { scenery?.charging != nil || venue == .hindmarsh }
     public var hasCoastalSurvey: Bool { scenery?.neighbourhood != nil || worldCircuit == .portElliot }

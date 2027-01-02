@@ -457,7 +457,7 @@ public struct Drive {
                 // Strip placement is independent of tyre response. Only
                 // Robinson Park uses the finite-width patch at the seam.
                 // Other venues retain their established wheel-centre ramp.
-                if track.worldCircuit == .nuriootpa && edge > -0.055 {
+                if track.hasSprintPark && edge > -0.055 {
                     // Project each contact separately. On a slide the outer
                     // wheel may clear the end of a strip before the inner one.
                     let s = station+dot(point-road.point,road.forward)

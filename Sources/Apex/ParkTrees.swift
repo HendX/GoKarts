@@ -13,7 +13,7 @@ enum ParkTrees {
         let a = sinf(Float(n)*123.17+1.2)*675.8
         return a-floor(a)
     }
-    static func stands(_ frame: KartSiteFrame) -> [Stem] {
+    static func stands(_ frame: KartSiteFrame,trees: [V] = RobinsonPark.trees) -> [Stem] {
         // Preserve the southern access road and the open apron opposite
         // the grid. Stop at the service entrance on the west side.
         let runs: [(V,V,Int)] = [
@@ -26,7 +26,7 @@ enum ParkTrees {
         ]
         let a = frame.point(ParkBoundary.road.0), b = frame.point(ParkBoundary.road.1)
         let normal = left(normalize(b-a))
-        var keepOut = RobinsonPark.trees.map(frame.point)
+        var keepOut = trees.map(frame.point)
         var result = [Stem]()
         for (i,run) in runs.enumerated() {
             let from = frame.point(run.0), delta = frame.point(run.1)-from
@@ -46,13 +46,13 @@ enum ParkTrees {
 }
 
 extension Mesh {
-    func parkTrees(_ frame: KartSiteFrame) {
+    func parkTrees(_ frame: KartSiteFrame,trees: [V]) {
         let palette = [rgb(0x445846),rgb(0x596d4d),rgb(0x6b7852),rgb(0x596a5a)]
         let bark = [rgb(0x796555),rgb(0x887b68),rgb(0x726e61),rgb(0x918778)]
         let noise = ParkTrees.noise
         // The four infield trees are braking references. Keep their mapped
         // positions but let scaffold limbs fork at different heights.
-        for (i,p) in RobinsonPark.trees.enumerated() {
+        for (i,p) in trees.enumerated() {
             let seed = 401+i*57
             place(frame.point(p))
             let h = 8+noise(seed)*5, tint = palette[i%4], stem = bark[i%4]
@@ -76,7 +76,7 @@ extension Mesh {
         }
         // Smaller silhouettes share the perforated leaf material. Sparse
         // understorey fills a few gaps along each stand, below the forks.
-        for tree in ParkTrees.stands(frame) {
+        for tree in ParkTrees.stands(frame,trees:trees) {
             place(tree.point)
             let h = tree.height, k = tree.seed
             let axis = ground(unit(Float(k)*1.61)), tint = palette[k%4]

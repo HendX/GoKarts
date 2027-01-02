@@ -217,7 +217,7 @@ extension Circuit {
         if worldCircuit == .ozEkarts {
             return barrierOffset(at:station,side:1)+barrierOffset(at:station,side:-1)
         }
-        if worldCircuit == .nuriootpa {
+        if hasSprintPark {
             let s = wrap(station,length)
             let fromEnds = max(corners[0].start-s,s-corners.last!.end)
             return width+clamp(fromEnds/5)

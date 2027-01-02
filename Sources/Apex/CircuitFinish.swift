@@ -66,7 +66,7 @@ extension Mesh {
         place(track.mapCenter)
         let radius = length(track.mapSpan)*0.5
         let coastal = track.hasCoastalSurvey
-        let park = track.worldCircuit == .nuriootpa
+        let park = track.hasSprintPark
         func noise(_ k: Int) -> Float {
             let a = sinf(Float(k)*132.19+0.5)*836.83
             return a-floor(a)

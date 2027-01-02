@@ -154,12 +154,13 @@ public struct Circuit {
         mapSpan = frame.span
         geographicScale = frame.scale
         siteFrame = frame.plan
-        if kartLayout != nil || ribbon.rotateReverseFrame { terrain = site.ground } else { venueTerrain = site.ground }
+        if kartLayout != nil || ribbon.rotateReverseFrame || site.scenery?.park != nil { terrain = site.ground } else { venueTerrain = site.ground }
         road = compiled.sections
         corners = compiled.bends
         deckSamples = compiled.deck.map { DeckSample(z:$0.x,bank:$0.y,width:$0.z) }
         overpasses = isReversed ? frame.overpasses.map { wrap(-$0,length) }.sorted() : frame.overpasses
-        if !frame.kerbs.isEmpty { installKerbs(frame.kerbs) }
+        if site.scenery?.park != nil { mappedKerbs = frame.kerbs }
+        else if !frame.kerbs.isEmpty { installKerbs(frame.kerbs) }
     }
 
     public var kartSetup = KartSetup()

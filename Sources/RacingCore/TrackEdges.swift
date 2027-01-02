@@ -61,7 +61,7 @@ struct TrackEdges {
             let obstacles = track.installation?.frame.pit?.obstacles ?? track.pitObstacles(pitLane)
             for rim in obstacles { obstacle(rim) }
         }
-        let tyreWalls = track.worldCircuit == .nuriootpa ? track.siteFrame.map { frame in RobinsonPark.tyreWalls.map { $0.map(frame.point) } } ?? [] : []
+        let tyreWalls = track.tyreChains
         for rail in (pitLane?.rails ?? []) + tyreWalls {
             for (a,b) in zip(rail,rail.dropFirst()) {
                 let height = !track.usesDeck ? 0 : track.height(at:a,station:pitLane?.gridStation(a,track:track) ?? 0)
