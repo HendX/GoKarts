@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 189 · Track tooling and equivalence
+
+Host comparison coverage grew from 15 to 16 venues and 33 to 39 directions. Zero of 51 sites meet the full production gate. [Measurements](Tracks/README.md) show slower warmed construction, most apparent at Nuriootpa. Five fictional layouts and two edited variants completed seven-rival races. No change to subjective quality, platform support or commercial ratings.
+
 ## 188 · Pit and fixture parity
 
 Independent scene comparisons increased from 13 to 15 sites, 18 to 20 layouts and 30 to 33 directions. All 51 sites and 63 layouts remain partial. The original and migrated paths match at 18 pit cameras. Nuriootpa scene construction remains slower by 14.65 ms in the repeat test. No change to handling, visual quality, real venue accuracy or release ratings.

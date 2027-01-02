@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 188 · Next migration gates
+## 189 · Next migration gates
 
-1. Profile terrain sampling and scenery construction at Nuriootpa (+14.65 ms warmed) and Monarto D (+3.89 to 4.51 ms). Keep construction, decode and frame cost separate. Diagnose reverse Warrington qualifying and Edmonton Cup final stalls plus seven no-time grids, including reverse Pooraka. Preserve the original traces.
-2. Extend independent loading to the remaining 36 sampled sites and 43 layouts. Prioritise The Bend shared plan, service roads and distinct short-course rejoin. Extract industrial lots, parking slabs and park boundary landmarks. Keep the six paint-only aprons closed.
-3. Add Studio fixture selection, branch point editing and traffic clearance warnings. Verify live Metal lighting, non-atlas signs, audio and cold checkpoint restart before changing production loading. See [migration guide](Tracks/README.md).
+1. Profile terrain and fixture costs, particularly Nuriootpa (+23.98 ms warmed), Monarto D and The Bend. Investigate reverse Warrington qualifying and Edmonton Cup final stalls plus eleven no-time controls, including both directions on Bend GP and Challenge. Keep reference traces.
+2. Move the remaining 35 sampled sites and 40 layouts to independent compilation. Prioritise shared layouts, mixed floor ranges, continuous height queries and site landmarks. Compare Metal lighting, rendered sound and cold restart before production cutover or format freeze. [Acceptance gates](Tracks/README.md).
+3. Test live pointer capture and keyboard handoff. Extend the fillet workflow to insert, close and recover a loop. Add safe pit branch editing, fixture selection and shared asset overrides. Recheck the edited Kiln field’s five contacts. Keep examples and CLI diagnostics tested.
 
 ## Follow-up · 180
 

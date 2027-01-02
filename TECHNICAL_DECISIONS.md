@@ -1,5 +1,11 @@
 # Engineering decisions
 
+## 189 · Keep site registration distinct from the driving route
+
+Share one immutable installation per compiled circuit. Scene v9 maps the common drawing and service road through each layout’s own frame. Keep the pit path, route markings and closures per layout. An empty road list must not trigger a legacy surface query. Compare against the previous engine before extending material or board signatures.
+
+Studio derives every drag from the initial metre coordinates and viewport. Commit once on release. Retain the initial selection in history and restore invalid gestures. Authoring, CLI previews and gameplay trials share the compiler. Schema 1 is a limited fictional draft profile. Freeze Track Format 1.0 only after all production gates pass.
+
 ## 188 · Keep pit geometry separate from session eligibility
 
 Use two plan-space paths where karts transfer across a staging area. Resolve travel order before sampling the return and constructing its stop. A combined polyline invents a road between aprons. Only session rules grant pit starts. Share compiled branches and tyre chains with the [Studio inspector](Tracks/README.md). Legacy reference lookup is restricted to explicit comparisons. Production stays on existing models pending the remaining gates.

@@ -1,5 +1,12 @@
 # Programme log
 
+## 189 · One site plan across three layouts
+
+- [The Bend](Validation/TrackStudio/complex.jpg) added GP, Sprint and Challenge both ways. All 51 venue files re-extracted exactly. Independent comparison coverage now 16 sites, 23 layouts, 39 runs. Production stays legacy. [Migration dashboard and costs](Tracks/README.md).
+- Matched 113 catalogue, 117 independent, 273 display and 158 print CPU pairs. Compared 41 qualifying runs, 82 heats and 78 finals including four new matching no-time grids. No change in release rights, track accuracy or ScadBox evidence.
+- [Studio](Validation/TrackStudio/handles.jpg) tested ten pointer updates per drag, one undo, invalid release, duplicate, edit, reopen, drive and seven finishes on two variants. All 16 scene files round-tripped unchanged. A separate author using documented inputs alone produced [Lantern Works](Tracks/Examples/lantern.json). All five fictional layouts passed CLI trials. A nonnumeric radius reports the exact field. The nested SwiftPM sandbox failed here, so the launcher reused a tested release build via --reuse-build.
+- Mac 1.0 (189) signature and menu label verified. 591 release tests, three skipped (UDP, GPU, window), zero failures. Live pointer input, sustained performance, GPU comparisons and production routing remain open.
+
 ## 188 · Split pit lanes and outdoor fixtures
 
 - Pooraka and Nuriootpa join the [independent scene comparisons](Tracks/README.md). All 51 documents re-extracted exactly. A straight-width mismatch shifted one Nuriootpa AI return by 33 ms. Restoring widening and mapped kerb semantics removed the drift. All seven rivals returned and the player recorded 41.26991 s in both controls. Pooraka reverse retained a no-time grid.

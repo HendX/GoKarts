@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 188
+# Platform readiness · local playtest cycle 189
+
+## 189 · Track documents and Studio
+
+Unsigned arm64 macOS, iOS device, iOS Simulator, tvOS device and tvOS Simulator builds and resource checks passed. Local Mac 1.0 (189) signature verified. CPU scene, driving and authoring tests ran on Mac. No simulator launch, GPU comparison, physical mobile or TV test. Windows vector checks ran on Mac. Android, Steam, handhelds and consoles have no new runtime evidence. No release promotion.
 
 ## 188 · Outdoor scene validation
 

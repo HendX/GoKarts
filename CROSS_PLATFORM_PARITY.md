@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (188)
+# Emu Karts parity register · local 1.0 (189)
+
+## 189 · Shared layout compilation
+
+Shared Swift plan registration, service geometry, route closures, terrain and fixture data feed both game and validation builders. 44,631 physical vector rows equal across Mac native and portable paths. Separate 40-run maximum difference 0.0000401 and 15 journey flag deltas zero. Verified 82 portable inputs and 24 pit tour comparisons. Mac Studio owns pointer handling and host preview output. Runtime catalogue routing and other platform evidence unchanged.
 
 ## 188 · Split access
 
