@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": 1,
+  "id": "dock-12",
+  "name": "Dock 12",
+  "profile": "indoor.fillet.v1",
+  "units": "metres",
+  "provenance": "fictional",
+  "layouts": [
+    {
+      "id": "standard",
+      "name": "Standard",
+      "width": 6.6,
+      "turns": [
+        {"id":"bay", "name":"Loading Bay", "x":47, "y":0, "radius":10},
+        {"id":"gantry", "name":"Gantry", "x":47, "y":43, "radius":12},
+        {"id":"fork", "name":"Fork", "x":19, "y":43, "radius":10},
+        {"id":"infield", "name":"Infield", "x":19, "y":18, "radius":8},
+        {"id":"link", "name":"The Link", "x":-7, "y":18, "radius":8},
+        {"id":"warehouse", "name":"Warehouse", "x":-7, "y":54, "radius":13},
+        {"id":"carousel", "name":"Carousel", "x":-52, "y":54, "radius":14},
+        {"id":"shutters", "name":"Shutters", "x":-52, "y":0, "radius":11}
+      ]
+    },
+    {
+      "id": "club",
+      "name": "Club oval",
+      "width": 6,
+      "turns": [
+        {"id":"east", "name":"East", "x":47, "y":0, "radius":14},
+        {"id":"north", "name":"North", "x":47, "y":43, "radius":14},
+        {"id":"west", "name":"West", "x":-52, "y":43, "radius":14},
+        {"id":"south", "name":"South", "x":-52, "y":0, "radius":14}
+      ]
+    }
+  ]
+}

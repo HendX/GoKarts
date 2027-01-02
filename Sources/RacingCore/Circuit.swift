@@ -452,7 +452,14 @@ public struct Circuit {
         else { self.init(venue:route.venue,grandPrix:nil,route:route) }
     }
 
-    private init(venue: Venue, grandPrix: GrandPrix?, route: DeckRoute? = nil, world: WorldCircuit? = nil) {
+    // The legacy plan and the document profile use the same tangent, arc,
+    // corner grouping and station sampler. Leave surveyed ribbons untouched.
+    init(studio: TrackDocument.Layout) {
+        self.init(venue:.indoor,grandPrix:nil,studio:studio)
+    }
+
+    private init(venue: Venue, grandPrix: GrandPrix?, route: DeckRoute? = nil,
+                 world: WorldCircuit? = nil, studio: TrackDocument.Layout? = nil) {
         worldCircuit = world
         deckRoute = route
         kartLayout = nil
@@ -460,8 +467,14 @@ public struct Circuit {
         siteFrame = nil
         self.venue = venue
         self.grandPrix = grandPrix
-        width = world?.width ?? route?.width ?? grandPrix?.width ?? (venue == .hindmarsh ? 5.5 : (venue == .fortWayne ? 8 : venue.isIndoor ? 6.6 : 9))
-        let layout = world?.plan ?? route?.plan ?? grandPrix?.layout ?? venue.layout
+        let standardWidth: Float = world?.width ?? route?.width ?? grandPrix?.width ?? (venue == .hindmarsh ? 5.5 : (venue == .fortWayne ? 8 : venue.isIndoor ? 6.6 : 9))
+        width = studio?.width ?? standardWidth
+        let layout: [(Float,Float,Float,String)]
+        if let studio {
+            layout = studio.turns.map { ($0.x,$0.y,$0.radius,$0.name) }
+        } else {
+            layout = world?.plan ?? route?.plan ?? grandPrix?.layout ?? venue.layout
+        }
         var turns = [Corner](), pieces = [(Float, (Float) -> Section)]()
         var cursor: Float = 0, last = V.zero
         func line(to next: V) {

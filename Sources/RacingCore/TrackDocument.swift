@@ -1,0 +1,140 @@
+import Foundation
+#if canImport(simd) && !PORTABLE_VECTORS
+import simd
+#endif
+
+/// The initial profile accepts local fictional, flat indoor drafts only.
+/// Geometry is a cyclic list of tangent intersections, in travel order.
+public struct TrackDocument: Codable, Equatable, Sendable {
+    public struct Turn: Codable, Equatable, Sendable {
+        public let id: String
+        public var name: String
+        public var x, y, radius: Float
+        var point: V { V(x,y) }
+    }
+
+    public struct Layout: Codable, Equatable, Sendable {
+        public let id: String
+        public var name: String
+        public var width: Float
+        public var turns: [Turn]
+    }
+
+    public struct Issue: Error, CustomStringConvertible {
+        public let description: String
+        init(_ message: String) { description = message }
+    }
+
+    public let schemaVersion: Int
+    public var contentVersion: Int
+    public let id, profile, units, provenance: String
+    public var name: String
+    public var layouts: [Layout]
+    public static let maximumBytes = 131072
+
+    public static func load(_ data: Data) throws -> Self {
+        guard data.count <= maximumBytes else { throw Issue("Document exceeds 128 KiB") }
+        let document = try JSONDecoder().decode(Self.self,from:data)
+        // Codable normally ignores unknown keys. A draft editor must not erase
+        // a property it cannot round-trip when the user saves an edit.
+        let source = try JSONSerialization.jsonObject(with:data)
+        let known = try JSONSerialization.jsonObject(with:JSONEncoder().encode(document))
+        try checkKeys(source,known,path:"track")
+        try document.validate()
+        return document
+    }
+
+    private static func checkKeys(_ source: Any, _ known: Any, path: String) throws {
+        if let input = source as? [String:Any], let fields = known as? [String:Any] {
+            for (key,value) in input {
+                guard let field = fields[key] else { throw Issue("Unsupported field \(path).\(key)") }
+                try checkKeys(value,field,path:path+"."+key)
+            }
+        } else if let input = source as? [Any], let values = known as? [Any] {
+            for i in input.indices { try checkKeys(input[i],values[i],path:"\(path)[\(i)]") }
+        }
+    }
+
+    public func encoded() throws -> Data {
+        try validate()
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted,.sortedKeys,.withoutEscapingSlashes]
+        let data = try encoder.encode(self)
+        guard data.count <= Self.maximumBytes else { throw Issue("Encoded draft exceeds 128 KiB") }
+        return data
+    }
+
+    private func validate() throws {
+        guard schemaVersion == 1, (1...2147483647).contains(contentVersion),
+              profile == "indoor.fillet.v1", units == "metres", provenance == "fictional" else {
+            throw Issue("Unsupported track version, profile, units or provenance")
+        }
+        try Self.identity(id,name)
+        guard (1...8).contains(layouts.count), Set(layouts.map(\.id)).count == layouts.count else {
+            throw Issue("Provide 1–8 uniquely identified layouts")
+        }
+        for layout in layouts { try Self.validate(layout) }
+    }
+
+    private static func identity(_ id: String,_ name: String) throws {
+        let allowed = "abcdefghijklmnopqrstuvwxyz0123456789-"
+        guard (1...48).contains(id.utf8.count), id.allSatisfy({ allowed.contains($0) }),
+              !name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty,
+              name.unicodeScalars.count <= 80, name.rangeOfCharacter(from:.controlCharacters) == nil else {
+            throw Issue("Invalid identifier or display name at \(id.prefix(48))")
+        }
+    }
+
+    private static func validate(_ layout: Layout) throws {
+        let turns = layout.turns, n = turns.count
+        try identity(layout.id,layout.name)
+        guard (4...64).contains(n), (4...12).contains(layout.width),
+              Set(turns.map(\.id)).count == n else {
+            throw Issue("\(layout.id) needs 4–64 unique turns and a width of 4–12 m")
+        }
+        var cuts = [Float](), perimeter: Float = 0
+        for (i,turn) in turns.enumerated() {
+            try identity(turn.id,turn.name)
+            let incoming = turn.point - turns[(i+n-1)%n].point
+            let outgoing = turns[(i+1)%n].point - turn.point
+            guard abs(turn.x) <= 500, abs(turn.y) <= 500, turn.radius > layout.width/2,
+                  turn.radius <= 200, length(incoming) >= 1, length(outgoing) >= 1 else {
+                throw Issue("\(layout.id)/\(turn.id) invalid position, edge length or inside radius")
+            }
+            let angle = acos(clamp(dot(planarUnit(incoming),planarUnit(outgoing)),-1,1))
+            guard angle > 0.01, angle < Float.pi-0.01 else {
+                throw Issue("\(turn.id) has a straight or reversing corner")
+            }
+            cuts.append(turn.radius*tan(angle/2))
+            perimeter += length(incoming)
+        }
+        guard (60...1600).contains(perimeter) else { throw Issue("\(layout.id) tangent perimeter outside 60–1600 m") }
+        // Circuit currently starts its first line at zero and closes there.
+        // Both tangent cuts must leave space on that straight for the beam.
+        guard turns[0].y == 0, turns[n-1].y == 0,
+              turns[0].x > cuts[0]+1, -turns[n-1].x > cuts[n-1]+1 else {
+            throw Issue("\(layout.id) must cross (0,0) heading +X on its closing straight")
+        }
+        for i in 1..<n where distance(turns[i].point,turns[i-1].point) < cuts[i]+cuts[i-1]+0.05 {
+            throw Issue("Tangent cuts overlap between \(turns[i-1].id) and \(turns[i].id)")
+        }
+    }
+
+    /// Validate again after edits. Only this path may turn a draft into a
+    /// runtime course. Never dispatch by a real venue name supplied in JSON.
+    public func compile(layout id: String) throws -> Circuit {
+        try validate()
+        guard let layout = layouts.first(where: { $0.id == id }) else { throw Issue("Unknown layout \(id)") }
+        let circuit = Circuit(studio:layout)
+        // Bounded sampled corridor check, valid only for this flat profile.
+        let gap = Int(ceil(2*layout.width/circuit.step))
+        for i in circuit.road.indices {
+            let end = min(circuit.count,circuit.count+i-gap+1)
+            guard i+gap < end else { continue }
+            for j in i+gap..<end where distance(circuit.road[i].point,circuit.road[j].point) < layout.width {
+                throw Issue("\(id) road overlap near stations \(Int(circuit.station(i))) and \(Int(circuit.station(j))) m")
+            }
+        }
+        return circuit
+    }
+}
