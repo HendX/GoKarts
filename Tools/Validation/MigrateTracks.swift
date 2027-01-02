@@ -35,7 +35,8 @@ private func extract(_ event: CircuitID) throws -> Document.Layout {
         bends:track.corners,reverseBends:opposite?.corners ?? [],lights:lights)
     try r.validate()
     return .init(id:event.layoutID,name:event.name,width:track.width,turns:[],ribbon:r,
-                 infrastructure:event.checksInfrastructure ? event.infrastructure(track,opposite!) : nil)
+                 infrastructure:event.checksInfrastructure ? event.infrastructure(track,opposite!) : nil,
+                 session:event.checksInfrastructure ? event.sessionRules(track,opposite!) : nil)
 }
 
 private func replay(_ lap: Lap) -> (String,Int) {
@@ -105,7 +106,14 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
     let b = CFAbsoluteTimeGetCurrent()
     let new = makeCourse(candidate,e)
     let end = CFAbsoluteTimeGetCurrent()
-    if e.checksInfrastructure { try checkInfrastructure(old.lap,new.lap) }
+    if e.checksInfrastructure {
+        try checkInfrastructure(old.lap,new.lap)
+        guard old.ventilators == new.ventilators, old.acoustics?.walls == new.acoustics?.walls,
+              old.acoustics?.feedback == new.acoustics?.feedback,
+              old.acoustics?.decaySeconds == new.acoustics?.decaySeconds else {
+            throw Document.Issue("\(key) acoustic inputs")
+        }
+    }
     let lights = Dictionary(grouping:road.lights,by: { $0.batch })
     let targets = batches(new)
     guard Set(lights.keys).isSubset(of:Set(targets.map { $0.0 })) else {
@@ -169,7 +177,7 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
 
     private static func run() throws {
         let args = CommandLine.arguments
-        guard args.count == 3 else { throw Document.Issue("Expected --extract or --compare and a fresh output directory") }
+        guard args.count == 3 else { throw Document.Issue("Expected --extract, --focus or --compare and a fresh output directory") }
         let output = URL(fileURLWithPath:args[2],isDirectory:true)
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:false)
         let groups = Dictionary(grouping:CircuitID.migrationInventory,by: { $0.siteID })
@@ -182,8 +190,8 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
                 if args[1] == "--extract" {
                     let layouts = try events.map { e in try autoreleasepool { try extract(e) } }
                     let physical = events[0].checksInfrastructure
-                    let doc = Document(schemaVersion:physical ? 3 : 2,contentVersion:physical ? 2 : 1,id:site,
-                                       profile:physical ? "infrastructure.v3" : "sampled.v2",
+                    let doc = Document(schemaVersion:physical ? 4 : 2,contentVersion:physical ? 3 : 1,id:site,
+                                       profile:physical ? "venue.v4" : "sampled.v2",
                                        units:"metres",provenance:"legacy-model",name:events[0].migrationSite,layouts:layouts,
                                        site:physical ? try events[0].extractSite() : nil)
                     let bytes = try doc.encoded()

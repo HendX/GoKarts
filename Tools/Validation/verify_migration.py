@@ -14,7 +14,7 @@ def verify(root, focused=False):
     with (fixtures / "migration.csv").open() as f:
         matrix = {r["route"]: r for r in csv.DictReader(f)}
     if focused:
-        matrix = {k: r for k, r in matrix.items() if r["profile"] == "infrastructure.v3"}
+        matrix = {k: r for k, r in matrix.items() if r["profile"] in ("infrastructure.v3", "venue.v4")}
         if not matrix:
             raise SystemExit("No physical routes in migration matrix")
         # Only these batch manifests are pinned. The focused cameras use

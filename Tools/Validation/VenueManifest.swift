@@ -9,6 +9,10 @@ extension CircuitID {
         return all + fixtures.filter { !all.contains($0) }
     }
 
+    var checksInfrastructure: Bool {
+        isMonarto || self == .kart(.hindmarsh) || self == .world(.portElliot) || migrationSite == Venue.stratford.rawValue
+    }
+
     var referenceTerrain: CircuitTerrainStore.Site? {
         let site: CircuitTerrainStore.Site?
         switch self {
@@ -39,7 +43,8 @@ extension CircuitID {
 
 func makeCourse(_ t: Circuit,_ event: CircuitID) -> Course {
     if t.grandPrix != nil { return Course(formula:t,setup:FormulaSetup()) }
-    return Course(track:t,event.recommended,versus:event.recommended)
+    let vehicle = t.sessionRules?.vehicle ?? event.recommended
+    return Course(track:t,vehicle,versus:vehicle)
 }
 
 // Hash the actual triangle stream including packed UVs and surface attributes.

@@ -4,15 +4,41 @@ import Foundation
 @testable import Apex
 
 extension CircuitID {
-    var checksInfrastructure: Bool {
-        isMonarto || self == .kart(.hindmarsh) || self == .world(.portElliot) || migrationSite == Venue.stratford.rawValue
-    }
-
     func extractSite() throws -> TrackDocument.Site {
         let t = referenceCircuit(false)
         let ground = t.terrain ?? t.venueTerrain
         guard ground != nil || t.venue.isIndoor else { throw TrackDocument.Issue("Missing terrain for \(name)") }
-        return .init(ground:ground,roads:t.venueRoads,serviceRoad:t.kartLayout?.pitRoad ?? [])
+        var scenery = TrackDocument.Scenery()
+        if isMonarto {
+            scenery.district = District.monarto
+            let reference = TrackDocument.Paddock.reference
+            let closures = Dictionary(uniqueKeysWithValues:Venue.monarto.kartLayouts.map { layout in
+                (CircuitID.layout(layout).layoutID,layout.coneRows.map { Q($0.0.x,$0.0.y,$0.1.x,$0.1.y) })
+            })
+            scenery.paddock = .init(pads:reference.pads,control:reference.control,sheds:reference.sheds,
+                                    service:reference.service,closures:closures)
+        } else if self == .world(.portElliot) {
+            guard let town = District.town, let field = District.data, let plan = t.siteFrame else {
+                throw TrackDocument.Issue("Missing coastal district assets")
+            }
+            scenery.district = District.port
+            scenery.neighbourhood = .init(town:town,north:field.north,roads:PortElliotSurvey.roads,
+                buildings:PortElliotSurvey.buildings,shop:PortElliotSurvey.shopID,yard:PortElliotSurvey.tradeYard,
+                shed:PortElliotSurvey.shed,poles:PortElliot.lightPoles,guardRadius:PortElliot.poleGuardRadius,
+                parked:PortElliot.stagedKarts(in:CircuitPitLane(t),site:plan))
+        } else if t.deckRoute != nil {
+            scenery.deck = .standard
+        } else {
+            scenery.charging = t.chargingIsland
+        }
+        return .init(ground:ground,roads:t.venueRoads,serviceRoad:t.kartLayout?.pitRoad ?? [],scenery:scenery)
+    }
+
+    func sessionRules(_ track: Circuit,_ other: Circuit) -> TrackDocument.SessionRules {
+        .init(vehicle:recommended,pitStart:track.hasPitStart,reversePitStart:other.hasPitStart,
+              interval:QualifyingPits.releaseInterval,minimumGrace:QualifyingPits.minimumGrace,
+              graceLaps:QualifyingPits.graceLaps,missedPlaces:QualifyingPits.penalty,proPreview:track.proPreview,
+              cornerReserve:track.rivalReserve,electricLimit:track.speedLimit(.electric),coaching:track.coaching(.electric))
     }
 
     func infrastructure(_ t: Circuit,_ other: Circuit) -> TrackDocument.Infrastructure {
@@ -49,7 +75,10 @@ extension CircuitID {
 /// misses branch cuts, terrain transforms and interpolation discrepancies.
 func checkInfrastructure(_ a: Lap,_ b: Lap) throws {
     let x = a.track, y = b.track
-    guard y.installation != nil, let lane = a.pitLane, let copy = b.pitLane,
+    guard y.sessionRules != nil, a.vehicle == b.vehicle,
+          x.hasPitStart == y.hasPitStart, x.proPreview == y.proPreview, x.rivalReserve == y.rivalReserve,
+          x.coaching(a.vehicle) == y.coaching(b.vehicle), x.speedLimit(.electric) == y.speedLimit(.electric),
+          y.installation != nil, let lane = a.pitLane, let copy = b.pitLane,
           x.terrain == y.terrain, x.venueTerrain == y.venueTerrain,
           x.siteFrame == y.siteFrame, x.overpasses == y.overpasses,
           x.mappedKerbs == y.mappedKerbs, x.monartoCells == y.monartoCells,
@@ -83,7 +112,8 @@ func checkInfrastructure(_ a: Lap,_ b: Lap) throws {
     }
     switch (QualifyingPits(a),QualifyingPits(b)) {
     case (.some(let old),.some(let new)):
-        guard old.entry == new.entry, old.exit == new.exit, old.instruction == new.instruction,
+        guard old.grace == new.grace, old.interval == new.interval, old.missedReturnPlaces == new.missedReturnPlaces,
+              old.entry == new.entry, old.exit == new.exit, old.instruction == new.instruction,
               (0..<8).map(old.slot) == (0..<8).map(new.slot) else { throw TrackDocument.Issue("Pit queue") }
     case (.none,.none): break
     default: throw TrackDocument.Issue("Pit eligibility")
