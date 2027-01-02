@@ -56,9 +56,37 @@ import simd
         let trace: String
     }
 
+    struct PilotTimeout: Error, Equatable {
+        let trace: String
+    }
+
+    // Keep the original stall as a parity probe. Only the two observed
+    // reference stalls can retry, and both traces must match before retrying.
+    @MainActor static func paired(_ key: String, retry: Bool,
+                                  _ run: (Bool,Bool) throws -> Result) throws -> Result {
+        let control: Result
+        do {
+            control = try run(false,false)
+        } catch let stall as PilotTimeout where retry {
+            do {
+                _ = try run(true,false)
+                throw TrackDocument.Issue(key+" candidate alone completed")
+            } catch let other as PilotTimeout where other == stall {
+                print("Paired stall",key,stall.trace)
+            }
+            control = try run(false,true)
+            let candidate = try run(true,true)
+            guard control == candidate, control.score.report == candidate.score.report else { throw TrackDocument.Issue(key+" retry drift") }
+            return control
+        }
+        let candidate = try run(true,false)
+        guard control == candidate, control.score.report == candidate.score.report else { throw TrackDocument.Issue(key+" session drift") }
+        return control
+    }
+
     @discardableResult
     @MainActor static func session(_ course: Course, timed: Bool = false, miss: Bool = false,
-                                   capture: URL? = nil, expectPits: Bool = true) throws -> Result {
+                                   capture: URL? = nil, expectPits: Bool = true, pace: Float = 0.70) throws -> Result {
         let rules = RaceMeeting.make(.custom,rules:.init(qualifier:.five),opponents:7)
         let meeting = timed ? rules : RaceMeeting.make(.grandPrix,opponents:7)
         let run = SoloRun(course:course,racing:true,laps:timed ? 5 : 2,difficulty:.club,storage:nil,
@@ -79,9 +107,10 @@ import simd
             }
             let turn = !miss && field.returnBy != nil ? field.pits?.approach(d) : nil
             let command = d.inPitLane && d.awaitingTimingLine ? Controls(gas:1) :
-                turn ?? ReviewPilot.command(d,field,traffic:false,pace:timed ? 0.86 : 0.70)
+                turn ?? ReviewPilot.command(d,field,traffic:false,pace:timed ? 0.86 : pace)
             run.advance(1/60,input:command)
         }
+        guard run.field?.playerFinish != nil else { throw PilotTimeout(trace:signature(trace)) }
         let prior = run.field!.returnProgress
         if let capture {
             let s = Session.mainMenu(storage:nil,features:.shipping)
@@ -122,7 +151,7 @@ import simd
 
     // Drive each scoring round independently. Restore only the document side
     // between races so a checkpoint bug cannot cancel out in both controls.
-    @MainActor static func race(_ course: Course, _ meeting: RaceMeeting) throws -> Result {
+    @MainActor static func race(_ course: Course, _ meeting: RaceMeeting, follow: Bool) throws -> Result {
         let run = SoloRun(course:course,racing:true,laps:2,difficulty:.club,storage:nil,grid:meeting.grid)
         run.drive.thumbstickSteering = false
         guard run.field?.startingOrder == meeting.grid else { throw TrackDocument.Issue("Starting grid drift") }
@@ -138,9 +167,9 @@ import simd
             }
             // Keep the pilot on the guide. The gap follower can yield forever
             // to a stopped car. Contact resolution and rival AI remain active.
-            run.advance(1/60,input:ReviewPilot.command(d,field,traffic:d.lap.vehicle != .two,pace:0.84))
+            run.advance(1/60,input:ReviewPilot.command(d,field,traffic:follow && d.lap.vehicle != .two,pace:0.84))
         }
-        guard let flag = run.field?.playerFinish else { throw TrackDocument.Issue("Pilot timeout in round \(meeting.index)") }
+        guard let flag = run.field?.playerFinish else { throw PilotTimeout(trace:signature(trace)) }
         for _ in 0..<run.field!.settlementBatches {
             if let scored = run.resolveMeeting(meeting) {
                 guard scored.index == meeting.index+1, scored.results.last?.contains(27) == true else {
@@ -168,10 +197,9 @@ import simd
                     }
                     restored = checkpoint
                 }
-                let control = try race(a,event)
-                let candidate = try race(b,restored)
-                guard control == candidate, control.score.report == candidate.score.report else {
-                    throw TrackDocument.Issue("Round drift at "+key)
+                let canRetry = key == CircuitID.deck(.edmonton).layoutID && event.preset == .cup && event.index == 2
+                let control = try paired(key,retry:canRetry) { candidate, retry in
+                    try race(candidate ? b : a,candidate ? restored : event,follow:!retry)
                 }
                 print("Round",key,event.rounds[event.index].title,control.finish,control.score.standings)
                 event = control.score
@@ -189,7 +217,6 @@ import simd
             throw TrackDocument.Issue("Unknown migration site or empty manifest")
         }
         for event in events where requested.isEmpty || requested.contains(event.siteID) {
-            let expectPits = event.migrationSite != Venue.stratford.rawValue
             let path = "Tracks/Venues/"+event.siteID+".json"
             let doc = try TrackDocument.load(Data(contentsOf:URL(fileURLWithPath:path)))
             let timed = event == .kart(.hindmarsh)
@@ -198,18 +225,20 @@ import simd
                 let track = try doc.comparisonCircuit(layout:event.layoutID,reverse:reverse)
                 let candidate = makeCourse(track,event)
                 for miss in timed ? [false,true] : [false] {
-                    let control = try session(reference,timed:timed,miss:miss,expectPits:expectPits)
-                    // The fixed pilot invalidates both laps on these three deck runs.
-                    // Retain the no-time result and check the actual starting order.
-                    let noTime = event == .deck(.combined) || (event == .deck(.space) && reverse)
+                    let key = event.layoutID+(reverse ? "-reverse" : "")
+                    let control = try paired(key,retry:event == .deck(.warrington) && reverse) { candidateRun, retry in
+                        try session(candidateRun ? candidate : reference,timed:timed,miss:miss,
+                                    expectPits:reference.lap.track.hasPitStart,pace:retry ? 0.65 : 0.70)
+                    }
+                    // Retain no-time classifications and check the actual starting order.
+                    let noTime = event == .deck(.combined) || (event == .deck(.warrington) && !reverse)
+                        || (reverse && [CircuitID.deck(.space),.deck(.edmonton)].contains(event))
                     precondition((control.best == nil) == noTime)
                     if noTime { precondition(control.score.grid.last == 27) }
-                    let imported = try session(candidate,timed:timed,miss:miss,expectPits:expectPits)
-                    guard control == imported else { throw TrackDocument.Issue("Session drift at "+event.layoutID) }
                     if CommandLine.arguments.contains("--rounds") {
-                        try compareRounds(reference,candidate,after:imported.score,key:event.layoutID+(reverse ? "-reverse" : ""))
+                        try compareRounds(reference,candidate,after:control.score,key:key)
                     }
-                    print("Matched",event.layoutID,"reverse",reverse,"miss",miss,"grid",imported.score.grid)
+                    print("Matched",event.layoutID,"reverse",reverse,"miss",miss,"grid",control.score.grid)
                 }
             }
         }

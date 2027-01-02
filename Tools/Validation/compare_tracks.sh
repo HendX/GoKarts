@@ -5,7 +5,12 @@ cd "$(dirname "$0")/../.."
 out="${1:?Pass the review directory relative to the repository}"
 mkdir -p "$out/pairs"
 width=1440
-if [[ "${2:-}" == --prints ]]; then
+if [[ "${2:-}" == --displays ]]; then
+    width=1200
+    views=(p1-hindmarsh-grid p1-hindmarsh-race teamsport-edmonton-qualify teamsport-warrington-final gravity-max-wandsworth-finish monarto-c-track-trial port-elliot-pits-race)
+elif [[ "${2:-}" == --decks ]]; then
+    views=(gravity-max-wandsworth-Chase teamsport-edmonton-reverse-Driver teamsport-warrington-Chase)
+elif [[ "${2:-}" == --prints ]]; then
     width=1200
     views=(p1-hindmarsh-day-5 p1-hindmarsh-night-5 gravity-max-stratford-super-track-day-1 gravity-max-stratford-super-track-night-1)
 else
