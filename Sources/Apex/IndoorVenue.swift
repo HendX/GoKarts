@@ -17,6 +17,10 @@ final class IndoorVenue {
         let paint, accent, wall, steelwork: P
         let seed: Int
         init(_ t: Circuit) {
+            if let h = t.scenery?.finish?.hall {
+                (name,paint,accent,wall,steelwork,seed) = (h.label,rgb(h.paint),rgb(h.accent),rgb(h.wall),rgb(h.steelwork),h.seed)
+                return
+            }
             typealias Scheme = (String,Int,Int,Int,Int,Int)
             let s: Scheme
             switch t.worldCircuit {
@@ -74,13 +78,13 @@ final class IndoorVenue {
         pit = lap.pitLane
         style = Style(t)
         grid = HallLighting(t)
-        p1 = t.venue == .hindmarsh
+        p1 = t.hasChargingHall
         if p1 {
             center = V(-9.5,10.5)
             span = V(75,79)
             height = 6.6
         } else {
-            let dock = t.venue == .indoor && t.worldCircuit == nil
+            let dock = t.isDockHall
             center = dock ? V(0,25) : t.mapCenter
             var extent = dock ? V(64,40) : t.mapSpan/2+V(repeating:7.5)
             if let apron = PitApron(t.deckRoute) {
@@ -260,7 +264,7 @@ final class IndoorVenue {
                 }
                 continue
             }
-            let upper = site.deckRoute != nil && (height>10 || (!loading && phase != 1 && phase != 6 && phase != 4))
+            let upper = site.usesDeck && (height>10 || (!loading && phase != 1 && phase != 6 && phase != 4))
             if upper { upperTier(pitch,index:i,side:side) }
             if loading {
                 roller(pitch,i+1)
@@ -279,14 +283,15 @@ final class IndoorVenue {
                 // Only blank bays. Keep the venue lettering, exits and sight lines intact.
                 let offset = p1 ? 0 : site.venue == .driftCity ? 4 : site.worldCircuit == .powerKart ? 2 : 6
                 // The Hindmarsh mural already carries print 5.
-                let design = p1 && nextDecal >= 5 ? nextDecal+1 : (nextDecal+offset)%8
+                let design = site.scenery?.finish?.hall?.prints[nextDecal]
+                    ?? (p1 && nextDecal >= 5 ? nextDecal+1 : (nextDecal+offset)%8)
                 emuDecal(pitch,design:design)
                 nextDecal += 1
                 lastPrint = i
                 // Dress only flat, clear bays. Keep pit access, neighbouring
                 // shutters, corners, mezzanine supports and the annex free.
                 let apron = pt-outward*1.55
-                if i > 0 && i+1 < bays && pitch >= 6 && site.deckRoute == nil &&
+                if i > 0 && i+1 < bays && pitch >= 6 && !site.usesDeck &&
                     site.venue != .fortWayne && (!p1 || pt.y > 5) &&
                     free(apron,margin:3.4) {
                     if nextDecal.isMultiple(of:2) {

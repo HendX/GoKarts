@@ -165,7 +165,7 @@ extension IndoorVenue {
             let a = P(x,-0.58,1.41)
             b.quad(a,a+across*0.36,a+P(2.01,0,4.57),a+P(1.65,0,4.57),j==2 ? red : graphite)
         }
-        b.emuPrint(center:P(0,-0.61,4.12),horizontal:across,vertical:up,height:min(w*0.205,2.65),design:5)
-        b.word("HINDMARSH",P(0,-0.63,2.15),0.64,white)
+        b.emuPrint(center:P(0,-0.61,4.12),horizontal:across,vertical:up,height:min(w*0.205,2.65),design:site.scenery?.finish?.hall?.mural ?? 5)
+        b.word(style.name,P(0,-0.63,2.15),0.64,white)
     }
 }

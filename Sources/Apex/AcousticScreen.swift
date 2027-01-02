@@ -48,7 +48,7 @@ struct AcousticScreen {
         for (a,b) in edges {
             screens.append(Panel(ground(a),ground(b),ground(b,height),ground(a,height)))
         }
-        if site.deckRoute != nil {
+        if site.usesDeck {
             func edge(_ i: Int) -> (P,P) {
                 let road = site.road[i], s = site.station(i)
                 let w = site.width(at:s)/2

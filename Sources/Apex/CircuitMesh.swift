@@ -24,8 +24,8 @@ extension Circuit {
 
     // Projected rail height beside the fleet, see Validation/Canberra/Scale.md.
     var indoorRailHeight: Float {
-        if venue == .hindmarsh { return 0.49 }
-        if deckRoute != nil { return 0.52 }
+        if hasChargingHall { return 0.49 }
+        if usesDeck { return 0.52 }
         return worldCircuit == .powerKart ? 0.40 : 0.61
     }
 }
@@ -42,19 +42,19 @@ extension Mesh {
     func buildTrack(_ track: Circuit,groove: Lap) {
         defer {
             startingBoxes(track)
-            if track.venue != .hindmarsh, let pit = groove.pitLane { serviceLane(pit,track:track) }
+            if !track.hasChargingHall, let pit = groove.pitLane { serviceLane(pit,track:track) }
         }
         let site = track.isReversed ? track.reversed() : track
-        if let route = track.deckRoute { multilevelTrack(site,route:route,groove:groove); return }
-        let indoor = track.venue.isIndoor, p1 = track.venue == .hindmarsh, w = track.width(at:0)/2
+        if track.usesDeck { multilevelTrack(site,route:track.deckRoute,groove:groove); return }
+        let indoor = track.venue.isIndoor, p1 = track.hasChargingHall, w = track.width(at:0)/2
         let gp = track.grandPrix != nil, city = track.grandPrix?.isStreet == true
-        if site.worldCircuit == .portElliot, let frame = site.siteFrame, let pit = groove.pitLane { portElliotSite(frame,pit:pit,track:site) } else if track.kartLayout != nil { kartSite(track) } else if gp || track.venue == .saltpan || (track.worldCircuit != nil && !indoor) { raceScenery(site) } else if p1, let pit = groove.pitLane { hindmarshFloor(site,pit:pit,reversed:track.isReversed) } else if indoor { indoorSlab(groove) } else { park(site) }
-        let rural = track.worldCircuit == .portElliot || track.worldCircuit == .nuriootpa || track.kartLayout != nil
+        if site.hasCoastalSurvey, let frame = site.siteFrame, let pit = groove.pitLane { portElliotSite(frame,pit:pit,track:site) } else if track.usesSitePlan { kartSite(track) } else if gp || track.venue == .saltpan || (track.worldCircuit != nil && !indoor) { raceScenery(site) } else if p1, let pit = groove.pitLane { hindmarshFloor(site,pit:pit,reversed:track.isReversed) } else if indoor { indoorSlab(groove) } else { park(site) }
+        let rural = track.hasCoastalSurvey || track.worldCircuit == .nuriootpa || track.usesSitePlan
         if rural { ruralBackdrop(track) }
-        if track.kartLayout != nil { brakingBoards(track,groove.pitLane) }
+        if track.usesSitePlan { brakingBoards(track,groove.pitLane) }
         let venue = VenueScenery(track.worldCircuit)
         let canberra = track.worldCircuit == .powerKart
-        let asphalt = canberra ? rgb(0xa09c93) : track.worldCircuit == .portElliot ? rgb(0x696967) : p1 ? Hindmarsh.concrete : track.venue == .fortWayne ? rgb(0x85817e) : track.venue == .auscarts ? rgb(0x48474a) : indoor ? rgb(0x444658) : rgb(0x595c64)
+        let asphalt = track.scenery?.finish.map { rgb($0.road) } ?? (canberra ? rgb(0xa09c93) : track.hasCoastalSurvey ? rgb(0x696967) : p1 ? Hindmarsh.concrete : track.venue == .fortWayne ? rgb(0x85817e) : track.venue == .auscarts ? rgb(0x48474a) : indoor ? rgb(0x444658) : rgb(0x595c64))
         let house = indoor ? IndoorVenue.Style(track) : nil
         for i in track.road.indices {
             let a = track.road[i], b = track.road[(i+1)%track.count]
@@ -130,7 +130,7 @@ extension Mesh {
                     rakedBed(track,i,side,turn)
                     continue
                 }
-                if track.worldCircuit == .portElliot {
+                if track.hasCoastalSurvey {
                     if track.hasKerb(at:track.station(i),side:side) {
                         let paint = (i/2).isMultiple(of:2) ? rgb(0x68899e) : rgb(0xd7d8ca)
                         ripple(track,i,side,paint)
@@ -147,7 +147,7 @@ extension Mesh {
                                 height:0.235,depth:0.065,face:rubber,foot:graphite)
                     continue
                 }
-                if track.kartLayout != nil {
+                if track.usesSitePlan {
                     kartSiteEdge(track,i,side)
                     continue
                 }
@@ -324,7 +324,7 @@ extension Mesh {
                     quad(tip,corner,corner+d,tip+d,ink)
                 }
             }
-            if lap.track.deckRoute != nil {
+            if lap.track.usesDeck {
                 for k in start..<vertices.count {
                     let p = vertices[k].position
                     let end = k-start >= 2 && k-start <= 4
@@ -450,7 +450,7 @@ extension Mesh {
             // Leave a gap below the lowest banked edge as well as the
             // centreline. Otherwise the flat slab cuts into the inside lane.
             var z: Float = -0.035
-            if lap.track.deckRoute != nil {
+            if lap.track.usesDeck {
                 let t = lap.track
                 z = -0.24
                 for i in t.road.indices {
@@ -489,7 +489,7 @@ extension Mesh {
             rotation = simd_float3x3(simd_quatf(angle:-.pi/2,axis:P(1,0,0)))
             word(String(position+1),P(0,-z-0.004,0),0.34,white)
             rotation = matrix_identity_float3x3
-            if track.deckRoute != nil {
+            if track.usesDeck {
                 for i in from..<vertices.count {
                     let v = vertices[i].position
                     vertices[i].position.z += track.height(at:V(v.x,v.y),station:slot.station)
@@ -503,7 +503,7 @@ extension Mesh {
 extension Mesh {
     func serviceLane(_ pit: CircuitPitLane, track: Circuit) {
         func base(_ p: V) -> Float {
-            guard track.deckRoute != nil else { return 0 }
+            guard track.usesDeck else { return 0 }
             return track.height(at:p,station:pit.gridStation(p,track:track))
         }
         func pavementHeight(_ p: V) -> Float {
@@ -521,7 +521,7 @@ extension Mesh {
                     quad(ground(a.across(l),heightA+lift),ground(a.across(r),heightA+lift),
                          ground(b.across(r),heightB+lift),ground(b.across(l),heightB+lift),color,material)
                 }
-                if track.worldCircuit == .portElliot {
+                if track.hasCoastalSurvey {
                     paint(-width,width,0,rgb(0x696967),1)
                     // On the physical northbound pit route the island is to the right.
                     if pit.contains(a.point) && pit.contains(b.point) {
@@ -531,7 +531,7 @@ extension Mesh {
                     continue
                 }
                 paint(-width,width,0,rgb(0x4c5055),1)
-                if !pit.departure.isEmpty || track.venue == .monarto {
+                if !pit.departure.isEmpty || track.hasClubPaddock {
                     guard pit.contains(a.point), pit.contains(b.point) else { continue }
                     for edge: Float in [-1,1] { paint(edge*width,edge*(width-0.085),0.008,rgb(0xe3e2d8),16) }
                     continue
@@ -540,7 +540,7 @@ extension Mesh {
             }
         }
         // Put boards beyond the edge of the service pavement, facing arriving karts.
-        let mapped = track.venue == .monarto || !pit.departure.isEmpty
+        let mapped = track.hasClubPaddock || !pit.departure.isEmpty
         let indices = pit.path.indices.filter { pit.contains(pit.path[$0].point) }
         let gates = mapped ? [indices.first ?? 0,indices.last ?? pit.path.count-1] :
             [pit.path.count/6, pit.path.count-1-pit.path.count/6]
@@ -584,7 +584,7 @@ extension Mesh {
                 run += d
             }
         }
-        if track.venue == .monarto {
+        if track.hasClubPaddock {
             let route = track.isReversed ? Array(pit.path.reversed()) : pit.path
             var previous: PitSpeedZone?
             for (a,b) in zip(route,route.dropFirst()) {
@@ -606,7 +606,7 @@ extension Mesh {
         for rail in pit.rails {
             for (a,b) in zip(rail,rail.dropFirst()) {
                 let normal = left(normalize(b-a))
-                if track.worldCircuit == .portElliot {
+                if track.hasCoastalSurvey {
                     let lip = normal*0.065
                     quad(ground(a,0.023),ground(b,0.023),ground(b,0.074),ground(a,0.074),rgb(0xbab9ac))
                     quad(ground(a+lip,0.074),ground(b+lip,0.074),ground(b-lip,0.074),ground(a-lip,0.074),rgb(0xd4d2c5))

@@ -8,7 +8,7 @@ extension Mesh {
         let track = run.lap.track
         let station = track.section(run.start+run.length)
         place(station.point,station.forward)
-        if track.deckRoute != nil { origin.z = track.height(at:station.point,station:run.start+run.length) }
+        if track.usesDeck { origin.z = track.height(at:station.point,station:run.start+run.length) }
         let half = track.width/2
         let w = half/12
         for x in -12..<12 {
@@ -26,7 +26,7 @@ extension Mesh {
         }
         let apex = track.section(run.start+run.apex)
         place(apex.across(run.turn.sign*track.barrierOffset(at:run.start+run.apex,side:run.turn.sign)),apex.forward)
-        if track.deckRoute != nil { origin.z = track.height(at:V(origin.x,origin.y),station:run.start+run.apex) }
+        if track.usesDeck { origin.z = track.height(at:V(origin.x,origin.y),station:run.start+run.apex) }
         box(P(0,0,0.96),P(0.08,0.08,0.76),lime)
         box(P(0,0,1.39),P(0.96,0.1,0.43),ink)
         word("EMU KARTS",P(0,-0.056,1.37),0.13,lime)

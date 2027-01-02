@@ -36,7 +36,7 @@ extension Mesh {
     func verge(_ track: Circuit,_ i: Int,_ side: Float) {
         let a = track.road[i], b = track.road[track.index(i+1)]
         let u = track.width(at:track.station(i))/2, v = track.width(at:track.station(i+1))/2
-        let meadow = track.worldCircuit == .portElliot
+        let meadow = track.hasCoastalSurvey
         let color = meadow ? rgb(0x83885c) : rgb(0xa78a67)
         var prev = (ground(a.across(u*side),-0.003),ground(b.across(v*side),-0.003))
         for (x,z): (Float,Float) in [(0.24,-0.012),(0.73,-0.034),(1.65,-0.21)] {
@@ -65,7 +65,7 @@ extension Mesh {
     func ruralBackdrop(_ track: Circuit) {
         place(track.mapCenter)
         let radius = length(track.mapSpan)*0.5
-        let coastal = track.worldCircuit == .portElliot
+        let coastal = track.hasCoastalSurvey
         let park = track.worldCircuit == .nuriootpa
         func noise(_ k: Int) -> Float {
             let a = sinf(Float(k)*132.19+0.5)*836.83

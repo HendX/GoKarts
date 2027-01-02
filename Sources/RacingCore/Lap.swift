@@ -295,7 +295,7 @@ public struct Lap {
             guard track.hasElevation else { return 0 }
             let rise = track.height(at:p[(i+1)%n],station:track.station(i+1))-track.height(at:p[i],station:track.station(i))
             let travel = hypot(planar[i],rise)
-            if track.deckRoute != nil { ds[i] = travel }
+            if track.usesDeck { ds[i] = travel }
             return 9.80665*rise/travel
         }
         var curvature = [Float](), speed = [Float]()
@@ -307,7 +307,7 @@ public struct Lap {
         }
         // Smooth the curvature estimate used for grip and steering.
         let bankAssist: [Float] = p.indices.map { i in
-            guard track.venue == .auscarts || track.deckRoute != nil, abs(curvature[i]) > 0.0001 else { return 0 }
+            guard track.venue == .auscarts || track.usesDeck, abs(curvature[i]) > 0.0001 else { return 0 }
             let tangent = planarUnit(p[track.index(i+1)]-p[track.index(i-1)])
             return -9.80665*dot(track.gradient(at:p[i],station:track.station(i)),left(tangent))*(curvature[i] < 0 ? -1 : 1)
         }

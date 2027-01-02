@@ -183,7 +183,7 @@ extension IndoorVenue {
 
     func railHardware(_ t: Circuit) {
         let m = mesh
-        let deck = t.deckRoute != nil
+        let deck = t.usesDeck
         let h = t.indoorRailHeight
         let depth: Float = p1 ? 0.45 : deck ? 0.28 : t.flatRailDepth
         let period = p1 || deck ? 3 : Int(round(1.55/t.step))

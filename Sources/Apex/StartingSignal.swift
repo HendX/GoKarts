@@ -48,7 +48,7 @@ struct GridBoard {
     /// and pit access. Keep the historic Port Elliot scenery unchanged.
     init?(_ lap: Lap) {
         let t = lap.track
-        guard t.kartLayout != nil || t.worldCircuit == .nuriootpa || t.worldCircuit == .pooraka else { return nil }
+        guard t.usesSitePlan || t.worldCircuit == .nuriootpa || t.worldCircuit == .pooraka else { return nil }
         let line = t.section(0), pit = lap.pitLane
         let mapped = t.worldCircuit == .nuriootpa
         let walls = mapped ? t.siteFrame.map { frame in

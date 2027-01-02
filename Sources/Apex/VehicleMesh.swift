@@ -5,7 +5,7 @@ import simd
 enum WheelProtection {
     case open, integrated
     static func fitment(for vehicle: Vehicle, at track: Circuit) -> Self {
-        vehicle == .electric && track.venue == .hindmarsh ? .integrated : .open
+        vehicle == .electric && track.hasChargingHall ? .integrated : .open
     }
 }
 

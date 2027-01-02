@@ -51,9 +51,9 @@ extension Mesh {
     /// Nested sample intervals share one grid. Coarse cells never terminate
     /// mid-edge. Keep the near site's original vertex pitch and offsets.
     func districtGround(_ track: Circuit, tint: P, recess: Float) -> Bool {
-        let coast = track.worldCircuit == .portElliot
+        let coast = track.hasCoastalSurvey
         let park = track.worldCircuit == .nuriootpa
-        guard coast || park || track.venue == .monarto, let frame = track.siteFrame else { return false }
+        guard coast || park || track.hasClubPaddock, let frame = track.siteFrame else { return false }
         let local = track.scenery?.neighbourhood
         let source = track.scenery?.district ?? (coast ? District.port : park ? District.park : District.monarto)
         guard let field = source, District.extends(coast ? track.venueTerrain : track.terrain,with:field) else { return false }

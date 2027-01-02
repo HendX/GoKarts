@@ -56,9 +56,9 @@ struct TrackTimingScreen {
     let overhead: Bool
 
     init?(track: Circuit) {
-        guard track.grandPrix == nil, track.venue != .monarto,
-              track.venue != .fortWayne, track.worldCircuit != .portElliot, track.worldCircuit?.kart != .two else { return nil }
-        overhead = track.venue == .hindmarsh
+        guard track.grandPrix == nil, !track.hasClubPaddock,
+              track.venue != .fortWayne, !track.hasCoastalSurvey, track.worldCircuit?.kart != .two else { return nil }
+        overhead = track.hasChargingHall
         if overhead {
             // The onboard shows the display facing the grid straight. Suspend
             // this version downstream so the lap can update while still in view.

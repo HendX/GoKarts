@@ -22,7 +22,7 @@ public struct CarContact {
         let long = vehicle.contactHalfSize.x, wide = vehicle.contactHalfSize.y
         let delta = a.point-b.point
         guard length_squared(delta) < 4*(long*long+wide*wide) else { return nil }
-        if let track, track.deckRoute != nil,
+        if let track, track.usesDeck,
            abs(track.height(at:a.point,station:a.station)-track.height(at:b.point,station:b.station)) > 1.25 { return nil }
         let sideA = left(a.forward), sideB = left(b.forward)
         var normal = sideA, depth = Float.infinity

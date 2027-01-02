@@ -38,19 +38,19 @@ extension Mesh {
         place()
     }
 
-    func multilevelTrack(_ track: Circuit, route: DeckRoute,groove: Lap) {
+    func multilevelTrack(_ track: Circuit, route: DeckRoute?,groove: Lap) {
         indoorSlab(groove)
         let edgePaint = IndoorVenue.Style(track).accent
         if let apron = PitApron(route) { pitApron(apron) }
         // Sample the actual curved ribbon, including the 30 cm fascia.
         // The straight tangent at a crossing misses oblique and parallel runs.
-        let overhead = route.isPowerPlay ? track.road.indices.filter {
+        let overhead = route?.isPowerPlay == true ? track.road.indices.filter {
             track.height(at:track.road[$0].point,station:track.station($0)) > 1.4
         } : []
         let dark = rgb(0x23272e), panel = rgb(0x454951)
         let design = track.scenery?.deck ?? .standard
-        let gravity = route.venue == .wandsworth || route.venue == .stratford
-        let warm = route.isPowerPlay ? rgb(0xcbea38) : route == .driftCity ? rgb(0xd5eb38) : gravity ? rgb(design.fascia) : rgb(0xe13943)
+        let gravity = track.scenery?.deck != nil || route?.venue == .wandsworth || route?.venue == .stratford
+        let warm = route?.isPowerPlay == true ? rgb(0xcbea38) : route == .driftCity ? rgb(0xd5eb38) : gravity ? rgb(design.fascia) : rgb(0xe13943)
         let bridges = track.overpasses.map { s in
             (track.section(s),track.width(at:s)/2,track.height(at:track.section(s).point,station:s))
         }
@@ -62,7 +62,7 @@ extension Mesh {
                 for i in overhead {
                     nearest = min(nearest,distance_squared(xy,track.road[i].point))
                 }
-                let edge = route.width/2+0.30
+                let edge = (route?.width ?? track.width)/2+0.30
                 return clamp((edge+0.8-sqrt(nearest))/1.6)
             }
             var amount: Float = 0
@@ -91,7 +91,7 @@ extension Mesh {
             func strip(_ left: Float,_ right: Float,_ nextLeft: Float,_ nextRight: Float,_ z: Float,_ shade: P,_ material: Float = 0) {
                 quad(end(a,s,left,z),end(a,s,right,z),end(b,t,nextRight,z),end(b,t,nextLeft,z),shade,material)
             }
-            strip(-w,w,-v,v,0,gravity ? rgb(0x44444c) : rgb(0x515156),1)
+            strip(-w,w,-v,v,0,rgb(track.scenery?.finish?.road ?? (gravity ? 0x44444c : 0x515156)),1)
             let first = vertices.count-6
             let da = pathOffset(i), db = pathOffset(j)
             let lanes = [-w-da,w-da,v-db,v-db,-v-db,-w-da]

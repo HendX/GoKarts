@@ -30,7 +30,7 @@ struct CircuitFraming {
     let zoom: Float
 
     init(_ track: Circuit,pit: CircuitPitLane? = nil) {
-        if track.venue == .hindmarsh {
+        if track.hasChargingHall {
             forward = normalize(ground(Hindmarsh.mapUp)*119-up*74)
             sky = up
             zoom = 3.8
@@ -50,9 +50,9 @@ struct CircuitFraming {
                 high = simd_max(high,local)
             }
         }
-        let lane = pit?.branches.flatMap { $0 } ?? (track.venue == .hindmarsh ? Hindmarsh.pits : [])
+        let lane = pit?.branches.flatMap { $0 } ?? (track.hasChargingHall ? Hindmarsh.pits : [])
         for section in lane {
-            let station = track.deckRoute == nil ? 0 : pit?.gridStation(section.point,track:track) ?? 0
+            let station = !track.usesDeck ? 0 : pit?.gridStation(section.point,track:track) ?? 0
             for side: Float in [-1,1] {
                 let edge = section.across(side*((pit?.halfWidth ?? HindmarshPitLane.halfWidth)+0.5))
                 let p = ground(edge,track.height(at:edge,station:station))
@@ -139,7 +139,7 @@ struct Frame {
             target = p+heading*(car ? 5.2 : 4.2)+up*0.15
             zoom = 1.82
         case .balance:
-            if vehicle == .electric && track.venue == .hindmarsh {
+            if vehicle == .electric && track.hasChargingHall {
                 // See the helmet and shoulders past the rental's rear number plate.
                 pos = p - f*1.78 + rightward*1.20 + up*1.72
             } else {
@@ -179,7 +179,7 @@ struct Frame {
         let dir = normalize(target-pos), r = normalize(cross(dir,sky))
         eye = Q(pos,zoom)
         right = Q(r,aspect)
-        above = Q(cross(r,dir),track.venue == .hindmarsh ? 2 : track.venue.isIndoor ? 1 : 0)
+        above = Q(cross(r,dir),track.hasChargingHall ? 2 : track.venue.isIndoor ? 1 : 0)
         ahead = Q(dir,camera == .map ? 1 : 0)
     }
 }
@@ -374,7 +374,7 @@ final class Mesh {
 
 extension Mesh {
     func followGround(_ track: Circuit) {
-        guard track.deckRoute == nil, track.hasElevation else { return }
+        guard !track.usesDeck, track.hasElevation else { return }
         for i in vertices.indices {
             let p = vertices[i].position
             vertices[i].position.z += track.height(at:V(p.x,p.y))

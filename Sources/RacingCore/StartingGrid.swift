@@ -9,9 +9,9 @@ public struct GridBox: Codable, Equatable, Sendable {
 extension Circuit {
     public func gridBox(_ position: Int) -> GridBox {
         precondition(position >= 0)
-        if let installation, position < 8 {
+        if let installation {
             let grid = isReversed || anticlockwise ? installation.data.reverseGrid : installation.frame.grid
-            return grid[position]
+            if grid.indices.contains(position) { return grid[position] }
         }
         let singleSeater = grandPrix != nil
         let length: Float = singleSeater ? 4.9 : 2.18

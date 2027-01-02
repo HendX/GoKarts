@@ -15,13 +15,13 @@ struct TrackBackdrop: View {
     private func backdrop(_ course: Course) -> Scene {
         let lap = course.lap
         let turn = lap.track.corners.first { $0.radius > lap.track.width } ?? lap.track.corners[0]
-        let atGrid = lap.track.venue.isIndoor && lap.track.deckRoute == nil || VenueScenery(lap.track.worldCircuit) != nil || lap.track.worldCircuit == .portElliot
+        let atGrid = lap.track.venue.isIndoor && !lap.track.usesDeck || VenueScenery(lap.track.worldCircuit) != nil || lap.track.hasCoastalSurvey
         var station: Float = atGrid ? 0 : turn.apex
         // Use the ground-level approach, never the deck above the same XY.
         if let entrance = lap.track.rentalEntrance {
             station = entrance.station
         }
-        var scene = Scene(course:course,pose:lap.pose(at:station),camera:lap.track.deckRoute == nil || lap.track.deckRoute == .driftCity || lap.track.deckRoute?.isPowerPlay == true ? .chase : .high,guide:false,compare:false,motion:Motion())
+        var scene = Scene(course:course,pose:lap.pose(at:station),camera:!lap.track.usesDeck || lap.track.deckRoute == .driftCity || lap.track.deckRoute?.isPowerPlay == true ? .chase : .high,guide:false,compare:false,motion:Motion())
         scene.circuitPreview = true
         scene.nightLighting = s.nightLighting
         if let identity = s.identity { scene.wear(identity) }

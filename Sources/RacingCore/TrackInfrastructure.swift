@@ -44,9 +44,11 @@ extension TrackDocument {
     }
 
     func checkInfrastructure(_ layout: Layout, _ ribbon: Ribbon) throws {
+        // The renderer paints two extra boxes behind the eight race slots.
+        let places = schemaVersion == 5 ? 10 : 8
         guard let site, let data = layout.infrastructure,
               (data.rotated != nil) == ribbon.rotateReverseFrame, ribbon.reversible,
-              data.reverseGrid.count == 8, data.kerbWidth >= 0, data.kerbWidth <= 3,
+              data.reverseGrid.count == places, data.kerbWidth >= 0, data.kerbWidth <= 3,
               data.wallOffset > 0, data.rippleLift > 0,
               site.roads.count <= 128, site.roads.allSatisfy({ $0.count >= 2 }),
               (ribbon.environment == "Outdoor") == (site.ground != nil),
@@ -65,7 +67,7 @@ extension TrackDocument {
         }
         for frame in [data.forward,data.rotated].compactMap({ $0 }) {
             let p = frame.pit, loop = p.loop != nil
-            guard mask(frame.kerbs), mask(frame.faces), frame.grid.count == 8,
+            guard mask(frame.kerbs), mask(frame.faces), frame.grid.count == places,
                   frame.grid.allSatisfy(validBox), p.accessGrid.map(valid) ?? true,
                   frame.overpasses.isEmpty == ribbon.deck.isEmpty,
                   frame.span.x > 0, frame.span.y > 0, frame.scale > 0,
@@ -82,14 +84,15 @@ extension TrackDocument {
         }
     }
 
-    /// Internal migration gate. The adapter supplies existing render and
-    /// session categories, never an existing circuit or a geometry factory.
-    func comparisonCircuit(layout id: String, reverse: Bool, context: CircuitID) throws -> Circuit {
-        if case .gp = context { throw Issue("Unsupported circuit category") }
+    /// Earlier physical profiles require a catalogue identity. Refuse it on
+    /// standalone comparisons so missing components cannot use its defaults.
+    func comparisonCircuit(layout id: String, reverse: Bool, context: CircuitID? = nil) throws -> Circuit {
+        guard (schemaVersion == 5) == (context == nil) else { throw Issue("Invalid comparison context") }
+        if case .gp? = context { throw Issue("Unsupported circuit category") }
         let road = try compileRoad(layout:id,reverse:reverse)
         guard let layout = layouts.first(where: { $0.id == id }), let ribbon = layout.ribbon,
               let data = layout.infrastructure, let site else { throw Issue("Missing physical definition") }
-        return Circuit(road:road,width:layout.width,ribbon:ribbon,site:site,data:data,layoutID:id,rules:layout.session,reverse:reverse,context:context)
+        return Circuit(road:road,width:layout.width,ribbon:ribbon,site:site,data:data,layoutID:id,layoutName:layout.name,rules:layout.session,reverse:reverse,context:context)
     }
 }
 
@@ -98,6 +101,7 @@ extension TrackDocument {
 struct TrackInstallation {
     let site: TrackDocument.Site
     let layoutID: String
+    let layoutName: String
     let rules: TrackDocument.SessionRules?
     let data: TrackDocument.Infrastructure
     let frame: TrackDocument.Frame

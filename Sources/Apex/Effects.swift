@@ -253,7 +253,7 @@ extension ImpactSound {
         pan = clamp(drive.impactPan,-1,1)
         glance = drive.impactTangent / max(0.1,v+drive.impactTangent)
         if drive.impactWasKart { surface = .kart }
-        else if track.venue == .hindmarsh && track.worldCircuit == nil {
+        else if track.hasChargingHall && track.worldCircuit == nil {
             let point = track.section(drive.impactStation).point
             surface = Hindmarsh.hasBlock(point,side:track.isReversed ? -drive.impactSide : drive.impactSide) ? .plastic : .tyres
         }

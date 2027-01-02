@@ -43,7 +43,7 @@ struct TrackEdges {
             for side: Float in [-1,1] where track.hasBarrier(index:i,side:side) {
                 let a = track.barrierPoint(index:i,side:side), b = track.barrierPoint(index:j,side:side)
                 if pitLane?.opensFace(a,b,track:track,station:track.station(i)) == true { continue }
-                let z = track.deckRoute == nil ? 0 : track.height(at:a,station:track.station(i))
+                let z = !track.usesDeck ? 0 : track.height(at:a,station:track.station(i))
                 guard let segment = Segment(a,b,elevation:z) else { continue }
                 // Covers a Formula car footprint and one 120 Hz integration step.
                 Self.cells(a,b,padding:4) { walls[$0,default:[]].append(segment) }
@@ -64,7 +64,7 @@ struct TrackEdges {
         let tyreWalls = track.worldCircuit == .nuriootpa ? track.siteFrame.map { frame in RobinsonPark.tyreWalls.map { $0.map(frame.point) } } ?? [] : []
         for rail in (pitLane?.rails ?? []) + tyreWalls {
             for (a,b) in zip(rail,rail.dropFirst()) {
-                let height = track.deckRoute == nil ? 0 : track.height(at:a,station:pitLane?.gridStation(a,track:track) ?? 0)
+                let height = !track.usesDeck ? 0 : track.height(at:a,station:pitLane?.gridStation(a,track:track) ?? 0)
                 guard let segment = Segment(a,b,elevation:height) else { continue }
                 Self.cells(a,b,padding:4) { walls[$0,default:[]].append(segment) }
             }
@@ -78,9 +78,9 @@ struct TrackEdges {
                 }
             }
         }
-        if let site = track.siteFrame, let layout = track.kartLayout {
-            let lane = track.installation?.site.serviceRoad ?? layout.pitRoad
-            let width = track.installation?.frame.pit.width ?? layout.pitHalfWidth
+        if let site = track.siteFrame, track.usesSitePlan,
+           let lane = track.installation?.site.serviceRoad ?? track.kartLayout?.pitRoad,
+           let width = track.installation?.frame.pit.width ?? track.kartLayout?.pitHalfWidth {
             let roads = track.venueRoads.map { ($0,track.width*0.49) } + [(lane,width)]
             for (road,width) in roads {
                 for (p,q) in zip(road,road.dropFirst()) {

@@ -64,7 +64,7 @@ extension Venue {
 }
 
 extension Circuit {
-    public var hasElevation: Bool { deckRoute != nil || terrain != nil || venueTerrain != nil || venue == .auscarts }
+    public var hasElevation: Bool { usesDeck || terrain != nil || venueTerrain != nil || venue == .auscarts }
     // Auscarts describes its first hairpin as cambered. Approximate a smooth
     // dished corner. The centre and scale follow the tangent plan above.
     func melbourneHeight(_ point: V) -> Float {
@@ -78,7 +78,7 @@ extension Circuit {
     var sprintFinalDriveScale: Float { Float(sprintRearTeeth)/72 }
     var stockSprintRatio: Float {
         // IWT Kartsport's Monarto TaG Rotax baseline is 12/79 for light and heavy.
-        if venue == .monarto { return 79.0/72.0 }
+        if hasClubPaddock { return 79.0/72.0 }
         return 1+(6*clamp((1000-length)/550)).rounded()/72
     }
 

@@ -672,7 +672,7 @@
           "items": {
             "$ref": "#/$defs/box"
           },
-          "maxItems": 8
+          "maxItems": 10
         },
         "pit": {
           "$ref": "#/$defs/pit"
@@ -721,7 +721,7 @@
           "items": {
             "$ref": "#/$defs/box"
           },
-          "maxItems": 8
+          "maxItems": 10
         },
         "reverseFaces": {
           "type": "array",
@@ -1240,6 +1240,9 @@
         },
         "neighbourhood": {
           "$ref": "#/$defs/neighbourhood"
+        },
+        "finish": {
+          "$ref": "#/$defs/finish"
         }
       },
       "required": []
@@ -1405,6 +1408,104 @@
         "infrastructure",
         "session"
       ]
+    },
+    "hallFinish": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "paint": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "accent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "wall": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "steelwork": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "prints": {
+          "type": "array",
+          "minItems": 7,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "mural": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "rails": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "maxItems": 4
+          },
+          "maxItems": 4
+        },
+        "baffles": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label",
+        "paint",
+        "accent",
+        "wall",
+        "steelwork",
+        "seed",
+        "prints",
+        "rails",
+        "baffles"
+      ]
+    },
+    "finish": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "road": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "hall": {
+          "$ref": "#/$defs/hallFinish"
+        }
+      },
+      "required": [
+        "road"
+      ]
     }
   },
   "oneOf": [
@@ -1476,7 +1577,39 @@
           "minItems": 1,
           "maxItems": 8,
           "items": {
-            "$ref": "#/$defs/physical"
+            "allOf": [
+              {
+                "$ref": "#/$defs/physical"
+              },
+              {
+                "properties": {
+                  "infrastructure": {
+                    "properties": {
+                      "forward": {
+                        "properties": {
+                          "grid": {
+                            "minItems": 8,
+                            "maxItems": 8
+                          }
+                        }
+                      },
+                      "rotated": {
+                        "properties": {
+                          "grid": {
+                            "minItems": 8,
+                            "maxItems": 8
+                          }
+                        }
+                      },
+                      "reverseGrid": {
+                        "minItems": 8,
+                        "maxItems": 8
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "site": {
@@ -1507,13 +1640,122 @@
           "minItems": 1,
           "maxItems": 8,
           "items": {
-            "$ref": "#/$defs/venueLayout"
+            "allOf": [
+              {
+                "$ref": "#/$defs/venueLayout"
+              },
+              {
+                "properties": {
+                  "infrastructure": {
+                    "properties": {
+                      "forward": {
+                        "properties": {
+                          "grid": {
+                            "minItems": 8,
+                            "maxItems": 8
+                          }
+                        }
+                      },
+                      "rotated": {
+                        "properties": {
+                          "grid": {
+                            "minItems": 8,
+                            "maxItems": 8
+                          }
+                        }
+                      },
+                      "reverseGrid": {
+                        "minItems": 8,
+                        "maxItems": 8
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "site": {
           "required": [
             "scenery"
-          ]
+          ],
+          "properties": {
+            "scenery": {
+              "not": {
+                "required": [
+                  "finish"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "site"
+      ]
+    },
+    {
+      "properties": {
+        "schemaVersion": {
+          "const": 5
+        },
+        "profile": {
+          "const": "scene.v5"
+        },
+        "provenance": {
+          "const": "legacy-model"
+        },
+        "layouts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/venueLayout"
+              },
+              {
+                "properties": {
+                  "infrastructure": {
+                    "properties": {
+                      "forward": {
+                        "properties": {
+                          "grid": {
+                            "minItems": 10,
+                            "maxItems": 10
+                          }
+                        }
+                      },
+                      "rotated": {
+                        "properties": {
+                          "grid": {
+                            "minItems": 10,
+                            "maxItems": 10
+                          }
+                        }
+                      },
+                      "reverseGrid": {
+                        "minItems": 10,
+                        "maxItems": 10
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "site": {
+          "required": [
+            "scenery"
+          ],
+          "properties": {
+            "scenery": {
+              "required": [
+                "finish"
+              ]
+            }
+          }
         }
       },
       "required": [

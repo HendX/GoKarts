@@ -218,7 +218,7 @@ public struct Drive {
               metres >= 0, metres <= min(36,track.length/4) else { return false }
         let station = wrap(pose.station-metres,track.length)
         let road = track.section(station)
-        let h = track.deckRoute == nil ? 0 : track.height(at:road.point,station:station)
+        let h = !track.usesDeck ? 0 : track.height(at:road.point,station:station)
         guard lap.edges.hit(from:road.point,to:road.point,before:road.forward,after:road.forward,
                             radius:0.75,halfLength:1.12,elevation:h) == nil else { return false }
         invalidateSector()
@@ -261,7 +261,7 @@ public struct Drive {
 
     public var velocity: V { travelDirection*pose.speed }
 
-    private var wallElevation: Float { lap.track.deckRoute == nil ? 0 : lap.track.height(at:pose.point,station:pose.station) }
+    private var wallElevation: Float { !lap.track.usesDeck ? 0 : lap.track.height(at:pose.point,station:pose.station) }
 
     public mutating func carContact(displacement: V, impulse: V, closing: Float, angularImpulse: Float = 0) {
         let from = pose.point
@@ -468,7 +468,7 @@ public struct Drive {
                     return (response.rise,loose,mu*track.surface.grooveGrip(outside:offLine))
                 }
                 let painted = edge > 0 && track.hasKerb(at:station,side:sideOfRoad)
-                let shoulder = track.kartLayout == nil || painted ? track.kerbWidth : 0
+                let shoulder = !track.usesSitePlan || painted ? track.kerbWidth : 0
                 var loose = !track.venue.isIndoor && track.grandPrix?.isStreet != true ? clamp((edge-shoulder)/0.36) : 0
                 if loose > 0 && lap.edges.onPavement(point) { loose = 0 }
                 let paint = painted ? clamp(edge/0.18)*clamp((track.kerbWidth+0.12-edge)/0.12) : 0
@@ -525,7 +525,7 @@ public struct Drive {
         let responseRate: Float = target == 0 || motion.torsoShift*target < 0 ? 14 : 9
         motion.torsoShift = lerp(motion.torsoShift,target,blend(responseRate))
         let axle = motion.axleEffect(vehicle,posture)
-        let looseResistance = track.kartLayout == nil ? min(3,v*0.24) : min(7.5,0.34*v+0.008*v*v)
+        let looseResistance = !track.usesSitePlan ? min(3,v*0.24) : min(7.5,0.34*v+0.008*v*v)
         let previousYaw = yawRate, beta = sideslip
         let baseline = formula?.setup.tyre ?? 1
         let update: (speed: Float,course: Float,lateral: Float)
@@ -580,7 +580,7 @@ public struct Drive {
         pose.forward = unit(angle)
         travelDirection = unit(direction+courseChange)
         let distance = (pose.speed+v)*0.5*dt
-        let horizontal = track.deckRoute == nil ? distance : distance/sqrt(1+grade*grade)
+        let horizontal = !track.usesDeck ? distance : distance/sqrt(1+grade*grade)
         pose.point += unit(direction+courseChange*0.5)*horizontal
         motion.wheelTravel += dot(travelDirection,pose.forward) < 0 ? -distance : distance
 
@@ -635,7 +635,7 @@ public struct Drive {
             let closing = max(0,dot(before,outward)+spin*arm)
             let slip = dot(before,wall)+spin*tangentArm
             let material: BarrierResponse
-            if track.venue == .hindmarsh && track.worldCircuit == nil {
+            if track.hasChargingHall && track.worldCircuit == nil {
                 material = BarrierResponse.hindmarshBlock(section.point,side:track.isReversed ? -side : side) ? .plastic : .tyres
             } else {
                 material = .modular

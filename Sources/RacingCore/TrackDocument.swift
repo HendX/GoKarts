@@ -73,7 +73,9 @@ public struct TrackDocument: Codable, Equatable, Sendable {
 
     func validate() throws {
         let draft = schemaVersion == 1 && profile == "indoor.fillet.v1" && provenance == "fictional"
-        let features = schemaVersion == 4 && profile == "venue.v4"
+        let standalone = schemaVersion == 5 && profile == "scene.v5"
+        let features = standalone || (schemaVersion == 4 && profile == "venue.v4")
+        guard standalone == (site?.scenery?.finish != nil) else { throw Issue("Incompatible scene profile") }
         let physical = features || (schemaVersion == 3 && profile == "infrastructure.v3")
         guard features == (site?.scenery != nil), layouts.allSatisfy({ ($0.session != nil) == features })
         else { throw Issue("Incompatible scenery or session version") }
@@ -108,6 +110,7 @@ public struct TrackDocument: Codable, Equatable, Sendable {
                     guard (scenery.paddock != nil) == ribbon.rotateReverseFrame,
                           (scenery.neighbourhood != nil) == (ribbon.environment == "Outdoor" && !ribbon.rotateReverseFrame)
                     else { throw Issue("Missing or incompatible neighbourhood") }
+                    if standalone { try checkFinish(scenery,ribbon) }
                     try checkFeatures(scenery,rules,ribbon)
                 }
             } else {

@@ -116,7 +116,7 @@ extension Mesh {
             }) { continue }
             let face = normalize(outside+p.forward*0.35)
             place(pos,face)
-            if track.deckRoute != nil { origin.z = track.height(at:pos,station:c.apex) }
+            if track.usesDeck { origin.z = track.height(at:pos,station:c.apex) }
             box(P(0,0,0.64),P(0.085,0.1,1.28),steel)
             box(P(0,0,1.12),P(1.58,0.12,0.78),ink)
             // Recessed smoked face, a folded lip and two retaining clips.

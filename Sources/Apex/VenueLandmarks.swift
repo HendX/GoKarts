@@ -40,13 +40,14 @@ extension IndoorVenue {
         let high = t == .warrington
         let z: Float = high ? 8.55 : 4.96
         let accent = style.accent
-        if t == .wandsworth || t == .stratford {
+        let curved = site.scenery?.finish?.hall?.baffles ?? (t == .stratford)
+        if t == .wandsworth || curved {
             // Folded coloured baffles. The two halls have different profiles.
             for i in 0..<7 {
                 let u = Float(i)/7, x = w*(u-0.476)
-                let h: Float = t == .stratford ? 1.44+0.68*sin(u*3.14) : 1.25+u*1.13
+                let h: Float = curved ? 1.44+0.68*sin(u*3.14) : 1.25+u*1.13
                 let a = P(x,-0.18,z-h/2)
-                let tilt: Float = t == .stratford ? -0.32 : 0.46
+                let tilt: Float = curved ? -0.32 : 0.46
                 let b = a+P(tilt,0,h)
                 let lip = P(w*0.061,-0.25,0), right = across*w*0.095
                 m.quad(a,a+lip,b+lip,b,style.paint,18)
@@ -105,7 +106,7 @@ extension IndoorVenue {
     func bridgeBanner(_ track: Circuit) {
         // A suspended marker at the midpoint of the longest unobstructed
         // straight on the upper level. Keep all supports off the road deck.
-        guard track.deckRoute != nil else { return }
+        guard track.usesDeck else { return }
         var best: Float = 0, station: Float = 0
         for i in track.corners.indices {
             let end = track.corners[i].end

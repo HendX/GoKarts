@@ -222,17 +222,17 @@ extension Circuit {
             let fromEnds = max(corners[0].start-s,s-corners.last!.end)
             return width+clamp(fromEnds/5)
         }
-        return deckRoute == nil ? width : deckSample(at:station).width
+        return !usesDeck ? width : deckSample(at:station).width
     }
     public func height(at p: V, station s: Float) -> Float {
-        guard deckRoute != nil else { return height(at:p) }
+        guard usesDeck else { return height(at:p) }
         let q = section(s), offset = p-q.point
         let along = dot(offset,q.forward)
         let data = deckSample(at:s+along)
         return data.z + dot(offset,left(q.forward))*data.bank
     }
     public func gradient(at p: V, station s: Float) -> V {
-        guard deckRoute != nil else { return gradient(at:p) }
+        guard usesDeck else { return gradient(at:p) }
         let q = section(s), offset = dot(p-q.point,left(q.forward))
         let a = deckSample(at:s-0.5), b = deckSample(at:s+0.5)
         return q.forward*(b.z-a.z+(b.bank-a.bank)*offset)+left(q.forward)*((a.bank+b.bank)*0.5)

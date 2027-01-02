@@ -123,7 +123,7 @@ public struct CircuitPitLane {
                     }
                     let alignment = min(dot(before.forward,section.forward),dot(after.forward,section.forward))
                     let gridBias = min(10,abs(forward.delta(s,0))*0.08)
-                    let height = forward.deckRoute == nil ? 0 : max(abs(forward.height(at:before.point,station:s-span/2)),abs(forward.height(at:after.point,station:s+span/2)))
+                    let height = !forward.usesDeck ? 0 : max(abs(forward.height(at:before.point,station:s-span/2)),abs(forward.height(at:after.point,station:s+span/2)))
                     let normal = left(section.forward)
                     let inside = dot(after.forward-before.forward,normal)*sign
                     let score = alignment*85+min(18,clearance)-gridBias-height*12-max(0,inside)*35
@@ -224,7 +224,7 @@ public struct CircuitPitLane {
         return sharesLevel(midpoint,track:track,station:station)
     }
     func sharesLevel(_ p: V, track: Circuit, station: Float) -> Bool {
-        guard track.deckRoute != nil else { return true }
+        guard track.usesDeck else { return true }
         return abs(track.delta(station,gridStation(p,track:track))) < 10
     }
     public func contains(_ p: V) -> Bool {

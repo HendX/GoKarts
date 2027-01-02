@@ -636,7 +636,7 @@ struct SprintRace {
             let target = lap.pose(at:car.pose.station+max(1,car.speed*(formula ? 0.45 : 0.22)))
             let targetSpeed = formula ? min(target.speed,lap.pose(at:car.pose.station).speed) : target.speed
             let track = lap.track
-            let linked = track.venue == .indoor && track.worldCircuit == nil
+            let linked = track.isDockHall
             let preview: Float = difficulty != .pro ? 0.30 : linked ? 0.33 : track.proPreview
             let look = formula ? clamp(car.speed*0.37,4.8,28) : clamp(car.speed*preview,2.6,6)
             let aimStation = car.pose.station+look
@@ -886,7 +886,7 @@ struct MapRelief {
     }
     let bands: [Band]
     init?(_ track: Circuit) {
-        guard track.deckRoute != nil || track.venueTerrain != nil else { return nil }
+        guard track.usesDeck || track.venueTerrain != nil else { return nil }
         let heights = (0..<Self.count).map { i -> Float in
             let s = track.length * Float(i) / Float(Self.count)
             return track.height(at:track.section(s).point,station:s)

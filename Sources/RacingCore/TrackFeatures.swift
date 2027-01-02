@@ -8,6 +8,36 @@ extension TrackDocument {
         public var neighbourhood: Neighbourhood?
         public var charging: Charging?
         public var deck: Deck?
+        public var finish: Finish?
+    }
+
+    /// RGB values use the same sRGB byte order as Mesh.rgb. A print refers
+    /// to all four adjacent slices of one mural, never to a loose file.
+    public struct Finish: Codable, Equatable, Sendable {
+        public var road: Int
+        public var hall: Hall?
+    }
+
+    public struct Hall: Codable, Equatable, Sendable {
+        public let label: String
+        public let paint, accent, wall, steelwork, seed: Int
+        public let prints: [Int]
+        public let mural: Int?
+        public let rails: [SIMD4<Float>]
+        public let baffles: Bool
+    }
+
+    func checkFinish(_ scene: Scenery, _ ribbon: Ribbon) throws {
+        guard let finish = scene.finish, (0...0xffffff).contains(finish.road),
+              (finish.hall != nil) == (ribbon.environment == "Indoor") else { throw Issue("Missing or invalid scene finish") }
+        if let h = finish.hall {
+            let designs = h.prints + [h.mural].compactMap { $0 }
+            guard !h.label.isEmpty, h.label.utf8.count <= 48, (0...65535).contains(h.seed),
+                  [h.paint,h.accent,h.wall,h.steelwork].allSatisfy({ (0...0xffffff).contains($0) }),
+                  h.rails.count == 4, h.rails.allSatisfy({ v in (0..<4).allSatisfy { (0...1).contains(v[$0]) } }),
+                  (h.mural != nil) == (scene.charging != nil),
+                  designs.count == 8, Set(designs) == Set(0..<8) else { throw Issue("Invalid hall palette or print IDs") }
+        }
     }
 
     public struct Shed: Codable, Equatable, Sendable {
@@ -144,6 +174,15 @@ extension TrackDocument {
 }
 
 extension Circuit {
+    // A document has no legacy venue identity. Branch on the installed
+    // components, including when the renderer reverses the circuit.
+    public var usesDeck: Bool { !deckSamples.isEmpty || deckRoute != nil }
+    public var hasChargingHall: Bool { scenery?.charging != nil || venue == .hindmarsh }
+    public var hasCoastalSurvey: Bool { scenery?.neighbourhood != nil || worldCircuit == .portElliot }
+    public var hasClubPaddock: Bool { scenery?.paddock != nil || venue == .monarto }
+    public var usesSitePlan: Bool { kartLayout != nil || scenery?.paddock != nil }
+    public var isDockHall: Bool { venue == .indoor && worldCircuit == nil && scenery == nil }
+
     public var routeClosures: [SIMD4<Float>]? {
         guard let installation else { return nil }
         return scenery?.paddock?.closures[installation.layoutID]

@@ -9,16 +9,16 @@ struct HallLighting {
     var alongX: Bool { fixtures.w < 0 }
     init(_ track: Circuit) {
         guard track.venue.isIndoor else { return }
-        if track.venue == .hindmarsh {
+        if track.hasChargingHall {
             grid = Q(-39,-20,8,9)
             fixtures = Q(8,6,6.43,0.99)
-        } else if track.venue.reconstruction != nil || track.worldCircuit != nil {
+        } else if track.usesDeck || track.venue.reconstruction != nil || track.worldCircuit != nil {
             let span = track.mapSpan+V(repeating:15)
             let count = simd_max(V(repeating:2),(span/9).rounded(.up))
             let step = span/count, first = track.mapCenter-(span-step)/2
             grid = Q(first.x,first.y,step.x,step.y)
             let high = track.venue == .fortWayne || track.deckRoute == .warrington
-            fixtures = Q(count.x-1,count.y-1,(high ? 12 : 8)-0.87,track.deckRoute == nil ? 1.5 : -1.38)
+            fixtures = Q(count.x-1,count.y-1,(high ? 12 : 8)-0.87,!track.usesDeck ? 1.5 : -1.38)
         } else {
             grid = Q(-56,-10,8,10)
             fixtures = Q(14,7,8.52,2.8)

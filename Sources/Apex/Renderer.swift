@@ -91,7 +91,7 @@ final class Course {
         }
         return mesh
     }()
-    lazy var kartShells = KartShellCache(portElliot:lap.track.worldCircuit == .portElliot)
+    lazy var kartShells = KartShellCache(portElliot:lap.track.hasCoastalSurvey)
     let runningLights = Mesh(), pausedLights = Mesh(), mapEdges = Mesh()
     let secondLine = Mesh(), roof = Mesh(), landscape = Mesh(), line = Mesh(), alternative = Mesh()
     // The driver can move the braking target between runs on the same
@@ -132,10 +132,10 @@ final class Course {
         reference = previewOnly ? lap : Lap(track,versus)
         landscape.buildTrack(track,groove:lap)
         let site = track.isReversed ? track.reversed() : track
-        if venue == .hindmarsh || site.worldCircuit == .pooraka {
+        if track.hasChargingHall || site.worldCircuit == .pooraka {
             floorAssets = IndoorTyres.assets(site,pit:site.worldCircuit == .pooraka ? lap.pitLane : nil)
         }
-        if venue == .hindmarsh {
+        if track.hasChargingHall {
             runningLights.hindmarshSignals(site,running:true)
             pausedLights.hindmarshSignals(site,running:false)
         }
@@ -159,7 +159,7 @@ final class Course {
                 startPanels = board.build(in:landscape,track:track)
             }
         }
-        if track.kartLayout != nil { mapEdges.kartMapEdges(track) }
+        if track.usesSitePlan { mapEdges.kartMapEdges(track) }
         if previewOnly {
             landscape.followGround(track); roof.followGround(track)
             return
@@ -234,44 +234,7 @@ struct Scene {
             // Share the pair with the reflection and pavement passes. Session
             // time stops on pause and stays continuous across the timing line.
             let track = course.lap.track
-            let pair: (Q,Q,Q,Q)
-            switch track.worldCircuit {
-            case .bayswater:
-                pair = (Q(1,0.045,0.32,0),Q(0.72,0.045,1,0),Q(0.02,0.48,1,0),Q(0.04,0.94,0.82,0))
-            case .thomastown:
-                pair = (Q(0.02,0.94,0.86,0),Q(0.035,0.52,1,0),Q(1,0.29,0.035,0),Q(1,0.65,0.09,0))
-            case .ozEkarts:
-                pair = (Q(1,0.31,0.015,0),Q(1,0.66,0.02,0),Q(0.02,0.24,1,0),Q(0.07,0.55,1,0))
-            case .kingston:
-                pair = (Q(1,0.025,0.19,0),Q(1,0.15,0.45,0),Q(0.025,0.65,1,0),Q(0.02,1,0.72,0))
-            case .moorePark, .mooreInfield, .mooreSprint:
-                pair = (Q(0.01,0.36,1,0),Q(0.01,0.99,1,0),Q(0.68,0.01,0.85,0),Q(1,0.045,0.34,0))
-            case .oxley:
-                pair = (Q(1,0.47,0.01,0),Q(1,0.81,0.06,0),Q(0.34,0.03,1,0),Q(0.68,0.09,1,0))
-            case .powerKart:
-                pair = (Q(0.04,1,0.34,0),Q(0.38,1,0.035,0),Q(0.09,0.15,1,0),Q(0.35,0.05,1,0))
-            default:
-                switch track.venue {
-                case .bibraLake:
-                    pair = (Q(0.4,1,0.01,0),Q(0.9,1,0.04,0),Q(0.04,0.2,1,0),Q(0.01,0.55,1,0))
-                case .joondalup:
-                    pair = (Q(0.01,0.86,0.44,0),Q(0.03,1,0.87,0),Q(1,0.48,0.01,0),Q(1,0.78,0.04,0))
-                case .braybrook:
-                    pair = (Q(0.04,0.32,1,0),Q(0.02,0.68,1,0),Q(1,0.25,0.02,0),Q(1,0.58,0.05,0))
-                case .campbellfield:
-                    pair = (Q(1,0.02,0.18,0),Q(1,0.04,0.5,0),Q(0.04,1,0.48,0),Q(0.01,0.88,0.9,0))
-                case .moorabbin:
-                    pair = (Q(0.03,0.81,0.26,0),Q(0.08,1,0.56,0),Q(1,0.58,0.04,0),Q(1,0.94,0.09,0))
-                case .malaga:
-                    pair = (Q(0.42,0.04,1,0),Q(0.76,0.03,1,0),Q(0.38,1,0.04,0),Q(0.79,1,0.03,0))
-                case .hindmarsh:
-                    pair = (Q(0.01,1,0.57,0),Q(0.01,0.65,0.86,0),Q(1,0.22,0.015,0),Q(1,0.48,0.03,0))
-                case .auscarts:
-                    pair = (Q(0.04,0.27,1,0),Q(0.16,0.05,1,0),Q(0.99,0.025,0.38,0),Q(0.91,0.035,0.8,0))
-                default:
-                    pair = (Q(0.62,0.035,1,0),Q(1,0.025,0.64,0),Q(0.008,0.76,1,0),Q(0.01,1,0.6,0))
-                }
-            }
+            let pair = track.railPalette
             let phase = weatherTime*(2*Float.pi/19)
             frame.railLeft = pair.0+(pair.1-pair.0)*(0.5-0.5*cos(phase))
             frame.railRight = pair.2+(pair.3-pair.2)*(0.5-0.5*cos(phase+1.1))
@@ -305,14 +268,14 @@ struct Scene {
             if track.venue.isIndoor {
                 let extent = track.mapSpan*0.5
                 spot = simd_clamp(spot,track.mapCenter-extent,track.mapCenter+extent)
-                if track.venue == .hindmarsh, track.corners.count > 9 {
+                if track.hasChargingHall, track.corners.count > 9 {
                     let bay = track.section(track.corners[9].apex)
                     let lift = bay.across(track.wallOffset+3.4)
                     if distance(spot,lift) < 5 { height = 5.2 }
                 }
             }
             var station = centre.station
-            if track.deckRoute != nil {
+            if track.usesDeck {
                 // Keep the lens in the lane beneath bridges.
                 station = pose.station+6
                 spot = track.section(station).across(inside*track.width(at:station)*0.32)
@@ -347,7 +310,7 @@ struct Scene {
             let right = normalize(cross(axis,up))
             frame.eye = Q(view.eye,1.54); frame.ahead = Q(axis,0)
             frame.right = Q(right,aspect); frame.above = Q(cross(right,axis),frame.above.w)
-        } else if circuitPreview && course.lap.track.deckRoute != nil {
+        } else if circuitPreview && course.lap.track.usesDeck {
             // Look over the perimeter and lift the roof to expose both levels.
             // A camera on the driving line can be underneath another deck.
             let track = course.lap.track, span = max(track.mapSpan.x,track.mapSpan.y)
@@ -509,7 +472,7 @@ struct Scene {
         mesh.vertices.removeAll(keepingCapacity:true)
         mesh.resetTransform()
         let protection = studioProtection ?? WheelProtection.fitment(for:model,at:course.lap.track)
-        let defaultPaint = course.lap.track.worldCircuit == .powerKart ? rgb(0x09ad54) : course.lap.track.worldCircuit == .portElliot && model == .four ? rgb(0xbd5640) : (protection == .integrated ? rgb(0xc92c35) : lime)
+        let defaultPaint = course.lap.track.worldCircuit == .powerKart ? rgb(0x09ad54) : course.lap.track.hasCoastalSurvey && model == .four ? rgb(0xbd5640) : (protection == .integrated ? rgb(0xc92c35) : lime)
         if !lookingBack {
             var displayed = pose
             if showroom { displayed.speed = 0 }
@@ -686,3 +649,48 @@ final class MetalScene: MTKView {
 }
 
 #endif
+
+extension Circuit {
+    var railPalette: (Q,Q,Q,Q) {
+        if let rails = scenery?.finish?.hall?.rails { return (rails[0],rails[1],rails[2],rails[3]) }
+        let pair: (Q,Q,Q,Q)
+        switch worldCircuit {
+        case .bayswater:
+            pair = (Q(1,0.045,0.32,0),Q(0.72,0.045,1,0),Q(0.02,0.48,1,0),Q(0.04,0.94,0.82,0))
+        case .thomastown:
+            pair = (Q(0.02,0.94,0.86,0),Q(0.035,0.52,1,0),Q(1,0.29,0.035,0),Q(1,0.65,0.09,0))
+        case .ozEkarts:
+            pair = (Q(1,0.31,0.015,0),Q(1,0.66,0.02,0),Q(0.02,0.24,1,0),Q(0.07,0.55,1,0))
+        case .kingston:
+            pair = (Q(1,0.025,0.19,0),Q(1,0.15,0.45,0),Q(0.025,0.65,1,0),Q(0.02,1,0.72,0))
+        case .moorePark, .mooreInfield, .mooreSprint:
+            pair = (Q(0.01,0.36,1,0),Q(0.01,0.99,1,0),Q(0.68,0.01,0.85,0),Q(1,0.045,0.34,0))
+        case .oxley:
+            pair = (Q(1,0.47,0.01,0),Q(1,0.81,0.06,0),Q(0.34,0.03,1,0),Q(0.68,0.09,1,0))
+        case .powerKart:
+            pair = (Q(0.04,1,0.34,0),Q(0.38,1,0.035,0),Q(0.09,0.15,1,0),Q(0.35,0.05,1,0))
+        default:
+            switch venue {
+            case .bibraLake:
+                pair = (Q(0.4,1,0.01,0),Q(0.9,1,0.04,0),Q(0.04,0.2,1,0),Q(0.01,0.55,1,0))
+            case .joondalup:
+                pair = (Q(0.01,0.86,0.44,0),Q(0.03,1,0.87,0),Q(1,0.48,0.01,0),Q(1,0.78,0.04,0))
+            case .braybrook:
+                pair = (Q(0.04,0.32,1,0),Q(0.02,0.68,1,0),Q(1,0.25,0.02,0),Q(1,0.58,0.05,0))
+            case .campbellfield:
+                pair = (Q(1,0.02,0.18,0),Q(1,0.04,0.5,0),Q(0.04,1,0.48,0),Q(0.01,0.88,0.9,0))
+            case .moorabbin:
+                pair = (Q(0.03,0.81,0.26,0),Q(0.08,1,0.56,0),Q(1,0.58,0.04,0),Q(1,0.94,0.09,0))
+            case .malaga:
+                pair = (Q(0.42,0.04,1,0),Q(0.76,0.03,1,0),Q(0.38,1,0.04,0),Q(0.79,1,0.03,0))
+            case .hindmarsh:
+                pair = (Q(0.01,1,0.57,0),Q(0.01,0.65,0.86,0),Q(1,0.22,0.015,0),Q(1,0.48,0.03,0))
+            case .auscarts:
+                pair = (Q(0.04,0.27,1,0),Q(0.16,0.05,1,0),Q(0.99,0.025,0.38,0),Q(0.91,0.035,0.8,0))
+            default:
+                pair = (Q(0.62,0.035,1,0),Q(1,0.025,0.64,0),Q(0.008,0.76,1,0),Q(0.01,1,0.6,0))
+            }
+        }
+        return pair
+    }
+}

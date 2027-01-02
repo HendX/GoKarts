@@ -34,7 +34,7 @@ struct SideTraffic {
             let behind = -dot(offset,car.forward)
             guard behind >= -0.2, range > 0.1, range < (rival.number == retain ? 64 : limit),
                   abs(track.delta(car.station,rival.pose.station)) < 9 else { continue }
-            if track.deckRoute != nil && abs(track.height(at:car.point,station:car.station)-track.height(at:rival.pose.point,station:rival.pose.station)) > 1.25 { continue }
+            if track.usesDeck && abs(track.height(at:car.point,station:car.station)-track.height(at:rival.pose.point,station:rival.pose.station)) > 1.25 { continue }
             let angle = clamp(atan2(dot(offset,left(car.forward)),max(0.2,behind-0.65)),-1.45,1.45)
             best = (rival.number,angle)
             if rival.number == retain { break }
@@ -87,7 +87,7 @@ struct SideTraffic {
                            vehicle: Vehicle, track: Circuit) {
         let offset = other.point-car.point
         guard length_squared(offset)<49, abs(track.delta(car.station,other.station))<9 else { return }
-        if track.deckRoute != nil,
+        if track.usesDeck,
            abs(track.height(at:car.point,station:car.station)-track.height(at:other.point,station:other.station)) > 1.25 { return }
         let a = car.forward, b = other.forward, n = left(a), m = left(b)
         let size = vehicle.contactHalfSize

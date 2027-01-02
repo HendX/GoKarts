@@ -129,17 +129,18 @@ public struct Circuit {
     public var venueRoads: [[V]] { installation?.site.roads ?? kartLayout?.siteRoads ?? [] }
 
     init(road compiled: TrackDocument.SampledRoad, width: Float, ribbon: TrackDocument.Ribbon,
-         site: TrackDocument.Site, data: TrackDocument.Infrastructure, layoutID: String, rules: TrackDocument.SessionRules?, reverse: Bool, context: CircuitID) {
+         site: TrackDocument.Site, data: TrackDocument.Infrastructure, layoutID: String, layoutName: String, rules: TrackDocument.SessionRules?, reverse: Bool, context: CircuitID?) {
         anticlockwise = reverse && ribbon.rotateReverseFrame
         isReversed = reverse && !anticlockwise
         let frame = anticlockwise ? data.rotated! : data.forward
-        installation = TrackInstallation(site:site,layoutID:layoutID,rules:rules,data:data,frame:frame,profile:ribbon.cross,
+        installation = TrackInstallation(site:site,layoutID:layoutID,layoutName:layoutName,rules:rules,data:data,frame:frame,profile:ribbon.cross,
                                          surface:KartSurface(rawValue:ribbon.surface)!,grip:ribbon.grip)
-        // These categories still select legacy scenery and race rules. No
-        // constructor, plan lookup, pit generator or terrain bake runs here.
+        // Only older documents have a category. New scenes get an environment
+        // and their own features, with no deck, layout or world lookup.
         grandPrix = nil
-        if case .layout(let layout) = context { kartLayout = layout } else { kartLayout = nil }
+        if case .layout(let layout)? = context { kartLayout = layout } else { kartLayout = nil }
         switch context {
+        case nil: venue = ribbon.environment == "Indoor" ? .indoor : .outdoor
         case .kart(let v): venue = v
         case .layout(let layout): venue = layout.venue
         case .deck(let route): venue = route.venue; deckRoute = route
@@ -153,7 +154,7 @@ public struct Circuit {
         mapSpan = frame.span
         geographicScale = frame.scale
         siteFrame = frame.plan
-        if kartLayout != nil { terrain = site.ground } else { venueTerrain = site.ground }
+        if kartLayout != nil || ribbon.rotateReverseFrame { terrain = site.ground } else { venueTerrain = site.ground }
         road = compiled.sections
         corners = compiled.bends
         deckSamples = compiled.deck.map { DeckSample(z:$0.x,bank:$0.y,width:$0.z) }
@@ -203,6 +204,9 @@ public struct Circuit {
     public let siteFrame: KartSiteFrame?
     public var name: String { forwardName + (isReversed ? " · Reverse" : "") }
     private var forwardName: String {
+        if let installation, installation.site.scenery?.finish != nil {
+            return installation.layoutName + (usesSitePlan ? (anticlockwise ? " · ACW" : " · CW") : "")
+        }
         if let worldCircuit { return worldCircuit.rawValue }
         if let deckRoute { return deckRoute.name }
         if let kartLayout {
@@ -236,7 +240,7 @@ public struct Circuit {
     public static let rippleSpacing: Float = 0.55
     public var kerbWidth: Float {
         if let installation { return installation.data.kerbWidth }
-        return worldCircuit == .mallala || worldCircuit == .kartmania || worldCircuit == .pooraka || worldCircuit?.evanston == true || worldCircuit?.indoor == true || deckRoute != nil || venue == .hindmarsh || venue == .auscarts || venue == .fortWayne ? 0 : 0.57
+        return worldCircuit == .mallala || worldCircuit == .kartmania || worldCircuit == .pooraka || worldCircuit?.evanston == true || worldCircuit?.indoor == true || usesDeck || venue == .hindmarsh || venue == .auscarts || venue == .fortWayne ? 0 : 0.57
     }
     /// Estimated tie-ins on the two straights. The 386 m / 404 m
     /// resurfacing split is published. Its position relative to the
@@ -251,7 +255,7 @@ public struct Circuit {
         if let installation { return installation.data.wallOffset }
         if worldCircuit == .pooraka { return width/2+0.22 }
         if worldCircuit == .kartmania || worldCircuit?.evanston == true { return width/2+0.85 }
-        if kartLayout != nil { return width/2+8 }
+        if usesSitePlan { return width/2+8 }
         if venue.isIndoor && kerbWidth == 0 { return width/2 }
         return width/2 + (venue.isIndoor ? 0.65 : 2.45)
     }
@@ -267,8 +271,8 @@ public struct Circuit {
             let q = holdenLimits[index(isReversed ? -i : i)]
             return (side > 0) != isReversed ? q.x : q.y
         }
-        if deckRoute != nil { return deckSamples[index(i)].width/2 }
-        guard kartLayout != nil else { return wallOffset }
+        if usesDeck { return deckSamples[index(i)].width/2 }
+        guard usesSitePlan else { return wallOffset }
         let a = road[index(i-2)].forward, b = road[index(i+2)].forward
         let curvature = atan2(dot(left(a),b),dot(a,b))/(4*step)
         guard curvature*side > 0.001 else { return wallOffset }
@@ -278,8 +282,8 @@ public struct Circuit {
         road[index(i)].across(side*barrierOffset(index:i,side:side))
     }
     public func barrierOffset(at station: Float, side: Float) -> Float {
-        if deckRoute != nil { return width(at:station)/2 }
-        guard kartLayout != nil || worldCircuit == .ozEkarts else { return wallOffset }
+        if usesDeck { return width(at:station)/2 }
+        guard usesSitePlan || worldCircuit == .ozEkarts else { return wallOffset }
         let u = wrap(station,length)/step, i = Int(u)
         return lerp(barrierOffset(index:i,side:side),barrierOffset(index:i+1,side:side),u-Float(i))
     }

@@ -21,7 +21,7 @@ struct RoadReflection {
         case .asphalt: dry = 0
         }
         let wet = frame.surface.w
-        let visible = camera != .map && camera != .high && track.deckRoute == nil
+        let visible = camera != .map && camera != .high && !track.usesDeck
         finish = Q(visible ? max(dry,0.69*wet) : 0,3.1-2.1*wet,0,0)
     }
 }

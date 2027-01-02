@@ -31,7 +31,7 @@ extension SprintRace {
         // from each local speed limit using the available braking distance.
         // Use more exit throttle on the guide than on a parallel line.
         // Keep the linked Dock bends at guide speed.
-        let dock = track.venue == .indoor && track.worldCircuit == nil
+        let dock = track.isDockHall
         let tight = offsetWalls || track.deckRoute?.isPowerPlay == true
         // On the open indoor profiles, carry an overlap towards the guide
         // within the reserved lane. Keep the existing hairpin policy where

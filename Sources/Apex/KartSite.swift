@@ -30,7 +30,7 @@ extension Mesh {
     }
 
     func kartSite(_ track: Circuit) {
-        guard let site = track.siteFrame, let layout = track.kartLayout else { return }
+        guard let site = track.siteFrame, track.usesSitePlan else { return }
         let bend = track.venue == .theBend
         let soil = bend ? rgb(0xb69b75) : rgb(0x9f8564)
         let earth: Float = -0.1
@@ -67,7 +67,7 @@ extension Mesh {
             }
         }
         for road in track.venueRoads { paved(road,halfWidth:track.width*0.49,color:rgb(0x777574)) }
-        if bend { paved(layout.pitRoad,halfWidth:layout.pitHalfWidth,color:rgb(0x626164)) }
+        if bend, let layout = track.kartLayout { paved(layout.pitRoad,halfWidth:layout.pitHalfWidth,color:rgb(0x626164)) }
 
         func pad(_ x: Float,_ y: Float,_ w: Float,_ h: Float) {
             // Follow the surveyed terrain between the sheds and the lane.
@@ -125,7 +125,7 @@ extension Mesh {
         }
         // Give the driver a visible route choice where alternate sections
         // join. Keep the whole cone row outside the active paved width.
-        let cutoffs = track.routeClosures?.map { (V($0.x,$0.y),V($0.z,$0.w)) } ?? layout.coneRows
+        let cutoffs = track.routeClosures?.map { (V($0.x,$0.y),V($0.z,$0.w)) } ?? track.kartLayout?.coneRows ?? []
         for (p,toward) in cutoffs {
             let pos = site.point(p), forward = normalize(site.point(toward)-pos)
             let gap = track.road.map { distance_squared($0.point,pos) }.min() ?? 0
@@ -161,7 +161,7 @@ extension Mesh {
         let j = track.index(i+1), a = track.road[i], b = track.road[j]
         if track.hasKerb(at:track.station(i),side:side) {
             let tint: P
-            if track.venue == .monarto {
+            if track.hasClubPaddock {
                 // Long painted bays in the onboard, scuffed towards the apex.
                 let cell = track.monartoPaintCell(i,side:side)
                 let paint = cell/6%2 == 0 ? rgb(0xe3dfd4) : rgb(0x368abb)
@@ -178,7 +178,7 @@ extension Mesh {
         // The blue and white stacks along the pit straight are visible in
         // either direction. Use physical station to alternate the painted bays.
         let straight = abs(a.point.y) < 1 && side == (track.anticlockwise ? -1 : 1)
-        let painted = track.venue == .monarto && straight
+        let painted = track.hasClubPaddock && straight
         let belt = painted ? (Int(a.point.x/3.2).isMultiple(of:2) ? rgb(0xe4e1d6) : rgb(0x478caf)) :
             (track.venue == .theBend ? rgb(0x384657) : rgb(0x383b38))
         if painted {
