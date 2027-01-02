@@ -22,11 +22,38 @@ private func studioCourse(_ track: Circuit, previewOnly: Bool = true) -> Course 
     return Course(track:track,vehicle,versus:vehicle,previewOnly:previewOnly)
 }
 
-private func preview(_ course: Course, turn: Int) -> CGImage {
+private enum Inspection: String, CaseIterable, Sendable {
+    case circuit = "Circuit", arrival = "Return", departure = "Exit"
+
+    func sample(_ lane: CircuitPitLane, at stop: Int) -> RacingCore.Section? {
+        let sections = branch(lane)
+        guard !sections.isEmpty else { return nil }
+        return sections[(sections.count-1)*stop/2]
+    }
+
+    func branch(_ lane: CircuitPitLane) -> [RacingCore.Section] {
+        switch self {
+        case .circuit: []
+        case .arrival: lane.path
+        case .departure: lane.departure
+        }
+    }
+}
+
+private func preview(_ course: Course, turn: Int, inspection: Inspection = .circuit, stop: Int = 0) -> CGImage {
     let lap = course.lap
     let station = lap.track.corners[turn].apex-8
-    let scene = Scene(course:course,pose:lap.pose(at:station),camera:.driver,
-                      guide:false,compare:false,motion:lap.motion(at:station))
+    var pose = lap.pose(at:station), motion = lap.motion(at:station)
+    if let lane = lap.pitLane, let start = inspection.sample(lane,at:stop) {
+        pose = lap.pose(at:lane.gridStation(start.point,track:lap.track))
+        pose.point = start.point
+        pose.forward = start.forward
+        pose.speed = 0
+        pose.input = Controls()
+        motion = Motion()
+    }
+    let scene = Scene(course:course,pose:pose,camera:.driver,
+                      guide:false,compare:false,motion:motion)
     return scene.preview(960,540)
 }
 
@@ -59,6 +86,8 @@ private struct Trial: Equatable {
 
 @MainActor private final class Draft: ObservableObject {
     @Published var document: TrackDocument
+    @Published var stop = 0
+    @Published var inspection = Inspection.circuit
     @Published var reverse = false
     @Published var layout = 0
     @Published var turn = 0
@@ -88,7 +117,7 @@ private struct Trial: Equatable {
         }
         do {
             let course = try document.studioCircuit(plan.id,reverse:reverse)
-            if document.schemaVersion >= 5 { planGeometry = PlanGeometry(course) }
+            if document.schemaVersion >= 5 { planGeometry = PlanGeometry(course,inspection:inspection) }
             circuit = course
             status = String(format:"%.2f m    /    %d bends    /    %d road samples",course.length,course.corners.count,course.count)
         } catch {
@@ -137,7 +166,7 @@ private struct Trial: Equatable {
         status = simulate ? "Simulating…" : "Building preview…"
         let snapshot = document, id = plan.id
         // Adjacent tangents with the same label share one runtime apex.
-        let backwards = reverse
+        let backwards = reverse, view = inspection, stop = self.stop
         let selected = plan.ribbon != nil ? turn : (0..<turn).filter { plan.turns[$0].name != plan.turns[$0+1].name }.count
         DispatchQueue.global(qos:.userInitiated).async {
             // Rebuild on the worker from a Sendable value, never move live
@@ -153,8 +182,8 @@ private struct Trial: Equatable {
             }
             let index = min(selected,track.corners.count-1)
             let course = studioCourse(track)
-            let image = preview(course,turn:index)
-            let summary = simulate ? Trial(course.lap).summary : "Driver view · 8 m before apex"
+            let image = preview(course,turn:index,inspection:view,stop:stop)
+            let summary = simulate ? Trial(course.lap).summary : (view == .circuit ? "Driver view · 8 m before apex" : "Driver view · Pit "+view.rawValue.lowercased())
             DispatchQueue.main.async {
                 self.image = image
                 self.status = summary
@@ -417,6 +446,14 @@ private struct StudioView: View {
 }
 
 private extension StudioView {
+    private func option(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action:action) {
+            Text(title).font(.headline).frame(maxWidth:.infinity).padding(.vertical,8)
+                .background(selected ? Color.mint : .black.opacity(0.4))
+                .foregroundStyle(selected ? .black : Color.racingCream)
+        }.accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     var sceneEditor: some View {
         VStack(spacing:16) {
             toolbar
@@ -444,7 +481,28 @@ private extension StudioView {
                                 .padding(10).background(.mint.opacity(0.14))
                         }
                     }
-                    if let track = draft.circuit, track.corners.indices.contains(draft.turn) {
+                    if draft.plan.infrastructure?.split != nil {
+                        HStack(spacing:4) {
+                            ForEach(Inspection.allCases,id:\.self) { item in
+                                option(item.rawValue,selected:draft.inspection == item) {
+                                    draft.stop = 0
+                                    draft.inspection = item
+                                    draft.refresh()
+                                }
+                            }
+                        }
+                    }
+                    if draft.inspection != .circuit {
+                        HStack(spacing:4) {
+                            ForEach(0..<3) { stop in
+                                option(["Start","Middle","End"][stop],selected:draft.stop == stop) {
+                                    draft.stop = stop
+                                    draft.image = nil
+                                    draft.status = "White marker · Driver view along pit "+draft.inspection.rawValue.lowercased()
+                                }
+                            }
+                        }
+                    } else if let track = draft.circuit, track.corners.indices.contains(draft.turn) {
                         let bend = track.corners[draft.turn]
                         HStack {
                             Button("‹") { cycle(-1,track) }.accessibilityLabel("Previous turn")
@@ -463,7 +521,7 @@ private extension StudioView {
                     if let image = draft.image {
                         Image(decorative:image,scale:1).resizable().aspectRatio(contentMode:.fit)
                     } else if let geometry = draft.planGeometry {
-                        VenuePlan(geometry:geometry,turn:$draft.turn).clipped()
+                        VenuePlan(geometry:geometry,stop:draft.stop,turn:$draft.turn).clipped()
                     } else { Text("Check measurements or undo").foregroundStyle(.orange) }
                 }
             }
@@ -480,6 +538,24 @@ private extension StudioView {
     @ViewBuilder var fixtureControls: some View {
         let data = draft.plan.infrastructure
         let site = draft.document.site?.scenery
+        if let split = data?.split {
+            measurement("Pit half-width",split.halfWidth) { step in
+                draft.adjust { $0.infrastructure?.split?.halfWidth += step }
+            }
+            measurement("Return stop offset",split.stopOffset) { step in
+                draft.adjust { $0.infrastructure?.split?.stopOffset += step }
+            }
+            if let yard = site?.yard {
+                measurement("Fence height",yard.fenceHeight) { step in
+                    draft.edit { $0.site?.scenery?.yard?.fenceHeight += step }
+                }
+            }
+            if let park = site?.park {
+                measurement("Pole height",park.poleHeight) { step in
+                    draft.edit { $0.site?.scenery?.park?.poleHeight += step }
+                }
+            }
+        }
         if let apron = data?.compact?.apron {
             measurement("Apron half-width",apron.halfWidth) { step in
                 draft.adjust { $0.infrastructure?.compact?.apron.halfWidth += step }
@@ -535,8 +611,19 @@ private struct PlanGeometry {
     let center, span: V
     let marker: V?
 
-    init(_ track: Circuit) {
+    let inspection: Inspection
+    let buildings, fence: [V]
+    let tyreWalls: [[V]]
+
+    init(_ track: Circuit, inspection: Inspection) {
         self.track = track
+        self.inspection = inspection
+        tyreWalls = track.tyreChains
+        let scene = track.scenery
+        let anchors = scene?.yard?.workshops.map(\.point) ?? ((scene?.park?.sheds ?? []) + (scene?.park?.bays ?? []))
+        let posts = scene?.park?.posts.map { V($0.x,$0.y) } ?? []
+        buildings = track.siteFrame.map { (anchors+posts).map($0.point) } ?? []
+        fence = track.siteFrame.map { (scene?.yard?.fence ?? []).map($0.point) } ?? []
         // Use the same access decision as collision and race administration.
         lane = Lap(track,track.sessionRules?.vehicle ?? .electric).pitLane
         if let frame = track.siteFrame, let scene = track.scenery,
@@ -562,6 +649,22 @@ private struct PlanGeometry {
             include(V(g.x+g.z*f.lights.x,g.y+g.w*f.lights.y))
         }
         if let marker { include(marker) }
+        for wall in tyreWalls { wall.forEach(include) }
+        buildings.forEach(include)
+        fence.forEach(include)
+        if let lane, !lane.departure.isEmpty {
+            for branch in lane.branches { for sample in branch { include(sample.point) } }
+            // Zoom to the selected travelling branch, including its stop rail.
+            let focus = inspection.branch(lane)
+            if let first = focus.first {
+                low = first.point
+                high = low
+                for section in focus { include(section.point) }
+                if inspection == .arrival { for rail in lane.rails { rail.forEach(include) } }
+                low -= lane.halfWidth
+                high += lane.halfWidth
+            }
+        }
         center = (high+low)/2
         span = high-low+V(repeating:track.width)
     }
@@ -569,6 +672,7 @@ private struct PlanGeometry {
 
 private struct VenuePlan: View {
     let geometry: PlanGeometry
+    let stop: Int
     var track: Circuit { geometry.track }
     @Binding var turn: Int
 
@@ -583,12 +687,14 @@ private struct VenuePlan: View {
             let bends = track.corners.map { project(track.section($0.apex).point) }
             Canvas { context,_ in
                 draw(&context,project,scale)
+                guard geometry.inspection == .circuit else { return }
                 for (i,p) in bends.enumerated() {
                     let dot = Path(ellipseIn:CGRect(x:p.x-6,y:p.y-6,width:12,height:12))
                     context.fill(dot,with:.color(i == turn ? .orange : .white.opacity(0.6)))
                     if i == turn { context.stroke(dot,with:.color(.white),lineWidth:2) }
                 }
             }.contentShape(Rectangle()).onTapGesture { p in
+                guard geometry.inspection == .circuit else { return }
                 func distance(_ q: CGPoint) -> CGFloat { hypot(q.x-p.x,q.y-p.y) }
                 if let i = bends.indices.min(by:{ distance(bends[$0]) < distance(bends[$1]) }) {
                     turn = i
@@ -598,10 +704,18 @@ private struct VenuePlan: View {
         .padding(.bottom,40)
         .overlay(alignment:.bottom) {
             HStack(spacing:18) {
+                if track.splitAccess != nil {
+                    Text("Return").foregroundStyle(.yellow)
+                    Text("Exit").foregroundStyle(.pink)
+                    Text("Stop").foregroundStyle(.orange)
+                    Text("Buildings").foregroundStyle(.cyan)
+                    if !geometry.fence.isEmpty { Text("Fence").foregroundStyle(.gray) }
+                } else {
+                    Text(track.hasCompactDeck ? "Apron" : "Pit rails").foregroundStyle(.orange)
+                    Text(track.hallFixtures == nil ? "Landmark" : "Timing board").foregroundStyle(.cyan)
+                }
                 Text("Barrier").foregroundStyle(.mint)
                 if track.hasChargingHall { Text("Blocks").foregroundStyle(.pink) }
-                Text(track.hasCompactDeck ? "Apron" : "Pit rails").foregroundStyle(.orange)
-                Text(track.hallFixtures == nil ? "Landmark" : "Timing board").foregroundStyle(.cyan)
             }.font(.headline).padding(10).background(.black.opacity(0.8)).allowsHitTesting(false)
         }
     }
@@ -635,13 +749,32 @@ private struct VenuePlan: View {
                 line([a,b],block ? .pink : .mint,2)
             }
         }
+        for wall in geometry.tyreWalls { line(wall,.mint,2) }
+        for p in geometry.buildings { mark(p,5,.cyan) }
+        if !geometry.fence.isEmpty { line(geometry.fence,.gray,2) }
+        if let lane, !lane.departure.isEmpty {
+            func branch(_ samples: [RacingCore.Section],_ color: Color) {
+                let points = samples.map(\.point)
+                line(points,color.opacity(0.22),CGFloat(2*lane.halfWidth*scale))
+                line(points,color,2)
+                let mid = samples[samples.count/2]
+                let unit = mid.forward*(8/scale)
+                line([mid.point-unit+left(unit),mid.point+unit,mid.point-unit-left(unit)],color,3)
+            }
+            branch(lane.path,.yellow)
+            branch(lane.departure,.pink)
+            if let camera = geometry.inspection.sample(lane,at:stop) {
+                mark(camera.point,7,.black)
+                mark(camera.point,5,.white)
+            }
+        }
         for rail in lane?.rails ?? [] { line(rail,.orange,2) }
         if let apron = track.compactDeck?.apron { line(apron.corners,.orange,3,closed:true) }
         for i in 0..<10 {
             let box = track.gridBox(i)
             line([box.section.across(-box.width/2),box.section.across(box.width/2)],.white,2)
         }
-        if let marker = geometry.marker { mark(marker,8,.cyan) }
+        if track.splitAccess == nil, let marker = geometry.marker { mark(marker,8,.cyan) }
     }
 }
 
@@ -713,9 +846,58 @@ private struct VenuePlan: View {
                     }
                     draft.image = preview(run.course,turn:0)
                     try capture(draft.plan.id+(reverse ? "-reverse" : "-driver"))
+                    if draft.plan.infrastructure?.split != nil {
+                        // A legacy lookup is strictly opt-in for regression runs.
+                        // Edited copies always preview and drive their own geometry.
+                        var reference: Course?
+                        if CommandLine.arguments.contains("--compare-pits") {
+                            guard let event = CircuitID.migrationInventory.first(where: {
+                                $0.siteID == draft.document.id && $0.layoutID == draft.plan.id
+                            }) else { throw TrackDocument.Issue("Unrecognised comparison layout") }
+                            let original = event.referenceCircuit(reverse)
+                            reference = Course(track:original,run.course.lap.vehicle,versus:run.course.lap.vehicle)
+                            guard let lane = run.course.lap.pitLane, let old = reference?.lap.pitLane,
+                                  lane.branches.count == 2, lane.branches == old.branches, lane.rails == old.rails
+                            else { throw TrackDocument.Issue("Pit path or return stop differs") }
+                            let name = draft.plan.id+(reverse ? "-reverse" : "")
+                            try JSONEncoder().encode(lane.rails).write(to:output.appendingPathComponent(name+"-rails.json"))
+                        }
+                        for selection in [Inspection.arrival,.departure] {
+                            draft.inspection = selection
+                            draft.refresh()
+                            let stem = draft.plan.id+(reverse ? "-reverse-" : "-")+selection.rawValue
+                            try capture(stem)
+                            for stop in 0..<(reference == nil ? 1 : 3) {
+                                let image = preview(run.course,turn:0,inspection:selection,stop:stop)
+                                if let reference {
+                                    let label = stem+"-\(stop)"
+                                    let old = preview(reference,turn:0,inspection:selection,stop:stop)
+                                    guard try save(old,label+"-legacy") == save(image,label+"-candidate") else {
+                                        throw TrackDocument.Issue("Cockpit drift at "+label)
+                                    }
+                                    print("Matched cockpit",label)
+                                }
+                                if stop == 0 {
+                                    draft.image = image
+                                    try capture(stem+"-driver")
+                                }
+                            }
+                        }
+                        draft.inspection = .circuit
+                    }
                 }
                 draft.reverse = false
-                if draft.plan.infrastructure?.compact != nil {
+                if draft.plan.infrastructure?.split != nil {
+                    draft.adjust { $0.infrastructure?.split?.halfWidth = 0 }
+                    precondition(draft.circuit == nil && draft.canUndo)
+                    draft.restore(redoing:false)
+                    precondition(draft.circuit != nil && draft.document == initial)
+                    draft.edit { doc in
+                        doc.layouts[i].infrastructure?.split?.stopOffset += 0.25
+                        doc.site?.scenery?.yard?.fenceHeight += 0.25
+                        doc.site?.scenery?.park?.poleHeight += 0.25
+                    }
+                } else if draft.plan.infrastructure?.compact != nil {
                     draft.adjust { $0.infrastructure?.compact?.apron.halfWidth = 0 }
                     precondition(draft.circuit == nil && draft.canUndo)
                     draft.restore(redoing:false)
