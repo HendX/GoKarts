@@ -1,6 +1,7 @@
 @testable import struct Apex.Scene
 // Developer host only. The document is a value, never the active game session.
 import SwiftUI
+import ImageIO
 @testable import RacingCore
 @testable import Apex
 
@@ -16,6 +17,7 @@ private extension TrackDocument {
 }
 
 private func studioCourse(_ track: Circuit, previewOnly: Bool = true) -> Course {
+    if track.isFormulaCircuit { return Course(formula:track,setup:FormulaSetup()) }
     let vehicle = track.sessionRules?.vehicle ?? .electric
     return Course(track:track,vehicle,versus:vehicle,previewOnly:previewOnly)
 }
@@ -55,6 +57,33 @@ private func preview(_ course: Course, turn: Int, camera: Camera = .driver, insp
     return scene.preview(960,540)
 }
 
+// Capture the same standing-start pilot used by Trial. Render after simulation
+// so encoding cost cannot change the 120 Hz input and integration schedule.
+private func recordDrive(_ course: Course, to url: URL) throws -> Int {
+    var tick = 0
+    var frames = [(Pose,Motion)]()
+    _ = P1Benchmark(course.lap).authoringLaps(count:1) { car in
+        tick += 1
+        if tick.isMultiple(of:12), frames.count < 60 {
+            frames.append((car.pose,car.motion))
+        }
+    }
+    let bytes = NSMutableData()
+    guard !frames.isEmpty, let writer = CGImageDestinationCreateWithData(bytes,"com.compuserve.gif" as CFString,frames.count,nil)
+    else { throw TrackDocument.Issue("Cannot begin recording") }
+    CGImageDestinationSetProperties(writer,[kCGImagePropertyGIFDictionary:[kCGImagePropertyGIFLoopCount:0]] as CFDictionary)
+    let delay = [kCGImagePropertyGIFDictionary:[kCGImagePropertyGIFDelayTime:0.1]] as CFDictionary
+    for (pose,motion) in frames {
+        autoreleasepool {
+            let view = Scene(course:course,pose:pose,camera:.driver,guide:false,compare:false,motion:motion,running:true)
+            CGImageDestinationAddImage(writer,view.preview(640,360),delay)
+        }
+    }
+    guard CGImageDestinationFinalize(writer) else { throw TrackDocument.Issue("Cannot finish recording") }
+    try (bytes as Data).write(to:url,options:.withoutOverwriting)
+    return frames.count
+}
+
 private struct Trial: Equatable {
     let finishes: [Float]
     let impacts: Int
@@ -62,7 +91,7 @@ private struct Trial: Equatable {
     let clean: Bool
 
     init(_ lap: Lap) {
-        let runs = P1Benchmark(lap).drivenLaps(count:2)
+        let runs = P1Benchmark(lap).authoringLaps(count:2)
         solo = runs.map(\.time)
         clean = runs.count == 2 && runs.allSatisfy { $0.clean && $0.stayedOnRoad }
         var race = SprintRace(lap,format:.laps(2),difficulty:.pro,seed:17,opponents:7)
@@ -156,11 +185,26 @@ private struct Trial: Equatable {
         self.drag = nil
         dragTrack = nil
         if !cancel && valid && proposed != plan {
-            adjust { $0 = proposed }
+            adjust {
+                $0 = proposed
+                if drag.target == .insert { turn = drag.selected+1 }
+            }
         } else {
             refresh()
             if !cancel && !valid { status = "Reverted · "+problem }
         }
+    }
+
+    func removeTurn() {
+        guard drag == nil, plan.ribbon == nil, plan.turns.count > 4,
+              turn > 0, turn+1 < plan.turns.count else { return }
+        var candidate = document
+        candidate.layouts[layout].turns.remove(at:turn)
+        if plan.hasSketchLabels { candidate.layouts[layout].renumberSketch() }
+        do {
+            _ = try candidate.compile(layout:plan.id)
+            edit { $0 = candidate }
+        } catch { status = "Kept corner · "+String(describing:error) }
     }
 
     func duplicateLayout() {
@@ -390,6 +434,10 @@ private struct StudioView: View {
                     stroke([corners[draft.turn],h.tangent,h.edge],.white,width:2)
                     handle(h.tangent,.yellow,7)
                     handle(h.edge,.cyan,7,square:true)
+                    if let v = h.insertion, draft.drag == nil {
+                        handle(v,.mint,10)
+                        context.draw(Text("+").font(.headline).foregroundColor(.black),at:point(v))
+                    }
                 }
                 for (i,v) in corners.enumerated() {
                     handle(v,i == draft.turn ? .orange : .white.opacity(0.8),i == draft.turn ? 8 : 6)
@@ -407,6 +455,7 @@ private struct StudioView: View {
         }
         .overlay(alignment:.bottom) {
             HStack(spacing:18) {
+                Text("+  Drag to insert").foregroundStyle(.mint)
                 Text("●  Corner").foregroundStyle(.orange)
                 Text("●  Radius").foregroundStyle(.yellow)
                 Text("■  Width").foregroundStyle(.cyan)
@@ -603,6 +652,9 @@ private struct StudioView: View {
                             draft.adjust { $0.turns[draft.turn].y += delta }
                         }
                     }
+                    Button("Remove corner") { draft.removeTurn() }
+                        .disabled(draft.drag != nil || draft.plan.turns.count <= 4 ||
+                                  draft.turn == 0 || draft.turn == draft.plan.turns.count-1)
                     Button("Drive from here") {
                         if let track = draft.circuit, let apex = draft.selectedApex {
                             draft.run = TestRun(track:track,station:apex-8)
@@ -1027,9 +1079,12 @@ private struct VenuePlan: View {
             guard let path = args.first else { throw TrackDocument.Issue("Supply a JSON file after --check") }
             result["file"] = path
             var options = args.dropFirst(), trials = false, tour = false
-            var output: URL?
+            var output: URL?, recording: URL?
             while let option = options.popFirst() {
                 switch option {
+                case "--record":
+                    guard recording == nil, let folder = options.popFirst() else { throw TrackDocument.Issue("Specify one new recording folder") }
+                    recording = URL(fileURLWithPath:folder,isDirectory:true)
                 case "--trials": trials = true
                 case "--tour": tour = true
                     fallthrough
@@ -1044,6 +1099,7 @@ private struct VenuePlan: View {
             result["profile"] = doc.profile
             result["id"] = doc.id
             if let output { try FileManager.default.createDirectory(at:output,withIntermediateDirectories:false) }
+            if let recording { try FileManager.default.createDirectory(at:recording,withIntermediateDirectories:false) }
             var passed = true
             for (index,layout) in doc.layouts.enumerated() {
                 result["location"] = "/layouts/\(index)"
@@ -1074,6 +1130,12 @@ private struct VenuePlan: View {
                             }
                             row["views"] = views
                         }
+                    }
+                    if let recording {
+                        let name = "\(index)-"+layout.id+(reverse ? "-reverse" : "")+".gif"
+                        row["frames"] = try recordDrive(studioCourse(track,previewOnly:false),to:recording.appendingPathComponent(name))
+                        row["recording"] = name
+                        row["fps"] = 10
                     }
                     if trials {
                         let run = TestRun(track:track)
@@ -1135,7 +1197,7 @@ private struct VenuePlan: View {
         }
         if arguments.contains("--help") {
             print("TrackStudio --version | --catalogue | --init new.json | --package file.json new.emutrack | --extract file.emutrack new.json")
-            print("TrackStudio --check file.json|file.emutrack [--tour new-folder] [--trials]")
+            print("TrackStudio --check file.json|file.emutrack [--tour new-folder] [--record new-folder] [--trials]")
             print("TrackStudio [file.json] [--review folder] [--trials] [--compare-pits]\nTrackStudio --check file.json [--trials] [--preview new-folder]")
             return
         }
@@ -1365,6 +1427,28 @@ private struct VenuePlan: View {
                 try tap(1192,36)
                 guard !draft.drawing, let track = draft.circuit else { throw TrackDocument.Issue(draft.sketchIssue) }
                 try capture("closed")
+                draft.turn = 1
+                let four = draft.document, size = CGSize(width:900,height:560)
+                let view = PlanViewport(track,size:size)
+                let handle = FilletHandles(draft.plan,1).insertion!
+                func pull(_ metres: Float) {
+                    draft.begin(at:view.screen(handle),size:size)
+                    precondition(draft.drag?.target == .insert)
+                    draft.move(CGSize(width:0,height:-CGFloat(metres*view.scale)))
+                    draft.finishDrag()
+                }
+                pull(600)
+                precondition(draft.document == four)
+                pull(8)
+                precondition(draft.turn == 2 && draft.plan.turns.count == 5 && draft.plan.hasSketchLabels)
+                let five = draft.document
+                try capture("inserted")
+                draft.removeTurn()
+                precondition(draft.document == four)
+                draft.restore(redoing:false)
+                precondition(draft.document == five && draft.turn == 2)
+                draft.restore(redoing:false)
+                precondition(draft.document == four && draft.turn == 1)
                 let saved = output.appendingPathComponent("new-hall.json")
                 try draft.document.encoded().write(to:saved,options:.atomic)
                 let loaded = try readDraft(saved)
@@ -1393,6 +1477,7 @@ private struct VenuePlan: View {
                 case .position(let i): start = draft.plan.turns[i].point
                 case .radius: start = h.tangent
                 case .width: start = h.edge
+                case .insert: start = h.insertion!
                 }
                 draft.begin(at:view.screen(start),size:size)
                 precondition(draft.drag?.target == key)

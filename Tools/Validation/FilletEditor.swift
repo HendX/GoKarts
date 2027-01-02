@@ -27,13 +27,16 @@ struct PlanViewport {
 }
 
 struct FilletHandles {
-    enum Target: Equatable { case position(Int), radius, width }
+    enum Target: Equatable { case position(Int), radius, width, insert }
     let tangent, edge, normal, incoming: V
     let cutFactor: Float
+    let insertion: V?
 
     init(_ layout: TrackDocument.Layout, _ index: Int) {
         let turns = layout.turns, n = turns.count
         let current = turns[index]
+        // The edge joining the last and first intersections owns the beam.
+        insertion = index+1 < n && n < 64 ? (current.point+turns[index+1].point)/2 : nil
         incoming = normalize(current.point-turns[(index+n-1)%n].point)
         let outgoing = normalize(turns[(index+1)%n].point-current.point)
         cutFactor = tan(acos(max(-1,min(1,dot(incoming,outgoing))))/2)
@@ -49,8 +52,20 @@ struct FilletHandles {
             return hypot(p.x-q.x,p.y-q.y)
         }
         var choices: [(Target,CGFloat)] = layout.turns.enumerated().map { (.position($0.offset),gap($0.element.point)) }
+        if let insertion { choices.append((.insert,gap(insertion))) }
         choices += [(.radius,gap(tangent)),(.width,gap(edge))]
         return choices.filter { $0.1 <= 13 }.min { $0.1 < $1.1 }?.0
+    }
+}
+
+extension TrackDocument.Layout {
+    // Only rename the editor's sequential placeholders. User labels can
+    // intentionally group several tangent intersections into one bend.
+    mutating func renumberSketch() {
+        for i in turns.indices { turns[i].name = "Turn "+String(i+1) }
+    }
+    var hasSketchLabels: Bool {
+        turns.indices.allSatisfy { turns[$0].name == "Turn "+String($0+1) }
     }
 }
 
@@ -77,6 +92,16 @@ struct FilletDrag {
             if i != 0 && i != original.turns.count-1 {
                 next.turns[i].y = quantize(original.turns[i].y+d.y,from:original.turns[i].y)
             }
+        case .insert:
+            guard let anchor = h.insertion else { return original }
+            var p = anchor+d
+            if snap { p = (p*4).rounded(.toNearestOrAwayFromZero)/4 }
+            let used = Set(original.turns.map(\.id))
+            var number = original.turns.count+1
+            while used.contains("turn-"+String(number)) { number += 1 }
+            next.turns.insert(.init(id:"turn-"+String(number),name:"Turn "+String(number),
+                                    x:p.x,y:p.y,radius:original.turns[selected].radius),at:selected+1)
+            if original.hasSketchLabels { next.renumberSketch() }
         case .radius:
             next.turns[selected].radius = quantize(original.turns[selected].radius-dot(d,h.incoming)/h.cutFactor,from:original.turns[selected].radius)
         case .width:

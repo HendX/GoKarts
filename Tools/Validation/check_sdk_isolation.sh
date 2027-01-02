@@ -20,19 +20,93 @@ for here in first second;do
     sandbox=(sandbox-exec -D "ROOT=$root" -D "OTHER=$base/$other" -D "KIT=$base/Kit" -p "$policy")
     (
         cd "$here"
-        if [ "$here" = first ];then
-            "${sandbox[@]}" /bin/bash ../Kit/verify.sh new >self.log
-        else
-            "${sandbox[@]}" /bin/bash -ec '
-                tool=../Kit/TrackStudio
-                sed -e "s/lantern/red-gum/g" -e "s/Lantern Works/Red Gum/g" ../Kit/Tracks/Examples/lantern.json >gum.json
-                "$tool" --check gum.json --trials --tour views >test.json
-                "$tool" --package gum.json gum.emutrack
-                "$tool" --check gum.emutrack --trials --tour imported >import.json
-                diff -qr views imported
-                "$tool" --extract gum.emutrack copy.json
-            ' >self.log
-        fi
+        # Each session writes its own design inside the sandbox. Neither
+        # relies on a checkout path or renames an existing example.
+        "${sandbox[@]}" /bin/bash -eu -s "$here" >self.log <<'AUTHOR'
+tool=../Kit/TrackStudio
+"$tool" --version >version.json
+"$tool" --catalogue >catalogue.json
+if [ "$1" = first ]; then
+    name=shearwater
+    /bin/bash ../Kit/verify.sh new
+    cat >"$name.json" <<'DESIGN'
+{
+  "id": "shearwater",
+  "name": "Shearwater Shed",
+  "schemaVersion": 1,
+  "contentVersion": 1,
+  "profile": "indoor.fillet.v1",
+  "units": "metres",
+  "provenance": "fictional",
+  "layouts": [
+    {
+      "id": "wharf",
+      "name": "Wharf",
+      "width": 7,
+      "turns": [
+        {"id": "bend-1","name": "Turn 1","x": 51,"y": 0,"radius": 14},
+        {"id": "bend-2","name": "Turn 2","x": 51,"y": 37,"radius": 18},
+        {"id": "bend-3","name": "Turn 3","x": 0,"y": 58,"radius": 20},
+        {"id": "bend-4","name": "Turn 4","x": -51,"y": 37,"radius": 18},
+        {"id": "bend-5","name": "Turn 5","x": -51,"y": 0,"radius": 14}
+      ]
+    }
+  ]
+}
+DESIGN
+else
+    name=wattle
+    cat >"$name.json" <<'DESIGN'
+{
+  "id": "wattle",
+  "name": "Wattle Works",
+  "schemaVersion": 1,
+  "contentVersion": 1,
+  "profile": "indoor.fillet.v1",
+  "units": "metres",
+  "provenance": "fictional",
+  "layouts": [
+    {
+      "id": "foundry",
+      "name": "Foundry",
+      "width": 7,
+      "turns": [
+        {"id": "bend-1","name": "Turn 1","x": 64,"y": 0,"radius": 15},
+        {"id": "bend-2","name": "Turn 2","x": 64,"y": 64,"radius": 15},
+        {"id": "bend-3","name": "Turn 3","x": 16,"y": 64,"radius": 13},
+        {"id": "bend-4","name": "Turn 4","x": 16,"y": 27,"radius": 12},
+        {"id": "bend-5","name": "Turn 5","x": -18,"y": 27,"radius": 12},
+        {"id": "bend-6","name": "Turn 6","x": -18,"y": 64,"radius": 13},
+        {"id": "bend-7","name": "Turn 7","x": -64,"y": 64,"radius": 15},
+        {"id": "bend-8","name": "Turn 8","x": -64,"y": 0,"radius": 15}
+      ]
+    },
+    {
+      "id": "short",
+      "name": "Short",
+      "width": 7,
+      "turns": [
+        {"id": "bend-1","name": "Turn 1","x": 64,"y": 0,"radius": 15},
+        {"id": "bend-2","name": "Turn 2","x": 64,"y": 36,"radius": 13},
+        {"id": "bend-3","name": "Turn 3","x": 10,"y": 36,"radius": 14},
+        {"id": "bend-4","name": "Turn 4","x": -18,"y": 64,"radius": 12},
+        {"id": "bend-5","name": "Turn 5","x": -64,"y": 64,"radius": 15},
+        {"id": "bend-6","name": "Turn 6","x": -64,"y": 0,"radius": 15}
+      ]
+    }
+  ]
+}
+DESIGN
+fi
+"$tool" --check "$name.json" --trials --tour views >test.json
+"$tool" --package "$name.json" "$name.emutrack"
+"$tool" --check "$name.emutrack" --trials --tour imported --record drive >import.json
+diff -qr views imported
+"$tool" --extract "$name.emutrack" copy.json
+"$tool" --package copy.json roundtrip.emutrack
+cmp "$name.emutrack" roundtrip.emutrack
+test -s drive/0-*.gif
+AUTHOR
     ) &
     if [ "$here" = first ];then a=$!;else b=$!;fi
 done

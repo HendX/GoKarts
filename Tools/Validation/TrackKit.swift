@@ -5,7 +5,7 @@ import Foundation
 @testable import RacingCore
 
 enum TrackKit {
-    static let version = "0.1.0"
+    static let version = "0.2.0"
     static let profile = "indoor.fillet.v1"
     static let packageVersion = 1
     static let resources: URL = {
@@ -24,11 +24,11 @@ enum TrackKit {
         for layout in doc.layouts { _ = try doc.compile(layout:layout.id) }
     }
 
-    static func package(_ doc: TrackDocument) throws -> Data {
+    static func package(_ doc: TrackDocument, producer: String = version) throws -> Data {
         try requireDraft(doc)
         let bytes = try doc.encoded()
         let hash = SHA256.hash(data:bytes).map { String(format:"%02x",$0) }.joined()
-        let manifest: [String:Any] = ["packageVersion":packageVersion,"sdk":version,"profile":profile,
+        let manifest: [String:Any] = ["packageVersion":packageVersion,"sdk":producer,"profile":profile,
             "venue":doc.id,"layouts":doc.layouts.map(\.id),"contentVersion":doc.contentVersion,
             "sha256":hash,"provenance":doc.provenance,"licence":"private review only"]
         return try JSONSerialization.data(withJSONObject:["manifest":manifest,
@@ -40,7 +40,9 @@ enum TrackKit {
               let raw = root["track"] as? [String:Any] else { throw TrackDocument.Issue("Missing /track") }
         let doc = try TrackDocument.load(JSONSerialization.data(withJSONObject:raw))
         // Exact canonical envelope rejects extra fields and conflicting IDs.
-        guard try package(doc) == data else {
+        guard let manifest = root["manifest"] as? [String:Any],
+              let producer = manifest["sdk"] as? String, [version,"0.1.0"].contains(producer),
+              try package(doc,producer:producer) == data else {
             throw TrackDocument.Issue("Incompatible or altered package. Repackage the source with SDK "+version)
         }
         return doc
