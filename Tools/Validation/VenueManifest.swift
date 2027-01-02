@@ -30,7 +30,17 @@ extension CircuitID {
         return nil
     }
 
+    var localGrounds: Bool {
+        switch self {
+        case .world(let w): w.southern || w.evanston || w == .mallala
+        case .kart(.outdoor), .kart(.saltpan): true
+        default: false
+        }
+    }
+    var hasFitout: Bool { self == .kart(.indoor) || self == .kart(.fortWayne) }
+
     var checksInfrastructure: Bool {
+        localGrounds || hasFitout ||
         openGrounds != nil || warehouse != nil || isComplex || self == .world(.pooraka) || self == .world(.nuriootpa) || isPowerPlay || isMonarto || self == .kart(.hindmarsh) || self == .world(.portElliot) ||
         [Venue.stratford,.wandsworth,.edmonton,.warrington].contains { migrationSite == $0.rawValue }
     }

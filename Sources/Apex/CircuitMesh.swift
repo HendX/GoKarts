@@ -49,7 +49,22 @@ extension Mesh {
         if track.usesDeck { multilevelTrack(site,route:track.deckRoute,groove:groove); return }
         let indoor = track.venue.isIndoor, p1 = track.hasChargingHall, w = track.width(at:0)/2
         let gp = track.grandPrix != nil, city = track.grandPrix?.isStreet == true
-        if site.hasCoastalSurvey, let frame = site.siteFrame, let pit = groove.pitLane { portElliotSite(frame,pit:pit,track:site) } else if track.usesSitePlan { kartSite(track) } else if gp || track.venue == .saltpan || track.splitAccess != nil || track.scenery?.grounds != nil || (track.worldCircuit != nil && !indoor) { raceScenery(site) } else if p1, let pit = groove.pitLane { hindmarshFloor(site,pit:pit,reversed:track.isReversed) } else if indoor { indoorSlab(groove) } else { park(site) }
+        if site.hasCoastalSurvey, let frame = site.siteFrame, let pit = groove.pitLane {
+            portElliotSite(frame,pit:pit,track:site)
+        } else if track.usesSitePlan {
+            kartSite(track)
+        } else if track.scenery?.grounds?.mountains == true {
+            park(site)
+        } else if gp || track.venue == .saltpan || track.splitAccess != nil ||
+                    track.scenery?.grounds != nil || (track.worldCircuit != nil && !indoor) {
+            raceScenery(site)
+        } else if p1, let pit = groove.pitLane {
+            hindmarshFloor(site,pit:pit,reversed:track.isReversed)
+        } else if indoor {
+            indoorSlab(groove)
+        } else {
+            park(site)
+        }
         let rural = track.hasCoastalSurvey || track.hasSprintPark || track.usesSitePlan
         if rural { ruralBackdrop(track) }
         if track.usesSitePlan { brakingBoards(track,groove.pitLane) }
@@ -68,7 +83,7 @@ extension Mesh {
                 quad(ground(a.across(u),z),ground(a.across(v),z),ground(b.across(nextOffset(v)),z),ground(b.across(nextOffset(u)),z),color,material)
             }
             let link = track.onMallalaLink(at:track.station(i)+track.step*0.5)
-            let paving = track.worldCircuit == .mallala ? rgb(link ? 0x505257 : 0x686866) : asphalt
+            let paving = track.worldCircuit == .mallala || track.scenery?.grounds?.tieIns != nil ? rgb(link ? 0x505257 : 0x686866) : asphalt
             let holden = track.worldCircuit == .ozEkarts
             if holden {
                 quad(ground(track.barrierPoint(index:i,side:-1)),ground(track.barrierPoint(index:i,side:1)),
@@ -263,7 +278,8 @@ extension Mesh {
             box(P(side*(track.wallOffset+0.19),-0.26,2.3),P(0.085,0.04,4.6),lime)
         }
         box(P(0,0,4.34),P(track.wallOffset*2+1.1,0.56,1.32),ink)
-        let gantry = track.scenery?.grounds?.banner ?? track.worldCircuit?.sign ?? (city ? "ADELAIDE" : gp ? "GULF COAST" : track.venue == .saltpan ? "SALTPAN" : "EMU KARTS")
+        let override = track.installedLayoutID.flatMap { track.scenery?.grounds?.layoutBanners?[$0] }
+        let gantry = override ?? track.scenery?.grounds?.banner ?? track.worldCircuit?.sign ?? (city ? "ADELAIDE" : gp ? "GULF COAST" : track.venue == .saltpan ? "SALTPAN" : "EMU KARTS")
         word(gantry,P(0,-0.29,4.3),0.87,white)
         for side: Float in [-1,1] {
             for i in 0...2 {
@@ -336,7 +352,7 @@ extension Mesh {
     }
 
     private func park(_ track: Circuit) {
-        quad(P(-480,-480,-0.04),P(480,-480,-0.04),P(480,480,-0.04),P(-480,480,-0.04),rgb(0x799950),2)
+        quad(P(-480,-480,-0.04),P(480,-480,-0.04),P(480,480,-0.04),P(-480,480,-0.04),rgb(track.scenery?.grounds?.turf ?? 0x799950),2)
         var rng = Random()
         for i in 0..<54 {
             let dir = unit(Float(i)*0.11636), h = rng.value(38,104)

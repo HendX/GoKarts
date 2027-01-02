@@ -25,29 +25,44 @@ public struct TerrainGrid: Codable, Equatable, Sendable {
     }
 }
 
+/// Cache the common survey registration, without retaining or copying the
+/// complex's sheds, roads and paint data in the per-vertex height query.
+struct PlanGrid {
+    let plan: KartSiteFrame
+    let anchor, along: V
+
+    init(_ complex: TrackDocument.RentalComplex) {
+        plan = complex.referencePlan
+        anchor = plan.point(complex.anchor)
+        along = complex.along
+    }
+
+    func metres(_ point: V, in frame: KartSiteFrame) -> V {
+        // Preserve Float operation order across all route orientations.
+        let local = point/frame.scale
+        let site = frame.origin + local.x*frame.direction - local.y*left(frame.direction)
+        let fromAnchor = plan.point(site)-anchor
+        return fromAnchor.x*along+fromAnchor.y*left(along)
+    }
+}
+
 extension Circuit {
     public func height(at point: V) -> Float {
         // Centred grids need only a translation. Avoid copying the frame
         // (including grids, pit data and masks) for every landscape vertex.
-        if let installation, installation.centeredGrid {
-            return (venueTerrain ?? terrain)?.height(point-mapCenter) ?? 0
-        }
-        if let terrain, let frame = siteFrame, let complex = rentalComplex {
-            // Undo this layout's timing frame before registering the site in
-            // the common terrain grid. Keep Float operation order stable.
-            let local = point/frame.scale
-            let site = frame.origin + local.x*frame.direction - local.y*left(frame.direction)
-            let gp = complex.referencePlan
-            let fromAnchor = gp.point(site)-gp.point(complex.anchor)
-            let along = complex.along
-            return terrain.height(fromAnchor.x*along+fromAnchor.y*left(along))
-        }
         if let installation {
+            if let registration = installation.planGrid, let terrain, let frame = siteFrame {
+                return terrain.height(registration.metres(point,in:frame))
+            }
             // A landscape pass can extend the local grid with a larger district.
             guard let grid = venueTerrain ?? terrain else { return 0 }
+            if installation.centeredGrid { return grid.height(point-mapCenter) }
             let p = (point-installation.frame.terrainOrigin)*installation.frame.terrainScale
             let axis = installation.frame.east
             return grid.height(V(p.x*axis.x+p.y*axis.y,p.y*axis.x-p.x*axis.y))
+        }
+        if let terrain, let frame = siteFrame, let complex = rentalComplex {
+            return terrain.height(PlanGrid(complex).metres(point,in:frame))
         }
         if venue == .auscarts { return melbourneHeight(point) }
         if let venueTerrain {

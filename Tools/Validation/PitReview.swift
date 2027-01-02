@@ -128,8 +128,14 @@ import simd
             try image.representation(using:.png,properties:[:])!.write(to:capture)
         }
         var score: RaceMeeting?
+        var checkedDeadline = lateSlots.isEmpty
         for _ in 0..<run.field!.settlementBatches {
             score = run.resolveMeeting(meeting)
+            if !checkedDeadline, let field = run.field, let flag = field.playerFinish, field.time-flag >= 25 {
+                let late = field.entrants.indices.filter { field.entrants[$0].finish == nil }
+                guard late == lateSlots else { throw TrackDocument.Issue("Former deadline slots changed") }
+                checkedDeadline = true
+            }
             if score != nil { break }
         }
         // A provisional view must neither advance the original event
@@ -144,15 +150,10 @@ import simd
               run.drive.best as Any,field.entrants.filter { $0.returned }.count)
         precondition(field.playerFinish != nil && field.missedReturn == miss)
         if expectPits { precondition(run.drive.best != nil) } else { precondition(field.returnBy == nil) }
-        // Two long circuits hit the existing 25 s no-pit settlement cap.
-        // Pin the unfinished slots, then drive a slower clean control as well.
-        if !timed {
-            let late = field.entrants.indices.filter { field.entrants[$0].dynamics?.laps != 2 }
-            guard late == lateSlots, late.allSatisfy({ !expectPits && field.entrants[$0].finish == nil
-                    && field.entrants[$0].dynamics?.laps == 1 }) else {
-                throw TrackDocument.Issue("Unexpected qualifying deadline slots \(late)")
-            }
-        }
+        // Retain the old 25 s boundary as an observation only. Every
+        // non-timed control must now finish both laps before classification.
+        guard checkedDeadline, timed || field.entrants.allSatisfy({ $0.dynamics?.laps == 2 && $0.finish != nil })
+        else { throw TrackDocument.Issue("Incomplete qualifying field") }
         precondition(!expectPits || field.entrants.allSatisfy { $0.returned })
         return Result(score:score!,finish:field.playerFinish!,best:run.drive.best,deadline:field.returnBy,
                       rivalTimes:field.entrants.map(\.finish),trace:signature(trace))
@@ -260,7 +261,9 @@ import simd
                             "bahrain-international-karting-circuit-reverse","bayswater-custom-anticlockwise",
                             "dubai-kartdrome-indoor-reverse","granja-viana-tracado-110","killarney-kart-circuit-reverse",
                             "kingston-indoor-sprint","moore-park-infield","oxley-may-2026-custom-clockwise",
-                            "thomastown","trackhouse-motorplex-reverse"].contains(key)
+                            "thomastown","trackhouse-motorplex-reverse","alpine-park","saltpan-kart-club",
+                            "rumble-in-fort-wayne-reverse","mallala-kartdrome","mallala-kartdrome-reverse",
+                            "southern-go-kart-club-classic","x-karts-junior-reverse"].contains(key)
                     precondition((control.best == nil) == noTime)
                     if control.best == nil { print("No time",key) }
                     if control.best == nil { precondition(control.score.grid.last == 27) }

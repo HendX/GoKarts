@@ -23,7 +23,7 @@ private struct Samples {
 struct TrackBaseline {
     var csv = "name,reverse,family,samples,road,barrier_faces,pit_paths_and_rails,grid8,guide\n"
 
-    mutating func record(_ lap: Lap, reverse: Bool) {
+    mutating func record(_ lap: Lap, reverse: Bool, kartFixture: Bool = false) {
         let track = lap.track
         var road = Samples(), faces = Samples(), pits = Samples(), grid = Samples(), guide = Samples()
         road.add(track.length,track.step,track.grip)
@@ -57,7 +57,9 @@ struct TrackBaseline {
                       p.input.gas,p.input.brake,p.input.steering)
         }
         for time in lap.times { guide.add(time) }
-        let family = track.usesDeck ? "deck" : track.usesSitePlan ? "kart-layout" :
+        // The source family is catalogue metadata. Standalone plans do not
+        // carry the old constructor, and display text must never identify it.
+        let family = kartFixture ? "kart" : track.usesDeck ? "deck" : track.usesSitePlan ? "kart-layout" :
             track.grandPrix != nil ? "gp" : track.worldCircuit != nil || track.scenery?.grounds != nil || track.scenery?.warehouse != nil || track.splitAccess != nil || track.hasCoastalSurvey ? "world" : "kart"
         let name = track.name.replacingOccurrences(of:"\"",with:"\"\"")
         let hashes = [road.digest,faces.digest,lap.pitLane == nil ? "-" : pits.digest,grid.digest,guide.digest]

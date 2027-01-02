@@ -220,7 +220,7 @@ final class IndoorVenue {
         } else {
             let target = site.worldCircuit == .powerKart ? site.section(285).point : site.section(0).point
             let bay = Int((dot(target-mid,V(outward.y,-outward.x))+width/2)/pitch)
-            gallery = site.worldCircuit == .powerKart && side == 1 ? max(0,min(bays-3,bay-1)) : side == 3 ? max(0,min(bays-3,bay-1)) : side == 2 && site.worldCircuit != .powerKart && site.venue != .fortWayne ? bays/2-1 : nil
+            gallery = site.worldCircuit == .powerKart && side == 1 ? max(0,min(bays-3,bay-1)) : side == 3 ? max(0,min(bays-3,bay-1)) : side == 2 && site.worldCircuit != .powerKart && !site.hasOvalSeating ? bays/2-1 : nil
         }
         m.place(mid,outward)
         if outward.y == 0 {
@@ -280,7 +280,7 @@ final class IndoorVenue {
                 emergency()
             } else if phase==4 || phase==6 || (p1 && side==1) {
                 technicalBay(phase==4)
-            } else if (site.scenery?.warehouse != nil || site.worldCircuit != nil) && phase==0 {
+            } else if ((site.scenery?.warehouse != nil && !site.hasOvalSeating && !site.isDockHall) || site.worldCircuit != nil) && phase==0 {
                 featureBay(pitch)
             } else if phase==0 || phase==5 {
                 wallBrand(pitch,number:side+1)
@@ -297,7 +297,7 @@ final class IndoorVenue {
                 // shutters, corners, mezzanine supports and the annex free.
                 let apron = pt-outward*1.55
                 if i > 0 && i+1 < bays && pitch >= 6 && !site.usesDeck &&
-                    site.venue != .fortWayne && (!p1 || pt.y > 5) &&
+                    !site.hasOvalSeating && (!p1 || pt.y > 5) &&
                     free(apron,margin:3.4) {
                     if nextDecal.isMultiple(of:2) {
                         m.box(P(0,-1.37,0.11),P(4.84,2.39,0.22),graphite,18)

@@ -10,6 +10,9 @@ extension TrackDocument {
         public let rotateReverseFrame: Bool
         /// x, y, tangent x/y. Ordinal 0 is the timing origin.
         public let centre: [SIMD4<Float>]
+        public var forwardSections: [Section] {
+            centre.map { Section(point:V($0.x,$0.y),forward:V($0.z,$0.w)) }
+        }
         /// Width, centre elevation, positive and negative normal barrier distances.
         public let cross: [SIMD4<Float>]
         /// Uninterpolated deck height, bank and width. Empty for ground tracks.

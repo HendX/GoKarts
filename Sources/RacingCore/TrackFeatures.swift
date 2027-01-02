@@ -110,12 +110,33 @@ extension TrackDocument {
 
     // The paddock and landscape are separate so a new combination needs
     // neither another venue identifier nor another procedural builder.
+    /// Origins register both forward ribbons in a single local site frame.
+    /// A shared spur clips the unused pavement against the active straight.
+    public struct TwinPaddock: Codable, Equatable, Sendable {
+        public let origins: [String:V]
+        public let shared: Bool
+        public let sign: String
+        public var bays: Int
+        public let trim: Int
+
+        public static func reference(shared: Bool, origins: [String:V]) -> Self {
+            .init(origins:origins,shared:shared,sign:shared ? "SOUTHERN GO KART CLUB" : "X KARTS",
+                  bays:shared ? 8 : 5,trim:shared ? 0x22577a : 0xcb4529)
+        }
+    }
+
     public struct Grounds: Codable, Equatable, Sendable {
         public let banner: String
         public let turf: Int
         public let palms, timingBoard: Bool
         public let reverseApex: Float
         public var garage: Garage?
+        public var edging: [Int]?
+        public var paddock: TwinPaddock?
+        public var tieIns: V?
+        public var windmillTurn: Int?
+        public var mountains: Bool?
+        public var layoutBanners: [String:String]?
     }
 
     public struct Garage: Codable, Equatable, Sendable {
@@ -153,6 +174,8 @@ extension TrackDocument {
         public let pattern: Int
         public let closed, darkRail, serviceBay: Bool
         public var depth: Float
+        public enum Fitout: String, Codable, Sendable { case linked, grandstand }
+        public var fitout: Fitout?
     }
 
     public struct PetrolDrive: Codable, Equatable, Sendable {
@@ -348,6 +371,29 @@ extension TrackDocument {
             guard ribbon.environment == "Outdoor", ribbon.deck.isEmpty,
                   (1...48).contains(g.banner.utf8.count), (0...0xffffff).contains(g.turf),
                   (-1...1).contains(g.reverseApex) else { throw Issue("Invalid outdoor grounds") }
+            if let labels = g.layoutBanners {
+                guard !labels.isEmpty, Set(labels.keys).isSubset(of:Set(layouts.map(\.id))),
+                      labels.values.allSatisfy({ (1...48).contains($0.utf8.count) }) else { throw Issue("Invalid layout banner") }
+            }
+            if g.mountains != nil {
+                guard g.mountains == true, g.edging == nil, g.garage == nil, g.windmillTurn == nil else { throw Issue("Conflicting landscape") }
+            }
+            if let colours = g.edging {
+                guard colours.count == 5, colours.allSatisfy({ (0...0xffffff).contains($0) }),
+                      g.garage == nil, (g.paddock != nil) != (g.tieIns != nil) else { throw Issue("Invalid track edging") }
+            } else if g.paddock != nil || g.tieIns != nil { throw Issue("Missing track edging") }
+            if let t = g.tieIns {
+                guard t.x >= 0, t.x < t.y, t.y <= ribbon.length else { throw Issue("Invalid connection stations") }
+            }
+            if let n = g.windmillTurn {
+                guard (1...ribbon.bends.count).contains(n), g.edging == nil, g.garage == nil else { throw Issue("Invalid windmill turn") }
+            }
+            if let p = g.paddock {
+                guard p.origins.count == 2, Set(p.origins.keys) == Set(layouts.map(\.id)),
+                      p.origins.values.allSatisfy({ abs($0.x) < 10000 && abs($0.y) < 10000 }),
+                      !p.shared || ribbon.bends.count >= 5, (2...40).contains(p.bays),
+                      (1...48).contains(p.sign.utf8.count), (0...0xffffff).contains(p.trim) else { throw Issue("Invalid twin paddock") }
+            }
             if let b = g.garage {
                 guard (1...64).contains(b.bays), (1...12).contains(b.pitch),
                       (0...64).contains(b.lights), (0...500).contains(b.trees),
@@ -449,7 +495,13 @@ extension Circuit {
         default: return 0xff7363
         }
     }
-    public var isDockHall: Bool { venue == .indoor && worldCircuit == nil && scenery == nil }
+    public var isDockHall: Bool {
+        if let installation { return installation.site.scenery?.warehouse?.fitout == .linked }
+        return venue == .indoor && worldCircuit == nil
+    }
+    public var hasOvalSeating: Bool { installation?.site.scenery?.warehouse?.fitout == .grandstand || venue == .fortWayne }
+    public var unusedLayout: TrackDocument.Layout? { installation?.unused }
+    public var installedLayoutID: String? { installation?.layoutID }
 
     public var routeClosures: [SIMD4<Float>]? {
         guard let installation else { return nil }

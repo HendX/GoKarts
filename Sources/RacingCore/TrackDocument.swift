@@ -73,10 +73,12 @@ public struct TrackDocument: Codable, Equatable, Sendable {
 
     func validate() throws {
         let draft = schemaVersion == 1 && profile == "indoor.fillet.v1" && provenance == "fictional"
-        let standalone = (5...10).contains(schemaVersion) && profile == "scene.v\(schemaVersion)"
+        let standalone = (5...11).contains(schemaVersion) && profile == "scene.v\(schemaVersion)"
         let outdoor = site?.scenery?.grounds != nil, indoor = site?.scenery?.warehouse != nil
-        guard !(outdoor && indoor), (schemaVersion == 10) == (outdoor || indoor),
-              schemaVersion != 10 || (site?.scenery?.yard == nil && site?.scenery?.park == nil &&
+        let grounds = site?.scenery?.grounds
+        let extended = grounds?.layoutBanners != nil || grounds?.mountains != nil || grounds?.edging != nil || grounds?.windmillTurn != nil || site?.scenery?.warehouse?.fitout != nil
+        guard !extended || schemaVersion == 11, !(outdoor && indoor), (schemaVersion >= 10) == (outdoor || indoor),
+              schemaVersion < 10 || (site?.scenery?.yard == nil && site?.scenery?.park == nil &&
                   site?.scenery?.paddock == nil && layouts.allSatisfy({ $0.infrastructure?.compact == nil }))
         else { throw Issue("Incompatible site components") }
         guard (schemaVersion == 9) == (site?.scenery?.complex != nil),

@@ -19,7 +19,8 @@ extension TrackDocument {
     }
 
     public struct Infrastructure: Codable, Equatable, Sendable {
-        let kerbWidth, rippleLift, wallOffset: Float
+        let kerbWidth, rippleLift: Float
+        public let wallOffset: Float
         let forward: Frame
         // A different plan frame is only necessary when the source survey
         // rotates with the direction of travel.
@@ -50,6 +51,19 @@ extension TrackDocument {
         public var arrival, departure: [V]
         public var halfWidth: Float = 1.85
         public var stopOffset: Float = 1.45
+
+        // Stored in forward site coordinates. The return becomes the exit
+        // when reversed. Studio edits the same anchors the lane builder uses.
+        public subscript(returning returning: Bool, reversed reverse: Bool) -> [V] {
+            get {
+                let points = returning != reverse ? arrival : departure
+                return reverse ? Array(points.reversed()) : points
+            }
+            set {
+                let points = reverse ? Array(newValue.reversed()) : newValue
+                if returning != reverse { arrival = points } else { departure = points }
+            }
+        }
     }
 
     public struct Lane: Codable, Equatable, Sendable {
@@ -67,7 +81,7 @@ extension TrackDocument {
         // The renderer paints two extra boxes behind the eight race slots.
         let places = schemaVersion >= 5 ? 10 : 8
         guard let site, let data = layout.infrastructure,
-              (data.rotated != nil) == ribbon.rotateReverseFrame, schemaVersion == 10 || ribbon.reversible || data.compact != nil || data.split != nil,
+              (data.rotated != nil) == ribbon.rotateReverseFrame, schemaVersion >= 10 || ribbon.reversible || data.compact != nil || data.split != nil,
               data.reverseGrid.count == (ribbon.reversible ? places : 0), data.kerbWidth >= 0, data.kerbWidth <= 3,
               data.wallOffset > 0, data.rippleLift > 0,
               site.roads.count <= 128, site.roads.allSatisfy({ $0.count >= 2 }),
@@ -193,7 +207,8 @@ extension TrackDocument {
         let road = try compileRoad(layout:id,reverse:reverse)
         guard let layout = layouts.first(where: { $0.id == id }), let ribbon = layout.ribbon,
               let data = layout.infrastructure, let site else { throw Issue("Missing physical definition") }
-        return Circuit(road:road,width:layout.width,ribbon:ribbon,site:site,data:data,layoutID:id,layoutName:layout.name,rules:layout.session,reverse:reverse,context:context)
+        let unused = site.scenery?.grounds?.paddock == nil ? nil : layouts.first { $0.id != id }
+        return Circuit(road:road,unused:unused,width:layout.width,ribbon:ribbon,site:site,data:data,layoutID:id,layoutName:layout.name,rules:layout.session,reverse:reverse,context:context)
     }
 }
 
@@ -202,10 +217,14 @@ extension TrackDocument {
 // Circuit is copied frequently during terrain and scene queries. Share the
 // immutable installation instead of retaining every collection on each copy.
 final class TrackInstallation {
+    let unused: TrackDocument.Layout?
     let centeredGrid: Bool
-    init(site: TrackDocument.Site, layoutID: String, layoutName: String, rules: TrackDocument.SessionRules?,
+    let planGrid: PlanGrid?
+    init(site: TrackDocument.Site, unused: TrackDocument.Layout?, layoutID: String, layoutName: String, rules: TrackDocument.SessionRules?,
          data: TrackDocument.Infrastructure, frame: TrackDocument.Frame, profile: [SIMD4<Float>],
          surface: KartSurface, grip: Float) {
+        self.unused = unused
+        planGrid = site.scenery?.complex.map(PlanGrid.init)
         centeredGrid = site.scenery?.complex == nil && frame.terrainOrigin == frame.center &&
             frame.terrainScale == 1 && frame.east == V(1,0)
         self.site = site

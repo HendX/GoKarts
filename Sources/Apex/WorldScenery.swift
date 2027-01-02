@@ -10,6 +10,13 @@ struct VenueScenery {
     let groundColor, shoulder, kerbA, kerbB, barrierA, barrierB: P
     init?(_ track: Circuit) {
         if let grounds = track.scenery?.grounds {
+            if let colours = grounds.edging {
+                garage = nil
+                turf = grounds.turf
+                (groundColor,shoulder,kerbA,kerbB,barrierA,barrierB) =
+                    (rgb(turf),rgb(colours[0]),rgb(colours[1]),rgb(colours[2]),rgb(colours[3]),rgb(colours[4]))
+                return
+            }
             guard let g = grounds.garage else { return nil }
             garage = g
             turf = grounds.turf

@@ -40,18 +40,27 @@ extension Mesh {
         } else { quad(P(-x,-y,-0.09),P(x,-y,-0.09),P(x,y,-0.09),P(-x,y,-0.09),turf,2) }
         place()
         if track.hasSprintPark, let frame = track.siteFrame { robinsonPark(frame,track.scenery?.park ?? .reference,chains:track.tyreChains); return }
+        if let paddock = track.scenery?.grounds?.paddock,
+           let id = track.installedLayoutID, let spare = track.unusedLayout,
+           let r = spare.ribbon, let mask = spare.infrastructure,
+           let start = paddock.origins[id], let other = paddock.origins[spare.id] {
+            let sections = r.forwardSections
+            northernGrounds(track,paddock,origin:-start,offset:other-start,spare:sections,
+                            width:spare.width,wall:mask.wallOffset,step:r.step,corners:r.bends)
+            return
+        }
         if let world = track.worldCircuit, world.southern || world.evanston {
             northernGrounds(track,world)
             return
         }
-        if track.worldCircuit == .mallala { mallalaGrounds(track); return }
+        if track.worldCircuit == .mallala || track.scenery?.grounds?.tieIns != nil { mallalaGrounds(track); return }
         if track.hasRentalYard || track.worldCircuit == .kartmania { rentalDistrict(track); return }
         if let venue {
             internationalSite(track,venue)
             return
         }
-        if track.venue == .saltpan {
-            let bend = track.corners[6]
+        if let turn = track.scenery?.grounds?.windmillTurn ?? (track.venue == .saltpan ? 7 : nil) {
+            let bend = track.corners[turn-1]
             let q = track.section(bend.apex)
             place(q.across(-bend.sign*(track.wallOffset+16)),q.forward)
             for x: Float in [-1,1] {

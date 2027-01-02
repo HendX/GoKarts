@@ -10,7 +10,8 @@ extension Mesh {
         let post = rgb(0x474d4e), glass = rgb(0x45616e)
         // Hints of the parent track beyond the closed tie-ins. Deliberately
         // below the road mesh, with no driveable branch through the barrier.
-        for (s,sign): (Float,Float) in [(42,1),(428,-1)] {
+        let links = track.scenery?.grounds?.tieIns ?? V(42,428)
+        for (s,sign): (Float,Float) in [(links.x,1),(links.y,-1)] {
             let q = track.section(s)
             place(q.point,q.forward*sign)
             box(P(0,17,-0.11),P(11.6,34,0.11),rgb(0x6b6b66),13)

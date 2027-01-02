@@ -83,10 +83,8 @@ public struct CircuitPitLane {
             forward.road.indices.min { distance_squared(forward.road[$0].point,point) < distance_squared(forward.road[$1].point,point) }!
         }
         if let split, let site = forward.siteFrame {
-            // In the custom reverse, swap mouths AND reverse their tangents.
-            let a = split.arrival.map(site.point), b = split.departure.map(site.point)
-            points = track.isReversed ? Array(b.reversed()) : a
-            launch = track.isReversed ? Array(a.reversed()) : b
+            points = split[returning:true,reversed:track.isReversed].map(site.point)
+            launch = split[returning:false,reversed:track.isReversed].map(site.point)
         } else if forward.worldCircuit == .portElliot, let site = forward.siteFrame {
             points = PortElliot.pitRoad.map(site.point)
         } else if let site = forward.siteFrame, let layout = forward.kartLayout, layout != .bendChallenge {

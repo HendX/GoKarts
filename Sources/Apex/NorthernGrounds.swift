@@ -11,17 +11,25 @@ extension Mesh {
             : (world == .xkarts ? .xkartsJunior : .xkarts)
         let origin = world == .xkartsJunior ? V(-126,0) : V.zero
         let offset = other == .xkartsJunior ? V(126,0) : origin
-        inactiveRibbon(Circuit(world:other),offset:offset,active:track,shared:club)
+        let spare = Circuit(world:other)
+        northernGrounds(track,.reference(shared:club,origins:[:]),origin:origin,offset:offset,
+                        spare:spare.road,width:spare.width,wall:spare.wallOffset,step:spare.step,corners:spare.corners)
+    }
 
-        let trim = club ? rgb(0x22577a) : rgb(0xcb4529)
+    func northernGrounds(_ track: Circuit,_ layout: TrackDocument.TwinPaddock,origin: V,offset: V,
+                         spare: [Section],width: Float,wall: Float,step: Float,corners: [Corner]) {
+        let club = layout.shared
+        inactiveRibbon(spare,width:width,wallOffset:wall,step:step,corners:corners,offset:offset,active:track,shared:club)
+
+        let trim = rgb(layout.trim)
         let front: Float = club ? -19 : -15
-        let sign = club ? "SOUTHERN GO KART CLUB" : "X KARTS"
+        let sign = layout.sign
         let cab = origin+V(club ? 0 : 58,front)
         place(cab,V(0,-1))
         let zinc = rgb(0xb7b8ae), sill = rgb(0x4d5150)
         // Continuous ribbon glazing set behind louvred sun shades. Posts
         // support a deep monoslope awning along the spectator walkway.
-        let bays = club ? 8 : 5
+        let bays = layout.bays
         let half = Float(bays)*2
         box(P(0,4,1.84),P(2*half,8,4.12),zinc,9)
         box(P(0,4,0.05),P(2*half+0.64,8.32,0.28),sill,13)
@@ -117,27 +125,27 @@ extension Mesh {
 
     /// Inactive asphalt is scenery behind the active physics barriers. Use
     /// the actual alternate spline so changes cannot leave a phantom road.
-    private func inactiveRibbon(_ spare: Circuit, offset: V, active: Circuit, shared: Bool) {
+    private func inactiveRibbon(_ spare: [Section], width: Float, wallOffset: Float, step: Float, corners: [Corner], offset: V, active: Circuit, shared: Bool) {
         place(offset)
         defer { place() }
-        let half = spare.width/2
-        for i in spare.road.indices {
-            let a = spare.road[i], b = spare.road[spare.index(i+1)]
+        let half = width/2
+        for i in spare.indices {
+            let a = spare[i], b = spare[(i+1)%spare.count]
             var guardrail = true
             if shared {
                 // Both ends of the spur join the same straight between the
                 // chicane and the first hairpin, never the grid or infield.
-                if i == 0 || spare.station(i) < spare.corners[4].end ||
-                    spare.station(i) > spare.corners[spare.corners.count-4].start { continue }
+                if i == 0 || Float(i)*step < corners[4].end ||
+                    Float(i)*step > corners[corners.count-4].start { continue }
                 let distance2 = active.road.reduce(Float.infinity) { min($0,distance_squared(a.point,$1.point)) }
                 if distance2 < 0.04 { continue }
-                guardrail = distance2 > pow(active.wallOffset+spare.wallOffset+1.2,2)
+                guardrail = distance2 > pow(active.wallOffset+wallOffset+1.2,2)
             }
             quad(ground(a.across(-half),-0.04),ground(a.across(half),-0.04),
                  ground(b.across(half),-0.04),ground(b.across(-half),-0.04),rgb(0x646461),13)
             if guardrail {
                 for side: Float in [-1,1] {
-                    let wall = side*spare.wallOffset
+                    let wall = side*wallOffset
                     let u = a.across(wall), v = b.across(wall)
                     let paint = (i/5)%2 == 0 ? rgb(0x343535) : rgb(0xc9c5ad)
                     quad(ground(u,-0.10),ground(v,-0.10),ground(v,0.51),ground(u,0.51),paint,23)

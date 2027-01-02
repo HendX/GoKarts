@@ -7,9 +7,43 @@ extension CircuitID {
     func extractSite() throws -> TrackDocument.Site {
         let t = referenceCircuit(false)
         let ground = t.terrain ?? t.venueTerrain
-        guard ground != nil || t.venue.isIndoor || t.hasRentalYard || openGrounds != nil else { throw TrackDocument.Issue("Missing terrain for \(name)") }
+        guard ground != nil || t.venue.isIndoor || t.hasRentalYard || localGrounds || openGrounds != nil else { throw TrackDocument.Issue("Missing terrain for \(name)") }
         var scenery = TrackDocument.Scenery()
-        if let w = openGrounds {
+        if localGrounds {
+            let world = t.worldCircuit
+            var grounds = TrackDocument.Grounds(banner:world?.sign ?? (t.venue == .saltpan ? "SALTPAN" : "EMU KARTS"),
+                                               turf:t.venue == .outdoor ? 0x799950 : 0x9b985e,palms:false,timingBoard:true,reverseApex:0)
+            if let palette = VenueScenery(t), let world {
+                func rgbCode(_ p: P) -> Int {
+                    let v = (p*Float(255)).rounded(.toNearestOrAwayFromZero)
+                    return Int(v.x)<<16 | Int(v.y)<<8 | Int(v.z)
+                }
+                grounds = .init(banner:world.sign,turf:palette.turf,palms:false,timingBoard:world.kart != .two,reverseApex:0)
+                grounds.edging = [palette.shoulder,palette.kerbA,palette.kerbB,palette.barrierA,palette.barrierB].map(rgbCode)
+                if world == .mallala { grounds.tieIns = V(42,428) }
+                else {
+                    let routes = Self.migrationInventory.filter { $0.siteID == siteID }
+                    let origins = Dictionary(uniqueKeysWithValues:routes.map {
+                        ($0.layoutID,$0 == .world(.xkartsJunior) ? V(126,0) : V.zero)
+                    })
+                    for route in routes {
+                        if let label = route.referenceCircuit(false).worldCircuit?.sign, label != grounds.banner {
+                            var labels = grounds.layoutBanners ?? [:]
+                            labels[route.layoutID] = label
+                            grounds.layoutBanners = labels
+                        }
+                    }
+                    grounds.paddock = .reference(shared:world.southern,origins:origins)
+                }
+            }
+            if world == nil, t.venue == .outdoor { grounds.mountains = true }
+            if t.venue == .saltpan { grounds.windmillTurn = 7 }
+            scenery.grounds = grounds
+        } else if hasFitout {
+            scenery.warehouse = .init(graphic:t.featureGraphic,pattern:IndoorVenue.Style(t).seed % 3,
+                closed:false,darkRail:false,serviceBay:!t.hasOvalSeating,depth:t.flatRailDepth,
+                fitout:t.hasOvalSeating ? .grandstand : .linked)
+        } else if let w = openGrounds {
             let palette = VenueScenery(t)
             scenery.grounds = .init(banner:w.sign,turf:palette?.turf ?? (w == .kranji ? 0x59784b : w == .algarve ? 0xb79a62 : 0x9b985e),
                 palms:w == .kranji,timingBoard:w.kart != .two,reverseApex:w == .killarney ? -0.4 : 0,garage:palette?.garage)
@@ -73,14 +107,16 @@ extension CircuitID {
                          prints:island ? [0,1,2,3,4,6,7] : [6,7,0,1,2,3,4,5],mural:island ? 5 : nil,
                          rails:[rails.0,rails.1,rails.2,rails.3],baffles:t.venue == .stratford)
         }
-        scenery.finish = .init(road:warehouse != nil ? 0x444658 : t.hasChargingHall ? 0xa49f96 : t.usesDeck ? ([.wandsworth,.stratford].contains(t.venue) ? 0x44444c : 0x515156) :
+        scenery.finish = .init(road:t.hasOvalSeating ? 0x85817e : warehouse != nil || hasFitout ? 0x444658 : t.hasChargingHall ? 0xa49f96 : t.usesDeck ? ([.wandsworth,.stratford].contains(t.venue) ? 0x44444c : 0x515156) :
                               t.hasCoastalSurvey ? 0x696967 : 0x595c64,hall:hall)
         return .init(ground:ground,roads:t.venueRoads,serviceRoad:t.kartLayout?.pitRoad ?? [],scenery:scenery)
     }
 
     func sessionRules(_ track: Circuit,_ other: Circuit?) -> TrackDocument.SessionRules {
         var drive = track.rentalDrive ?? .standard
-        if openGrounds != nil && recommended == .four {
+        if track.hasOvalSeating {
+            drive = .init(limit:track.speedLimit(.four),mass:163.3,watts:4900,torque:13.5)
+        } else if (localGrounds || openGrounds != nil) && recommended == .four {
             drive = .init(limit:track.speedLimit(.four),mass:drive.mass,watts:drive.watts,torque:drive.torque,
                           gearing:openGrounds == .kranji ? Vehicle.four.topSpeed : nil)
         }
@@ -100,7 +136,7 @@ extension CircuitID {
         }
         func frame(_ track: Circuit) -> TrackDocument.Frame {
             var anchor = V.zero, east = V(1,0), scale: Float = 1
-            if openGrounds != nil { anchor = track.mapCenter }
+            if localGrounds || openGrounds != nil { anchor = track.mapCenter }
             else if let plan = track.siteFrame, warehouse == nil {
                 if track.hasSprintPark {
                     anchor = track.mapCenter

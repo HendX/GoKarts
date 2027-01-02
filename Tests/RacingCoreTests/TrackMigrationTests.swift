@@ -48,6 +48,28 @@ final class TrackMigrationTests: XCTestCase {
         XCTAssertEqual(routes,Set(expected.keys))
     }
 
+    func testInactivePavementAndBannerFollowTheOtherLayoutByID() throws {
+        var doc = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent("x-karts-evanston-south.json")))
+        doc.layouts.reverse()
+        let id = "x-karts-junior"
+        for reverse in [false,true] {
+            let track = try doc.comparisonCircuit(layout:id,reverse:reverse)
+            XCTAssertNil(track.worldCircuit)
+            XCTAssertEqual(track.unusedLayout?.id,"x-karts-adult")
+            XCTAssertEqual(track.scenery?.grounds?.layoutBanners?[id],"X JUNIOR")
+            XCTAssertEqual(track.scenery?.grounds?.paddock?.origins[id],V(126,0))
+        }
+        let clean = doc
+        doc.site?.scenery?.grounds?.paddock?.bays = 0
+        XCTAssertThrowsError(try doc.encoded())
+        doc = clean
+        doc.site?.scenery?.grounds?.layoutBanners = ["missing":"Bad key"]
+        XCTAssertThrowsError(try doc.encoded())
+        doc = clean
+        doc.layouts.removeLast()
+        XCTAssertThrowsError(try doc.encoded())
+    }
+
     func testStandaloneGroundsAndWarehouseBoundaries() throws {
         func read(_ site: String) throws -> TrackDocument {
             try TrackDocument.load(Data(contentsOf:root.appendingPathComponent(site+".json")))

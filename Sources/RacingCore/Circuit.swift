@@ -128,12 +128,12 @@ public struct Circuit {
     var installation: TrackInstallation?
     public var venueRoads: [[V]] { installation?.site.roads ?? kartLayout?.siteRoads ?? [] }
 
-    init(road compiled: TrackDocument.SampledRoad, width: Float, ribbon: TrackDocument.Ribbon,
+    init(road compiled: TrackDocument.SampledRoad, unused: TrackDocument.Layout? = nil, width: Float, ribbon: TrackDocument.Ribbon,
          site: TrackDocument.Site, data: TrackDocument.Infrastructure, layoutID: String, layoutName: String, rules: TrackDocument.SessionRules?, reverse: Bool, context: CircuitID?) {
         anticlockwise = reverse && ribbon.rotateReverseFrame
         isReversed = reverse && !anticlockwise
         let frame = anticlockwise ? data.rotated! : data.forward
-        installation = TrackInstallation(site:site,layoutID:layoutID,layoutName:layoutName,rules:rules,data:data,frame:frame,profile:ribbon.cross,
+        installation = TrackInstallation(site:site,unused:unused,layoutID:layoutID,layoutName:layoutName,rules:rules,data:data,frame:frame,profile:ribbon.cross,
                                          surface:KartSurface(rawValue:ribbon.surface)!,grip:ribbon.grip)
         // Only older documents have a category. New scenes get an environment
         // and their own features, with no deck, layout or world lookup.
@@ -247,9 +247,10 @@ public struct Circuit {
     /// resurfacing split is published. Its position relative to the
     /// simulator's timing line is inferred from the six infield turns.
     public func onMallalaLink(at station: Float) -> Bool {
-        guard worldCircuit == .mallala else { return false }
+        let range = installation?.site.scenery?.grounds?.tieIns
+        guard worldCircuit == .mallala || range != nil else { return false }
         let s = wrap(isReversed ? -station : station,length)
-        return (42..<428).contains(s)
+        return ((range?.x ?? 42)..<(range?.y ?? 428)).contains(s)
     }
     public var kerbStart: Float { width/2 }
     public var wallOffset: Float {
@@ -295,7 +296,7 @@ public struct Circuit {
             let c = corner(at:station)
             return station >= c.start && station <= c.end
         }
-        if worldCircuit?.southern == true { return southernKerb(station,side:nil) }
+        if worldCircuit?.southern == true || installation?.site.scenery?.grounds?.paddock?.shared == true { return southernKerb(station,side:nil) }
         guard grandPrix != nil else { return true }
         return corners.contains { station >= $0.start-9 && station <= $0.end+9 }
     }
@@ -316,7 +317,7 @@ public struct Circuit {
 
     public func hasKerb(at station: Float,side: Float) -> Bool {
         if closedWarehouse || worldCircuit == .powerKart || worldCircuit == .ozEkarts { return false }
-        if worldCircuit?.southern == true { return southernKerb(station,side:side) }
+        if worldCircuit?.southern == true || installation?.site.scenery?.grounds?.paddock?.shared == true { return southernKerb(station,side:side) }
         if !mappedKerbs.isEmpty { return mappedEdge(at:station) & (side>0 ? 1 : 2) != 0 }
         guard siteFrame != nil else { return hasKerb(at:station) }
         let c = corner(at:station)

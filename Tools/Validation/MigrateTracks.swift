@@ -149,7 +149,9 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
     }
     var x = TrackBaseline(), y = TrackBaseline()
     x.record(old.lap,reverse:reverse)
-    y.record(new.lap,reverse:reverse)
+    let kartFixture: Bool
+    if case .kart = e { kartFixture = true } else { kartFixture = false }
+    y.record(new.lap,reverse:reverse,kartFixture:kartFixture)
     guard x.csv == y.csv else { throw Document.Issue("\(key) physics") }
     let contact = replay(old.lap)
     guard contact == replay(new.lap) else { throw Document.Issue("\(key) contact trace") }
@@ -265,6 +267,7 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
                     let physical = events[0].checksInfrastructure
                     let version: Int
                     if !physical { version = 2 }
+                    else if events[0].localGrounds || events[0].hasFitout { version = 11 }
                     else if events[0].openGrounds != nil || events[0].warehouse != nil { version = 10 }
                     else if events[0].isComplex { version = 9 }
                     else { version = layouts[0].infrastructure?.split == nil ? 7 : 8 }
