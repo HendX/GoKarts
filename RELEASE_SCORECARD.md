@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 190 · Measured scope only
+
+Independent comparison rose from 16 to 37 sites and 23 to 46 layouts. None meet the full cutover gate. Warmed Nuriootpa improved but Monarto D and several other scenes still lag. Studio now supports blank indoor drafts through closure, drive, save and reopen. Keep player-facing, commercial and individual platform grades unchanged. See [measured results](Tracks/README.md) and [platform evidence](PLATFORM_COMPATIBILITY.md).
+
 ## 189 · Track tooling and equivalence
 
 Host comparison coverage grew from 15 to 16 venues and 33 to 39 directions. Zero of 51 sites meet the full production gate. [Measurements](Tracks/README.md) show slower warmed construction, most apparent at Nuriootpa. Five fictional layouts and two edited variants completed seven-rival races. No change to subjective quality, platform support or commercial ratings.

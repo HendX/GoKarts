@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (189)
+# Emu Karts parity register · local 1.0 (190)
+
+## 190 · Indoor and outdoor migration
+
+[Shared comparisons](Tracks/README.md) · Mac host native and portable vectors matched 102,643 infrastructure rows for 37 documents. Catalogue, focused cameras, timing states, decals and race sessions passed on Mac. Preserve the four long-route qualifying deadlines and eight paired pilot stalls. CPU images and a Metal smoke test leave equivalent GPU shots, translated shaders, rendered audio and target device costs open. No release permission changed.
 
 ## 189 · Shared layout compilation
 

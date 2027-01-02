@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 189 · Next migration gates
+## 190 · Next migration gates
 
-1. Profile terrain and fixture costs, particularly Nuriootpa (+23.98 ms warmed), Monarto D and The Bend. Investigate reverse Warrington qualifying and Edmonton Cup final stalls plus eleven no-time controls, including both directions on Bend GP and Challenge. Keep reference traces.
-2. Move the remaining 35 sampled sites and 40 layouts to independent compilation. Prioritise shared layouts, mixed floor ranges, continuous height queries and site landmarks. Compare Metal lighting, rendered sound and cold restart before production cutover or format freeze. [Acceptance gates](Tracks/README.md).
-3. Test live pointer capture and keyboard handoff. Extend the fillet workflow to insert, close and recover a loop. Add safe pit branch editing, fixture selection and shared asset overrides. Recheck the edited Kiln field’s five contacts. Keep examples and CLI diagnostics tested.
+1. Finish 14 sampled sites and 17 layouts. Start with Southern, X Karts, Mallala and the remaining indoor group. Resolve elevation and deck transitions separately from street and formula scenery. Preserve [cutover gates](Tracks/README.md#production-cutover-checklist) and test the installed catalogue before removal.
+2. Profile the general terrain transform and residual construction deltas at Monarto D, The Bend and Nuriootpa. Investigate eight paired stalls, 23 no-time cases and the qualifying deadline on Algarve and Le Mans. Keep exact controls. Verify GPU lighting, sound, licensed assets, cold restart and target costs.
+3. Extend blank drafting to insert and reconnect arbitrary segments, edit pit connections and place fixtures. Check real keyboard handoff and save panel. Extend the fictional kit once equivalent terrain, deck and warehouse authoring works through the shared compiler.
 
 ## Follow-up · 180
 

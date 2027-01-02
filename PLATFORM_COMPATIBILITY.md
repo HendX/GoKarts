@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 189
+# Platform readiness · local playtest cycle 190
+
+## 190 · Shared scene components
+
+Mac playtest 1.0 (190) passed strict signature verification and host menu capture. Native macOS, iOS device and simulator, tvOS device and simulator SDK builds passed. Mac Metal draw smoke, loopback and second-window tests passed outside the test sandbox. Native and portable Swift vectors ran on Mac. No new mobile or TV execution, Windows, Android, handheld, console, storefront or certification evidence. Production continues to use the existing catalogue.
 
 ## 189 · Track documents and Studio
 

@@ -1,5 +1,9 @@
 # Engineering decisions
 
+## 190 · Bind behaviour to document components
+
+Keep legacy venue classification at extraction and reference boundaries. The standalone scene.v10 compiler consumes grounds or warehouse data, with optional local terrain, garage and drive gearing. The site defines closed pit access independently of race start policy. Skip the general height transform only for identity axes, unit scale and a centred non-complex grid. Keep incomplete Studio strokes transient. A complete loop enters history only through successful shared compilation.
+
 ## 189 · Keep site registration distinct from the driving route
 
 Share one immutable installation per compiled circuit. Scene v9 maps the common drawing and service road through each layout’s own frame. Keep the pit path, route markings and closures per layout. An empty road list must not trigger a legacy surface query. Compare against the previous engine before extending material or board signatures.

@@ -1,5 +1,11 @@
 # Programme log
 
+## 190 · Warehouse and outdoor groups
+
+- Integrated the four outstanding 189 commits through f6d8d5d on main after matching the checkout. The write restriction was sandboxed Git metadata. Use authorised Git commands on main. An older chain of 33 archived prototype tips ends at 8a67f285 outside main. Of 143 paths changed since its base, 138 were also changed by the consolidated 155 snapshot and five were policy or roadmap files. This overlap does not prove exact equivalence. Preserve the archives for archaeology and avoid replay over current work.
+- [Migration evidence and gates](Tracks/README.md) · 21 sites, 23 layouts and 39 directions added to independent checks. 37/51, 46/63 and 78/103 cumulative. No catalogue expansion, accuracy changes, production switch or freeze. Replaced site branches in common garage geometry with roof and landscape choices. Legacy constructors remain for production and extraction.
+- 592 release tests, zero failures, three initial sandbox skips passed separately on the Mac. All 78 CircuitReview files unchanged. Pit and proximity tour matched 24 views. Mac playtest 1.0 (190) signed and verified. The new host drawing workflow reached a clean race. No new ScadBox finding.
+
 ## 189 · One site plan across three layouts
 
 - [The Bend](Validation/TrackStudio/complex.jpg) added GP, Sprint and Challenge both ways. All 51 venue files re-extracted exactly. Independent comparison coverage now 16 sites, 23 layouts, 39 runs. Production stays legacy. [Migration dashboard and costs](Tracks/README.md).
