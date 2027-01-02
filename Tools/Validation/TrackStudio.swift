@@ -1,13 +1,25 @@
 @testable import struct Apex.Scene
 // Developer host only. The document is a value, never the active game session.
 import SwiftUI
-import RacingCore
+@testable import RacingCore
 @testable import Apex
 
 private func readDraft(_ url: URL) throws -> TrackDocument {
     let file = try FileHandle(forReadingFrom:url)
     defer { try? file.close() }
     return try TrackDocument.load(file.read(upToCount:TrackDocument.maximumBytes+1) ?? Data())
+}
+
+private extension TrackDocument {
+    func studioCircuit(_ id: String, reverse: Bool) throws -> Circuit {
+        if schemaVersion == 1 { return try compile(layout:id) }
+        return try comparisonCircuit(layout:id,reverse:reverse)
+    }
+}
+
+private func studioCourse(_ track: Circuit, previewOnly: Bool = true) -> Course {
+    let vehicle = track.sessionRules?.vehicle ?? .electric
+    return Course(track:track,vehicle,versus:vehicle,previewOnly:previewOnly)
 }
 
 private func preview(_ course: Course, turn: Int) -> CGImage {
@@ -30,7 +42,7 @@ private struct Trial: Equatable {
         clean = runs.count == 2 && runs.allSatisfy { $0.clean && $0.stayedOnRoad }
         var race = SprintRace(lap,format:.laps(2),difficulty:.pro,seed:17,opponents:7)
         var inactive = Drive(lap)
-        for _ in 0..<20000 {
+        for _ in 0..<(lap.track.installation == nil ? 20000 : 36000) {
             race.advance(1/120)
             race.resolveContacts(with:&inactive,playerActive:false)
             if race.entrants.allSatisfy({ $0.finish != nil }) { break }
@@ -47,6 +59,7 @@ private struct Trial: Equatable {
 
 @MainActor private final class Draft: ObservableObject {
     @Published var document: TrackDocument
+    @Published var reverse = false
     @Published var layout = 0
     @Published var turn = 0
     @Published var image: CGImage?
@@ -54,6 +67,7 @@ private struct Trial: Equatable {
     @Published var status = ""
     @Published var busy = false
     @Published private(set) var circuit: Circuit?
+    private(set) var planGeometry: PlanGeometry?
     private var undo: [TrackDocument] = [], redo: [TrackDocument] = []
     var canUndo: Bool { !undo.isEmpty }
     var canRedo: Bool { !redo.isEmpty }
@@ -66,13 +80,15 @@ private struct Trial: Equatable {
 
     func refresh() {
         image = nil
-        if let r = plan.ribbon {
+        planGeometry = nil
+        if let r = plan.ribbon, document.schemaVersion < 5 {
             circuit = nil
             status = "\(r.environment)    /    \(r.centre.count) road samples    /    \(r.bends.count) bends    /    \(r.lights.count) emitters"
             return
         }
         do {
-            let course = try document.compile(layout:plan.id)
+            let course = try document.studioCircuit(plan.id,reverse:reverse)
+            if document.schemaVersion >= 5 { planGeometry = PlanGeometry(course) }
             circuit = course
             status = String(format:"%.2f m    /    %d bends    /    %d road samples",course.length,course.corners.count,course.count)
         } catch {
@@ -82,10 +98,16 @@ private struct Trial: Equatable {
     }
 
     func adjust(_ change: (inout TrackDocument.Layout) -> Void) {
+        let index = layout
+        edit { change(&$0.layouts[index]) }
+    }
+
+    func edit(_ change: (inout TrackDocument) -> Void) {
         undo.append(document)
         if undo.count > 80 { undo.removeFirst() }
         redo.removeAll()
-        change(&document.layouts[layout])
+        change(&document)
+        if document.schemaVersion >= 5 { document.contentVersion += 1 }
         refresh()
     }
 
@@ -115,12 +137,13 @@ private struct Trial: Equatable {
         status = simulate ? "Simulating…" : "Building preview…"
         let snapshot = document, id = plan.id
         // Adjacent tangents with the same label share one runtime apex.
-        let selected = (0..<turn).filter { plan.turns[$0].name != plan.turns[$0+1].name }.count
+        let backwards = reverse
+        let selected = plan.ribbon != nil ? turn : (0..<turn).filter { plan.turns[$0].name != plan.turns[$0+1].name }.count
         DispatchQueue.global(qos:.userInitiated).async {
             // Rebuild on the worker from a Sendable value, never move live
             // renderer or simulation objects between actors.
             let track: Circuit
-            do { track = try snapshot.compile(layout:id) }
+            do { track = try snapshot.studioCircuit(id,reverse:backwards) }
             catch {
                 DispatchQueue.main.async {
                     self.status = String(describing:error)
@@ -129,7 +152,7 @@ private struct Trial: Equatable {
                 return
             }
             let index = min(selected,track.corners.count-1)
-            let course = Course(track:track,.electric,versus:.electric,previewOnly:true)
+            let course = studioCourse(track)
             let image = preview(course,turn:index)
             let summary = simulate ? Trial(course.lap).summary : "Driver view · 8 m before apex"
             DispatchQueue.main.async {
@@ -150,7 +173,7 @@ private struct Trial: Equatable {
     private var last: TimeInterval?
 
     init(track: Circuit) {
-        let course = Course(track:track,.electric,versus:.electric)
+        let course = studioCourse(track,previewOnly:false)
         self.course = course
         drive = Drive(course.lap)
         drive.startClock()
@@ -270,7 +293,9 @@ private struct StudioView: View {
     // A sampled component has no tangent controls. Never convert it to
     // fillets or present a different circuit as a playable fallback.
     var body: some View {
-        if let r = draft.plan.ribbon {
+        if draft.document.schemaVersion >= 5 {
+            sceneEditor
+        } else if let r = draft.plan.ribbon {
             VStack(alignment:.leading,spacing:20) {
                 HStack {
                     Text(draft.document.name).font(.raceHeading(22))
@@ -301,23 +326,27 @@ private struct StudioView: View {
         }
     }
 
+    private var toolbar: some View {
+        HStack(spacing:20) {
+            Text("TRACK STUDIO").font(.raceHeading(25)).foregroundStyle(Color.racingCream)
+            Spacer()
+            Button("Save copy…") { draft.save() }.disabled(draft.circuit == nil)
+            Button("Undo") { draft.restore(redoing:false) }.disabled(!draft.canUndo)
+            Button("Redo") { draft.restore(redoing:true) }.disabled(!draft.canRedo)
+            Button("Plan") { draft.refresh() }
+            Button("Driver view") { draft.inspect(simulate:false) }.disabled(draft.circuit == nil)
+            Button("Test drive") {
+                if let track = draft.circuit { draft.run = TestRun(track:track) }
+            }.disabled(draft.circuit == nil)
+            Button("Run trial") { draft.inspect(simulate:true) }.disabled(draft.circuit == nil)
+                .foregroundStyle(.orange).bold()
+        }
+    }
+
     private var editor: some View {
         let selected = draft.plan.turns[draft.turn]
         return VStack(spacing:16) {
-            HStack(spacing:20) {
-                Text("TRACK STUDIO").font(.raceHeading(25)).foregroundStyle(Color.racingCream)
-                Spacer()
-                Button("Save copy…") { draft.save() }.disabled(draft.circuit == nil)
-                Button("Undo") { draft.restore(redoing:false) }.disabled(!draft.canUndo)
-                Button("Redo") { draft.restore(redoing:true) }.disabled(!draft.canRedo)
-                Button("Plan") { draft.refresh() }
-                Button("Driver view") { draft.inspect(simulate:false) }.disabled(draft.circuit == nil)
-                Button("Test drive") {
-                    if let track = draft.circuit { draft.run = TestRun(track:track) }
-                }.disabled(draft.circuit == nil)
-                Button("Run trial") { draft.inspect(simulate:true) }.disabled(draft.circuit == nil)
-                    .foregroundStyle(.orange).bold()
-            }
+            toolbar
             HStack(spacing:18) {
                 VStack(alignment:.leading) {
                     Text(draft.document.name).font(.raceHeading(22))
@@ -362,17 +391,257 @@ private struct StudioView: View {
                     Spacer()
                 }.frame(width:170)
             }
-            Text(draft.status).monospacedDigit().frame(maxWidth:.infinity,alignment:.leading)
-        }.padding(22).background(Color.paddockGreen.gradient).disabled(draft.busy)
-         .buttonStyle(.plain).foregroundStyle(Color.racingCream)
-         .environment(\.colorScheme,.dark)
-         .preferredColorScheme(.dark).frame(minWidth:1080,minHeight:640)
-         .disabled(draft.run != nil)
-         .overlay {
-             if let run = draft.run {
-                 DrivingView(run:run) { draft.run = nil }
-             }
-         }
+            statusLine
+        }.modifier(Workspace(draft:draft))
+    }
+
+    private var statusLine: some View {
+        Text(draft.status).monospacedDigit().frame(maxWidth:.infinity,alignment:.leading)
+    }
+
+    private struct Workspace: ViewModifier {
+        @ObservedObject var draft: Draft
+        func body(content: Content) -> some View {
+            content.padding(22).background(Color.paddockGreen.gradient).disabled(draft.busy)
+                .buttonStyle(.plain).foregroundStyle(Color.racingCream)
+                .environment(\.colorScheme,.dark)
+                .preferredColorScheme(.dark).frame(minWidth:1080,minHeight:640)
+                .disabled(draft.run != nil)
+                .overlay {
+                    if let run = draft.run {
+                        DrivingView(run:run) { draft.run = nil }
+                    }
+                }
+        }
+    }
+}
+
+private extension StudioView {
+    var sceneEditor: some View {
+        VStack(spacing:16) {
+            toolbar
+            HStack(spacing:20) {
+                VStack(alignment:.leading,spacing:14) {
+                    Text(draft.document.name).font(.raceHeading(23))
+                    if draft.document.layouts.count > 1 {
+                        Button {
+                            draft.turn = 0
+                            draft.layout = (draft.layout+1) % draft.document.layouts.count
+                            if draft.plan.ribbon?.reversible != true { draft.reverse = false }
+                            draft.refresh()
+                        } label: {
+                            HStack { Text(draft.plan.name); Spacer(); Text("›") }
+                                .padding(10).background(.mint.opacity(0.14))
+                        }.accessibilityLabel("Layout, "+draft.plan.name)
+                    }
+                    if draft.plan.ribbon?.reversible == true {
+                        Button {
+                            draft.reverse.toggle()
+                            draft.turn = 0
+                            draft.refresh()
+                        } label: {
+                            HStack { Text("Direction"); Spacer(); Text(draft.reverse ? "Reverse" : "Forward"); Text("›") }
+                                .padding(10).background(.mint.opacity(0.14))
+                        }
+                    }
+                    if let track = draft.circuit, track.corners.indices.contains(draft.turn) {
+                        let bend = track.corners[draft.turn]
+                        HStack {
+                            Button("‹") { cycle(-1,track) }.accessibilityLabel("Previous turn")
+                            Spacer()
+                            Text(bend.code+"  /  "+bend.direction).font(.raceHeading(17))
+                            Spacer()
+                            Button("›") { cycle(1,track) }.accessibilityLabel("Next turn")
+                        }.font(.title).padding(10).background(.mint.opacity(0.14))
+                    }
+                    Text("LAYOUT").font(.raceHeading(16)).foregroundStyle(.mint)
+                    fixtureControls
+                    Spacer(minLength:0)
+                }.frame(width:240)
+                ZStack {
+                    Color.black.opacity(0.45)
+                    if let image = draft.image {
+                        Image(decorative:image,scale:1).resizable().aspectRatio(contentMode:.fit)
+                    } else if let geometry = draft.planGeometry {
+                        VenuePlan(geometry:geometry,turn:$draft.turn).clipped()
+                    } else { Text("Check measurements or undo").foregroundStyle(.orange) }
+                }
+            }
+            statusLine
+        }.modifier(Workspace(draft:draft))
+    }
+
+    func cycle(_ delta: Int,_ track: Circuit) {
+        let count = track.corners.count
+        draft.turn = (draft.turn+count+delta)%count
+        draft.refresh()
+    }
+
+    @ViewBuilder var fixtureControls: some View {
+        let data = draft.plan.infrastructure
+        let site = draft.document.site?.scenery
+        if let apron = data?.compact?.apron {
+            measurement("Apron half-width",apron.halfWidth) { step in
+                draft.adjust { $0.infrastructure?.compact?.apron.halfWidth += step }
+            }
+            Text("Paint only  /  No pit access").foregroundStyle(.orange)
+        }
+        if let hall = data?.fixtures {
+            measurement("Timing board station",hall.displayStation) { step in
+                draft.adjust { $0.infrastructure?.fixtures?.displayStation += step }
+            }
+            if site?.charging == nil {
+                measurement("Board clearance",hall.displayClearance) { step in
+                    draft.adjust { $0.infrastructure?.fixtures?.displayClearance += step }
+                }
+            }
+            measurement("Lamp height",hall.lights.z) { step in
+                draft.adjust { $0.infrastructure?.fixtures?.lights.z += step }
+            }
+        }
+        if let blocks = site?.blocks {
+            measurement("Grid block end",blocks.gridEnd) { step in
+                draft.edit { $0.site?.scenery?.blocks?.gridEnd += step }
+            }
+        }
+        if let tower = site?.tower {
+            Text("All layouts  /  Control tower")
+            measurement("Left support X",tower.supportX.x) { step in
+                draft.edit { $0.site?.scenery?.tower?.supportX.x += step }
+            }
+            measurement("Shelter belt X radius",tower.shelterSpread.x) { step in
+                draft.edit { $0.site?.scenery?.tower?.shelterSpread.x += step }
+            }
+        }
+        if let front = site?.frontage {
+            measurement("Roof ridge",front.ridge) { step in
+                draft.edit { $0.site?.scenery?.frontage?.ridge += step }
+            }
+            measurement("Eaves",front.eaves) { step in
+                draft.edit { $0.site?.scenery?.frontage?.eaves += step }
+            }
+            measurement("Pole height",front.poleHeight) { step in
+                draft.edit { $0.site?.scenery?.frontage?.poleHeight += step }
+            }
+        }
+    }
+}
+
+// Project the compiled features in travelling order. This keeps the inspector
+// aligned with the active grid, including surveys rotated for reverse travel.
+private struct PlanGeometry {
+    let track: Circuit
+    let lane: CircuitPitLane?
+    let center, span: V
+    let marker: V?
+
+    init(_ track: Circuit) {
+        self.track = track
+        // Use the same access decision as collision and race administration.
+        lane = Lap(track,track.sessionRules?.vehicle ?? .electric).pitLane
+        if let frame = track.siteFrame, let scene = track.scenery,
+           let location = scene.paddock?.control ?? scene.frontage?.frame {
+            marker = frame.point(location)
+        } else { marker = TrackTimingScreen(track:track)?.point }
+
+        // The runtime minimap bounds can exclude pit rails and service buildings.
+        var low = track.road[0].point, high = low
+        func include(_ v: V) {
+            low = V(min(low.x,v.x),min(low.y,v.y))
+            high = V(max(high.x,v.x),max(high.y,v.y))
+        }
+        for i in track.road.indices {
+            include(track.barrierPoint(index:i,side:1))
+            include(track.barrierPoint(index:i,side:-1))
+        }
+        for rail in lane?.rails ?? [] { rail.forEach(include) }
+        track.compactDeck?.apron.corners.forEach(include)
+        if let f = track.hallFixtures {
+            let g = f.lightGrid
+            include(V(g.x,g.y))
+            include(V(g.x+g.z*f.lights.x,g.y+g.w*f.lights.y))
+        }
+        if let marker { include(marker) }
+        center = (high+low)/2
+        span = high-low+V(repeating:track.width)
+    }
+}
+
+private struct VenuePlan: View {
+    let geometry: PlanGeometry
+    var track: Circuit { geometry.track }
+    @Binding var turn: Int
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let scale = min(Float(size.width-36)/geometry.span.x,Float(size.height-36)/geometry.span.y)
+            let project: (V) -> CGPoint = { v in
+                let d = (v-geometry.center)*scale
+                return CGPoint(x:size.width/2+CGFloat(d.x),y:size.height/2-CGFloat(d.y))
+            }
+            let bends = track.corners.map { project(track.section($0.apex).point) }
+            Canvas { context,_ in
+                draw(&context,project,scale)
+                for (i,p) in bends.enumerated() {
+                    let dot = Path(ellipseIn:CGRect(x:p.x-6,y:p.y-6,width:12,height:12))
+                    context.fill(dot,with:.color(i == turn ? .orange : .white.opacity(0.6)))
+                    if i == turn { context.stroke(dot,with:.color(.white),lineWidth:2) }
+                }
+            }.contentShape(Rectangle()).onTapGesture { p in
+                func distance(_ q: CGPoint) -> CGFloat { hypot(q.x-p.x,q.y-p.y) }
+                if let i = bends.indices.min(by:{ distance(bends[$0]) < distance(bends[$1]) }) {
+                    turn = i
+                }
+            }
+        }
+        .padding(.bottom,40)
+        .overlay(alignment:.bottom) {
+            HStack(spacing:18) {
+                Text("Barrier").foregroundStyle(.mint)
+                if track.hasChargingHall { Text("Blocks").foregroundStyle(.pink) }
+                Text(track.hasCompactDeck ? "Apron" : "Pit rails").foregroundStyle(.orange)
+                Text(track.hallFixtures == nil ? "Landmark" : "Timing board").foregroundStyle(.cyan)
+            }.font(.headline).padding(10).background(.black.opacity(0.8)).allowsHitTesting(false)
+        }
+    }
+
+    private func draw(_ c: inout GraphicsContext,_ point:(V)->CGPoint,_ scale:Float) {
+        func line(_ v: [V],_ color: Color,_ width: CGFloat,closed: Bool = false) {
+            var path = Path()
+            path.addLines(v.map(point))
+            if closed { path.closeSubpath() }
+            c.stroke(path,with:.color(color),lineWidth:width)
+        }
+        func mark(_ v: V,_ radius: CGFloat,_ color: Color) {
+            let p = point(v)
+            c.fill(Path(ellipseIn:CGRect(x:p.x-radius,y:p.y-radius,width:2*radius,height:2*radius)),with:.color(color))
+        }
+        if let f = track.hallFixtures {
+            let g = f.lightGrid
+            for x in 0...Int(f.lights.x) {
+                for y in 0...Int(f.lights.y) {
+                    mark(V(g.x+Float(x)*g.z,g.y+Float(y)*g.w),2,.yellow.opacity(0.45))
+                }
+            }
+        }
+        line(track.road.map(\.point),.white.opacity(0.14),CGFloat(track.width*scale),closed:true)
+        let lane = geometry.lane
+        for side: Float in [-1,1] {
+            for i in track.road.indices where track.hasBarrier(index:i,side:side) {
+                let a = track.barrierPoint(index:i,side:side), b = track.barrierPoint(index:i+1,side:side)
+                if lane?.opensFace(a,b,track:track,station:track.station(i)) == true { continue }
+                let block = track.hasChargingHall && track.usesBlock(track.road[i].point,side:side)
+                line([a,b],block ? .pink : .mint,2)
+            }
+        }
+        for rail in lane?.rails ?? [] { line(rail,.orange,2) }
+        if let apron = track.compactDeck?.apron { line(apron.corners,.orange,3,closed:true) }
+        for i in 0..<10 {
+            let box = track.gridBox(i)
+            line([box.section.across(-box.width/2),box.section.across(box.width/2)],.white,2)
+        }
+        if let marker = geometry.marker { mark(marker,8,.cyan) }
     }
 }
 
@@ -399,7 +668,7 @@ private struct StudioView: View {
         withExtendedLifetime((token,window)) { app.run() }
     }
 
-    // Fixed Dock 12 acceptance fixture. Never writes back to its input.
+    // Fixed scene and Dock 12 acceptance fixtures. Never writes back to its input.
     @MainActor private static func review(_ draft: Draft, at output: URL) throws {
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
         func save(_ image: CGImage, _ name: String) throws -> Data {
@@ -408,7 +677,7 @@ private struct StudioView: View {
             return data
         }
         func inspect(_ track: Circuit,_ name: String) throws -> (Data,Trial) {
-            let course = Course(track:track,.electric,versus:.electric,previewOnly:true)
+            let course = studioCourse(track)
             let image = try save(preview(course,turn:1),name)
             let trial = Trial(course.lap)
             print(name,track.length,trial.summary,trial.finishes)
@@ -425,6 +694,50 @@ private struct StudioView: View {
                 draft.layout = i
                 draft.refresh()
                 try capture(draft.plan.id)
+                guard draft.document.schemaVersion >= 5 else { continue }
+                for reverse in draft.plan.ribbon?.reversible == true ? [false,true] : [false] {
+                    draft.reverse = reverse
+                    draft.refresh()
+                    guard let track = draft.circuit else { throw TrackDocument.Issue(draft.status) }
+                    let run = TestRun(track:track)
+                    precondition(run.course.lap.vehicle == track.sessionRules?.vehicle)
+                    run.held.insert(.upArrow)
+                    for tick in 0...120 { run.tick(Double(tick)/120) }
+                    precondition(run.drive.distanceRun > 0)
+                    if CommandLine.arguments.contains("--trials") {
+                        let result = Trial(run.course.lap)
+                        print("Trial",draft.plan.id,reverse,result.summary)
+                        guard result.finishes.count == 7 else {
+                            throw TrackDocument.Issue("Incomplete trial field at "+draft.plan.id)
+                        }
+                    }
+                    draft.image = preview(run.course,turn:0)
+                    try capture(draft.plan.id+(reverse ? "-reverse" : "-driver"))
+                }
+                draft.reverse = false
+                if draft.plan.infrastructure?.compact != nil {
+                    draft.adjust { $0.infrastructure?.compact?.apron.halfWidth = 0 }
+                    precondition(draft.circuit == nil && draft.canUndo)
+                    draft.restore(redoing:false)
+                    precondition(draft.circuit != nil && draft.document == initial)
+                    draft.adjust { $0.infrastructure?.compact?.apron.halfWidth += 0.25 }
+                } else if draft.plan.infrastructure?.fixtures != nil {
+                    draft.adjust { $0.infrastructure?.fixtures?.displayStation += 1 }
+                } else if draft.document.site?.scenery?.tower != nil {
+                    draft.edit { $0.site?.scenery?.tower?.shelterSpread.x += 1 }
+                } else if draft.document.site?.scenery?.frontage != nil {
+                    draft.edit { $0.site?.scenery?.frontage?.poleHeight += 1 }
+                } else { draft.refresh(); continue }
+                let edited = output.appendingPathComponent(draft.plan.id+"-edited.json")
+                try draft.document.encoded().write(to:edited,options:.atomic)
+                let reopened = try readDraft(edited)
+                precondition(reopened == draft.document && draft.circuit != nil)
+                try capture(draft.plan.id+"-edited")
+                draft.restore(redoing:false)
+                precondition(draft.document == initial)
+                draft.restore(redoing:true)
+                precondition(draft.document == reopened)
+                draft.restore(redoing:false)
             }
             let copy = output.appendingPathComponent("copy.json")
             try draft.document.encoded().write(to:copy,options:.atomic)
