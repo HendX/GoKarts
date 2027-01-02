@@ -17,15 +17,9 @@ import simd
         var aprons = "name,x,y\n"
         var sequences = "name,reverse,model_turns,apex_stations_m,model_radii_m\n"
         for event in EventTrack.all {
-            let site: CircuitTerrainStore.Site?
-            switch event {
-            case .layout: site = event.isMonarto ? .monarto : .bend
-            case .world(.nuriootpa): site = .nuriootpa
-            default: site = event.hasTerrain ? .adelaide : nil
-            }
+            let site = event.referenceTerrain
             let terrain = site.flatMap { CircuitTerrainStore.bundledGrid($0) }
-            for reverse in [false,true] {
-                if reverse && !event.allowsReverse { continue }
+            for reverse in event.directions {
                 let t = event.circuit(reverse:reverse,terrain:terrain)
                 // The game's coaching zones may split or combine a continuous bend.
                 // Keep them in travel order, never infer an operator turn number.
@@ -171,11 +165,8 @@ import simd
         try save("routes.csv",rows)
         // Audit non-catalogue fixtures without changing consumer admission or
         // the evidence protocol's Australian route export.
-        let fixtures: [EventTrack] = [.kart(.indoor),.kart(.outdoor),.kart(.saltpan)]
-            + GrandPrix.allCases.map(EventTrack.gp)
-        for event in fixtures where !EventTrack.all.contains(event) {
-            let terrain = event.hasTerrain ? CircuitTerrainStore.bundledGrid(.adelaide) : nil
-            let track = event.circuit(reverse:false,terrain:terrain)
+        for event in EventTrack.migrationInventory where !EventTrack.all.contains(event) {
+            let track = event.referenceCircuit(false)
             baseline.record(Lap(track,event.recommended),reverse:false)
         }
         try save("baseline.csv",baseline.csv)

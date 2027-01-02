@@ -9,14 +9,18 @@ extension CircuitID {
         return all + fixtures.filter { !all.contains($0) }
     }
 
-    func referenceCircuit(_ reverse: Bool) -> Circuit {
+    var referenceTerrain: CircuitTerrainStore.Site? {
         let site: CircuitTerrainStore.Site?
         switch self {
         case .layout: site = isMonarto ? .monarto : .bend
         case .world(.nuriootpa): site = .nuriootpa
         default: site = hasTerrain ? .adelaide : nil
         }
-        return circuit(reverse:reverse,terrain:site.flatMap { CircuitTerrainStore.bundledGrid($0) })
+        return site
+    }
+
+    func referenceCircuit(_ reverse: Bool) -> Circuit {
+        return circuit(reverse:reverse,terrain:referenceTerrain.flatMap { CircuitTerrainStore.bundledGrid($0) })
     }
 
     // Both Adelaide fixtures describe the same street venue.

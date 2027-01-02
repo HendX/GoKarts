@@ -90,7 +90,7 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
               original.barrierPoint(index:i,side:-1) == s.across(-c.w) else {
             throw Document.Issue("\(key) barrier \(i)")
         }
-        if !reverse && (original.width(at:t) != c.x || original.height(at:s.point,station:t) != c.y) {
+        if original.width(at:t) != c.x || original.height(at:s.point,station:t) != c.y {
             throw Document.Issue("\(key) cross \(i)")
         }
     }
@@ -100,7 +100,11 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
     let new = makeCourse(candidate,e)
     let end = CFAbsoluteTimeGetCurrent()
     let lights = Dictionary(grouping:road.lights,by: { $0.batch })
-    for (name,batch) in batches(new) {
+    let targets = batches(new)
+    guard Set(lights.keys).isSubset(of:Set(targets.map { $0.0 })) else {
+        throw Document.Issue("\(key) unresolved emitter batch")
+    }
+    for (name,batch) in targets {
         batch.emitters = (lights[name] ?? []).map {
             VenueEmitter(P($0.center.x,$0.center.y,$0.center.z),$0.center.w,P($0.axis.x,$0.axis.y,0),$0.axis.z)
         }
@@ -109,7 +113,10 @@ private func compare(_ doc: Document,_ e: CircuitID,_ reverse: Bool,_ root: URL)
     try imported.write(to:root.appendingPathComponent(key+".csv"),atomically:true,encoding:.utf8)
     guard reference == imported else {
         try reference.write(to:root.appendingPathComponent(key+"-legacy.csv"),atomically:true,encoding:.utf8)
-        throw Document.Issue("\(key) scene")
+        let a = reference.components(separatedBy:"\n")
+        let b = imported.components(separatedBy:"\n")
+        let first = zip(a,b).first { $0 != $1 }
+        throw Document.Issue("\(key) scene batch \(first?.0.split(separator:",").first ?? "count")")
     }
     var x = TrackBaseline(), y = TrackBaseline()
     x.record(old.lap,reverse:reverse)
