@@ -125,3 +125,50 @@ struct IndoorSketch {
         return doc
     }
 }
+
+/// Drag only authored anchors. The lane builder owns interpolated samples,
+/// approach openings and the stop rail. Never persist screen coordinates.
+struct PitHandles {
+    let frame: KartSiteFrame
+    let points: [V]
+    let returning, reversed: Bool
+
+    init?(_ track: Circuit, returning: Bool) {
+        guard let split = track.splitAccess, let frame = track.siteFrame else { return nil }
+        self.frame = frame
+        self.returning = returning
+        reversed = track.isReversed
+        points = split[returning:returning,reversed:reversed].map(frame.point)
+    }
+
+    func nearest(_ p: CGPoint, project: (V) -> CGPoint) -> Int? {
+        var best: Int?, limit: CGFloat = 12
+        for i in points.indices {
+            let q = project(points[i])
+            let distance = hypot(q.x-p.x,q.y-p.y)
+            if distance <= limit { best = i; limit = distance }
+        }
+        return best
+    }
+
+    func moved(_ input: TrackDocument.SplitAccess, index: Int, delta: V) throws -> TrackDocument.SplitAccess {
+        guard points.indices.contains(index), length(delta) <= 10 else {
+            throw TrackDocument.Issue("Move one point at most 10 m at a time")
+        }
+        var trial = points
+        trial[index] += delta
+        for i in max(0,index-1)...min(index+1,trial.count-1) {
+            if i > 0 && distance(trial[i],trial[i-1]) < 0.03 {
+                throw TrackDocument.Issue("Keep pit points at least 3 cm apart")
+            }
+            if i > 0 && i+1 < trial.count &&
+                dot(normalize(trial[i]-trial[i-1]),normalize(trial[i+1]-trial[i])) < -0.5 {
+                throw TrackDocument.Issue("Avoid folding the pit lane back over itself")
+            }
+        }
+        var output = input
+        let local = delta.x*frame.direction-delta.y*left(frame.direction)
+        output[returning:returning,reversed:reversed][index] += local/(frame.scale*length_squared(frame.direction))
+        return output
+    }
+}

@@ -5,9 +5,7 @@ import SwiftUI
 @testable import Apex
 
 private func readDraft(_ url: URL) throws -> TrackDocument {
-    let file = try FileHandle(forReadingFrom:url)
-    defer { try? file.close() }
-    return try TrackDocument.load(file.read(upToCount:TrackDocument.maximumBytes+1) ?? Data())
+    try TrackKit.read(url)
 }
 
 private extension TrackDocument {
@@ -40,7 +38,7 @@ private enum Inspection: String, CaseIterable, Sendable {
     }
 }
 
-private func preview(_ course: Course, turn: Int, inspection: Inspection = .circuit, stop: Int = 0) -> CGImage {
+private func preview(_ course: Course, turn: Int, camera: Camera = .driver, inspection: Inspection = .circuit, stop: Int = 0) -> CGImage {
     let lap = course.lap
     let station = lap.track.corners[turn].apex-8
     var pose = lap.pose(at:station), motion = lap.motion(at:station)
@@ -52,7 +50,7 @@ private func preview(_ course: Course, turn: Int, inspection: Inspection = .circ
         pose.input = Controls()
         motion = Motion()
     }
-    let scene = Scene(course:course,pose:pose,camera:.driver,
+    let scene = Scene(course:course,pose:pose,camera:camera,
                       guide:false,compare:false,motion:motion)
     return scene.preview(960,540)
 }
@@ -203,6 +201,22 @@ private struct Trial: Equatable {
             circuit = nil
             status = String(describing:error)
         }
+    }
+
+    var pitHandles: PitHandles? {
+        guard inspection != .circuit, let circuit else { return nil }
+        return PitHandles(circuit,returning:inspection == .arrival)
+    }
+
+    func movePit(_ index: Int, by delta: V) {
+        guard delta != .zero, let handles = pitHandles, let split = plan.infrastructure?.split else { return }
+        do {
+            var candidate = document
+            candidate.layouts[layout].infrastructure?.split = try handles.moved(split,index:index,delta:delta)
+            _ = try candidate.studioCircuit(plan.id,reverse:reverse)
+            edit { $0 = candidate }
+            status = String(format:"%@ · Point %d moved %.2f m",inspection.rawValue,index+1,hypot(delta.x,delta.y))
+        } catch { status = "Move blocked · "+String(describing:error) }
     }
 
     func adjust(_ change: (inout TrackDocument.Layout) -> Void) {
@@ -670,6 +684,8 @@ private extension StudioView {
                         }
                     }
                     if draft.inspection != .circuit {
+                        Button(draft.snap ? "Drag points · Snap 0.25 m" : "Drag points · Snap off") { draft.snap.toggle() }
+                            .foregroundStyle(.mint)
                         HStack(spacing:4) {
                             ForEach(0..<3) { stop in
                                 option(["Start","Middle","End"][stop],selected:draft.stop == stop) {
@@ -698,7 +714,7 @@ private extension StudioView {
                     if let image = draft.image {
                         Image(decorative:image,scale:1).resizable().aspectRatio(contentMode:.fit)
                     } else if let geometry = draft.planGeometry {
-                        VenuePlan(geometry:geometry,stop:draft.stop,turn:$draft.turn).clipped()
+                        VenuePlan(geometry:geometry,stop:draft.stop,turn:$draft.turn,draft:draft).clipped()
                     } else { Text("Check measurements or undo").foregroundStyle(.orange) }
                 }
             }
@@ -859,10 +875,13 @@ private struct PlanGeometry {
 }
 
 private struct VenuePlan: View {
+    @GestureState private var moving: (index: Int, delta: V)?
+
     let geometry: PlanGeometry
     let stop: Int
     var track: Circuit { geometry.track }
     @Binding var turn: Int
+    @ObservedObject var draft: Draft
 
     var body: some View {
         GeometryReader { proxy in
@@ -873,15 +892,47 @@ private struct VenuePlan: View {
                 return CGPoint(x:size.width/2+CGFloat(d.x),y:size.height/2-CGFloat(d.y))
             }
             let bends = track.corners.map { project(track.section($0.apex).point) }
+            let handles = draft.pitHandles
+            let movement: (DragGesture.Value) -> (Int,V)? = { value in
+                guard scale > 0, let i = handles?.nearest(value.startLocation,project:project) else { return nil }
+                let d = V(Float(value.translation.width),-Float(value.translation.height))/scale
+                return (i,draft.snap ? (d*4).rounded(.toNearestOrAwayFromZero)/4 : d)
+            }
             Canvas { context,_ in
                 draw(&context,project,scale)
+                if let handles {
+                    var points = handles.points
+                    if let edit = moving, points.indices.contains(edit.index) {
+                        points[edit.index] += edit.delta
+                        var path = Path()
+                        path.addLines(points.map(project))
+                        context.stroke(path,with:.color(.mint),lineWidth:3)
+                        let p = project(points[edit.index])
+                        let label = String(format:"#%d   %.2f m",edit.index+1,hypot(edit.delta.x,edit.delta.y))
+                        context.draw(Text(label).bold().foregroundColor(.white),
+                                     at:CGPoint(x:p.x,y:p.y-22))
+                    }
+                    for (i,v) in points.enumerated() {
+                        let p = project(v), r: CGFloat = moving?.index == i ? 6 : 3.5
+                        let handle = Path(ellipseIn:CGRect(x:p.x-r,y:p.y-r,width:2*r,height:2*r))
+                        context.fill(handle,with:.color(.black))
+                        context.stroke(handle,with:.color(moving?.index == i ? .mint : .white),lineWidth:1.5)
+                    }
+                    return
+                }
                 guard geometry.inspection == .circuit else { return }
                 for (i,p) in bends.enumerated() {
                     let dot = Path(ellipseIn:CGRect(x:p.x-6,y:p.y-6,width:12,height:12))
                     context.fill(dot,with:.color(i == turn ? .orange : .white.opacity(0.6)))
                     if i == turn { context.stroke(dot,with:.color(.white),lineWidth:2) }
                 }
-            }.contentShape(Rectangle()).onTapGesture { p in
+            }.contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance:2)
+                .updating($moving) { value,state,_ in state = movement(value) }
+                .onEnded { value in
+                    if let (i,d) = movement(value) { draft.movePit(i,by:d) }
+                })
+            .onTapGesture { p in
                 guard geometry.inspection == .circuit else { return }
                 func distance(_ q: CGPoint) -> CGFloat { hypot(q.x-p.x,q.y-p.y) }
                 if let i = bends.indices.min(by:{ distance(bends[$0]) < distance(bends[$1]) }) {
@@ -975,11 +1026,13 @@ private struct VenuePlan: View {
         do {
             guard let path = args.first else { throw TrackDocument.Issue("Supply a JSON file after --check") }
             result["file"] = path
-            var options = args.dropFirst(), trials = false
+            var options = args.dropFirst(), trials = false, tour = false
             var output: URL?
             while let option = options.popFirst() {
                 switch option {
                 case "--trials": trials = true
+                case "--tour": tour = true
+                    fallthrough
                 case "--preview":
                     guard let folder = options.popFirst() else { throw TrackDocument.Issue("Specify a new preview folder") }
                     output = URL(fileURLWithPath:folder,isDirectory:true)
@@ -987,6 +1040,7 @@ private struct VenuePlan: View {
                 }
             }
             let doc = try readDraft(URL(fileURLWithPath:path))
+            result["sdk"] = TrackKit.version
             result["profile"] = doc.profile
             result["id"] = doc.id
             if let output { try FileManager.default.createDirectory(at:output,withIntermediateDirectories:false) }
@@ -1000,12 +1054,26 @@ private struct VenuePlan: View {
                                              "bends":track.corners.count,"samples":track.count,"widthMetres":track.width]
                     if let output {
                         let name = "\(index)-"+layout.id+(reverse ? "-reverse" : "")+".png"
-                        let frame = preview(studioCourse(track),turn:0)
+                        let course = studioCourse(track)
+                        let frame = preview(course,turn:0)
                         guard let png = NSBitmapImageRep(cgImage:frame).representation(using:.png,properties:[:]) else {
                             throw TrackDocument.Issue("Cannot encode preview")
                         }
                         try png.write(to:output.appendingPathComponent(name),options:.withoutOverwriting)
                         row["preview"] = name
+                        if tour {
+                            var views = [name]
+                            for camera in [Camera.chase,.high,.map] {
+                                let filename = "\(index)-"+camera.rawValue+(reverse ? "-reverse" : "")+".png"
+                                let image = preview(course,turn:track.corners.count/2,camera:camera)
+                                guard let data = NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:]) else {
+                                    throw TrackDocument.Issue("Cannot encode "+filename)
+                                }
+                                try data.write(to:output.appendingPathComponent(filename),options:.withoutOverwriting)
+                                views.append(filename)
+                            }
+                            row["views"] = views
+                        }
                     }
                     if trials {
                         let run = TestRun(track:track)
@@ -1062,11 +1130,16 @@ private struct VenuePlan: View {
     @MainActor static func main() throws {
         let arguments = CommandLine.arguments
         if arguments.dropFirst().first == "--check" { return check(Array(arguments.dropFirst(2))) }
+        if let verb = arguments.dropFirst().first, verb.hasPrefix("--"), verb != "--help" {
+            return TrackKit.command(Array(arguments.dropFirst()))
+        }
         if arguments.contains("--help") {
+            print("TrackStudio --version | --catalogue | --init new.json | --package file.json new.emutrack | --extract file.emutrack new.json")
+            print("TrackStudio --check file.json|file.emutrack [--tour new-folder] [--trials]")
             print("TrackStudio [file.json] [--review folder] [--trials] [--compare-pits]\nTrackStudio --check file.json [--trials] [--preview new-folder]")
             return
         }
-        let file = URL(fileURLWithPath:arguments.dropFirst().first ?? "Tracks/dock-12.json")
+        let file = arguments.dropFirst().first.map { URL(fileURLWithPath:$0) } ?? TrackKit.resources.appendingPathComponent("dock-12.json")
         let model = Draft(try readDraft(file))
         if let flag = arguments.firstIndex(of:"--review"), arguments.indices.contains(flag+1) {
             try review(model,at:URL(fileURLWithPath:arguments[flag+1]))
@@ -1152,6 +1225,29 @@ private struct VenuePlan: View {
                             draft.refresh()
                             let stem = draft.plan.id+(reverse ? "-reverse-" : "-")+selection.rawValue
                             try capture(stem)
+                            if reference != nil, let handles = draft.pitHandles, let original = draft.plan.infrastructure?.split {
+                                let n = handles.points.count/2
+                                draft.movePit(n,by:handles.points[n-1]-handles.points[n])
+                                precondition(draft.document == initial && draft.status.hasPrefix("Move blocked"))
+                                let delta = V(0.25,0)
+                                draft.movePit(n,by:delta)
+                                let changed = draft.plan.infrastructure!.split!
+                                let untouched = selection == .departure
+                                precondition(changed[returning:untouched,reversed:reverse] == original[returning:untouched,reversed:reverse])
+                                let point = draft.pitHandles!.points[n]
+                                precondition(hypot(point.x-handles.points[n].x-0.25,point.y-handles.points[n].y) < 0.001)
+                                let path = output.appendingPathComponent(stem+"-moved.json")
+                                try draft.document.encoded().write(to:path,options:.withoutOverwriting)
+                                let reopened = try readDraft(path)
+                                precondition(reopened == draft.document)
+                                try capture(stem+"-moved")
+                                draft.restore(redoing:false)
+                                precondition(draft.document == initial)
+                                draft.restore(redoing:true)
+                                precondition(draft.document == reopened)
+                                draft.restore(redoing:false)
+                                print("Moved and restored",stem)
+                            }
                             for stop in 0..<(reference == nil ? 1 : 3) {
                                 let image = preview(run.course,turn:0,inspection:selection,stop:stop)
                                 if let reference {

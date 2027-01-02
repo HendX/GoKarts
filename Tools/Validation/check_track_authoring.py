@@ -33,6 +33,27 @@ def exercise(output):
                     or len(row["aiFinishSeconds"]) != 7 or not (folder / row["preview"]).read_bytes().startswith(b"\x89PNG")):
                 raise ValueError(row)
             print(path.stem, row["layout"], round(row["lengthMetres"], 3), "m", row["aiImpacts"], "AI impacts")
+        package = output / (path.stem + ".emutrack")
+        recovered = output / (path.stem + ".json")
+        subprocess.run([STUDIO, "--package", path, package], check=True, capture_output=True)
+        imported = check(package, "--trials", "--tour", output / ("tour-" + path.stem))
+        if len(imported["layouts"]) != len(result["layouts"]):
+            raise ValueError("Package layout count changed")
+        for old, new in zip(result["layouts"], imported["layouts"]):
+            views = new.pop("views")
+            if new != old or len(views) != 4:
+                raise ValueError("Trial or camera drift in " + path.name)
+            preview = (output / ("tour-" + path.stem) / views[0]).read_bytes()
+            if preview != (folder / old["preview"]).read_bytes():
+                raise ValueError("Package driver view changed")
+        subprocess.run([STUDIO, "--extract", package, recovered], check=True, capture_output=True)
+        if json.loads(recovered.read_bytes()) != draft:
+            raise ValueError("Package round trip changed " + path.name)
+        envelope = json.loads(package.read_bytes())
+        envelope["manifest"]["venue"] = "wrong"
+        altered = output / "bad.emutrack"
+        altered.write_text(json.dumps(envelope, separators=(",", ":"), ensure_ascii=False))
+        check(altered, valid=False)
         if path.read_bytes() != source:
             raise ValueError(f"Source changed during check of {path}")
 
