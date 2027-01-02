@@ -1,8 +1,20 @@
-# Screen tour · 1.0 (177) with 158–176 comparisons
+# Screen tour · 1.0 (180) with 158–177 comparisons
+
+## 180 · Circuit and setup review
+
+[Race settings](shots/small-custom.jpg) → [Event rules](shots/small-rules.jpg) replaces the crowded Custom option grid. Edit changes four rows in place. Use Up/Down to select and Left/Right to adjust. The order preview and Start stay put. Compare [flat](shots/small-tracks.jpg) and [elevated](shots/small-elevation.jpg) sectors. The consumer browser has no filter stops. The historical capture keys filterfocus and filtered now check the upper layout boundary and return to the card.
+
+| Screen | Mac host | Phone, tablet and TV | Windows adapter on Mac |
+|---|---|---|---|
+| Browser | HD and window | Touch and remote host projections | Keyboard script |
+| Custom and quick setup | Controller prompts and hosted navigation | SDK compilation only, earlier shots retained | Scripted controls |
+| Kart tuning | Retired | Absent | Absent |
+
+Run BrowserReview twice, MenuReview --setup-tour --shipping small hd, then the browser and setup comparisons below. The 180 review checked 12 Mac setup, 19 portable setup, 24 Apple browser and five portable browser views plus 51 repeat and HD/UHD comparisons. All mobile setup images through 172 are historical. Verify native focus, hit areas and safe insets on devices. No new device captures.
 
 ## Moving pack and provisional grids · 177
 
-[Viewer](index.html) opens on the 176 and 177 night chase views. Compare day as well. The Ice strip should remain visible near the bumper. The Pack traffic sequence samples a fourth rival crossing behind a closer one in a fixed cockpit. Run `bash Tools/Validation/run.sh PitReview .build/pits --pack --sessions` after release tests. Use `--pack --sweep --cockpit-only` separately for 61 frames (move0 through move240 by fours). The 120 Hz numerical sweep measures visibility at every step.
+[Viewer](index.html) includes the 176 and 177 night chase views. Compare day as well. The Ice strip should remain visible near the bumper. The Pack traffic sequence samples a fourth rival crossing behind a closer one in a fixed cockpit. Run `bash Tools/Validation/run.sh PitReview .build/pits --pack --sessions` after release tests. Use `--pack --sweep --cockpit-only` separately for 61 frames (move0 through move240 by fours). The 120 Hz numerical sweep measures visibility at every step.
 
 The grid shortcuts compare Mac, TrialAdapter and Apple layout projections. The fixture uses three returns and a no-time final row. The compact before image is from the first pass at 177. The other before grids are from 176. StageReview --input and a second run cover 69 repeated views including compact and UHD. Use compare_tour.py --stages (28), --pits (24) and --portable-setup (19) with their corresponding capture directories.
 
@@ -49,7 +61,7 @@ Open **Screen coverage matrix** in the [viewer](index.html). It reads the same r
 |Family and reference|Composition and interaction contract|
 |---|---|
 |Credits, title and [home](shots/mac-home.jpg)|Wordmark leads. One Continue action on title. Home restores the last mode. Use GridAction for primary actions and the current input for hints. Never require a specific controller brand to proceed.|
-|[Browser](shots/tablet-tracks.jpg), layouts, kart and [setup](shots/tele-timed.jpg)|MenuMasthead, filter or option group, venue identity, preview and launch. Focus changes the preview. Confirm commits. Keep launch reachable when options scroll. Back restores the previous group.|
+|[Browser](shots/tablet-tracks.jpg), layouts, kart and [setup](shots/tele-timed.jpg)|MenuMasthead, layout or value row, venue identity, preview and launch. Focus changes the preview. Confirm commits. Keep launch reachable when options scroll. Back restores the previous group.|
 |[Loading](shots/tele-loading.jpg), [recovery](shots/phone-longerror.jpg), [classification](shots/tablet-classifying.jpg)|Use SessionStageView. Reserve map space before arrival. Omit the map on narrow layouts. Pin the single exit below content with the footer clear. Waiting for classification offers no exit.|
 |[Garage](shots/mac-garage.jpg), equipment, team colours, unlocks and [discard](shots/phone-discard.jpg)|Persistent preview and category order from GarageField. Preview must preserve inventory. Equip commits an owned choice. Locked content keeps its ownership indicator. Discard starts on Keep editing. Store prices and restoration still require live tests.|
 |[Settings](shots/tablet-settings.jpg), bindings and [pause](shots/mac-racepause.jpg)|Category before adjustment. Preserve selected values independently of focus. Scroll focused controls into view. Back returns to the originating action. Never put restart ahead of Settings.|
@@ -146,11 +158,11 @@ Mac Dashboard uses pad hints and directly selected states. Mobile and TV use sta
 
 [UHD before](shots/tele-oldbounds.jpg) and [after](shots/tele-newbounds.jpg) use 3840×2160 logical points. MenuForeground keeps the same proportions as HD when both dimensions double. The new HD/UHD comparison caught all five previous discrepancies. For Infield the mean absolute luminance difference on the resized review images fell from 17.81 to 0.47 on a 0–255 scale. No hardware or viewing-distance assessment is implied.
 
-[Previous selector](shots/port-oldbounds.jpg) → [layout focus](shots/port-layout.jpg) → [State](shots/port-filterfocus.jpg) → [NSW](shots/port-filtered.jpg) → [card after setup](shots/port-returned.jpg). Compare TrialAdapter frames from the same development scene with `python3 Tools/Validation/compare_tour.py CAPTURE_DIRECTORY --portable-browser`. The script uses keyboard actions in Quick Race on Mac. The earlier committed-scene mismatch is preserved in the 169 comparison.
+[Previous selector](shots/port-oldbounds.jpg) → [layout focus](shots/port-layout.jpg) → [top edge](shots/port-filterfocus.jpg) → [Infield card](shots/port-filtered.jpg) → [card after setup](shots/port-returned.jpg). Compare TrialAdapter frames from the same development scene with `python3 Tools/Validation/compare_tour.py CAPTURE_DIRECTORY --portable-browser`. The script uses keyboard actions in Quick Race on Mac. The earlier committed-scene mismatch is preserved in the 169 comparison.
 
 ## Circuit browser · 167
 
-[TV before](shots/tele-beforetracks.jpg) → [after](shots/tele-tracks.jpg). Look for the full contrast card and the mode beside the wordmark. Compare [layout focus](shots/phone-layout.jpg), [filter focus](shots/phone-filterfocus.jpg), [NSW](shots/phone-filtered.jpg) and [return](shots/phone-returned.jpg). Cream tracks focus. The check and orange rule retain the chosen layout. Touch retains Back and Select.
+[TV before](shots/tele-beforetracks.jpg) → [after](shots/tele-tracks.jpg). Look for the full contrast card and the mode beside the wordmark. Compare [layout focus](shots/phone-layout.jpg), [top edge](shots/phone-filterfocus.jpg), [Infield card](shots/phone-filtered.jpg) and [return](shots/phone-returned.jpg). Cream tracks focus. The check and orange rule retain the chosen layout. Touch retains Back and Select.
 
 After a release test build, run the following from the repository root.
 

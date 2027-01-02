@@ -14,7 +14,7 @@ import RacingCore
         let first = EventTrack.kart(.hindmarsh)
         let alternate = EventTrack.world(.moorePark).siteName
         var browser = OfflineCircuits.menu(first)
-        for state in ["tracks","layout","filterfocus","filtered","returned"] {
+        for state in ["tracks","layout","filterfocus","filtered","returned","elevation"] {
             switch state {
             case "tracks": break
             case "layout":
@@ -24,15 +24,15 @@ import RacingCore
                 precondition(browser.choosingLayout && browser.layout == browser.layouts[1])
             case "filterfocus":
                 browser.send(.move(0,-1))
-                precondition(browser.filter == .state)
+                precondition(browser.filter == nil && browser.choosingLayout)
+            case "elevation": browser.send(.preview(EventTrack.deck(.driftCity).siteName))
             case "filtered":
-                for _ in browser.options(.state) where browser.choices[.state] != "NSW" { browser.send(.confirm) }
-                precondition(browser.choices[.state] == "NSW")
+                browser.send(.move(0,1))
+                precondition(browser.choices.isEmpty && browser.layout == browser.layouts[1])
             default:
-                browser.send(.back)
                 guard case .select(let id) = browser.send(.confirm) else { fatalError("No selection") }
                 browser.restore(layout:id)
-                precondition(browser.choices[.state] == "NSW" && browser.layout == id)
+                precondition(browser.choices.isEmpty && browser.layout == id)
             }
             let site = OfflineCircuits.library.first { $0.name == browser.layout }!
             desktop.pickTrack(site)
@@ -42,7 +42,7 @@ import RacingCore
                                ("tablet",1194,834),("handheld",1280,800),("tele",1920,1080),
                                ("uhd",3840,2160),("small",1000,700),("mac",1920,1080),("wide",3440,1440)] {
                 let mac = ["mac","small","wide"].contains(name)
-                if mac && state != "tracks" && state != "layout" { continue }
+                if mac && state != "elevation" && state != "tracks" && state != "layout" { continue }
                 try autoreleasepool {
                     let touch = !["tele","uhd","handheld"].contains(name)
                     let inset: CGFloat = touch ? (h < 490 ? 10 : 30) : 36

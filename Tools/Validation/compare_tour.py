@@ -71,7 +71,7 @@ def main():
         if args.repeat:
             parser.error("--mac-setup checks the gallery directly")
         for profile, size in (("mac","hd"),("small","small")):
-            for state in ("race","timed","trial","event","rules"):
+            for state in ("race","timed","trial","event","custom","rules"):
                 file = args.directory / f"{state}-{size}.png"
                 issue = compare(tour / "shots" / f"{profile}-{state}.jpg", file) if file.is_file() else "missing"
                 count += 1
@@ -80,7 +80,7 @@ def main():
     elif portable:
         if args.repeat:
             parser.error("portable checks use the gallery directly")
-        frames = (("layout",608),("filterfocus",610),("filtered",611),("returned",612))
+        frames = (("tracks",90),("layout",608),("filterfocus",610),("filtered",611),("returned",612))
         if args.portable_setup:
             frames = (("trial",601),("race",602),("timed",39),("event",615),("rules",616),("rulesreturn",617),
                       ("customsetup",250),("customrules",251),("qualclock",252),("releasehold",622),("pitdeparture",623),("inlap",620),("pitapproach",621),("qualflag",263),("pitcount",265),("pause",605),
@@ -104,7 +104,7 @@ def main():
             if profile in ("compact","phone","tablet","tele","uhd"):
                 states.append("pitcount")
             if args.browser:
-                states = ["tracks", "layout"]
+                states = ["tracks", "layout", "elevation"]
                 if profile not in ("mac", "small", "wide"):
                     states.extend(["filterfocus", "filtered", "returned"])
             for stage in states:
@@ -143,7 +143,7 @@ def main():
             continue
         if args.browser:
             profile, state = key.split("-", 1)
-            if profile == "port" or state not in ("tracks", "layout", "filterfocus", "filtered", "returned"):
+            if profile == "port" or state not in ("tracks", "layout", "elevation", "filterfocus", "filtered", "returned"):
                 continue
         file = args.directory / ("compact-pitcount.png" if args.stages and key == "phone-tinygrid" else key + ".png")
         if not file.is_file():

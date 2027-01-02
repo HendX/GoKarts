@@ -69,6 +69,8 @@ private final class SilentReviewOutput: GameAudioOutput {
             s.raceFormat = .laps(3)
             try capture("event")
             s.configureMeeting(preset:.custom,rules:.init())
+            try capture("custom")
+            s.editingRules = true
             try capture("rules")
             return
         }
@@ -278,9 +280,6 @@ private final class SilentReviewOutput: GameAudioOutput {
             s.pickTrack(.kart(.auscarts))
             s.enterGarage()
             try capture("garage")
-            s.menu.append(.kartSetup)
-            try capture("kart-setup")
-            s.menuBack()
             s.startEvent()
             s.pauseMenu()
             try capture("pause")

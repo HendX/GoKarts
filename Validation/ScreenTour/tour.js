@@ -9,6 +9,7 @@ const profiles = {
   port: ['Windows renderer','960 × 540 · Mac adapter']
 }
 const pairs = [
+ ['Custom · switch group','small','custom','small','rules'],
  ["Underglow · night","small","pre177radarnight","small","radarnight"],
  ["Underglow · indoor","small","pre177radarday","small","radarday"],
  ["Traffic · closing bearings","small","pre177move","small","radarmove50"],
@@ -73,7 +74,8 @@ const pairs = [
  ['Cup · Mac and portable','mac','event','port','event'],
  ['Event · tablet','tablet','pre170event','tablet','event'],
  ['Rules · TV and portable','tele','rules','port','rules'],
- ['Done · return','port','rules','port','rulesreturn'],
+ ['Sector shading','mac','tracks','mac','elevation'],
+ ['Race settings','port','rules','port','rulesreturn'],
  ['Double points','port','customsetup','port','customrules'],
  ['Preview · Infield','port','pre169layout','port','layout'],
  ['Circuit · cancel','port','editpreview','port','editcancel'],
@@ -86,12 +88,12 @@ const pairs = [
  ['568 pt · spacing','phone','oldbounds','phone','newbounds'],
  ['Portable · layouts','port','oldbounds','port','layout'],
  ['Portable · return','port','filtered','port','returned'],
- ['NSW · focus','tele','filterfocus','port','filterfocus'],
+ ['Infield · focus','tele','filterfocus','port','filterfocus'],
  ['Browser · TV','tele','beforetracks','tele','tracks'],
  ['Browser · phone','phone','beforetracks','phone','tracks'],
  ['Layout · Mac','mac','beforelayout','mac','layout'],
  ['Infield · controller','tele','layout','port','layout'],
- ['Layout → filter','phone','layout','phone','filterfocus'],
+ ['Layout · top edge','phone','layout','phone','filterfocus'],
  ['NSW → return','tele','filtered','tele','returned'],
  ['Title · touch','phone','beforetitle','phone','title'],
  ['Loading · TV','tele','beforeloading','tele','loading'],
@@ -161,7 +163,7 @@ const notes = {
  tinyhandoff:'568 × 320 host. Controller focus stays on Length after a touch adjustment.',
  visor:'The portable preview turns to face the visor. Apple uses a closer camera. Different outfits are deliberate.',
  pre170event:'Earlier setup. The portable example used a custom eight-kart race. Compare Cup across profiles for the same field and distance.',
- rulesreturn:'Done returns to Event rules. Start remains a separate action.',
+ rulesreturn:'Edit toggles the rows in place. Start stays available.',
  customrules:'Wins scoring and double points on the final. Check both the points summary and the final row.',
  pre169layout:'Before the fix the map changed to Infield while the background still showed the previous track.',
  timed:'Five minutes at Hindmarsh. Check the finish rule on all six profiles.',
@@ -188,10 +190,10 @@ const notes = {
  prior:'The old Windows menu put Restart second, where Apple players expected Settings.',
  oldbounds:'Previous foreground at 568 × 320 and 3840 × 2160. Portable shows its previous layout selector.',
  newbounds:'Compact phone and logical UHD with the new foreground. Compare the gap after Select and the size of the card rail.',
- filterfocus:'Focus moved up to State. Infield stays checked and the current card retains its orange edge.',
- filtered:'NSW is active and State has focus. Only Moore Park remains in the shipping fixture.',
+ filterfocus:'Up at the first row stays on the layout. Infield stays checked.',
+ filtered:'Down returns to the card rail, keeping Infield and all venues.',
  returned:'After setup, check for card focus, NSW and Infield. Apple reducer replay and portable scripted input.',
- tracks:'Hindmarsh. Apple Time Trial and portable Quick Race. The card rail and map are shared design anchors. Check filter prominence, selected card and map contrast. Phone omits the rail caption at this size.',
+ tracks:'Hindmarsh. Apple Time Trial and portable Quick Race. The card rail and map are shared design anchors. Check selected card and map contrast. Phone omits the rail caption at this size.',
  hud:'Compare the lap and timing anchors. Touch needs clearance for pedals and steering. Grey is an isolated overlay. The Mac scene is a static preview and the portable scene is a rendered race.',
  unlocks:'Isolated content of the Apple Unlocks scroll area, flattened to show all milestones and Restore. No live product or purchase was supplied. The surrounding Garage is excluded.',
  title:'Continue works with the existing tap, click, remote, keyboard and controller entry points. Check input handoff on hardware.',
@@ -203,8 +205,8 @@ const notes = {
  longerror:'Staged checkpoint failure. Check line breaks and access to Main Menu.',
  layout:'Layout choices are embedded in the browser. Moore Park Infield. Mac shows card focus, touch and TV show layout focus, portable shows the same options in Quick Race.',
  picker:'Direct Mac page fixture. Reachability from a shipping session was not verified.',
- ghosts:'Direct Mac page fixture. This does not establish a shipping navigation path.',
- tuning:'Direct Mac page fixture. This does not establish a shipping navigation path.',
+ ghosts:'Retired in 180. No consumer entry point.',
+ tuning:'Retired in 180. No consumer entry point.',
  results:'Provisional Quick Race. Apple layouts use a scripted three-lap result. Check table hierarchy, actions and the prominence of the provisional label.',
  final:'Compare final race and overall results separately. Open Final standings to see the additional Windows step.'
 }
@@ -218,6 +220,9 @@ notes.releasehold = 'Hindmarsh qualifying queue. Releases are staggered by 1.5 s
 notes.pitreturned = notes.missed = 'Mac EventTable at 1000 × 700. Same scripted lap, different return. Compare grid position against qualifying rank.'
 notes.pass = notes.settling = 'Early confirm ignored. Wait for the settled title.'
 notes.qualflag = 'The five-minute clock has expired. Finish the current lap.'
+for (const key of ['trial','timed','race','event','rules']) {
+  notes[key] = 'Phone, tablet and TV setup images predate build 180. ' + (notes[key] || '')
+}
 notes.emptytrial = 'Hindmarsh with no saved or completed laps. No coaching or empty record rows.'
 notes.racehud = notes.hud
 const row = id => screens.find(s => s[1] === id)
