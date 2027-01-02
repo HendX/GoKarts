@@ -129,6 +129,18 @@ final class DrivingEventTests: XCTestCase {
         XCTAssertTrue(ordinary.settled(since:0))
     }
 
+    func testLongQualifyingWithoutPitReturnHasTimeForTheField() {
+        let lap = Lap(Circuit(world:.leMans),.two)
+        var race = SprintRace(lap,qualifying:true)
+        XCTAssertNil(race.returnProgress)
+        race.time = 25
+        XCTAssertFalse(race.settled(since:0))
+        XCTAssertEqual(race.settlementLimit,min(120,lap.duration))
+        race.time = 120
+        XCTAssertTrue(race.settled(since:0))
+        XCTAssertEqual(SprintRace(lap).settlementLimit,25)
+    }
+
     func testMergeHoldAndRelease() throws {
         let lap = Lap(Circuit(world:.portElliot),.electric)
         var race = SprintRace(lap,grid:[27,1],qualifying:true)

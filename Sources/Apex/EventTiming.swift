@@ -322,6 +322,7 @@ struct SprintRace {
     // the interlock progressively. Steering and brakes always remain live.
     private var preload: Float = 0
     let timedQualifying: Bool
+    private let qualifying: Bool
     private var staged: Bool { timedQualifying || pits != nil }
     var pits: QualifyingPits?
     private(set) var returnBy: Float?
@@ -523,6 +524,7 @@ struct SprintRace {
         let normal = withRivals ? Array((1...size).reversed())+[27] : [27]
         if let grid, grid.sorted() == normal.sorted() { startingOrder = grid }
         else { startingOrder = normal }
+        self.qualifying = qualifying
         timedQualifying = qualifying && format.timed
         pits = qualifying ? QualifyingPits(lap) : nil
         let interval = pits?.interval ?? 1.5
@@ -753,7 +755,12 @@ extension RaceMeeting {
 extension SprintRace {
     // A late qualifier may still need to finish a flying lap and then
     // drive a complete in lap. A stalled field must still have a deadline.
-    var settlementLimit: Float { pits.map { $0.grace*2 } ?? 25 }
+    var settlementLimit: Float {
+        if let pits { return pits.grace*2 }
+        // On long circuits the last qualifier may still be halfway around.
+        // Allow up to one guide lap, with a bounded wait for a stalled kart.
+        return qualifying ? clamp(lap.duration,25,120) : 25
+    }
     var settlementTicks: Int { pits == nil ? 24 : 48 }
     var settlementBatches: Int { Int(ceil(settlementLimit*120/Float(settlementTicks)))+4 }
     var returnProgress: String? {
