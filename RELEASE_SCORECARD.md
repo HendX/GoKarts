@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 179 · Engineering evidence
+
+Ten declaration slices and both name-dependent shader cuts removed. Checked 78 staged inputs, stale file removal and collision rejection. Over 600 eight-kart host frames the optimised Swift benchmark measured 0.051 ms simulation, 0.356 ms overlay and 0.083 ms per 800 stereo samples. Same checksum as 178. Host load varies so no speedup or GPU frame-rate conclusion. No change to release approval.
+
 ## 178 · Engineering evidence
 
 Baseline 1,730 tracked paths including 1,173 under Validation (about 232 MiB versus 8.6 MiB under Sources). No tracked symlinks. Removed one parallel Swift list and repaired one missing native file across two app targets. No rating increase for release, visuals or frame pacing. The eight-kart Swift host benchmark averaged 0.068 ms simulation, 0.440 ms overlay and 0.099 ms per 800 stereo samples over 600 frames. No GPU or sustained device timing.

@@ -1,6 +1,6 @@
 # One game across platforms
 
-For project changes keep canonical direct references in KartMobile.xcodeproj. After TV artwork generation run apple_resources.py and unittest discovery for test_apple_sources.py under Tools/Validation. Use whole portable files where possible. Test both vector paths with Tools/Windows/compare.sh after simulation changes and review route deltas before refreshing exports. Keep temporary products and credentials out of Git.
+For project changes keep canonical direct references in KartMobile.xcodeproj. After TV artwork generation run apple_resources.py and unittest discovery for test_apple_sources.py under Tools/Validation. Run Mobile/native-check.sh for affected SDKs as described in Mobile/README.md. Keep complete portable Swift inputs in Tools/Windows/shared.sh and run Tools/Validation/check-portable-sources.sh. Never extract declarations by name or comment boundaries. Check lighting changes with both native Metal and freshly translated GLSL. Test both vector paths with Tools/Windows/compare.sh after simulation changes and review route deltas before refreshing exports. Keep temporary products and credentials out of Git.
 
 For pit and proximity changes run PitReview --sessions and compare_tour.py --pits per the tour guide. Check queue slots on both sides of station zero and wait for the real beam. Exercise inactive launch through StageReview --input for controller changes.
 

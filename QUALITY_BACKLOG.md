@@ -1,5 +1,16 @@
 # Player experience priorities
 
+## Follow-up · 179
+
+| Priority / severity | Impact | Next check | Cost |
+|---|---|---|---|
+| P0 high | Native unsigned CLI builds pass, release builds still unproven | Check ordinary Xcode archive and simulator launch on unrestricted host, then device input and graphics | Medium |
+| P1 high | Windows pack no longer extracts Swift fragments, native compiler and GPU still untested | Run freshly staged Check.cmd and Play.cmd on Windows, compare controller and shader output | Medium |
+| P1 high | Delayed SwiftUI focus registration during page swaps | Stress rapid Back and directional input on hardware under graphics load | Medium |
+| P2 medium | GLSL spelling and literal translation remains sensitive to edits | Add shader compile and render checks on actual target drivers | Medium |
+
+Retain 178 hardware, large-file and media follow-ups.
+
 ## Follow-up · 178
 
 | Priority / severity | Impact | Next check | Cost |

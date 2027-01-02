@@ -1,5 +1,11 @@
 # Programme log
 
+## 179 · Native build recovery and complete source sharing
+
+Five native unsigned builds passed. Host portable SwiftPM RaceCheck and both vector builds passed all 15 journeys with zero reported flag delta and 21 checkpoint round trips each way. The adapter rendered all 18 layouts and completed GP, Cup and Custom. The refreshed wardrobe matched 25 previous EKP files and parsed paint metadata. Shader comparison matched after whitespace normalisation. See parity register for fresh scene differences. Six membership tests and 509 tour links passed.
+
+The first release run hit a nil controller frame during asynchronous SwiftUI remount. The test now waits up to one second for presence before comparing the exact saved tile. The repeat ran 569 tests with three skipped and zero failures. This is a test synchronisation change only. Native device input, signing and storefront checks remain open. No venue edits or demonstrated ScadBox issue.
+
 ## 178 · Consolidation
 
 Release suite before and after ran 569 tests, three skipped, zero failures. Six project membership tests, 18 research tests and three relay tests passed. Checked 509 tour links and navigation round trips. Compared 97 directional records with fresh 177 exports and refreshed stale model predictions without changing geometry or evidence grades. Both vector paths passed checkpoint comparisons. No new ScadBox issue reproduced. See the parity register for runtime gaps and the engineering decisions for ownership.

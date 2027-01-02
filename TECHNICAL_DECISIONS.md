@@ -1,5 +1,13 @@
 # Engineering decisions
 
+## 179 · Whole-file portable inputs and Apple build validation
+
+Supersedes the source assembly notes in 178. Tools/Windows/shared.sh lists complete game and runtime inputs. Host parity, the scripted adapter and benchmarks compile directly. SwiftPM and the VM stage the same inputs byte-for-byte, checking basename collisions and removing obsolete Swift files from generated directories. The baked runtime builds a single RacingCore module. Guard imports there with BAKED_SCENE and keep simd imports conditional for the scalar path. Apple views consume MenuActions, MeetingCheckpoint, RaceOrder, DriverAttention, EngineVoice, DiffuseReturn and HindmarshGuide alongside the baked runtime. PaintCatalogue belongs to the scene writer and reader.
+
+Lighting.h supplies layout-only and full GLSL inputs through the preprocessor. Type, literal and intrinsic translation still needs target shader compilation tests. Native Metal and CPU use the full header by default.
+
+Mobile/native-check.sh selects the installed Metal toolchain per invocation using its identifier and parent directory. The default launcher failed to discover it here and the default Metal module cache was unwritable. Preserve normal Xcode settings and keep the restricted-host macro option opt-in. No signed archive or simulator boot is implied by this check.
+
 ## 178 · Build ownership and portability
 
 - Sources/RacingCore holds simulation and routes. Foundation and conditional simd are sufficient here. Use planarUnit for track and racing-line directions to keep long qualifying sessions reproducible. Keep the one-tick acceptance threshold.

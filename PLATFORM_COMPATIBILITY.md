@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 178
+# Platform readiness · local playtest cycle 179
+
+## 179 · Native Xcode build gate
+
+Unsigned arm64 Release builds passed with packaged default.metallib, HireKart.mesh and Surfaces.rgba on KartMac, KartMobile (iOS device and simulator SDKs covering iPhone/iPad) and KartTV (tvOS device and simulator SDKs). Used Mobile/native-check.sh with EMU_RESTRICTED_HOST=1. This closes the CLI compile blocker on this host. Default launcher discovery, CoreSimulator execution, devices, distribution signing and archives remain separate checks. Portable runtime exercised on Mac only. Windows, Steam, Android and console hardware and certification status unchanged.
 
 ## 178 · Validation scope
 

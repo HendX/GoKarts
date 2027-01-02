@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (178)
+# Emu Karts parity register · local 1.0 (179)
+
+## 179 · Native products and baked runtime
+
+All five unsigned Xcode arm64 builds passed. Mac-hosted portable replay on the prior scene matched all 136 RGBA captures and the PCM recording exactly. Re-baking the main scene, wardrobe, interface and shaders while reusing 18 existing world files matched 125 frames exactly. Nine others differed by at most two channel levels. Inspected the two larger differences at Hindmarsh selection (90) and grid (110). Composition and HUD remained consistent, but the main scene binary differs from the older bake. Keep that asset difference open. No approved captures changed. The Apple host tour passed 69 repeat and 28 gallery comparisons. Physical controller handoff, TV focus and native Windows execution remain unverified.
 
 ## 178 · Shared input, timing and warnings
 
