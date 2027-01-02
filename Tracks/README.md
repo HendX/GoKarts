@@ -2,13 +2,13 @@
 
 [Open the Mac developer host](../Tools/TrackStudio.command) from a checkout with the Apple toolchain. It builds release tests first. To reopen a different draft run `Tools/TrackStudio.command path/to/draft.json`. The game catalogue and developer host remain separate.
 
-## Migration gate • 183
+## Migration gate • 184
 
 [Direction inventory](../Validation/TrackStudio/migration.csv) · [Batch and image signatures](../Validation/TrackStudio/reference.sha256) · [Visual comparison](../Validation/TrackStudio/comparison.jpg)
 
 51 venues, 63 existing layouts and 103 runs are partial. None are fully converted or untouched. Count one physical site for both Adelaide configurations and group shared venue layouts, including The Bend, Monarto, Stratford, Southern, X Karts and Moore Park. Reverse runs are separate evidence. The editor-only Club oval is outside the legacy inventory. The original 97 catalogue runs and six forward fixtures remain separate from release admission.
 
-[Venues](Venues) contains version 2 and 3 JSON components extracted directly from the original models. Keep [the v1 editing sample](dock-12.json) as a regression fixture. No changes to real-world evidence or geometry. Reuse of a venue model does not establish accuracy, redistribution rights or endorsement. Preserve existing estimates and unresolved issues in the circuit evidence register.
+[Venues](Venues) contains version 2 and 4 JSON components extracted directly from the original models. Keep [the v1 editing sample](dock-12.json) as a regression fixture. No changes to real-world evidence or geometry. Reuse of a venue model does not establish accuracy, redistribution rights or endorsement. Preserve existing estimates and unresolved issues in the circuit evidence register.
 
 ### Sampled profile
 
@@ -22,10 +22,16 @@
 [Four-site comparison](../Validation/TrackStudio/infrastructure.jpg) shows the original, candidate and absolute pixel difference for Hindmarsh, Stratford, Monarto and Port Elliot. The image pairs in the review directory are the lossless evidence. The contact sheet is resized.
 
 - Version 3 (infrastructure.v3) reuses the sampled ribbon. Site data includes the local height grid and service roads. Layouts carry the plan and terrain registration, wall offsets, kerbs, two starting orders, barrier openings, deck crossings and pit data. Masks use bit 0 for left and bit 1 for right. Empty face masks mean solid on both sides. Empty kerb masks use the shared kerb rules. Pit width is a half-width in metres. Pit sections retain the original local axes. Monarto uses a separate rotated frame, while the other venues reverse about the timing line.
-- RacingCore constructs a fresh physical circuit in the comparison host. The supplied event category still selects scenery, vehicle defaults and session rules. Missing physical inputs fail validation. Public playable compilation stays closed. District assets and mesh generation remain external. The initial Monarto comparison found 168,312 differing landscape vertices on A despite matching local heights. Sampling the active extended grid restored the original terrain. The local transform still comes from the document.
-- Nine layouts in both directions gave 13,406 centre samples, 25 replay impacts, 18 matched seven-rival fields and 54 equal CPU image pairs. Compared widths, gradients, kerbs, face openings between stations, pit zones, queue eligibility and slots where defined, contact traces, grid, paths and rails. Scene comparisons covered 16,491,117 vertices, 8,788 instance poses, 228 emitters and 110 distinct packed material codes across directions. These counts include reused assets. Individual decals, audio, dynamic signs, lighting states and full event procedures remain open.
-- Studio inspection and Save copy round-tripped all four files byte-for-byte. The native and portable host smoke tests matched 20,542 rows for edges, pits and a two-second drive per direction. Keep the 18 focused runs separate from the pinned catalogue counts. The matrix's pairs and ai_finished columns refer to the original catalogue pass.
-- Focused median course construction was 34.153 ms legacy and 34.129 ms candidate. Monarto's 793,962-byte document took 88.61 ms to decode and validate in that run. Measure repeat loads and memory before production integration. Avoid decoding on the simulation thread.
+- The loader retains v3 compatibility. The four sites now use venue.v4. RacingCore constructs a fresh physical circuit with site scenery and per-layout session rules. The comparison host still supplies the event category for scene dispatch and some behaviour. Normal client and server loading stay legacy. Full document compilation stays closed.
+
+### Venue profile
+
+- Hindmarsh includes charger bays, storage, wall and acoustic footprints and signal anchors. Locate turn panels from the current bend and offset. Baking world points caused a reverse-direction vertex mismatch. Stratford shares one deck specification across three ribbons for support and lamp spacing, clearance and fascia.
+- Monarto and Port Elliot carry extended terrain registered against local heights. Monarto adds service and control positions, sheds, pads and per-layout closures. Port Elliot embeds the north grid, local roads, buildings, yard and kart placements, plus district footprints, streets and canopy. Preserve [terrain credits](../Sources/Apex/Terrain/Attribution.txt) and [Port Elliot ODbL notice](../Tools/Port-Elliot-Site-Notice.txt) with derived data. These imports confer no new distribution permission.
+- Session inputs include vehicle, directional pit eligibility, release interval, return deadline parameters, grid drop, electric limit and guide tuning. Shared race code runs for both builds. Compare qualifying traces every 0.1 s, finish, clean best or no time, penalty, classification and next grid. Stratford starts on the grid. No pit return applies there.
+- Nine layouts in both directions gave 13,406 centre samples, 25 replay impacts, 18 matched seven-rival fields and 54 equal CPU image pairs. Compared widths, gradients, kerbs, face openings, pit zones, slots where defined, contacts, grid, paths and rails. Scene comparisons covered 16,491,117 vertices, 8,788 instance poses, 228 emitters and 110 packed material codes across directions, including repeated assets. Indoor acoustic inputs are checked separately. Individual decals, audio output, dynamic signs, lighting states and consecutive heats remain open.
+- Studio Save copy round-tripped all four files byte-for-byte. Native and portable host vectors matched 20,560 rows. Keep focused runs separate from pinned catalogue counts. Matrix pairs and ai_finished refer to the catalogue pass.
+- Focused median scene creation was 39.001 ms legacy and 39.979 ms candidate. The largest document (Monarto, 1,025,289 bytes) decoded and validated in 105.66 ms. Profile caching, repeated loads and memory on devices before production use.
 
 ### Remaining feature audit
 
@@ -35,7 +41,7 @@
 |Lap, Drive, pit and event planners|Reference guide, eight boxes, sampled pit branches and rails. Migrate timing gates, pit queues, speed zones, release and recovery poses, invalidation, session overrides and checkpoints. Exercise heat progression and penalties.|
 |Course, CircuitMesh, IndoorVenue, IndoorTyres, DeckMesh, KartSite, WorldScenery|Static batches and instance transforms. Extract building footprints, roof structure, service zones, barriers, distant terrain, vegetation, landmarks and placement rules with stable IDs. Include procedural seeds and explicit overrides.|
 |TrackDetails, TrackFitout, TrackTimingScreen, TrackBackdrop, HallLighting, OutdoorLighting and shaders|Packed vertex data includes normals, UV payloads and material codes. Identify individual sign, decal, texture, finish, light and animation resources. Compare dynamic displays, night, weather, sky, fog and exposure.|
-|HallAcoustics, ventilators, audio mix|No JSON audio coverage. Capture source placement, occlusion and reverb inputs separately.|
+|HallAcoustics, ventilators, audio mix|Hindmarsh acoustic walls imported. Verify fan assets, occlusion, reverb and rendered output.|
 
 ### Reproduce after release tests, before a playtest rebuild
 
@@ -51,6 +57,7 @@ bash Tools/Validation/compare_tracks.sh "$out/check"
 bash Tools/Validation/run.sh MigrateTracks --focus "$out/physical"
 python3 Tools/Validation/verify_migration.py "$out/physical" --focus
 bash Tools/Validation/compare_tracks.sh "$out/physical" --focus
+bash Tools/Validation/run.sh PitReview --migration
 for site in p1-hindmarsh monarto gravity-max-stratford port-elliot-pits; do
   bash Tools/Validation/run.sh TrackStudio "Tracks/Venues/$site.json" --review "$out/$site"
   cmp "Tracks/Venues/$site.json" "$out/$site/copy.json"
@@ -64,7 +71,7 @@ The CPU preview uses the same reference pose and motion in both passes. Every ru
 
 Each direction replays 960 scripted input ticks at 120 Hz through Drive, comparing position, forward, speed, station, yaw, impact and invalidation traces exactly. 148 impacts across 97 runs. Five featured runs also match two-lap seed 17 seven-rival trajectories and finishes with the player inactive. Add recorded player runs, targeted scrapes, pit and kerb strikes, night and pit views, and multi-session tests before cutover.
 
-Last pass median per-site file decode and validation 7.10 ms, maximum 89.75 ms. Median compileRoad 0.025 ms. Median legacy and hybrid course creation 14.538 and 14.752 ms. Single sequential host samples exclude file I/O, fixture construction, post-build emitter replacement and rendering. No production performance conclusion. Measure asset loading, cache invalidation, peak memory and sustained frame pacing independently.
+Last pass median per-site file decode and validation 7.69 ms, maximum 106.68 ms. Median compileRoad 0.027 ms. Median legacy and hybrid course creation 17.611 and 17.399 ms. Single host samples during parallel validation exclude file I/O, fixture construction, post-build emitter replacement and rendering. No production performance conclusion. Measure asset loading, cache invalidation, peak memory and sustained frame pacing independently.
 
 ## Edit → check → drive
 

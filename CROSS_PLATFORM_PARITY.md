@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (183)
+# Emu Karts parity register · local 1.0 (184)
+
+## 184 · Venue inputs and qualifying
+
+RacingCore shares scenery and race parameters. The Mac comparison uses the production scene and session functions. Across the four sites 20,560 native and portable host rows matched exactly. The existing 40-run set differed by at most 0.0000401, 15 flag times agreed and 21 checkpoints transferred each way. 82 portable inputs checked. Windows rendering and mobile execution remain unverified. See the [direction inventory](Validation/TrackStudio/migration.csv) and [comparison conditions](Tracks/README.md).
 
 ## 183 · Physical sites
 

@@ -1,5 +1,12 @@
 # Programme log
 
+## 184 · Venue scenery and qualifying
+
+- [Venue profile](Tracks/README.md) across four sites, nine layouts and 18 directions. Extracted charging, hall and signal anchors, deck structure, paddock closures, district terrain, coastal survey features and per-layout session policy. Reverse Hindmarsh showed why signals need active turn frames. Corrected placement without changing any pinned signature.
+- All 54 focused CPU pairs and 113 catalogue pairs exact, including unchanged comparison sheets. Focused counts and timings in the guide. All four Studio copies byte-identical. Dock fixture and CircuitReview exports unchanged. No new geometry, research, permissions or ScadBox finding.
+- 20 eight-kart qualifying pairs. Both directions at each layout, plus missed returns both ways at Hindmarsh. Seven rivals parked on every pit run. Best laps 30.454601 and 30.185875 s unchanged by missed returns, P1 to P4. Reverse SpaceKart and both Super Track runs had no clean player time and started last on both paths. No drift in sampled traces, reports or grids.
+- 581 release tests including three skips (Metal, local UDP and second window), zero failures. Pit views 24, repeat views 69 and stage views 28 within tolerance. Mac playtest 1.0 (184) verified. Keep legacy catalogue loading pending independent scene dispatch and full event equivalence.
+
 ## 183 · Physical circuit comparison
 
 Hindmarsh, Monarto, Stratford and Port Elliot use fresh [document circuits](Tracks/README.md) for comparison. Fixed a Monarto district height discrepancy without changing the reference. All 18 directional AI and contact traces matched. [54 camera pairs](Validation/TrackStudio/infrastructure.jpg) matched and the full catalogue retained 103 manifests and 113 reference images. Four exact Studio copies. CircuitReview and Dock 12 controls unchanged. PitReview passed 24 host comparisons. Release 579 tests, three skipped, zero failures. Mac playtest 1.0 (183) signature and main menu label verified. Production stays legacy. No venue accuracy, commercial admission or ScadBox changes.

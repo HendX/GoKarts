@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 183
+# Platform readiness · local playtest cycle 184
+
+## 184 · Venue data
+
+Mac release tests, CPU inspection, qualifying and vector runs on the host. Unsigned macOS, iPhoneOS, iOS Simulator, Apple TV OS and tvOS Simulator builds passed. Signed local Mac playtest menu shows 1.0 (184). No simulator execution, hardware, Windows, storefront or certification result. The other platform gates below are unchanged. No client or server switches to venue.v4.
 
 ## 183 · Infrastructure profile
 

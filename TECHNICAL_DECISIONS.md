@@ -1,5 +1,9 @@
 # Engineering decisions
 
+## 184 · Shared placement and race rules
+
+Store site-space placements once and use the active layout and direction for turn-relative signals, closures and pit eligibility. Validate district overlap with local terrain. Keep a single implementation of geometry generation, qualifying and AI, with immutable extracted parameters on the comparison circuit. Test deliberate edits separately from exact comparisons. Retain v3 reading and the production catalogue until the remaining event context and asset dependencies have independent evidence.
+
 ## 183 · Physical comparison from a fresh circuit
 
 The v3 [infrastructure profile](Tracks/README.md) shares version 2 sampled roads and packs physical inputs by site, layout and direction. Compile them in RacingCore without copying a control circuit. Keep the venue category in the comparison adapter explicit until scenery and event dependencies are removed. Respect renderer-provided terrain extensions in the local coordinate frame. Block partial documents from production.

@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 184 · Scenery and session fidelity
+
+Four sites now match host scenery batches, acoustic inputs and eight-kart qualifying through the next grid. Three Stratford scripts exercise no-time classification. Clean-lap coverage on those runs, dynamic rendering and real device measurements remain open. All 51 venues and 63 layouts remain partial. No release, realism or subjective score movement.
+
 ## 183 · Physical input coverage
 
 Four sites and nine layouts now have independent physical assembly with matched host controls. All 51 sites and 63 layouts remain partial under the full acceptance criteria. No improvement claimed in venue accuracy, subjective quality or release eligibility.
