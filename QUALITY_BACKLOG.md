@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 182 · Migration takes priority over editor expansion
+## 183 · Independent venue inputs before editor expansion
 
-1. Move continuous queries, kerbs, terrain transforms and pit infrastructure out of the comparison fixture. Target Monarto, Stratford, Hindmarsh and Port Elliot first. Preserve exact geometry and replay results.
-2. Recover independent building, scenery, material, decal, audio and dynamic lighting inputs. Expand coverage to pit cameras, night, qualifying, return penalties and successive heats.
-3. Gate catalogue discovery, independent client and headless server loading on [all migration checks](Tracks/README.md), including memory, pacing and hardware. Defer creation tools and packages until cutover.
+1. Move the four physical sites' remaining scenery out of venue builders. Start with Hindmarsh charging and sign anchors, Monarto district terrain, Stratford deck supports and Port Elliot survey fixtures. Preserve provenance and compare individual assets, materials, decals, night lighting and sound.
+2. Remove context dependencies for race rules and guide selection. Exercise qualifying, timed expiry, missed returns and consecutive heats with document circuits. Expand to the other 47 sites including disconnected pit branches. Profile decode cost on Monarto and test cached loading, pacing and memory on target hardware.
+3. Keep independent client and headless server loading behind the [catalogue acceptance checks](Tracks/README.md). Defer new editor controls until cutover.
 
 ## Follow-up · 180
 

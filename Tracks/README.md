@@ -2,20 +2,30 @@
 
 [Open the Mac developer host](../Tools/TrackStudio.command) from a checkout with the Apple toolchain. It builds release tests first. To reopen a different draft run `Tools/TrackStudio.command path/to/draft.json`. The game catalogue and developer host remain separate.
 
-## Migration gate • 182
+## Migration gate • 183
 
 [Direction inventory](../Validation/TrackStudio/migration.csv) · [Batch and image signatures](../Validation/TrackStudio/reference.sha256) · [Visual comparison](../Validation/TrackStudio/comparison.jpg)
 
 51 venues, 63 existing layouts and 103 runs are partial. None are fully converted or untouched. Count one physical site for both Adelaide configurations and group shared venue layouts, including The Bend, Monarto, Stratford, Southern, X Karts and Moore Park. Reverse runs are separate evidence. The editor-only Club oval is outside the legacy inventory. The original 97 catalogue runs and six forward fixtures remain separate from release admission.
 
-[Venues](Venues) contains version 2 JSON components extracted directly from the original models. Keep [the v1 editing sample](dock-12.json) as a regression fixture. No changes to real-world evidence or geometry. Reuse of a venue model does not establish accuracy, redistribution rights or endorsement. Preserve existing estimates and unresolved issues in the circuit evidence register.
+[Venues](Venues) contains version 2 and 3 JSON components extracted directly from the original models. Keep [the v1 editing sample](dock-12.json) as a regression fixture. No changes to real-world evidence or geometry. Reuse of a venue model does not establish accuracy, redistribution rights or endorsement. Preserve existing estimates and unresolved issues in the circuit evidence register.
 
 ### Sampled profile
 
 - The same [schema](track.schema.json) and TrackDocument loader accept sampled.v2, provenance legacy-model, up to 4 MiB. Each layout carries the nominal width, ordered coaching bends and a ribbon. No external dependencies in this profile. The source of the import remains the working Swift implementation until cutover. Do not hand-maintain two versions.
 - Each centre vector is X, Y, forward X, forward Y. Ordinal zero marks the beam. Distances are metres. Step and length retain original station arithmetic. Each cross vector holds width, centre Z and two positive offsets to the left and right barrier faces. Deck triples are the raw Z, bank and width, before interpolation. Store dry grip independently of the floor material preset.
 - compileRoad creates runtime sections, cross sections, bends, deck and emitter data without a venue lookup. Reverse runs share the original samples and exchange sides. A reversed site frame also rotates the plan 180 degrees. Its reflected Y must preserve negative zero. Reverse bends preserve original station arithmetic and names. Lights use batch plus ordinal, with position and shader kind in center, direction and span in axis. Sparse reverse vectors preserve start-line and other direction-sensitive changes. These are packed emitters, not complete lighting rigs.
-- Sampled documents support inspection and Save copy. The v1 fillet controls cannot represent these samples. Unknown fields fail before editing. Full Circuit compilation deliberately fails for partial venues. No application or server route has switched. Only the comparison host joins compiled sections, bends, bank profiles and emitter lists to a copy of the reference fixture. Width, grip, height and barrier offsets are compared separately against the original queries. Live continuous queries still depend on legacy code.
+- Sampled documents support inspection and Save copy. The v1 fillet controls cannot represent these samples. Unknown fields fail before editing. Full Circuit compilation deliberately fails for partial venues. No application or server route has switched. For the remaining 47 version 2 sites the comparison host joins compiled sections, bends, bank profiles and emitter lists to a copy of the reference fixture. Width, grip, height and barrier offsets are compared separately against the original queries. Continuous queries for those sites still depend on legacy code.
+
+### Infrastructure profile
+
+[Four-site comparison](../Validation/TrackStudio/infrastructure.jpg) shows the original, candidate and absolute pixel difference for Hindmarsh, Stratford, Monarto and Port Elliot. The image pairs in the review directory are the lossless evidence. The contact sheet is resized.
+
+- Version 3 (infrastructure.v3) reuses the sampled ribbon. Site data includes the local height grid and service roads. Layouts carry the plan and terrain registration, wall offsets, kerbs, two starting orders, barrier openings, deck crossings and pit data. Masks use bit 0 for left and bit 1 for right. Empty face masks mean solid on both sides. Empty kerb masks use the shared kerb rules. Pit width is a half-width in metres. Pit sections retain the original local axes. Monarto uses a separate rotated frame, while the other venues reverse about the timing line.
+- RacingCore constructs a fresh physical circuit in the comparison host. The supplied event category still selects scenery, vehicle defaults and session rules. Missing physical inputs fail validation. Public playable compilation stays closed. District assets and mesh generation remain external. The initial Monarto comparison found 168,312 differing landscape vertices on A despite matching local heights. Sampling the active extended grid restored the original terrain. The local transform still comes from the document.
+- Nine layouts in both directions gave 13,406 centre samples, 25 replay impacts, 18 matched seven-rival fields and 54 equal CPU image pairs. Compared widths, gradients, kerbs, face openings between stations, pit zones, queue eligibility and slots where defined, contact traces, grid, paths and rails. Scene comparisons covered 16,491,117 vertices, 8,788 instance poses, 228 emitters and 110 distinct packed material codes across directions. These counts include reused assets. Individual decals, audio, dynamic signs, lighting states and full event procedures remain open.
+- Studio inspection and Save copy round-tripped all four files byte-for-byte. The native and portable host smoke tests matched 20,542 rows for edges, pits and a two-second drive per direction. Keep the 18 focused runs separate from the pinned catalogue counts. The matrix's pairs and ai_finished columns refer to the original catalogue pass.
+- Focused median course construction was 34.153 ms legacy and 34.129 ms candidate. Monarto's 793,962-byte document took 88.61 ms to decode and validate in that run. Measure repeat loads and memory before production integration. Avoid decoding on the simulation thread.
 
 ### Remaining feature audit
 
@@ -38,8 +48,14 @@ diff -qr Tracks/Venues "$out/sites"
 bash Tools/Validation/run.sh MigrateTracks --compare "$out/check"
 python3 Tools/Validation/verify_migration.py "$out/check"
 bash Tools/Validation/compare_tracks.sh "$out/check"
-bash Tools/Validation/run.sh TrackStudio Tracks/Venues/monarto.json --review "$out/editor"
-cmp Tracks/Venues/monarto.json "$out/editor/copy.json"
+bash Tools/Validation/run.sh MigrateTracks --focus "$out/physical"
+python3 Tools/Validation/verify_migration.py "$out/physical" --focus
+bash Tools/Validation/compare_tracks.sh "$out/physical" --focus
+for site in p1-hindmarsh monarto gravity-max-stratford port-elliot-pits; do
+  bash Tools/Validation/run.sh TrackStudio "Tracks/Venues/$site.json" --review "$out/$site"
+  cmp "Tracks/Venues/$site.json" "$out/$site/copy.json"
+done
+bash Tools/Windows/compare.sh
 ```
 
 The pinned reference was built with the preceding engine objects. Check each batch CSV by ID before accepting any change. SHA-256 covers ordered triangle streams, instance poses, emitters and flags. A changed hash requires inspection of the source channels. Counts across direction runs include repeated geometry. The 1,797 nonempty batches contain 72,626,493 vertices, 62,148 instance poses, 138 distinct packed material codes and 1,506 emitter records. Individual decal and asset identity remain unverified.
@@ -48,7 +64,7 @@ The CPU preview uses the same reference pose and motion in both passes. Every ru
 
 Each direction replays 960 scripted input ticks at 120 Hz through Drive, comparing position, forward, speed, station, yaw, impact and invalidation traces exactly. 148 impacts across 97 runs. Five featured runs also match two-lap seed 17 seven-rival trajectories and finishes with the player inactive. Add recorded player runs, targeted scrapes, pit and kerb strikes, night and pit views, and multi-session tests before cutover.
 
-Last pass median per-site file decode and validation 6.70 ms, maximum 32.54 ms. Median compileRoad 0.025 ms. Median legacy and hybrid course creation 13.991 and 14.057 ms. Single sequential host samples exclude file I/O, fixture construction, post-build emitter replacement and rendering. No production performance conclusion. Measure asset loading, cache invalidation, peak memory and sustained frame pacing independently.
+Last pass median per-site file decode and validation 7.10 ms, maximum 89.75 ms. Median compileRoad 0.025 ms. Median legacy and hybrid course creation 14.538 and 14.752 ms. Single sequential host samples exclude file I/O, fixture construction, post-build emitter replacement and rendering. No production performance conclusion. Measure asset loading, cache invalidation, peak memory and sustained frame pacing independently.
 
 ## Edit → check → drive
 

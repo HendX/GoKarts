@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 183 · Physical input coverage
+
+Four sites and nine layouts now have independent physical assembly with matched host controls. All 51 sites and 63 layouts remain partial under the full acceptance criteria. No improvement claimed in venue accuracy, subjective quality or release eligibility.
+
 ## 182 · Migration quality
 
 Zero of 51 venues passed independent loading. 63 layouts have sampled components. Exact static host comparisons and limited driving evidence are internal controls. Release quality and track accuracy ratings unchanged.

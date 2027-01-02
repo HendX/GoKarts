@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 182
+# Platform readiness · local playtest cycle 183
+
+## 183 · Infrastructure profile
+
+Release compiled unsigned on arm64 macOS, iOS and tvOS device and simulator SDKs. Seven Apple source and resource tests passed. 81 portable files checked. Mac host CPU preview and simulation only. Metal draw, second-window and local UDP tests skipped for unavailable device, window server and loopback access. No simulator execution, physical devices, Windows, Android, Linux, console or certification evidence added.
 
 ## 182 · Catalogue controls
 

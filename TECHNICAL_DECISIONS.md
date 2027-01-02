@@ -1,5 +1,9 @@
 # Engineering decisions
 
+## 183 · Physical comparison from a fresh circuit
+
+The v3 [infrastructure profile](Tracks/README.md) shares version 2 sampled roads and packs physical inputs by site, layout and direction. Compile them in RacingCore without copying a control circuit. Keep the venue category in the comparison adapter explicit until scenery and event dependencies are removed. Respect renderer-provided terrain extensions in the local coordinate frame. Block partial documents from production.
+
 ## 182 · Component migration before production routing
 
 Version 2 of [TrackDocument](Tracks/README.md) adds sampled road and emitter inputs. The shared compiler rejects attempts to load these partial documents as playable venues. Only validation tools can combine their output with a legacy control. Keep production routes intact until the catalogue, runtime and server are independent of those controls.

@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (182)
+# Emu Karts parity register · local 1.0 (183)
+
+## 183 · Physical sites
+
+Same [RacingCore inputs](Tracks/README.md) on both Mac host vector paths. All 20,542 document telemetry rows matched, covering 18 directions. Existing 40 runs differed by at most 0.0000401. All 15 journey flags matched and 21 checkpoints transferred each way. Mac CPU previews only. No application, portable scene or server cutover.
 
 ## 182 · Sampled route components
 

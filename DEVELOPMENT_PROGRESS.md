@@ -1,5 +1,9 @@
 # Programme log
 
+## 183 · Physical circuit comparison
+
+Hindmarsh, Monarto, Stratford and Port Elliot use fresh [document circuits](Tracks/README.md) for comparison. Fixed a Monarto district height discrepancy without changing the reference. All 18 directional AI and contact traces matched. [54 camera pairs](Validation/TrackStudio/infrastructure.jpg) matched and the full catalogue retained 103 manifests and 113 reference images. Four exact Studio copies. CircuitReview and Dock 12 controls unchanged. PitReview passed 24 host comparisons. Release 579 tests, three skipped, zero failures. Mac playtest 1.0 (183) signature and main menu label verified. Production stays legacy. No venue accuracy, commercial admission or ScadBox changes.
+
 ## 182 · Catalogue conversion
 
 [Migration evidence and gate](Tracks/README.md). All 51 sites, 63 layouts and 103 direction runs partially converted. Production remains legacy. Two extractions matched. All legacy controls unchanged. Host comparison matched 113 image pairs, 103 batch manifests, 103 drive traces and five AI fields. Release 577 tests, three skipped, zero failures. Six document tests passed in a clean local checkout. Mac signature and menu label 1.0 (182) verified. No new ScadBox limitations, venue accuracy or rights changes.
