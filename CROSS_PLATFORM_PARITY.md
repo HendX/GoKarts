@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (185)
+# Emu Karts parity register · local 1.0 (186)
+
+## 186 · Layout fixtures and dynamic displays
+
+Seven documents, 30,256 native and portable physical rows equal on Mac. Other 40 scenarios differed by at most 0.0000401, all 15 flag times equal and 21 checkpoints restored each way. CPU previews and prior-host signal hashes cover all 24 focused directions. Metal compiled and GLSL regenerated. GPU execution, display calibration and other platforms remain open.
 
 ## 185 · Scene features and rounds
 

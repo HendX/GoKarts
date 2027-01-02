@@ -1,5 +1,9 @@
 # Engineering decisions
 
+## 186 · Fixture coordinates and drive classes
+
+Keep each layout’s hall extent and luminaire grid together. The venue owns its palette. Resolve the display and covered approach against current travel, including after reversal. Use one petrol drive definition for stock and imported four-stroke karts. Require a valid class specification in scene.v6. Keep the earlier reader intact. Compare live state changes before substituting stored emitters.
+
 ## 185 · Scene features over venue identity
 
 Select behaviour from installed scenery, geometry and session data. Retain legacy adapter predicates for the control and earlier document versions. Reject catalogue identities for scene.v5. Keep display labels independent of behaviour. Compare material-specific vertex streams and placed print UVs against an earlier host. Audit generated emitters before applying document replacements. Use a continuous race control against resumed candidates.

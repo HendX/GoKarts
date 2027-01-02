@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 185 · Next migration gates
+## 186 · Next migration gates
 
-1. Remove residual fixture constants inside the shared builders. Prioritise charging hall structural bounds and barrier material zones, deck clearances, control buildings and coastal landmarks. Audit digital signs, active start lamps, non-atlas assets, day/night cockpit visibility and audio output. Profile decode, memory and caching in isolation.
-2. Migrate additional sites from the 47 sampled profiles. Cover mixed-surface halls, disconnected branches and shared sites with multiple layouts. Keep existing controls and reject unresolved inputs.
-3. Extend to cold checkpoint restart, timed and double finals and clean laps alongside the no-time Stratford cases. Investigate the review pilot stall in Monarto C traffic independently. Keep production catalogue loading and editor scope gated by the [migration guide](Tracks/README.md).
+1. Reproduce the review pilot stalls at reverse Warrington (qualifying, 345 m into lap two), Edmonton (Cup final, gap following) and Monarto C. Inspect pilot, contacts and recovery independently. Keep comparisons of both original timeout traces and completed retries. Add clean laps for all five no-time cases.
+2. Extract remaining fit-out and barrier zones, control buildings and coastal landmarks. Compare moving cockpit views of boards and start lamps on Metal, non-atlas signs, audio output and repeated load cost. Retain the prior host signatures.
+3. Migrate shared apron geometry and multiple routes from the remaining 44 sampled sites. Test cold checkpoint restart and timed and double finals. Keep production and editor scope gated by the [migration guide](Tracks/README.md).
 
 ## Follow-up · 180
 

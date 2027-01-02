@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 186 · Expanded migration coverage
+
+Independent host scene coverage increased from four to seven sites and nine to twelve layouts. All 51 venues and 63 layouts remain partial. Two matched pilot stalls require investigation. No change to subjective grades or release clearance. See the [migration evidence](Tracks/README.md).
+
 ## 185 · Scene and full event coverage
 
 All 51 sites and 63 layouts remain partial. Four sites and nine layouts now build independent comparison circuits. The 54 focused CPU pairs, 113 catalogue pairs and 52 close-up pairs matched exactly. No hardware fidelity, subjective or release score change. Focused scene build median was 44.637 ms against 40.708 ms during concurrent checks. Re-measure in isolation before drawing performance conclusions.

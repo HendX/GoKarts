@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 185
+# Platform readiness · local playtest cycle 186
+
+## 186 · Seven independent host comparisons
+
+Unsigned arm64 builds passed for macOS, iPhoneOS, AppleTVOS and both simulator SDKs. Signed local Mac playtest 1.0 (186) verified. Native and portable host vectors passed. No new simulator execution, Windows runtime, mobile hardware, console or store evidence. Production venue selection remains unchanged.
 
 ## 185 · Independent scene comparisons
 

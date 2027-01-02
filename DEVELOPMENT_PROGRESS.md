@@ -1,5 +1,12 @@
 # Programme log
 
+## 186 · Hall fixtures, live signals and three more deck venues
+
+- [Scene v6](Tracks/README.md) adds Wandsworth, Edmonton and Warrington. All 51 documents re-extracted identically after the seven updates. Track Studio copies exact on all seven. All 78 CircuitReview outputs and the Dock fixture unchanged. No geometry, rights, catalogue admission or ScadBox change.
+- 113 catalogue and 72 focused pairs matched. Also matched 92 day/night mural pairs and 168 timing and lighting pairs. All 216 signal states matched the previous engine. Metal drawing unavailable.
+- Matched 26 qualifying comparisons, 52 heats and 48 finals. Retained identical stalls before two scripted retries. No-time starts include forward Warrington and reverse Edmonton. No production AI changes.
+- 585 release tests, three skipped (Metal device, loopback UDP and second window), zero failures. Pit, stage and repeat views within tolerance (24, 28, 69). Playtest 1.0 (186) signature and menu verified. See [platform evidence](CROSS_PLATFORM_PARITY.md).
+
 ## 185 · Independent scene and event comparisons
 
 Four sites compile in the host without catalogue context. Removing that dependency exposed missing painted boxes 9 and 10 at Hindmarsh and implicit elevation and gearing assumptions at Stratford and Monarto. Preserved all pinned batches and CPU views. Added [individual material and mural checks](Tracks/README.md), checkpoint continuation and 76 scored race pairs after 20 qualifying comparisons. The two-stroke pilot now follows the guide through traffic after a control timeout on Monarto C. A close camera keeps overhead decks out of the print inspection.
