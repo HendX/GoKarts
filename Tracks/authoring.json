@@ -1,0 +1,15 @@
+{
+  "profile": "indoor.fillet.v1",
+  "schemaVersion": 1,
+  "status": "experimental",
+  "features": {
+    "turns": "Ordered tangent intersections with circular fillets",
+    "width": "Constant paved width per layout in metres",
+    "layouts": "One to eight independent closed loops"
+  },
+  "generated": ["indoor building", "floor", "edge barriers", "grid", "timing beam", "lighting", "AI line"],
+  "selectable": {
+    "asset": [], "prefab": [], "material": [], "surface": [], "barrier": [],
+    "light": [], "building": [], "object": []
+  }
+}

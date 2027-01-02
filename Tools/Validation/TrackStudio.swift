@@ -97,7 +97,64 @@ private struct Trial: Equatable {
     @Published var busy = false
     @Published private(set) var circuit: Circuit?
     private(set) var planGeometry: PlanGeometry?
-    private var undo: [TrackDocument] = [], redo: [TrackDocument] = []
+    private struct Revision {
+        let document: TrackDocument
+        let layout, turn: Int
+    }
+    private var revision: Revision { Revision(document:document,layout:layout,turn:turn) }
+    private var undo: [Revision] = [], redo: [Revision] = []
+    @Published var snap = true
+    @Published private(set) var drag: FilletDrag?
+    private var dragTrack: Circuit?
+    var displayedTrack: Circuit? { circuit ?? dragTrack }
+    var selectedApex: Float? {
+        let index = (0..<turn).filter { plan.turns[$0].name != plan.turns[$0+1].name }.count
+        return circuit?.corners[index].apex
+    }
+
+    func begin(at position: CGPoint, size: CGSize) {
+        guard let track = circuit, drag == nil, plan.ribbon == nil else { return }
+        let view = PlanViewport(track,size:size)
+        guard let target = FilletHandles(plan,turn).target(at:position,in:view,layout:plan) else { return }
+        if case .position(let i) = target { turn = i }
+        dragTrack = track
+        drag = FilletDrag(original:plan,selected:turn,target:target,viewport:view,snap:snap)
+    }
+
+    func move(_ delta: CGSize) {
+        guard let drag else { return }
+        let next = delta == .zero ? drag.original : drag.preview(delta)
+        if next == plan { return }
+        document.layouts[layout] = next
+        refresh()
+    }
+
+    func finishDrag(cancel: Bool = false) {
+        guard let drag else { return }
+        let proposed = plan, valid = circuit != nil, problem = status
+        document.layouts[layout] = drag.original
+        self.drag = nil
+        dragTrack = nil
+        if !cancel && valid && proposed != plan {
+            adjust { $0 = proposed }
+        } else {
+            refresh()
+            if !cancel && !valid { status = "Reverted · "+problem }
+        }
+    }
+
+    func duplicateLayout() {
+        guard document.schemaVersion == 1, document.layouts.count < 8, circuit != nil, drag == nil else { return }
+        let base = plan
+        var n = 2
+        while document.layouts.contains(where:{ $0.id == "variant-\(n)" }) { n += 1 }
+        let copy = TrackDocument.Layout(id:"variant-\(n)",name:String(base.name.unicodeScalars.prefix(70))+" · \(n)",
+                                        width:base.width,turns:base.turns)
+        let index = document.layouts.count
+        edit { $0.layouts.append(copy) }
+        layout = index
+        refresh()
+    }
     var canUndo: Bool { !undo.isEmpty }
     var canRedo: Bool { !redo.isEmpty }
     var plan: TrackDocument.Layout { document.layouts[layout] }
@@ -132,7 +189,7 @@ private struct Trial: Equatable {
     }
 
     func edit(_ change: (inout TrackDocument) -> Void) {
-        undo.append(document)
+        undo.append(revision)
         if undo.count > 80 { undo.removeFirst() }
         redo.removeAll()
         change(&document)
@@ -141,8 +198,11 @@ private struct Trial: Equatable {
     }
 
     func restore(redoing: Bool) {
-        if redoing, let value = redo.popLast() { undo.append(document); document = value }
-        else if !redoing, let value = undo.popLast() { redo.append(document); document = value }
+        guard drag == nil, let value = redoing ? redo.popLast() : undo.popLast() else { return }
+        if redoing { undo.append(revision) } else { redo.append(revision) }
+        layout = value.layout
+        turn = value.turn
+        document = value.document
         refresh()
     }
 
@@ -201,11 +261,14 @@ private struct Trial: Equatable {
     var held = Set<KeyEquivalent>()
     private var last: TimeInterval?
 
-    init(track: Circuit) {
+    init(track: Circuit, station: Float? = nil) {
         let course = studioCourse(track,previewOnly:false)
         self.course = course
-        drive = Drive(course.lap)
-        drive.startClock()
+        if let station { drive = Drive(rolling:course.lap,at:station) }
+        else {
+            drive = Drive(course.lap)
+            drive.startClock()
+        }
     }
 
     var scene: Scene {
@@ -261,32 +324,57 @@ private struct StudioView: View {
     @ObservedObject var draft: Draft
 
     private func plan(_ track: Circuit) -> some View {
-        Canvas { context,size in
-            let scale = Float(min(size.width/CGFloat(track.mapSpan.x+20),size.height/CGFloat(track.mapSpan.y+20)))
-            func point(_ p: V) -> CGPoint {
-                let offset = (p-track.mapCenter)*scale
-                return CGPoint(x:size.width/2+CGFloat(offset.x),y:size.height/2-CGFloat(offset.y))
+        GeometryReader { proxy in
+            let view = draft.drag?.viewport ?? PlanViewport(track,size:proxy.size)
+            Canvas { context,size in
+                let point = view.screen
+                func stroke(_ vertices: [V], _ color: Color, width: CGFloat, loop: Bool = false) {
+                    var path = Path()
+                    path.addLines(vertices.map(point))
+                    if loop { path.closeSubpath() }
+                    context.stroke(path,with:.color(color),lineWidth:width)
+                }
+                func handle(_ v: V,_ tint: Color,_ radius: CGFloat, square: Bool = false) {
+                    let p = point(v)
+                    let rect = CGRect(x:p.x-radius,y:p.y-radius,width:radius*2,height:radius*2)
+                    let path = square ? Path(rect) : Path(ellipseIn:rect)
+                    context.fill(path,with:.color(tint))
+                    context.stroke(path,with:.color(.black.opacity(0.8)),lineWidth:2)
+                }
+                let corners = draft.plan.turns.map(\.point)
+                stroke(track.road.map(\.point),.white.opacity(0.15),width:CGFloat(track.width*view.scale),loop:true)
+                for side: Float in [-1,1] {
+                    stroke(track.road.indices.map { track.barrierPoint(index:$0,side:side) },.mint,width:2,loop:true)
+                }
+                let gate = track.road[0]
+                stroke([gate.across(track.width/2),gate.across(-track.width/2)],.white,width:4)
+                stroke(corners,draft.circuit == nil ? .red : .white.opacity(0.24),width:1,loop:true)
+                if draft.circuit != nil {
+                    let h = FilletHandles(draft.plan,draft.turn)
+                    stroke([corners[draft.turn],h.tangent,h.edge],.white,width:2)
+                    handle(h.tangent,.yellow,7)
+                    handle(h.edge,.cyan,7,square:true)
+                }
+                for (i,v) in corners.enumerated() {
+                    handle(v,i == draft.turn ? .orange : .white.opacity(0.8),i == draft.turn ? 8 : 6)
+                }
             }
-            var road = Path()
-            road.addLines(track.road.map { point($0.point) })
-            road.closeSubpath()
-            context.stroke(road,with:.color(.white.opacity(0.15)),lineWidth:CGFloat(track.width*scale))
-            for side: Float in [-1,1] {
-                var edge = Path()
-                edge.addLines(track.road.indices.map { point(track.barrierPoint(index:$0,side:side)) })
-                edge.closeSubpath()
-                context.stroke(edge,with:.color(.mint),lineWidth:2)
-            }
-            let gate = track.road[0]
-            var line = Path()
-            line.move(to:point(gate.across(track.width/2)))
-            line.addLine(to:point(gate.across(-track.width/2)))
-            context.stroke(line,with:.color(.white),lineWidth:4)
-            for (i,turn) in draft.plan.turns.enumerated() {
-                let p = point(V(turn.x,turn.y))
-                let dot = Path(ellipseIn:CGRect(x:p.x-6,y:p.y-6,width:12,height:12))
-                context.fill(dot,with:.color(i == draft.turn ? .orange : .white.opacity(0.6)))
-            }
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance:0).onChanged { value in
+                draft.begin(at:value.startLocation,size:proxy.size)
+                draft.move(value.translation)
+            }.onEnded { value in
+                draft.move(value.translation)
+                draft.finishDrag()
+            })
+            .onDisappear { draft.finishDrag(cancel:true) }
+        }
+        .overlay(alignment:.bottom) {
+            HStack(spacing:18) {
+                Text("●  Corner").foregroundStyle(.orange)
+                Text("●  Radius").foregroundStyle(.yellow)
+                Text("■  Width").foregroundStyle(.cyan)
+            }.font(.headline).padding(9).background(.black.opacity(0.6)).allowsHitTesting(false)
         }
     }
 
@@ -387,6 +475,8 @@ private struct StudioView: View {
                         HStack { Text(draft.plan.name); Spacer(); Text("›") }
                             .padding(10).background(Color.mint.opacity(0.18))
                     }.disabled(draft.document.layouts.count == 1)
+                    Button("Duplicate layout") { draft.duplicateLayout() }
+                        .disabled(draft.document.layouts.count >= 8 || draft.circuit == nil)
                     ViewThatFits(in:.vertical) {
                         turnList.fixedSize(horizontal:false,vertical:true)
                         ScrollView { turnList }
@@ -397,10 +487,12 @@ private struct StudioView: View {
                     Color.black.opacity(0.45)
                     if let image = draft.image {
                         Image(decorative:image,scale:1).resizable().aspectRatio(contentMode:.fit)
-                    } else if let track = draft.circuit { plan(track) }
+                    } else if let track = draft.displayedTrack { plan(track) }
                     else { Text("Invalid geometry").foregroundStyle(.orange) }
                 }
                 VStack(alignment:.leading,spacing:18) {
+                    Button(draft.snap ? "Snap · 0.25 m" : "Snap · Off") { draft.snap.toggle() }
+                        .foregroundStyle(.mint)
                     Text("GEOMETRY").font(.raceHeading(17)).foregroundStyle(.mint)
                     Text(selected.name).font(.headline)
                     measurement("Radius",selected.radius) { delta in
@@ -417,7 +509,12 @@ private struct StudioView: View {
                             draft.adjust { $0.turns[draft.turn].y += delta }
                         }
                     }
-                    Spacer()
+                    Button("Drive from here") {
+                        if let track = draft.circuit, let apex = draft.selectedApex {
+                            draft.run = TestRun(track:track,station:apex-8)
+                        }
+                    }.font(.raceHeading(16)).foregroundStyle(.orange).disabled(draft.circuit == nil)
+                    Spacer(minLength:0)
                 }.frame(width:170)
             }
             statusLine
@@ -538,6 +635,11 @@ private extension StudioView {
     @ViewBuilder var fixtureControls: some View {
         let data = draft.plan.infrastructure
         let site = draft.document.site?.scenery
+        if let complex = site?.complex {
+            measurement("Tree belt span",complex.shelterSpread.x) { step in
+                draft.edit { $0.site?.scenery?.complex?.shelterSpread.x += step }
+            }
+        }
         if let split = data?.split {
             measurement("Pit half-width",split.halfWidth) { step in
                 draft.adjust { $0.infrastructure?.split?.halfWidth += step }
@@ -621,8 +723,9 @@ private struct PlanGeometry {
         tyreWalls = track.tyreChains
         let scene = track.scenery
         let anchors = scene?.yard?.workshops.map(\.point) ?? ((scene?.park?.sheds ?? []) + (scene?.park?.bays ?? []))
+        let units = scene?.complex?.sheds.map(\.point) ?? []
         let posts = scene?.park?.posts.map { V($0.x,$0.y) } ?? []
-        buildings = track.siteFrame.map { (anchors+posts).map($0.point) } ?? []
+        buildings = track.siteFrame.map { (anchors+posts+units).map($0.point) } ?? []
         fence = track.siteFrame.map { (scene?.yard?.fence ?? []).map($0.point) } ?? []
         // Use the same access decision as collision and race administration.
         lane = Lap(track,track.sessionRules?.vehicle ?? .electric).pitLane
@@ -779,8 +882,105 @@ private struct VenuePlan: View {
 }
 
 @main enum TrackStudio {
+    // Keep the unattended path on exactly the same compiler and driving
+    // fixtures as interactive Studio. Standard output is one JSON value.
+    @MainActor private static func check(_ args: [String]) {
+        var result: [String:Any] = ["ok":false]
+        var rows = [[String:Any]]()
+        do {
+            guard let path = args.first else { throw TrackDocument.Issue("Supply a JSON file after --check") }
+            result["file"] = path
+            var options = args.dropFirst(), trials = false
+            var output: URL?
+            while let option = options.popFirst() {
+                switch option {
+                case "--trials": trials = true
+                case "--preview":
+                    guard let folder = options.popFirst() else { throw TrackDocument.Issue("Specify a new preview folder") }
+                    output = URL(fileURLWithPath:folder,isDirectory:true)
+                default: throw TrackDocument.Issue("Unknown option "+option)
+                }
+            }
+            let doc = try readDraft(URL(fileURLWithPath:path))
+            result["profile"] = doc.profile
+            result["id"] = doc.id
+            if let output { try FileManager.default.createDirectory(at:output,withIntermediateDirectories:false) }
+            var passed = true
+            for (index,layout) in doc.layouts.enumerated() {
+                result["location"] = "/layouts/\(index)"
+                result["layout"] = layout.id
+                for reverse in layout.ribbon?.reversible == true ? [false,true] : [false] {
+                    let track = try doc.studioCircuit(layout.id,reverse:reverse)
+                    var row: [String:Any] = ["layout":layout.id,"reverse":reverse,"lengthMetres":track.length,
+                                             "bends":track.corners.count,"samples":track.count,"widthMetres":track.width]
+                    if let output {
+                        let name = "\(index)-"+layout.id+(reverse ? "-reverse" : "")+".png"
+                        let frame = preview(studioCourse(track),turn:0)
+                        guard let png = NSBitmapImageRep(cgImage:frame).representation(using:.png,properties:[:]) else {
+                            throw TrackDocument.Issue("Cannot encode preview")
+                        }
+                        try png.write(to:output.appendingPathComponent(name),options:.withoutOverwriting)
+                        row["preview"] = name
+                    }
+                    if trials {
+                        let run = TestRun(track:track)
+                        run.held.insert(.upArrow)
+                        for tick in 0...120 { run.tick(Double(tick)/120) }
+                        let trial = Trial(run.course.lap)
+                        row["driveMetres"] = run.drive.distanceRun
+                        row["soloSeconds"] = trial.solo
+                        row["clean"] = trial.clean
+                        row["aiFinishSeconds"] = trial.finishes
+                        row["aiImpacts"] = trial.impacts
+                        passed = passed && run.drive.distanceRun > 0 && trial.finishes.count == 7 && trial.clean
+                    }
+                    rows.append(row)
+                }
+            }
+            result["location"] = nil
+            result["layout"] = nil
+            result["ok"] = passed
+            if !passed { result["error"] = "Inspect solo validity, throttle distance and missing AI finish times" }
+        } catch let error as DecodingError {
+            // Use the decoder's actual coding path. A missing key belongs
+            // after its parent path and array offsets are zero-based.
+            var path: [CodingKey] = []
+            var message = "Invalid JSON"
+            switch error {
+            case .keyNotFound(let key,let context):
+                path = context.codingPath+[key]
+                message = "Missing required field"
+            case .valueNotFound(_,let context), .typeMismatch(_,let context), .dataCorrupted(let context):
+                path = context.codingPath
+                message = context.debugDescription
+            @unknown default: break
+            }
+            result["location"] = path.map { key in
+                let name = key.intValue.map(String.init) ?? key.stringValue
+                return "/"+name.replacingOccurrences(of:"~",with:"~0").replacingOccurrences(of:"/",with:"~1")
+            }.joined()
+            result["property"] = path.last?.stringValue
+            result["error"] = message
+            result["hint"] = "Supply the required JSON value using the type in Tracks/track.schema.json"
+        } catch {
+            result["error"] = String(describing:error)
+            result["hint"] = "Check the field types, tangent cuts and supported profile in Tracks/AUTHORING.md"
+        }
+        result["layouts"] = rows
+        do {
+            let data = try JSONSerialization.data(withJSONObject:result,options:[.sortedKeys,.withoutEscapingSlashes])
+            print(String(decoding:data,as:UTF8.self))
+        } catch { print("{\"ok\":false,\"error\":\"Non-finite result\"}"); exit(1) }
+        if result["ok"] as? Bool != true { exit(1) }
+    }
+
     @MainActor static func main() throws {
         let arguments = CommandLine.arguments
+        if arguments.dropFirst().first == "--check" { return check(Array(arguments.dropFirst(2))) }
+        if arguments.contains("--help") {
+            print("TrackStudio [file.json] [--review folder] [--trials] [--compare-pits]\nTrackStudio --check file.json [--trials] [--preview new-folder]")
+            return
+        }
         let file = URL(fileURLWithPath:arguments.dropFirst().first ?? "Tracks/dock-12.json")
         let model = Draft(try readDraft(file))
         if let flag = arguments.firstIndex(of:"--review"), arguments.indices.contains(flag+1) {
@@ -897,6 +1097,8 @@ private struct VenuePlan: View {
                         doc.site?.scenery?.yard?.fenceHeight += 0.25
                         doc.site?.scenery?.park?.poleHeight += 0.25
                     }
+                } else if draft.document.site?.scenery?.complex != nil {
+                    draft.edit { $0.site?.scenery?.complex?.shelterSpread.x += 0.25 }
                 } else if draft.plan.infrastructure?.compact != nil {
                     draft.adjust { $0.infrastructure?.compact?.apron.halfWidth = 0 }
                     precondition(draft.circuit == nil && draft.canUndo)
@@ -925,6 +1127,84 @@ private struct VenuePlan: View {
             try draft.document.encoded().write(to:copy,options:.atomic)
             let loaded = try readDraft(copy)
             precondition(loaded == draft.document)
+            return
+        }
+        if CommandLine.arguments.contains("--edit-test") {
+            // Exercise hit testing and continuous edits on a disposable copy.
+            // Never assume arbitrary author files have clearance for these moves.
+            guard ["dock-12","lantern"].contains(initial.id) else { throw TrackDocument.Issue("Use a gesture fixture") }
+            draft.turn = 1
+            draft.duplicateLayout()
+            let size = CGSize(width:900,height:560)
+            func drag(_ key: FilletHandles.Target, by delta: V, valid: Bool = true) {
+                let before = draft.document
+                let view = PlanViewport(draft.circuit!,size:size)
+                let h = FilletHandles(draft.plan,draft.turn)
+                let start: V
+                switch key {
+                case .position(let i): start = draft.plan.turns[i].point
+                case .radius: start = h.tangent
+                case .width: start = h.edge
+                }
+                draft.begin(at:view.screen(start),size:size)
+                precondition(draft.drag?.target == key)
+                for i in 1...10 {
+                    let d = delta*view.scale*Float(i)/10
+                    draft.move(CGSize(width:CGFloat(d.x),height:-CGFloat(d.y)))
+                }
+                draft.finishDrag()
+                precondition(draft.circuit != nil && (draft.document != before) == valid)
+                if valid {
+                    let after = draft.document
+                    draft.restore(redoing:false)
+                    precondition(draft.document == before)
+                    draft.restore(redoing:true)
+                    precondition(draft.document == after)
+                }
+            }
+            let base = draft.plan
+            drag(.position(1),by:V(1,0))
+            let h = FilletHandles(draft.plan,1)
+            drag(.radius,by:-h.incoming*h.cutFactor*0.5)
+            drag(.width,by:h.normal*0.25)
+            drag(.width,by:h.normal*10,valid:false)
+            precondition(draft.plan.width == ((base.width+0.5)*4).rounded()/4 && draft.plan.turns[1].x == base.turns[1].x+1)
+            precondition(draft.plan.turns[1].radius == base.turns[1].radius+0.5)
+            precondition(Array(draft.document.layouts.dropLast()) == initial.layouts)
+            let copy = output.appendingPathComponent("variant.json")
+            try draft.document.encoded().write(to:copy,options:.atomic)
+            let loaded = try readDraft(copy)
+            precondition(loaded == draft.document)
+            draft.refresh()
+            try capture("variant")
+            let track = try loaded.compile(layout:draft.plan.id)
+            let run = TestRun(track:track,station:draft.selectedApex!-8)
+            draft.run = run
+            run.held.insert(.upArrow)
+            for tick in 0...120 { run.tick(Double(tick)/120) }
+            precondition(run.drive.distanceRun > 0)
+            _ = try save(run.scene.preview(960,540),"corner-drive")
+            draft.run = nil
+            let trial = try inspect(track,"variant-preview").1
+            precondition(trial.clean && trial.finishes.count == 7)
+            for _ in 0..<4 { draft.restore(redoing:false) }
+            precondition(draft.document == initial && draft.layout == 0 && draft.turn == 1 && !draft.canUndo)
+            draft.restore(redoing:true)
+            precondition(draft.layout == initial.layouts.count)
+            draft.restore(redoing:false)
+        }
+        guard initial.id == "dock-12" else {
+            for i in initial.layouts.indices {
+                draft.layout = i
+                draft.turn = 0
+                draft.refresh()
+                try capture(draft.plan.id)
+                _ = try inspect(initial.compile(layout:draft.plan.id),draft.plan.id+"-driver")
+            }
+            let copy = output.appendingPathComponent("copy.json")
+            try initial.encoded().write(to:copy,options:.atomic)
+            let reopened = try readDraft(copy)
+            precondition(reopened == initial)
             return
         }
         draft.turn = 1
