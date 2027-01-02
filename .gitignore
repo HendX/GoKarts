@@ -47,3 +47,6 @@ __pycache__/
 *.p12
 *.mobileprovision
 *.xcuserstate
+
+# Relative Xcode plugin cache when the user cache is unavailable
+/com.apple.DeveloperTools/

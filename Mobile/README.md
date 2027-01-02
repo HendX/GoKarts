@@ -4,6 +4,20 @@ Open `KartMobile.xcodeproj` in Xcode 27. The native JSON project in `project.xcp
 
 For a Mac archive choose **KartMac** and **Any Mac** and use **Product → Archive**. Confirm the team and bundle identifier in Signing & Capabilities and review the version and build in the app target’s General tab before distribution. Archive uses the consumer catalogue and targets Apple silicon only (arm64). The standalone build script continues to use its local bundle identifier.
 
+## Unsigned Xcode validation
+
+Run `bash Mobile/generate.sh` after checkout to generate TV artwork. Check project membership with `python3 -B Tools/Validation/apple_resources.py`. From the repository root, build one arm64 destination or all five.
+
+```sh
+for sdk in macosx iphoneos iphonesimulator appletvos appletvsimulator; do
+    bash Mobile/native-check.sh "$sdk" || exit 1
+done
+```
+
+The script resolves the installed Metal toolchain using the selected Xcode, registers it for the child process and gives Metal a writable module cache. It runs native compile, catalog, resource and link phases and checks the packaged renderer assets in `.build/native-<sdk>`. No project or global toolchain settings change. If SDK lookup itself fails, install the matching Metal component in Xcode. On a restricted build host that denies nested Swift macro sandbox creation, use `EMU_RESTRICTED_HOST=1` only for trusted project sources. Leave this option off for ordinary builds.
+
+Passing these checks establishes compilation and packaging only. Simulator launch requires CoreSimulator. Device installation, signing and archive validation remain separate.
+
 ## TestFlight builds
 
 Keep the shared project setting MARKETING_VERSION at 1.0 throughout this release cycle. Before a fresh upload, check the latest uploaded build for that platform and increase **Build** in the app target’s General tab. Alternatively run `python3 Tools/Validation/apple_version.py --bump KartMac`, substituting KartMobile for iPhone and iPad or KartTV for Apple TV. Archive after incrementing. Commit the updated project. Local builds and archive retries do not change the counters. The numbered Mac playtest remains separate.
