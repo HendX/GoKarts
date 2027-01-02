@@ -85,3 +85,43 @@ struct FilletDrag {
         return next
     }
 }
+
+// An open path has no playable representation. Keep it out of the document
+// and its undo stack until the ordinary fillet compiler accepts the closure.
+struct IndoorSketch {
+    var points = [V]()
+    var name = "New circuit"
+    var radius: Float = 12
+    let id = "hall-"+UUID().uuidString.lowercased()
+
+    struct Grid {
+        let size: CGSize
+        var scale: CGFloat { min(size.width/144,size.height/88) }
+        func screen(_ p: V) -> CGPoint {
+            CGPoint(x:size.width/2+CGFloat(p.x)*scale,y:size.height*0.75-CGFloat(p.y)*scale)
+        }
+        func snap(_ p: CGPoint) -> V {
+            let origin = screen(.zero)
+            return V(Float((p.x-origin.x)/scale).rounded(),Float((origin.y-p.y)/scale).rounded())
+        }
+    }
+
+    mutating func place(_ position: CGPoint, size: CGSize) {
+        guard points.count < 64, size.width > 0, size.height > 0 else { return }
+        var p = Grid(size:size).snap(position)
+        if points.isEmpty || abs(p.y) <= 2 { p.y = 0 }
+        if points.isEmpty && p.x <= 0 { return }
+        if points.last != p { points.append(p) }
+    }
+
+    func closed() throws -> TrackDocument {
+        let turns = points.enumerated().map { i,p in
+            TrackDocument.Turn(id:"t-\(i+1)",name:"Turn \(i+1)",x:p.x,y:p.y,radius:radius)
+        }
+        let layout = TrackDocument.Layout(id:"standard",name:"Standard",width:7,turns:turns)
+        let doc = TrackDocument(schemaVersion:1,contentVersion:1,id:id,profile:"indoor.fillet.v1",
+                                units:"metres",provenance:"fictional",name:name,layouts:[layout])
+        _ = try doc.compile(layout:layout.id)
+        return doc
+    }
+}

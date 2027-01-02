@@ -85,6 +85,28 @@ private struct Trial: Equatable {
 }
 
 @MainActor private final class Draft: ObservableObject {
+    @Published var sketch = IndoorSketch()
+    @Published var drawing = false
+    @Published var sketchIssue = ""
+
+    func newCircuit() {
+        sketch = IndoorSketch()
+        sketchIssue = ""
+        drawing = true
+    }
+
+    func closeCircuit() {
+        do {
+            let closed = try sketch.closed()
+            edit {
+                layout = 0
+                turn = 0
+                $0 = closed
+            }
+            drawing = false
+        } catch { sketchIssue = String(describing:error) }
+    }
+
     @Published var document: TrackDocument
     @Published var stop = 0
     @Published var inspection = Inspection.circuit
@@ -410,7 +432,9 @@ private struct StudioView: View {
     // A sampled component has no tangent controls. Never convert it to
     // fillets or present a different circuit as a playable fallback.
     var body: some View {
-        if draft.document.schemaVersion >= 5 {
+        if draft.drawing {
+            drawing(draft.sketch)
+        } else if draft.document.schemaVersion >= 5 {
             sceneEditor
         } else if let r = draft.plan.ribbon {
             VStack(alignment:.leading,spacing:20) {
@@ -443,10 +467,66 @@ private struct StudioView: View {
         }
     }
 
+    private func drawing(_ path: IndoorSketch) -> some View {
+        VStack(alignment:.leading,spacing:16) {
+            HStack(spacing:20) {
+                Text("NEW INDOOR").font(.raceHeading(24))
+                TextField("Venue name",text:$draft.sketch.name).frame(maxWidth:220)
+                Spacer()
+                Stepper("Radius  \(Int(path.radius)) m",value:$draft.sketch.radius,in:5...24)
+                    .fixedSize()
+                Button("Undo point") { draft.sketch.points.removeLast(); draft.sketchIssue = "" }.disabled(path.points.isEmpty)
+                Button("Cancel") { draft.drawing = false }.keyboardShortcut(.cancelAction)
+                Button("Close circuit") { draft.closeCircuit() }
+                    .font(.raceHeading(17)).foregroundStyle(.orange).disabled(path.points.count < 4)
+            }
+            GeometryReader { proxy in
+                Canvas { c,size in
+                    let grid = IndoorSketch.Grid(size:size)
+                    var lines = Path()
+                    for i in stride(from:-100,through:100,by:10) {
+                        let a = Float(i)
+                        lines.move(to:grid.screen(V(-100,a)))
+                        lines.addLine(to:grid.screen(V(100,a)))
+                        lines.move(to:grid.screen(V(a,-100)))
+                        lines.addLine(to:grid.screen(V(a,100)))
+                    }
+                    c.stroke(lines,with:.color(.white.opacity(0.12)),lineWidth:1)
+                    var beam = Path()
+                    beam.move(to:grid.screen(V(-100,0)))
+                    beam.addLine(to:grid.screen(V(100,0)))
+                    c.stroke(beam,with:.color(.orange),style:StrokeStyle(lineWidth:1,dash:[6,5]))
+                    var course = Path()
+                    course.addLines(([V.zero]+path.points).map(grid.screen))
+                    c.stroke(course,with:.color(.mint),lineWidth:3)
+                    for (i,p) in path.points.enumerated() {
+                        let q = grid.screen(p)
+                        c.fill(Path(ellipseIn:CGRect(x:q.x-5,y:q.y-5,width:10,height:10)),with:.color(.orange))
+                        c.draw(Text("\(i+1)").foregroundColor(.white),at:CGPoint(x:q.x,y:q.y-18))
+                    }
+                    c.draw(Text("START  →").bold().foregroundColor(.orange),at:grid.screen(V(0,-4)))
+                }.background(Color.black.opacity(0.4)).clipped().contentShape(Rectangle())
+                    .onTapGesture { p in
+                        draft.sketch.place(p,size:proxy.size)
+                        draft.sketchIssue = ""
+                    }
+            }
+            HStack {
+                Text(draft.sketchIssue.isEmpty ?
+                     "Click corners. Start right of the beam and finish left on the orange line." : draft.sketchIssue)
+                Spacer()
+                Text("\(path.points.count) turns    /    10 m grid    /    1 m snap").monospacedDigit()
+            }
+        }.modifier(Workspace(draft:draft))
+    }
+
     private var toolbar: some View {
         HStack(spacing:20) {
             Text("TRACK STUDIO").font(.raceHeading(25)).foregroundStyle(Color.racingCream)
             Spacer()
+            if draft.document.schemaVersion == 1 {
+                Button("New indoor") { draft.newCircuit() }
+            }
             Button("Save copy…") { draft.save() }.disabled(draft.circuit == nil)
             Button("Undo") { draft.restore(redoing:false) }.disabled(!draft.canUndo)
             Button("Redo") { draft.restore(redoing:true) }.disabled(!draft.canRedo)
@@ -663,6 +743,11 @@ private extension StudioView {
                 draft.adjust { $0.infrastructure?.compact?.apron.halfWidth += step }
             }
             Text("Paint only  /  No pit access").foregroundStyle(.orange)
+        }
+        if let garage = site?.grounds?.garage {
+            Stepper("Garage bays    \(garage.bays)",value:Binding(get:{ garage.bays },set:{ value in
+                draft.edit { $0.site?.scenery?.grounds?.garage?.bays = value }
+            }),in:1...64)
         }
         if let hall = data?.fixtures {
             measurement("Timing board station",hall.displayStation) { step in
@@ -1105,6 +1190,8 @@ private struct VenuePlan: View {
                     draft.restore(redoing:false)
                     precondition(draft.circuit != nil && draft.document == initial)
                     draft.adjust { $0.infrastructure?.compact?.apron.halfWidth += 0.25 }
+                } else if let garage = draft.document.site?.scenery?.grounds?.garage {
+                    draft.edit { $0.site?.scenery?.grounds?.garage?.bays = garage.bays+1 }
                 } else if draft.plan.infrastructure?.fixtures != nil {
                     draft.adjust { $0.infrastructure?.fixtures?.displayStation += 1 }
                 } else if draft.document.site?.scenery?.tower != nil {
@@ -1133,6 +1220,71 @@ private struct VenuePlan: View {
             // Exercise hit testing and continuous edits on a disposable copy.
             // Never assume arbitrary author files have clearance for these moves.
             guard ["dock-12","lantern"].contains(initial.id) else { throw TrackDocument.Issue("Use a gesture fixture") }
+            if initial.id == "dock-12" {
+                draft.newCircuit()
+                // ImageRenderer substitutes warning tiles for the AppKit name
+                // field and stepper. Exercise the real Canvas in a host window.
+                _ = NSApplication.shared
+                let host = NSHostingView(rootView:StudioView(draft:draft).frame(width:1280,height:720))
+                let window = NSWindow(contentRect:NSRect(x:-3000,y:-3000,width:1280,height:720),
+                                      styleMask:.borderless,backing:.buffered,defer:false)
+                window.contentView = host
+                window.orderBack(nil)
+                defer { window.orderOut(nil) }
+                func settle() {
+                    RunLoop.main.run(until:Date(timeIntervalSinceNow:0.15))
+                    host.layoutSubtreeIfNeeded()
+                }
+                func snapshot(_ name: String) throws {
+                    settle()
+                    let rep = host.bitmapImageRepForCachingDisplay(in:host.bounds)!
+                    host.cacheDisplay(in:host.bounds,to:rep)
+                    _ = try save(rep.cgImage!,name)
+                }
+                func tap(_ x: CGFloat,_ y: CGFloat) throws {
+                    for type in [NSEvent.EventType.leftMouseDown,.leftMouseUp] {
+                        guard let e = NSEvent.mouseEvent(with:type,location:NSPoint(x:x,y:720-y),
+                            modifierFlags:[],timestamp:ProcessInfo.processInfo.systemUptime,
+                            windowNumber:window.windowNumber,context:nil,eventNumber:0,clickCount:1,pressure:1)
+                        else { throw TrackDocument.Issue("Could not create pointer event") }
+                        window.sendEvent(e)
+                    }
+                    settle()
+                }
+                try snapshot("empty")
+                try tap(902,518)
+                try snapshot("first")
+                try tap(902,262)
+                try snapshot("second")
+                try tap(378,262)
+                try snapshot("third")
+                try tap(378,456)
+                guard draft.sketch.points.count == 4 else { throw TrackDocument.Issue("Canvas missed tap") }
+                try tap(1192,36)
+                try snapshot("invalid")
+                precondition(draft.drawing && !draft.sketchIssue.isEmpty && draft.document == initial)
+                try tap(1030,36)
+                try tap(378,518)
+                try snapshot("drawn")
+                try tap(1192,36)
+                guard !draft.drawing, let track = draft.circuit else { throw TrackDocument.Issue(draft.sketchIssue) }
+                try capture("closed")
+                let saved = output.appendingPathComponent("new-hall.json")
+                try draft.document.encoded().write(to:saved,options:.atomic)
+                let loaded = try readDraft(saved)
+                precondition(loaded == draft.document)
+                let run = TestRun(track:track)
+                run.held.insert(.upArrow)
+                for i in 0...60 { run.tick(Double(i)/60) }
+                precondition(run.drive.pose.speed > 1)
+                let (_,trial) = try inspect(try loaded.compile(layout:"standard"),"new-driver")
+                precondition(trial.finishes.count == 7 && trial.clean)
+                draft.restore(redoing:false)
+                precondition(draft.document == initial)
+                draft.restore(redoing:true)
+                precondition(draft.document == loaded)
+                draft.restore(redoing:false)
+            }
             draft.turn = 1
             draft.duplicateLayout()
             let size = CGSize(width:900,height:560)
