@@ -1,4 +1,8 @@
-# Platform readiness · local playtest cycle 186
+# Platform readiness · local playtest cycle 187
+
+## 187 · Shared scene and editor checks
+
+Unsigned arm64 macOS, iPhoneOS, AppleTVOS, iOS Simulator and tvOS Simulator builds passed. Local Mac playtest 1.0 (187) signature and menu verified. Mac host Studio and both Swift vector paths exercised. Metal compiled and GLSL translated. No live GPU, simulator, physical mobile/TV, Windows, Android or console execution. Store, distribution and certification status unchanged.
 
 ## 186 · Seven independent host comparisons
 

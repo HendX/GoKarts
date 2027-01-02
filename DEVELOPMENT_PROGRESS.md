@@ -1,5 +1,12 @@
 # Programme log
 
+## 187 · Shared aprons, fixtures and scene editing
+
+- [Scene v7](Tracks/README.md) adds six Australian compact decks, Hindmarsh barrier zones, Monarto tower and shelter belt inputs, Port Elliot frontage and landmarks. Re-extraction matched all 51 files. The live catalogue stays on existing sources. No change to real-world geometry, admission, permissions or ScadBox findings.
+- [Studio](Validation/TrackStudio/editor.jpg) now edits fixtures, switches supported directions and runs compiled scenes. Verified 18 edited copies, undo/redo, invalid apron recovery, 13 unchanged copies and 30 driver previews, throttle checks and trials. Both solo laps clean and seven AI finished each time. Prior v5/v6 files, Dock and 78 CircuitReview outputs preserved.
+- All 113 catalogue, 90 focused, 158 decal and 210 timing/lighting CPU image pairs equal. Prior signal and material signatures retained. Matched 32 qualifying comparisons, 64 heats and 60 finals. Malaga recorded no clean qualifying time on both paths and started last. Two prior scripted stalls reproduced before matched retries.
+- 587 release tests, zero failures, three skipped (Metal device, UDP loopback and second window). Warm median construction 10.30 vs 10.02 ms, Monarto D about 5 ms slower. See [platform checks](CROSS_PLATFORM_PARITY.md) and [remaining gates](QUALITY_BACKLOG.md). Verified Mac playtest 1.0 (187).
+
 ## 186 · Hall fixtures, live signals and three more deck venues
 
 - [Scene v6](Tracks/README.md) adds Wandsworth, Edmonton and Warrington. All 51 documents re-extracted identically after the seven updates. Track Studio copies exact on all seven. All 78 CircuitReview outputs and the Dock fixture unchanged. No geometry, rights, catalogue admission or ScadBox change.

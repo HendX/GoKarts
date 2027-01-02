@@ -1,5 +1,9 @@
 # Release quality · 0.45.1 (130) · 31 December 2026
 
+## 187 · Scene and editor coverage
+
+Independent comparison coverage moved from 7 sites / 12 layouts to 13 / 18. All 51 sites and 63 layouts remain partial. Studio now exercises 30 directions with the authored vehicle. All seven AI finished every trial. Six no-time qualifying cases, two pilot stalls and slower Monarto D construction remain open. No change to subjective graphics, handling, track accuracy or shipping ratings.
+
 ## 186 · Expanded migration coverage
 
 Independent host scene coverage increased from four to seven sites and nine to twelve layouts. All 51 venues and 63 layouts remain partial. Two matched pilot stalls require investigation. No change to subjective grades or release clearance. See the [migration evidence](Tracks/README.md).

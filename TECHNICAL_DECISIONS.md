@@ -1,5 +1,9 @@
 # Engineering decisions
 
+## 187 · Painted aprons and active circuits
+
+A closed deck stores a shared PitApron and has no lane, pit start or reverse grid. Keep the renderer and Studio on the same footprint, and take the access decision from Lap. Barrier material queries use the physical building coordinates and travel-relative side once. Keep site-wide scenery separate from layout measurements. Studio compiles the same validated document for the plan, driver view, trial and test drive. Fit plans to rails and landmarks as well as the racing line. Never approximate sampled bends with editable fillets.
+
 ## 186 · Fixture coordinates and drive classes
 
 Keep each layout’s hall extent and luminaire grid together. The venue owns its palette. Resolve the display and covered approach against current travel, including after reversal. Use one petrol drive definition for stock and imported four-stroke karts. Require a valid class specification in scene.v6. Keep the earlier reader intact. Compare live state changes before substituting stored emitters.

@@ -1,10 +1,10 @@
 # Player experience priorities
 
-## 186 · Next migration gates
+## 187 · Next migration gates
 
-1. Reproduce the review pilot stalls at reverse Warrington (qualifying, 345 m into lap two), Edmonton (Cup final, gap following) and Monarto C. Inspect pilot, contacts and recovery independently. Keep comparisons of both original timeout traces and completed retries. Add clean laps for all five no-time cases.
-2. Extract remaining fit-out and barrier zones, control buildings and coastal landmarks. Compare moving cockpit views of boards and start lamps on Metal, non-atlas signs, audio output and repeated load cost. Retain the prior host signatures.
-3. Migrate shared apron geometry and multiple routes from the remaining 44 sampled sites. Test cold checkpoint restart and timed and double finals. Keep production and editor scope gated by the [migration guide](Tracks/README.md).
+1. Investigate the ~5 ms warmed construction gap on Monarto D and two matched pilot stalls (reverse Warrington qualifying and Edmonton Cup final). Check clean laps for six no-time cases including Malaga. Preserve the failing traces and Monarto C traffic case.
+2. Extend the shared pit model for separate exit branches at Pooraka and Nuriootpa. Verify stations, openings and collision islands. Keep six compact aprons closed. Continue extracting tower details, barrier modules, spectator areas and coastal landmarks across the remaining 38 sampled sites.
+3. Add Studio pit and landmark close-ups and checks for edits that could move fixtures into traffic. Compare live Metal lighting, non-atlas signs, audio and cold checkpoint restart before changing production loading. See [migration guide](Tracks/README.md).
 
 ## Follow-up · 180
 

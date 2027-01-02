@@ -1,4 +1,8 @@
-# Emu Karts parity register · local 1.0 (186)
+# Emu Karts parity register · local 1.0 (187)
+
+## 187 · Shared barrier, building and pit inputs
+
+Mac host checked 13 scenes and 30 directions. Native and portable vectors agree on 34,126 rows including apron corners. Across the other 40 scenarios the maximum difference was 0.0000401. All 15 flag times matched and 21 checkpoints restored each way. Pit, repeated stage and stage reference comparisons passed for 24, 69 and 28 host views respectively. Shoulder, reversal and attention outputs matched build 186. Apple resource tests, 82 portable inputs, 516 tour links and fresh GLSL generation passed. Studio is a Mac developer tool. SDK compilation and the CPU evidence in [the migration guide](Tracks/README.md) leave real devices, GPU comparisons and storefront checks open.
 
 ## 186 · Layout fixtures and dynamic displays
 
