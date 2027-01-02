@@ -47,17 +47,36 @@ import simd
         }
     }
 
+    struct Result: Equatable {
+        let score: RaceMeeting
+        let finish: Float
+        let best: Float?
+        let deadline: Float?
+        let rivalTimes: [Float?]
+        let trace: String
+    }
+
+    @discardableResult
     @MainActor static func session(_ course: Course, timed: Bool = false, miss: Bool = false,
-                                   capture: URL? = nil) throws {
+                                   capture: URL? = nil, expectPits: Bool = true) throws -> Result {
         let rules = RaceMeeting.make(.custom,rules:.init(qualifier:.five),opponents:7)
         let meeting = timed ? rules : RaceMeeting.make(.grandPrix,opponents:7)
         let run = SoloRun(course:course,racing:true,laps:timed ? 5 : 2,difficulty:.club,storage:nil,
                           grid:meeting.grid,timed:timed,qualifying:true)
+        precondition((run.field?.pits != nil) == expectPits)
         // The pilot outputs rack angles. The moving merge check covers sticks separately.
         run.drive.thumbstickSteering = false
-        for _ in 0..<32400 {
+        var trace = [Float]()
+        for tick in 0..<32400 {
             guard let field = run.field, field.playerFinish == nil else { break }
             let d = run.drive
+            if tick.isMultiple(of:6) {
+                trace += [d.pose.point.x,d.pose.point.y,d.pose.speed,d.elapsed,d.best ?? -1,Float(d.laps),
+                          d.inPitLane ? 1 : 0,d.awaitingTimingLine ? 1 : 0,field.returnBy ?? -1]
+                for rival in field.entrants {
+                    trace += [rival.pose.point.x,rival.pose.point.y,rival.finish ?? -1,rival.returned ? 1 : 0]
+                }
+            }
             let turn = !miss && field.returnBy != nil ? field.pits?.approach(d) : nil
             let command = d.inPitLane && d.awaitingTimingLine ? Controls(gas:1) :
                 turn ?? ReviewPilot.command(d,field,traffic:false,pace:timed ? 0.86 : 0.70)
@@ -94,13 +113,49 @@ import simd
         let field = run.field!
         print("Session",course.lap.track.length,field.playerFinish as Any,field.missedReturn,
               run.drive.best as Any,field.entrants.filter { $0.returned }.count)
-        precondition(field.playerFinish != nil && field.missedReturn == miss && run.drive.best != nil)
-        precondition(field.entrants.allSatisfy { $0.returned && (timed || $0.dynamics?.laps == 2) })
+        precondition(field.playerFinish != nil && field.missedReturn == miss)
+        if expectPits { precondition(run.drive.best != nil) } else { precondition(field.returnBy == nil) }
+        precondition(field.entrants.allSatisfy { (!expectPits || $0.returned) && (timed || $0.dynamics?.laps == 2) })
+        return Result(score:score!,finish:field.playerFinish!,best:run.drive.best,deadline:field.returnBy,
+                      rivalTimes:field.entrants.map(\.finish),trace:signature(trace))
+    }
+
+    // The same player, input policy, deadline and penalty checks as the tour.
+    // The candidate must reach the next grid without inheriting a control lap.
+    @MainActor static func compareSessions() throws {
+        let requested = Set(CommandLine.arguments.dropFirst(2))
+        let events = CircuitID.migrationInventory.filter(\.checksInfrastructure)
+        guard !events.isEmpty, requested.isSubset(of:Set(events.map(\.siteID))) else {
+            throw TrackDocument.Issue("Unknown migration site or empty manifest")
+        }
+        for event in events where requested.isEmpty || requested.contains(event.siteID) {
+            let expectPits = event.migrationSite != Venue.stratford.rawValue
+            let path = "Tracks/Venues/"+event.siteID+".json"
+            let doc = try TrackDocument.load(Data(contentsOf:URL(fileURLWithPath:path)))
+            let timed = event == .kart(.hindmarsh)
+            for reverse in [false,true] {
+                let reference = makeCourse(event.referenceCircuit(reverse),event)
+                let track = try doc.comparisonCircuit(layout:event.layoutID,reverse:reverse,context:event)
+                let candidate = makeCourse(track,event)
+                for miss in timed ? [false,true] : [false] {
+                    let control = try session(reference,timed:timed,miss:miss,expectPits:expectPits)
+                    // The fixed pilot invalidates both laps on these three deck runs.
+                    // Retain the no-time result and check the actual starting order.
+                    let noTime = event == .deck(.combined) || (event == .deck(.space) && reverse)
+                    precondition((control.best == nil) == noTime)
+                    if noTime { precondition(control.score.grid.last == 27) }
+                    let imported = try session(candidate,timed:timed,miss:miss,expectPits:expectPits)
+                    guard control == imported else { throw TrackDocument.Issue("Session drift at "+event.layoutID) }
+                    print("Matched",event.layoutID,"reverse",reverse,"miss",miss,"grid",imported.score.grid)
+                }
+            }
+        }
     }
 
     @MainActor static func main() throws {
         // Keep diagnostics visible if a later venue fails its assertions.
         setbuf(stdout,nil)
+        if CommandLine.arguments.contains("--migration") { try compareSessions(); return }
         let output = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
         func save(_ scene: Scene,_ key: String,_ overlay: some View) throws {

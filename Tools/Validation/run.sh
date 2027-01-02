@@ -6,5 +6,6 @@ extra=()
 if [[ $1 == CircuitReview || $1 == MigrateTracks ]]; then extra=(Tools/Validation/{VenueManifest,TrackBaseline}.swift); fi
 if [[ $1 == MigrateTracks ]]; then extra+=(Tools/Validation/InfrastructureReview.swift); fi
 case "$1" in PitReview|ControllerReview|VenueReview|IndoorRivals|PresentationReview|Traffic|RaceCost|MobileReview|MenuReview|FleetReview|CornerReview) extra=(Tools/Validation/ReviewPilot.swift) ;; esac
+if [[ $1 == PitReview ]]; then extra+=(Tools/Validation/VenueManifest.swift); fi
 swiftc -O -Xfrontend -disable-sandbox -Xcc -fmodule-map-file=.build/release/Optics.build/module.modulemap -lc++ -I .build/release/Modules -module-cache-path .build/cache -parse-as-library "Tools/Validation/$1.swift" ${extra[@]+"${extra[@]}"} @.build/release/Apex.product/Objects.LinkFileList -o ".build/check-$1"
 ".build/check-$1" "${@:2}"

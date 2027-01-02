@@ -99,9 +99,15 @@ import ucrt
                 }
                 for reverse in [false,true] {
                     let track = try doc.comparisonCircuit(layout:layout.id,reverse:reverse,context:context)
-                    let lap = Lap(track,track.venue.isIndoor ? .electric : .two)
+                    guard let rules = track.sessionRules else { throw Failure("Missing session rules") }
+                    let lap = Lap(track,rules.vehicle)
                     guard let pit = lap.pitLane else { throw Failure("Missing pit lane for \(layout.id)") }
                     let key = layout.id + (reverse ? "-reverse" : "")
+                    if let pits = QualifyingPits(lap) {
+                        lines.append("\(key) qualifying \(pits.entry) \(pits.exit) \(pits.interval) \(pits.grace) \(pits.missedReturnPlaces)")
+                    } else {
+                        lines.append("\(key) grid 0 0 0 0 0")
+                    }
                     for (i,s) in track.road.enumerated() {
                         let t = track.station(i)
                         let p = track.barrierPoint(index:i,side:1)

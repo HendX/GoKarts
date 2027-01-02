@@ -105,4 +105,59 @@ final class TrackMigrationTests: XCTestCase {
         doc.layouts[0].infrastructure = nil
         XCTAssertThrowsError(try doc.comparisonCircuit(layout:doc.layouts[0].id,reverse:false,context:.layout(.monartoA)))
     }
+
+    func testVenueRulesAndFixturesAreConsumedWithoutChangingTheControl() throws {
+        let data = try Data(contentsOf:root.appendingPathComponent("p1-hindmarsh.json"))
+        var source = try XCTUnwrap(JSONSerialization.jsonObject(with:data) as? [String:Any])
+        var layouts = try XCTUnwrap(source["layouts"] as? [[String:Any]])
+        var rules = try XCTUnwrap(layouts[0]["session"] as? [String:Any])
+        rules["missedPlaces"] = 1
+        rules["interval"] = 2.25
+        rules["reversePitStart"] = false
+        rules["electricLimit"] = 12
+        rules["cornerReserve"] = 0.21
+        layouts[0]["session"] = rules
+        source["layouts"] = layouts
+
+        var site = try XCTUnwrap(source["site"] as? [String:Any])
+        var scenery = try XCTUnwrap(site["scenery"] as? [String:Any])
+        var island = try XCTUnwrap(scenery["charging"] as? [String:Any])
+        func edited(_ turns: [Int]) throws -> TrackDocument {
+            island["signalTurns"] = turns
+            scenery["charging"] = island
+            site["scenery"] = scenery
+            source["site"] = site
+            return try TrackDocument.load(JSONSerialization.data(withJSONObject:source))
+        }
+        XCTAssertThrowsError(try edited([0]))
+        XCTAssertThrowsError(try edited([99]))
+        let doc = try edited([1])
+        let id = doc.layouts[0].id
+        let t = try doc.comparisonCircuit(layout:id,reverse:false,context:.kart(.hindmarsh))
+        let reversed = try doc.comparisonCircuit(layout:id,reverse:true,context:.kart(.hindmarsh))
+        let pits = try XCTUnwrap(QualifyingPits(Lap(t,.electric)))
+        XCTAssertEqual(pits.missedReturnPlaces,1)
+        XCTAssertEqual(pits.interval,2.25)
+        XCTAssertNil(QualifyingPits(Lap(reversed,.electric)))
+        XCTAssertEqual(t.speedLimit(.electric),12)
+        XCTAssertEqual(t.rivalReserve,0.21)
+        let control = Circuit(.hindmarsh)
+        let original = Mesh(), editedMesh = Mesh()
+        original.hindmarshSignals(control,running:true)
+        editedMesh.hindmarshSignals(t,running:true)
+        // One remaining corner signal and the island panel, down from six.
+        XCTAssertGreaterThan(editedMesh.vertices.count,0)
+        XCTAssertEqual(editedMesh.vertices.count*3,original.vertices.count)
+        XCTAssertEqual(QualifyingPits(Lap(control,.electric))?.missedReturnPlaces,3)
+    }
+
+    func testInvalidDeckSpacingAndMissingDistrictFailClosed() throws {
+        var outdoor = try TrackDocument.load(Data(contentsOf:root.appendingPathComponent("monarto.json")))
+        outdoor.site?.scenery?.district = nil
+        XCTAssertThrowsError(try outdoor.encoded())
+        let bytes = try Data(contentsOf:root.appendingPathComponent("gravity-max-stratford.json"))
+        let source = String(decoding:bytes,as:UTF8.self)
+        let invalid = source.replacingOccurrences(of:"\"beamPitch\":8",with:"\"beamPitch\":0")
+        XCTAssertThrowsError(try TrackDocument.load(Data(invalid.utf8)))
+    }
 }
